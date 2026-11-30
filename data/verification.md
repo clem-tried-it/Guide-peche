@@ -1,6 +1,6 @@
 # Vérification des estimations émises avec les alertes
 
-Mis à jour le 30/11/2026 00:00. 8 alerte(s) journalisée(s), 91 estimation(s) déjà comparée(s) au débit réel.
+Mis à jour le 01/12/2026 00:26. 8 alerte(s) journalisée(s), 96 estimation(s) déjà comparée(s) au débit réel.
 
 Erreur = écart entre le débit estimé et le débit moyen observé le jour visé. « Débit constant » = ce qu'aurait donné l'hypothèse « le débit ne bouge pas ». Le modèle n'est utile que s'il fait mieux.
 
@@ -10,8 +10,8 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 |---|---|---|---|---|---|
 | J+1 | 7 | 33 % | 59 % | -21 % | 2/6 |
 | J+2 à J+3 | 14 | 26 % | 77 % | -23 % | 7/12 |
-| J+4 à J+7 | 27 | 23 % | 83 % | -14 % | 14/24 |
-| J+8 à J+14 | 36 | 60 % | 56 % | +60 % | 5/36 |
+| J+4 à J+7 | 28 | 23 % | 83 % | -13 % | 14/24 |
+| J+8 à J+14 | 39 | 62 % | 55 % | +62 % | 5/39 |
 
 ## Sambre (Landelies)
 
@@ -20,6 +20,7 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 | J+1 | 1 | 1 % | 42 % | -1 % | 0/1 |
 | J+2 à J+3 | 2 | 57 % | 231 % | +57 % | 0/2 |
 | J+4 à J+7 | 4 | 113 % | 610 % | +113 % | 0/4 |
+| J+8 à J+14 | 1 | 162 % | 761 % | +162 % | 0/1 |
 
 ## Détail par alerte
 
@@ -32,6 +33,6 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 | 2026-11-16 19:00 | Chooz | décrue | 40 m³/s | estimé 66, réel 67 (-2 %) | estimé 129, réel 150 (-14 %) | estimé 141, réel 141 (+0 %) |
 | 2026-11-17 12:00 | Chooz | crue | 52 m³/s | estimé 84, réel 131 (-36 %) | estimé 128, réel 161 (-21 %) | estimé 111, réel 101 (+11 %) |
 | 2026-11-22 18:00 | Landelies | décrue | 50 m³/s | estimé 35, réel 35 (-1 %) | estimé 22, réel 12 (+81 %) | estimé 13, réel 6 (+116 %) |
-| 2026-11-23 05:00 | Chooz | décrue | 168 m³/s | estimé 154, réel 101 (+53 %) | estimé 145, réel 75 (+93 %) | estimé 132, à venir |
+| 2026-11-23 05:00 | Chooz | décrue | 168 m³/s | estimé 154, réel 101 (+53 %) | estimé 145, réel 75 (+93 %) | estimé 132, réel 56 (+137 %) |
 
 Limite : ces estimations sont émises au moment des alertes, donc dans les situations les plus difficiles (rivière en mouvement). Les erreurs seront plus fortes que celles du backtest, qui couvre tous les jours.
