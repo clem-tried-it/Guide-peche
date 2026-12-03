@@ -19,3 +19,5 @@ Date_rejeu,Station,Type,Date,Heure_alerte,Ref,Pic,Pluie_tombee,Pluie_J3,Pluie_J2
 2026-12-01,Chooz,crue,2026-03-14,2026-03-14T20:00:00+00:00,197.4,307.9,26.1,17.8,24.5,24.3,2026-03-14,2026-03-13,2026-03-14,266.7,73,Prévenu ~73 h avant l'alerte (dès J-3)
 2026-12-02,Landelies,calme,2024-08-29,,4.0,,1.5,1.2,15.6,21.9,non,non,2024-08-31,19.7,,Fausse alerte : montée annoncée à J-1 qui n'est pas venue
 2026-12-02,Chooz,calme,2024-10-18,,272.6,,11.7,16.2,21.6,24.1,non,2024-10-19,2024-10-20,334.1,,Fausse alerte : montée annoncée à J-2 qui n'est pas venue
+2026-12-03,Landelies,crue,2024-11-19,2024-11-19T00:00:00+00:00,5.6,56.5,39.0,27.0,31.1,38.7,2024-11-18,2024-11-19,2024-11-19,38.8,53,Prévenu ~53 h avant l'alerte (dès J-3)
+2026-12-03,Chooz,crue,2024-09-20,2024-09-20T15:00:00+00:00,27.0,298.2,0.3,0.1,0.1,0.1,non,non,non,69.6,,Raté : pluie prévue la veille 0 mm pour 0 tombés (-67 %)
