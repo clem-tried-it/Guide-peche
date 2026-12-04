@@ -1,8 +1,8 @@
 name: Guide pêche – rejeu d'une crue
 
 on:
-  schedule:
-    - cron: "47 11 * * *"   # chaque jour vers 12 h 47 (13 h 47 en été), avant le bulletin de 14 h 55
+  # Plus de lancement quotidien depuis le 04/12/2026 (simplification : le bulletin quotidien et la calibration
+  # sont arrêtés). Lancement à la main seulement : onglet Actions > Run workflow.
   workflow_dispatch:
     inputs:
       mode:

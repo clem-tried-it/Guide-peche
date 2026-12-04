@@ -1179,6 +1179,11 @@ def run() -> None:
         daily_forecast(state, flows, rain_s, rain_m, last_ts)
     except Exception as e:
         logger.warning("Estimation quotidienne non notée", error=str(e))
+    try:  # alertes confluence et congé (opportunites.py, 04/12/2026) : après l'estimation du jour
+        import opportunites
+        opportunites.verifier(state, sys.modules[__name__])
+    except Exception as e:
+        logger.warning("Alertes confluence / congé non vérifiées", error=str(e))
     rel = read_csv(RELEVES)
     write_csv(DATA / "releves_10j.csv", RELEVES_COLS, rel[-240:])  # extrait léger pour le guide de pêche
 

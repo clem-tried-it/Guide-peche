@@ -10,6 +10,14 @@ crue / décrue en notification ntfy avec graphiques et estimation du débit à 1
 - `data/controle_estimations.md` : estimation de la veille contre débit mesuré + erreur sur 30 jours (lu par le bulletin pêche).
 - `data/verification.md` : bilan des estimations émises avec les alertes.
 - `state.json` : mémoire des dernières alertes (ne pas modifier).
+- `opportunites.py` (04/12/2026) : appelé à chaque relevé. Deux alertes ntfy, sur le même canal que les crues,
+  silencieuses quand il n'y a rien :
+  - **confluence** Sambre / Eau d'Heure (silure) : seuils 49 m³/s (Landelies US) et 6,8 m³/s (Jamioulx),
+    franchissement confirmé sur 2 h, une alerte par passage au-dessus ;
+  - **congé** : crue estimée (même règle que les alertes crue) touchant un jour ouvrable dans 2 à 7 jours,
+    une alerte par épisode et par rivière.
+- `rejeu.py` : lancement à la main seulement depuis le 04/12/2026.
+
 
 Lancement : chaque heure par GitHub Actions. À la main : onglet *Actions* > *Guide pêche – débits Sambre-Meuse* >
 *Run workflow* (`run`, `test` ou `bootstrap`).
