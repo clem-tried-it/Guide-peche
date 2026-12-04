@@ -1,6 +1,6 @@
 # Vérification des estimations émises avec les alertes
 
-Mis à jour le 04/12/2026 00:59. 9 alerte(s) journalisée(s), 103 estimation(s) déjà comparée(s) au débit réel.
+Mis à jour le 05/12/2026 00:09. 9 alerte(s) journalisée(s), 106 estimation(s) déjà comparée(s) au débit réel.
 
 Erreur = écart entre le débit estimé et le débit moyen observé le jour visé. « Débit constant » = ce qu'aurait donné l'hypothèse « le débit ne bouge pas ». Le modèle n'est utile que s'il fait mieux.
 
@@ -8,10 +8,10 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 
 | Horizon | Cas | Erreur médiane modèle | Erreur médiane « débit constant » | Biais médian | Dans la fourchette |
 |---|---|---|---|---|---|
-| J+1 | 7 | 33 % | 59 % | -21 % | 2/6 |
+| J+1 | 8 | 27 % | 52 % | -16 % | 2/7 |
 | J+2 à J+3 | 14 | 26 % | 77 % | -23 % | 7/12 |
 | J+4 à J+7 | 28 | 23 % | 83 % | -13 % | 14/24 |
-| J+8 à J+14 | 43 | 70 % | 56 % | +70 % | 5/40 |
+| J+8 à J+14 | 44 | 71 % | 56 % | +71 % | 5/40 |
 
 ## Sambre (Landelies)
 
@@ -20,7 +20,7 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 | J+1 | 1 | 1 % | 42 % | -1 % | 0/1 |
 | J+2 à J+3 | 2 | 57 % | 231 % | +57 % | 0/2 |
 | J+4 à J+7 | 4 | 113 % | 610 % | +113 % | 0/4 |
-| J+8 à J+14 | 4 | 120 % | 704 % | +120 % | 0/4 |
+| J+8 à J+14 | 5 | 125 % | 746 % | +125 % | 0/5 |
 
 ## Détail par alerte
 
@@ -34,6 +34,6 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 | 2026-11-17 12:00 | Chooz | crue | 52 m³/s | estimé 84, réel 131 (-36 %) | estimé 128, réel 161 (-21 %) | estimé 111, réel 101 (+11 %) |
 | 2026-11-22 18:00 | Landelies | décrue | 50 m³/s | estimé 35, réel 35 (-1 %) | estimé 22, réel 12 (+81 %) | estimé 13, réel 6 (+116 %) |
 | 2026-11-23 05:00 | Chooz | décrue | 168 m³/s | estimé 154, réel 101 (+53 %) | estimé 145, réel 75 (+93 %) | estimé 132, réel 56 (+137 %) |
-| 2026-12-03 19:00 | Chooz | décrue | 46 m³/s | estimé 49, à venir | estimé 48, à venir | estimé 59, à venir |
+| 2026-12-03 19:00 | Chooz | décrue | 46 m³/s | estimé 49, réel 45 (+10 %) | estimé 48, à venir | estimé 59, à venir |
 
 Limite : ces estimations sont émises au moment des alertes, donc dans les situations les plus difficiles (rivière en mouvement). Les erreurs seront plus fortes que celles du backtest, qui couvre tous les jours.
