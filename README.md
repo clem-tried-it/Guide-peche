@@ -20,6 +20,9 @@ crue / décrue en notification ntfy avec graphiques et estimation du débit à 1
   phase projetée de la Sambre et de la Meuse, météo des fenêtres aube et soir, notes sandre (grille v1) et
   silure (grille v0) sur 90, lune, fiabilité. La tâche planifiée « Bulletin week-end pêche » le lit à 19 h 36,
   ajoute la note du spot (/10) et le conseil, et ne l'envoie que si Clément n'a pas sa fille ce week-end-là.
+- `collecte.py` (04/12/2026) : collecte d'une sortie pour le skill « guide de pêche » (débits, phase, alertes,
+  retex, météo au spot, notes /90, lune), en un appel :
+  `python collecte.py --lat 50.355 --lon 4.32 --jour 2026-12-05 [--ts 299978010]`. Aucune règle propre.
 - `rejeu.py` : lancement à la main seulement depuis le 04/12/2026.
 
 

@@ -28,7 +28,7 @@ PHASE_SILURE = dict(PHASE_SANDRE, **{"pic": 30, "hautes eaux": 30, "montée prol
 GROS_DEBIT = {"début de montée", "montée prolongée", "pic", "hautes eaux", "début de décrue"}
 
 
-def get_json(url: str, essais: int = 6):
+def get_json(url: str, essais: int = 6, pause: int = 10):
     for i in range(essais):
         try:
             r = httpx.get(url, timeout=60)
@@ -38,7 +38,8 @@ def get_json(url: str, essais: int = 6):
             return r.json()
         except Exception as e:  # noqa: BLE001
             d.logger.warning("Requête refusée, nouvel essai", url=url[:60], error=str(e))
-            time.sleep(10 * (i + 1))
+            if i < essais - 1:
+                time.sleep(pause * (i + 1))
     return None
 
 
