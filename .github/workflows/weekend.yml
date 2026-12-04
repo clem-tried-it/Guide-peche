@@ -1,0 +1,40 @@
+name: Guide pêche – données du week-end
+
+on:
+  schedule:
+    - cron: "47 16 * * 3"   # mercredi vers 17 h 47 (18 h 47 en été), avant le bulletin week-end de 19 h 36
+  workflow_dispatch:
+    inputs:
+      samedi:
+        description: "Samedi visé (AAAA-MM-JJ) ; vide = le samedi qui vient"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guide-peche-debits
+  cancel-in-progress: false
+
+jobs:
+  weekend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Notes du week-end
+        run: python weekend.py ${{ inputs.samedi }}
+      - name: Enregistrer
+        run: |
+          git config user.name "guide-peche-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/weekend.md
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -m "Week-end $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

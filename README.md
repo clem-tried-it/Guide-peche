@@ -16,6 +16,10 @@ crue / décrue en notification ntfy avec graphiques et estimation du débit à 1
     franchissement confirmé sur 2 h, une alerte par passage au-dessus ;
   - **congé** : crue estimée (même règle que les alertes crue) touchant un jour ouvrable dans 2 à 7 jours,
     une alerte par épisode et par rivière.
+- `weekend.py` (04/12/2026) : le mercredi vers 17 h 47 (workflow *données du week-end*), écrit `data/weekend.md` :
+  phase projetée de la Sambre et de la Meuse, météo des fenêtres aube et soir, notes sandre (grille v1) et
+  silure (grille v0) sur 90, lune, fiabilité. La tâche planifiée « Bulletin week-end pêche » le lit à 19 h 36,
+  ajoute la note du spot (/10) et le conseil, et ne l'envoie que si Clément n'a pas sa fille ce week-end-là.
 - `rejeu.py` : lancement à la main seulement depuis le 04/12/2026.
 
 
