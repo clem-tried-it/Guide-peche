@@ -3,13 +3,13 @@
  "decrue:Landelies": "2026-11-21T04:00:00+00:00",
  "crue:Chooz": "2026-12-01T05:00:00+00:00",
  "decrue:Chooz": "2026-12-02T18:00:00+00:00",
- "last_row": "2026-12-09T17:00:00+00:00",
- "quotidien": "2026-12-09",
+ "last_row": "2026-12-10T07:00:00+00:00",
+ "quotidien": "2026-12-10",
  "point:Landelies": "2026-11-23",
  "point:Chooz": "2026-12-07",
  "confluence:Sambre": "dessous",
  "confluence:Eau d'Heure": "dessous",
- "conge:jour": "2026-12-09",
+ "conge:jour": "2026-12-10",
  "conge:Landelies": "2026-12-16",
  "conge:Chooz": "2026-12-16"
 }
