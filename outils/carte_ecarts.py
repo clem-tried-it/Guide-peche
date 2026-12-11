@@ -18,6 +18,7 @@ from rasterio.windows import from_bounds
 from scipy import ndimage
 
 dossier, lon, lat, dx, dy, titre, sortie = sys.argv[1:8]
+repere = sys.argv[8] if len(sys.argv) > 8 else ""  # texte facultatif pointant le centre de la carte
 lon, lat, dx, dy = float(lon), float(lat), float(dx), float(dy)
 
 fichiers = sorted(glob.glob(dossier + "/**/*.tif", recursive=True))
@@ -111,28 +112,45 @@ ax.set_xticks([]), ax.set_yticks([])
 for s in ax.spines.values():
     s.set_edgecolor("#c2c2c2")
 
+taille = 11 if len(reliefs) <= 30 else (8 if len(reliefs) <= 80 else 6)
 for v, surf, cx, cy in reliefs:
     if not (12 < cx < w - 12 and 12 < cy < h - 12):
         continue
-    ax.plot(cx, cy, marker="o", ms=11, mfc="none", mec="white", mew=3.2)
-    ax.plot(cx, cy, marker="o", ms=11, mfc="none", mec="#191919", mew=1.4)
+    ax.plot(cx, cy, marker="o", ms=taille, mfc="none", mec="white", mew=2.6 if taille < 11 else 3.2)
+    ax.plot(cx, cy, marker="o", ms=taille, mfc="none", mec="#191919", mew=1.1 if taille < 11 else 1.4)
 
-# Étiquettes des 3 creux les plus marqués
-for k, (prof, surf, cx, cy) in enumerate(zones[:3], 1):
+# Étiquettes : les 2 creux les plus marqués, s'ils sont éloignés l'un de l'autre
+poses = []
+for prof, surf, cx, cy in zones:
+    if len(poses) >= 2:
+        break
+    if any(abs(cx - px) + abs(cy - py) < 0.35 * w for px, py in poses):
+        continue
+    poses.append((cx, cy))
+    tx = min(max(cx + w * 0.06, w * 0.10), w * 0.86)
+    ty = min(max(cy - h * 0.08, h * 0.07), h * 0.93)
     ax.annotate(
         f"{prof:.1f} m".replace(".", ",").replace("-", "−"),
-        xy=(cx, cy), xytext=(cx + w * 0.06, cy - h * 0.07),
+        xy=(cx, cy), xytext=(tx, ty),
         fontsize=12, color="#191919", fontweight="bold",
         arrowprops=dict(arrowstyle="-", color="#191919", lw=1),
         bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#c2c2c2", lw=0.8),
     )
 
-# Échelle de 50 m
+if repere:
+    ax.annotate(repere, xy=(w / 2, h / 2), xytext=(w * 0.60, h * 0.80), fontsize=12, color="#191919",
+                arrowprops=dict(arrowstyle="->", color="#191919", lw=1.2),
+                bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#c2c2c2", lw=0.8))
+
+# Échelle de 50 m et nord, sous la carte
 L = 50 / res
-x0, y0 = w * 0.05, h * 0.95
-ax.plot([x0, x0 + L], [y0, y0], color="#191919", lw=3, solid_capstyle="butt")
-ax.text(x0 + L / 2, y0 - h * 0.015, "50 m", ha="center", va="bottom", fontsize=12, color="#191919")
-ax.text(w * 0.95, h * 0.06, "N ↑", ha="right", va="center", fontsize=13, color="#191919", fontweight="bold")
+bande = fig.add_axes([0.03, 1.22 / fig_h, 0.94, 0.26 / fig_h])
+bande.set_xlim(0, w)
+bande.set_ylim(0, 1)
+bande.axis("off")
+bande.plot([w * 0.02, w * 0.02 + L], [0.5, 0.5], color="#191919", lw=3, solid_capstyle="butt")
+bande.text(w * 0.02 + L + w * 0.015, 0.5, "50 m", ha="left", va="center", fontsize=12, color="#191919")
+bande.text(w * 0.98, 0.5, "N ↑", ha="right", va="center", fontsize=13, color="#191919", fontweight="bold")
 
 fig.text(0.03, 1 - 0.32 / fig_h, titre, fontsize=19, fontweight="bold", color="#191919", va="top")
 fig.text(0.03, 1 - 0.72 / fig_h,
