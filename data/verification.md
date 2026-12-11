@@ -1,6 +1,6 @@
 # Vérification des estimations émises avec les alertes
 
-Mis à jour le 10/12/2026 08:39. 9 alerte(s) journalisée(s), 115 estimation(s) déjà comparée(s) au débit réel.
+Mis à jour le 11/12/2026 02:36. 9 alerte(s) journalisée(s), 116 estimation(s) déjà comparée(s) au débit réel.
 
 Erreur = écart entre le débit estimé et le débit moyen observé le jour visé. « Débit constant » = ce qu'aurait donné l'hypothèse « le débit ne bouge pas ». Le modèle n'est utile que s'il fait mieux.
 
@@ -10,7 +10,7 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 |---|---|---|---|---|---|
 | J+1 | 8 | 27 % | 52 % | -16 % | 2/7 |
 | J+2 à J+3 | 16 | 25 % | 74 % | -20 % | 7/14 |
-| J+4 à J+7 | 31 | 23 % | 82 % | -12 % | 14/27 |
+| J+4 à J+7 | 32 | 23 % | 82 % | -11 % | 14/28 |
 | J+8 à J+14 | 46 | 73 % | 56 % | +73 % | 5/40 |
 
 ## Sambre (Landelies)
@@ -34,6 +34,6 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 | 2026-11-17 12:00 | Chooz | crue | 52 m³/s | estimé 84, réel 131 (-36 %) | estimé 128, réel 161 (-21 %) | estimé 111, réel 101 (+11 %) |
 | 2026-11-22 18:00 | Landelies | décrue | 50 m³/s | estimé 35, réel 35 (-1 %) | estimé 22, réel 12 (+81 %) | estimé 13, réel 6 (+116 %) |
 | 2026-11-23 05:00 | Chooz | décrue | 168 m³/s | estimé 154, réel 101 (+53 %) | estimé 145, réel 75 (+93 %) | estimé 132, réel 56 (+137 %) |
-| 2026-12-03 19:00 | Chooz | décrue | 46 m³/s | estimé 49, réel 45 (+10 %) | estimé 48, réel 41 (+15 %) | estimé 59, à venir |
+| 2026-12-03 19:00 | Chooz | décrue | 46 m³/s | estimé 49, réel 45 (+10 %) | estimé 48, réel 41 (+15 %) | estimé 59, réel 40 (+47 %) |
 
 Limite : ces estimations sont émises au moment des alertes, donc dans les situations les plus difficiles (rivière en mouvement). Les erreurs seront plus fortes que celles du backtest, qui couvre tous les jours.
