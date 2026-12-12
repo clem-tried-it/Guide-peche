@@ -35,6 +35,7 @@ TEXTES = {
         "creux": "← plus creux",
         "haut": "moins profond →",
         "source": "Source : Service public de Wallonie (SPW), bathymétrie des voies navigables, maille 50 cm, CC-BY 4.0.",
+        "courant": "Courant",
         "virgule": True,
     },
     "en": {
@@ -43,6 +44,7 @@ TEXTES = {
         "creux": "← deeper",
         "haut": "shallower →",
         "source": "Source: Service public de Wallonie (SPW), bathymetry of navigable waterways, 50 cm grid, CC BY 4.0.",
+        "courant": "Flow",
         "virgule": False,
     },
 }
@@ -193,7 +195,7 @@ def rendu_net(alt, eau, fond_habituel, res, larg_px, haut_px, bleu_rouge, norme)
     return image
 
 
-def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGINE):
+def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGINE, courant=None):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -264,6 +266,9 @@ def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGI
     bande.plot([w * 0.02, w * 0.02 + L], [0.5, 0.5], color="#191919", lw=3, solid_capstyle="butt")
     bande.text(w * 0.02 + L + w * 0.015, 0.5, "50 m", ha="left", va="center", fontsize=12, color="#191919")
     bande.text(w * 0.98, 0.5, "N ↑", ha="right", va="center", fontsize=13, color="#191919", fontweight="bold")
+    if courant is not None:  # sens du courant, arrondi au huitième de tour
+        fleche = "↑↗→↘↓↙←↖"[int(((courant % 360) + 22.5) // 45) % 8]
+        bande.text(w * 0.60, 0.5, T["courant"] + " " + fleche, ha="center", va="center", fontsize=13, color="#191919")
 
     fig.text(0.03, 1 - 0.32 / fig_h, titre, fontsize=19, fontweight="bold", color="#191919", va="top")
     fig.text(0.03, 1 - 0.72 / fig_h, T["sous_titre"], fontsize=12.5, color="#666666", va="top")
@@ -271,7 +276,7 @@ def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGI
     cax = fig.add_axes([0.10, 0.95 / fig_h, 0.80, 0.22 / fig_h])
     sm = plt.cm.ScalarMappable(norm=norme, cmap=bleu_rouge)
     cb = fig.colorbar(sm, cax=cax, orientation="horizontal")
-    ticks = np.arange(-BORNE, BORNE + 0.01, 0.5)
+    ticks = np.arange(-BORNE, BORNE + 0.01, 0.5 if BORNE <= 2 else 1.0)
     cb.set_ticks(ticks)
     cb.set_ticklabels([nombre(t, langue, signe_plus=True) + " m" for t in ticks])
     cb.ax.tick_params(labelsize=12, colors="#666666", length=3)
@@ -310,12 +315,15 @@ def main():
     ap.add_argument("--langue", choices=sorted(TEXTES), default="fr")
     ap.add_argument("--largeur", type=int, default=LARGEUR_ORIGINE, help="largeur de l'image en pixels")
     ap.add_argument("--json", default="", help="fichier où écrire l'analyse")
+    ap.add_argument("--borne", type=float, default=BORNE, help="échelle de couleur ± (m) ; 3 pour une fosse")
+    ap.add_argument("--courant", type=float, default=None, help="cap du courant en degrés (0 = nord)")
     a = ap.parse_args()
 
     g = lire_fenetre(a.dossier, a.lon, a.lat, a.dx, a.dy)
     print("fichier:", g["fichier"].split("/")[-1], "| maille (m):", g["res"], "| pixels d'eau:", int(g["eau"].sum()))
     an = analyser(g["alt"], g["eau"], g["res"])
-    dessiner(g, an, a.titre, a.sortie, a.repere, a.langue, a.largeur)
+    globals()["BORNE"] = a.borne
+    dessiner(g, an, a.titre, a.sortie, a.repere, a.langue, a.largeur, a.courant)
     if a.json:
         exporter(g, an, a.json)
 
