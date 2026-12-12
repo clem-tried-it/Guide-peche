@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>%%TITLE%% – riverbed map and 3D</title>
+<meta name="claude:search" content="Riverbed of a river confluence, built from the Service public de Wallonie bathymetry survey measured every 50 cm. A home screen offers two views: a zoomable map of depth differences with optional contour lines every 0.5 m, and an explorable 3D scene of the riverbed where you fly over, dive under water or take an automatic tour. Light map on white, dark blue-green underwater 3D; bathymetry viewer, depth chart, virtual dive, relief model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Three full-screen views (home, map, 3D); only one is shown at a time. Underwater palette shared with the 3D scene. */
+:root{
+  --abyss:#06181c; --deep:#0e3b40; --foam:#e9f4f0; --mist:rgba(233,244,240,.64);
+  --line:rgba(233,244,240,.2); --amber:#ffb347; --ink:#191919; --grey:#666; --rule:#c2c2c2;
+  --head:"Barlow Condensed","Arial Narrow",sans-serif; --text:"Barlow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--abyss);color:var(--foam);font:400 15px/1.4 var(--text);overflow:hidden;position:fixed;inset:0;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.view{position:absolute;inset:0}
+.view[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{overflow:auto;display:grid;grid-template-rows:auto 1fr auto;gap:clamp(12px,2.4vh,26px);padding:clamp(16px,3.4vh,40px) clamp(16px,3.6vw,48px) 14px;
+  background:radial-gradient(120% 90% at 50% 0%,#12464c 0%,#0a2a30 42%,var(--abyss) 100%)}
+#home header{max-width:980px}
+#home .kicker{margin:0 0 6px;font:600 13px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+#home h1{margin:0;font:600 clamp(34px,6.2vw,68px)/.98 var(--head);letter-spacing:.005em;text-wrap:balance}
+#home header p:last-child{margin:10px 0 0;max-width:60ch;color:var(--mist);font-size:clamp(14px,1.5vw,17px)}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,26px);min-height:0;perspective:1400px}
+.choice{position:relative;display:block;min-height:210px;border-radius:16px;overflow:hidden;border:1px solid var(--line);color:inherit;text-decoration:none;
+  background:#0b2428;box-shadow:0 18px 40px rgba(0,0,0,.35);transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s;cursor:pointer}
+.choice img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;animation:drift 18s ease-in-out infinite alternate}
+.choice:nth-child(2) img{animation-duration:22s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.11) translate(-1.2%,-1%)}}
+.choice::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,28,0) 42%,rgba(6,24,28,.86) 100%);pointer-events:none}
+.choice .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 18px 16px;z-index:1;display:grid;gap:3px}
+.choice .cap b{font:600 clamp(26px,3.4vw,40px)/1 var(--head);letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.choice .cap b::after{content:"";width:.55em;height:.55em;border-right:3px solid var(--amber);border-top:3px solid var(--amber);transform:rotate(45deg);margin-left:2px;transition:transform .3s}
+.choice .cap span{color:var(--foam);opacity:.86;max-width:44ch;font-size:clamp(13.5px,1.35vw,16px)}
+.choice:hover,.choice:focus-visible{border-color:rgba(255,179,71,.75);box-shadow:0 26px 54px rgba(0,0,0,.5)}
+.choice:hover .cap b::after{transform:translateX(5px) rotate(45deg)}
+#home footer{font:400 11.5px/1.3 var(--text);color:var(--mist)}
+@media (max-aspect-ratio:1/1){ #choices{grid-template-columns:1fr;grid-template-rows:1fr 1fr} .choice{min-height:180px} }
+@media (orientation:landscape) and (max-height:520px){ #home{grid-template-rows:auto minmax(190px,1fr) auto;gap:10px;padding-top:12px} #home h1{font-size:30px} #home header p:last-child{display:none} }
+</style>
+<section id="home" class="view">
+  <header>
+    <p class="kicker">Riverbed survey · one point every 50 cm</p>
+    <h1 id="homeTitle">%%TITLE%%</h1>
+    <p>What lies under the water, as measured by the Service public de Wallonie. Pick a view.</p>
+  </header>
+  <nav id="choices" aria-label="Views">
+    <a class="choice" id="goMap" href="#map">
+      <img src="home-map.jpg" alt="Map of the riverbed seen from above, deeper areas in blue and shallower areas in red">
+      <div class="cap"><b>Map</b><span>Depth differences seen from above. Zoom right in, switch on the contour lines.</span></div>
+    </a>
+    <a class="choice" id="go3d" href="#3d">
+      <img src="home-3d.jpg" alt="3D view of the riverbed under water, lit by the sun through the surface">
+      <div class="cap"><b>3D</b><span>Fly over, dive down to the bed, or sit back and take the tour.</span></div>
+    </a>
+  </nav>
+  <footer>Data: Service public de Wallonie (SPW) – bathymetry of navigable waterways (2023) and orthophotos (2026) – CC BY 4.0</footer>
+</section>
+
+<style>
+#map{background:#fff;color:var(--ink);color-scheme:light}
+#mapGl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#mapGl.drag{cursor:grabbing}
+#mapOver{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#mapOver text{font:600 13.5px var(--text);fill:var(--ink)}
+.paper{background:rgba(255,255,255,.93);border:1px solid var(--rule);border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.10);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#mapHead{position:absolute;left:12px;top:12px;max-width:min(600px,calc(100% - 24px));padding:9px 13px 10px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start}
+#mapHead h1{margin:0;font:600 clamp(16px,2.2vw,21px)/1.15 var(--text);letter-spacing:-.005em;text-wrap:balance}
+#mapHead p{grid-column:2;margin:2px 0 0;font-size:12.5px;line-height:1.35;color:var(--grey)}
+.back{grid-row:1/3;width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:#fff;cursor:pointer;display:grid;place-items:center;padding:0;color:var(--ink)}
+#mapTools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+#mapTools button{border:1px solid var(--rule);background:rgba(255,255,255,.95);border-radius:999px;padding:8px 13px;min-height:36px;font:500 13.5px/1 var(--text);color:var(--ink);cursor:pointer;white-space:nowrap;box-shadow:0 1px 8px rgba(0,0,0,.08);touch-action:manipulation}
+#mapTools button b{font-weight:600}
+#mapTools button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#mapTools .zoom{display:flex;gap:6px}
+#mapTools .zoom button{width:38px;padding:0;font-size:19px;line-height:1}
+#mapTools .dive{background:var(--abyss);color:var(--foam);border-color:var(--abyss)}
+#mapLegend{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));padding:9px 14px 7px}
+#mapLegend .bar{height:13px;border-radius:2px;border:1px solid var(--rule)}
+#mapLegend .ticks{display:grid;grid-template-columns:repeat(7,1fr);margin:3px -7.14% 0;font:500 11.5px/1.2 var(--text);color:var(--grey);text-align:center;font-variant-numeric:tabular-nums}
+#mapLegend .ends{display:flex;justify-content:space-between;font:500 12.5px/1.3 var(--text);margin-top:2px}
+#mapLegend small{display:block;margin-top:3px;font:400 10.5px/1.25 var(--text);color:var(--grey)}
+#mapScale{position:absolute;left:14px;bottom:118px;display:flex;align-items:center;gap:9px;font:500 13px/1 var(--text);padding:6px 10px}
+#mapScale i{display:block;height:4px;background:var(--ink)}
+#mapScale b{margin-left:8px;font-weight:600}
+#mapRead{position:absolute;left:0;top:0;padding:6px 10px;font:500 12.5px/1.25 var(--text);pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#mapRead[hidden],#mapWait[hidden]{display:none}
+#mapRead b{font-weight:600}
+#mapWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 15px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--grey);text-align:center;max-width:80%}
+@media (max-width:640px){
+  #mapHead p{display:none}
+  #mapTools{top:auto;bottom:128px}
+  #mapScale{bottom:128px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #mapHead p{display:none} #mapHead{max-width:46%}
+  #mapLegend{left:12px;transform:none;width:min(430px,56%);padding:6px 12px 5px} #mapLegend small{display:none}
+  #mapScale{left:auto;right:12px;bottom:10px}
+  #mapTools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
+}
+</style>
+<section id="map" class="view" hidden>
+  <canvas id="mapGl" aria-label="Zoomable map of depth differences on the riverbed"></canvas>
+  <svg id="mapOver" aria-hidden="true"></svg>
+  <div id="mapWait">Loading the survey…</div>
+  <div id="mapHead" class="paper">
+    <button class="back" id="mapHome" type="button" aria-label="Back to the home screen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1 id="mapTitle"></h1>
+    <p>Difference from the usual riverbed level in this area (0 = usual level). Circles: isolated features more than 25 cm high or deep, more than 8 m from the banks.</p>
+  </div>
+  <div id="mapTools">
+    <button id="mapLines" type="button" aria-pressed="false">Contour lines: <b>off</b></button>
+    <div class="zoom"><button id="mapOut" type="button" aria-label="Zoom out">−</button><button id="mapIn" type="button" aria-label="Zoom in">+</button></div>
+    <button id="mapFit" type="button">Whole map</button>
+    <button id="mapDive" class="dive" type="button">See it in 3D</button>
+  </div>
+  <div id="mapScale" class="paper"><i></i><span></span><b>N ↑</b></div>
+  <div id="mapLegend" class="paper">
+    <div class="bar" id="mapBar"></div>
+    <div class="ticks" id="mapTicks"></div>
+    <div class="ends"><span>← deeper</span><span>shallower →</span></div>
+    <small>Source: Service public de Wallonie (SPW), bathymetry of navigable waterways, 50 cm grid, CC BY 4.0.</small>
+  </div>
+  <div id="mapRead" class="paper" hidden></div>
+</section>
+
+<style>
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:rgba(6,24,28,.62);border:1px solid var(--line);border-radius:10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#hud{position:absolute;left:12px;top:12px;padding:7px 12px 9px;max-width:56vw;pointer-events:none}
+#hud nav{display:flex;gap:6px;margin:0 0 7px -4px;pointer-events:auto}
+#hud nav button{border:1px solid var(--line);background:rgba(6,24,28,.5);border-radius:999px;padding:5px 11px 5px 8px;min-height:28px;font:600 12px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:4px;touch-action:manipulation}
+#hud h1{font:600 13px/1.1 var(--head);letter-spacing:.09em;text-transform:uppercase;margin:0 0 6px;color:var(--mist)}
+#hud dl{margin:0;display:grid;gap:5px}
+#hud dt{font:500 11px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--mist)}
+#hud dd{margin:1px 0 0;font:600 21px/1.05 var(--head);font-variant-numeric:tabular-nums}
+#hud dd small{font:500 13px/1 var(--head);color:var(--mist);letter-spacing:.02em}
+#hud #exagNote{font:500 12px/1.2 var(--head);color:var(--amber);margin-top:6px;display:none}
+
+#side{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-height:calc(100% - 176px)}
+#mini{position:relative;padding:5px;line-height:0;cursor:pointer;touch-action:none}
+#mini canvas{display:block;width:clamp(116px,15vw,210px);height:auto;border-radius:6px}
+#mini #miniPos{position:absolute;left:5px;top:5px}
+#mini span{position:absolute;left:9px;top:8px;font:600 11px/1 var(--head);letter-spacing:.06em;color:var(--foam);text-shadow:0 1px 2px #000}
+#tools{display:flex;flex-direction:column;gap:6px;align-items:stretch;overflow-y:auto;min-height:0}
+#tools button{background:rgba(6,24,28,.62);border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-height:34px;
+  font:500 14px/1 var(--head);letter-spacing:.03em;text-align:left;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#tools button b{font-weight:600;color:var(--amber)}
+#tools button:active{background:var(--deep)}
+#tools #bTour{border-color:var(--amber);color:var(--amber);font-weight:600;display:flex;align-items:center;gap:7px}
+#tools #bTour.on{background:var(--amber);color:#1d1405}
+@media (orientation:landscape) and (max-height:520px){
+  #side{flex-direction:row-reverse;align-items:flex-start;max-height:none;max-width:calc(100% - 262px)}
+  #tools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;overflow:visible}
+  #mini canvas{width:92px}
+  #hud dl{grid-auto-flow:column;gap:12px} #hud dd{font-size:18px}
+}
+
+#stick{position:absolute;left:18px;bottom:26px;width:132px;height:132px;border-radius:50%;touch-action:none;
+  background:radial-gradient(circle at 50% 50%,rgba(233,244,240,.10),rgba(6,24,28,.5) 70%);border:1px solid var(--line)}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
+  background:rgba(233,244,240,.82);box-shadow:0 2px 10px rgba(0,0,0,.45);will-change:transform}
+#stick em{position:absolute;left:0;right:0;top:-20px;text-align:center;font:500 11px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--mist);font-style:normal}
+#lift{position:absolute;right:16px;bottom:26px;display:flex;flex-direction:column;gap:10px}
+#lift button{width:84px;height:60px;border-radius:14px;background:rgba(6,24,28,.62);border:1px solid var(--line);cursor:pointer;touch-action:none;
+  font:600 12px/1.15 var(--head);letter-spacing:.06em;text-transform:uppercase;display:grid;place-items:center;padding:0}
+#lift button svg{display:block;margin:0 auto 2px}
+#lift button.held{background:var(--deep);border-color:var(--amber)}
+#credit{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:400 10.5px/1.2 var(--text);color:var(--mist);white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #000}
+#caption{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 330px));padding:10px 16px 11px;text-align:center;pointer-events:none;
+  transition:opacity .5s;opacity:0}
+#caption.show{opacity:1}
+#caption b{display:block;font:600 19px/1.15 var(--head);letter-spacing:.02em;color:var(--amber);text-wrap:balance}
+#caption span{display:block;margin-top:2px;font:500 14.5px/1.3 var(--text);font-variant-numeric:tabular-nums;text-wrap:balance}
+#caption em[hidden]{display:none}
+#caption em{display:block;margin-top:5px;font:500 11px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--mist);font-style:normal}
+@media (max-width:640px){ #caption{bottom:176px;max-width:calc(100% - 24px)} }
+@media (orientation:landscape) and (max-height:520px){ #caption{bottom:18px;max-width:calc(100% - 330px)} #credit{display:none} }
+
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;
+  padding:20px 20px 18px;background:rgba(6,24,28,.88);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  -webkit-user-select:text;user-select:text}
+.card[hidden]{display:none}
+.card h2{font:600 27px/1.05 var(--head);margin:0 0 8px;text-wrap:balance}
+.card p{margin:0 0 12px;color:var(--mist)}
+.card ul{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:7px}
+.card li{display:grid;grid-template-columns:124px 1fr;gap:10px;align-items:baseline}
+.card li b{font:600 13px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+.card .row{display:flex;gap:10px;flex-wrap:wrap}
+.card button{border-radius:999px;padding:11px 18px;border:1px solid var(--line);background:transparent;font:600 16px/1 var(--head);letter-spacing:.04em;cursor:pointer}
+.card button.solid{background:var(--amber);border-color:var(--amber);color:#1d1405}
+#info{width:min(560px,calc(100% - 32px))}
+#info dl{margin:0 0 14px;display:grid;gap:10px}
+#info dt{font:600 13px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+#info dd{margin:2px 0 0;color:var(--foam)}
+#wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 15px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--mist);text-align:center;max-width:80%}
+#wait[hidden]{display:none}
+</style>
+<section id="dive" class="view" hidden>
+  <canvas id="gl" aria-label="3D view of the riverbed"></canvas>
+  <section id="hud" class="glass" aria-live="off">
+    <nav aria-label="Other views">
+      <button id="bHome" type="button"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</button>
+      <button id="bMap" type="button">Map</button>
+    </nav>
+    <h1 id="hudTitle"></h1>
+    <dl>
+      <div><dt>Bed below you</dt><dd id="hudBed">—</dd></div>
+      <div><dt>Your eyes</dt><dd id="hudEyes">—</dd></div>
+    </dl>
+    <div id="exagNote"></div>
+  </section>
+  <aside id="side">
+    <div id="mini" class="glass" role="button" tabindex="0" aria-label="Mini-map: tap a spot to go there">
+      <canvas id="miniBed"></canvas><canvas id="miniPos"></canvas><span>N ↑</span>
+    </div>
+    <nav id="tools" aria-label="View settings">
+      <button id="bTour" type="button"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg><span>Tour</span></button>
+      <button id="bTop" type="button">Overview</button>
+      <button id="bBed" type="button">On the bed</button>
+      <button id="bWater" type="button">Water: <b>clear</b></button>
+      <button id="bRelief" type="button">Relief <b>×1</b></button>
+      <button id="bMarks" type="button">Markers: <b>on</b></button>
+      <button id="bLamp" type="button">Lamp: <b>off</b></button>
+      <button id="bInfo" type="button">Sources &amp; limits</button>
+    </nav>
+  </aside>
+  <div id="stick" role="application" aria-label="Stick: move forward, back and sideways"><em>Move</em><i></i></div>
+  <div id="lift">
+    <button id="bUp" type="button" aria-label="Go up"><span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 12 11 3l9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Up</span></button>
+    <button id="bDown" type="button" aria-label="Go down"><span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Down</span></button>
+  </div>
+  <div id="caption" class="glass" role="status"><b></b><span></span><em>Tour · touch anywhere to take over</em></div>
+  <div id="credit">Data: SPW, bathymetry of navigable waterways and orthophotos 2026, CC BY 4.0</div>
+  <div id="wait">Loading the riverbed…</div>
+  <section id="intro" class="card" hidden>
+    <h2>The riverbed, in 3D</h2>
+    <p>The relief is the one measured by the Service public de Wallonie, one point every 50 cm. Light, water clarity and the grain of the bed are reconstructed.</p>
+    <ul>
+      <li><b>Stick, bottom left</b><span>move forward, back and sideways</span></li>
+      <li><b>Drag the screen</b><span>look around</span></li>
+      <li><b>Up, Down</b><span>from 40 cm above the bed to a bird's-eye view</span></li>
+      <li><b>Tap the mini-map</b><span>go to that spot</span></li>
+    </ul>
+    <div class="row">
+      <button id="bGoTour" class="solid" type="button">Take the tour</button>
+      <button id="bGoDive" type="button">Dive to the bed</button>
+      <button id="bStay" type="button">Stay above</button>
+    </div>
+  </section>
+  <section id="info" class="card" hidden>
+    <h2>Sources &amp; limits</h2>
+    <dl>
+      <div><dt>Riverbed relief: measured</dt><dd id="infoBed"></dd></div>
+      <div><dt>Water level: estimated</dt><dd id="infoWater"></dd></div>
+      <div><dt>Banks: aerial photo laid flat</dt><dd id="infoBanks"></dd></div>
+      <div><dt>Look: reconstructed</dt><dd id="infoLook"></dd></div>
+      <div><dt>Orange markers</dt><dd id="infoMarks"></dd></div>
+    </dl>
+    <div class="row"><button id="bCloseInfo" class="solid" type="button">Close</button></div>
+  </section>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const META = /*META*/;
+const $ = id => document.getElementById(id);
+const num = (v, n) => v.toFixed(n).replace("-", "−");
+const signed = (v, n) => (v > 0 ? "+" : "") + num(v, n);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const reducedMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const W = META.w, HH = META.h, CX = META.cellX, CZ = META.cellZ;
+const halfX = (W-1)*CX/2, halfZ = (HH-1)*CZ/2;
+const wx = i => i*CX - halfX, wz = j => j*CZ - halfZ;      // cell index -> metres from the centre of the frame (x east, z south)
+
+/* ---------- 1. Survey data: heights on 16 bits in bed.png, baked light in light.png ---------- */
+function loadImage(src){
+  return new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error(src + " could not be loaded")); im.src = src; });
+}
+function pixels(im, w, h){
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d", {willReadFrequently:true}); x.drawImage(im, 0, 0);
+  return x.getImageData(0, 0, w, h).data;
+}
+let dataPromise = null;
+function loadData(){
+  if(!dataPromise) dataPromise = Promise.all([loadImage("bed.png"), loadImage("light.png")]).then(([b, l]) => {
+    const bed = pixels(b, W, HH), n = W*HH, H = new Float32Array(n), M = new Uint8Array(n); let sum = 0;
+    for(let k=0;k<n;k++){ const v = bed[4*k]*256 + bed[4*k+1]; sum = (sum + v) % 4294967296; H[k] = v/META.scale - META.shift; M[k] = bed[4*k+2] > 127 ? 1 : 0; }
+    return { H, M, bed, light: pixels(l, W, 4*HH), exact: sum === META.sum };
+  });
+  return dataPromise;
+}
+
+/* ---------- 2. Views: home, map, 3D ---------- */
+const VIEWS_EL = { home: $("home"), map: $("map"), "3d": $("dive") };
+let view = null;
+function show(name){
+  if(!VIEWS_EL[name]) name = "home";
+  if(view === name) return;
+  view = name;
+  for(const k in VIEWS_EL) VIEWS_EL[k].hidden = k !== name;
+  if(name === "map") mapOpen();
+  if(name === "3d") diveOpen();
+}
+function go(name){ try{ location.hash = name === "home" ? "" : name; }catch(e){} show(name); }
+addEventListener("hashchange", () => show(location.hash.slice(1) || "home"));
+$("goMap").addEventListener("click", e => { e.preventDefault(); go("map"); });
+$("go3d").addEventListener("click", e => { e.preventDefault(); go("3d"); });
+$("homeTitle").textContent = META.title; $("mapTitle").textContent = META.mapTitle; $("hudTitle").textContent = META.title;
+if(!reducedMotion && window.matchMedia && matchMedia("(hover:hover)").matches){   // the two cards lean towards the pointer
+  for(const c of document.querySelectorAll(".choice")){
+    c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(), u = (e.clientX - r.left)/r.width - 0.5, v = (e.clientY - r.top)/r.height - 0.5;
+      c.style.transform = "rotateY(" + (u*7).toFixed(2) + "deg) rotateX(" + (-v*6).toFixed(2) + "deg) translateZ(8px)"; });
+    c.addEventListener("pointerleave", () => { c.style.transform = ""; });
+  }
+}
+
+/* ---------- 3. Map: drawn from the survey cells at any zoom ---------- */
+const MAP = { started:false, ready:false, cx:(W-1)/2, cy:(HH-1)/2, s:1, fit:1, lines:false, dirty:false, gl:null, dpr:1, vw:1, vh:1, pad:{t:8,b:8}, data:null };
+const MAP_VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
+const MAP_FS = `#extension GL_OES_standard_derivatives : enable
+precision highp float;
+uniform sampler2D uBed, uLayer, uRamp;
+uniform vec2 uSize, uCenter, uView;
+uniform float uScale, uUsual, uBound, uLines, uPx;
+float bed(vec2 ij, out float m){                 // one survey cell: height (m, 0 = water surface) and "surveyed" flag
+  vec4 t = texture2D(uBed, (ij + 0.5)/uSize);
+  m = step(0.5, t.b);
+  return (floor(t.r*255.0 + 0.5)*256.0 + floor(t.g*255.0 + 0.5))/200.0 - 20.0;
+}
+void main(){
+  vec2 p = uCenter + vec2(gl_FragCoord.x - 0.5*uView.x, 0.5*uView.y - gl_FragCoord.y)/uScale;   // position in cells
+  vec2 f = floor(p), a = p - f;
+  float m00, m10, m01, m11;
+  float h00 = bed(f, m00), h10 = bed(f + vec2(1.0, 0.0), m10), h01 = bed(f + vec2(0.0, 1.0), m01), h11 = bed(f + vec2(1.0, 1.0), m11);
+  float w00 = (1.0-a.x)*(1.0-a.y)*m00, w10 = a.x*(1.0-a.y)*m10, w01 = (1.0-a.x)*a.y*m01, w11 = a.x*a.y*m11;
+  float ws = w00 + w10 + w01 + w11;              // only surveyed cells count: the value always lies between measured neighbours
+  float e = (h00*w00 + h10*w10 + h01*w01 + h11*w11)/max(ws, 1e-4) - uUsual;
+  vec2 uv = (p + 0.5)/uSize;
+  vec4 layer = texture2D(uLayer, uv);                // r: hill shading, b: softened edge of the surveyed water
+  float inside = step(0.0, uv.x)*step(uv.x, 1.0)*step(0.0, uv.y)*step(uv.y, 1.0);
+  float alpha = clamp(0.5 + (layer.b - 0.5)/max(fwidth(layer.b)*1.3, 1e-4), 0.0, 1.0)*inside*step(1e-4, ws);
+  vec3 col = texture2D(uRamp, vec2((0.5 + (clamp(e/uBound, -1.0, 1.0)*0.5 + 0.5)*6.0)/7.0, 0.5)).rgb;
+  col *= 0.55 + 0.45*layer.r;
+  if(uLines > 0.5){                              // one contour line every 0.5 m of difference
+    float k = e/0.5, w = max(fwidth(k), 1e-5);
+    float d = abs(fract(k - 0.5) - 0.5)/w;
+    float line = (1.0 - smoothstep(uPx*0.5, uPx*0.5 + 1.0, d))*(1.0 - smoothstep(0.45, 0.95, w));
+    col = mix(col, vec3(0.08, 0.09, 0.10), line*0.62);
+  }
+  gl_FragColor = vec4(mix(vec3(1.0), col, alpha), 1.0);
+}`;
+function mapFail(msg){ const w = $("mapWait"); w.hidden = false; w.textContent = msg; }
+async function mapOpen(){
+  if(MAP.started){ if(MAP.ready){ mapSize(); mapChanged(); } return; }
+  MAP.started = true;
+  let d;
+  try{ d = await loadData(); }catch(e){ mapFail("The survey could not be loaded (" + e.message + "). Reload the page."); return; }
+  try{ mapInit(d); }catch(e){ mapFail(e.message); return; }
+  $("mapWait").hidden = true; MAP.ready = true; mapSize(); mapFit();
+}
+function mapInit(d){
+  MAP.data = d;
+  const cv = $("mapGl");
+  const gl = cv.getContext("webgl", {antialias:false, alpha:false, depth:false, stencil:false});
+  if(!gl || !gl.getExtension("OES_standard_derivatives")) throw new Error("This browser cannot draw the map (WebGL unavailable).");
+  const high = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+  const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error("Map shader: " + gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, MAP_VS));
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, high && high.precision > 0 ? MAP_FS : MAP_FS.replace("precision highp float", "precision mediump float")));
+  gl.linkProgram(prog); if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("Map shader: " + gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const texture = (unit, w, h, bytes, filter) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
+  const n4 = W*HH*4;
+  texture(0, W, HH, new Uint8Array(d.bed.buffer, d.bed.byteOffset, n4), gl.NEAREST);
+  texture(1, W, HH, new Uint8Array(d.light.buffer, d.light.byteOffset + 3*n4, n4), gl.LINEAR);
+  const ramp = new Uint8Array(28); META.colors.forEach((c, k) => { const v = parseInt(c.slice(1), 16); ramp[4*k] = v >> 16; ramp[4*k+1] = (v >> 8) & 255; ramp[4*k+2] = v & 255; ramp[4*k+3] = 255; });
+  texture(2, 7, 1, ramp, gl.LINEAR);
+  const U = {}; for(const k of ["uBed","uLayer","uRamp","uSize","uCenter","uView","uScale","uUsual","uBound","uLines","uPx"]) U[k] = gl.getUniformLocation(prog, k);
+  gl.uniform1i(U.uBed, 0); gl.uniform1i(U.uLayer, 1); gl.uniform1i(U.uRamp, 2);
+  gl.uniform2f(U.uSize, W, HH); gl.uniform1f(U.uUsual, META.usual - META.water); gl.uniform1f(U.uBound, META.bound);
+  MAP.gl = gl; MAP.U = U;
+
+  // legend, circles, labels
+  $("mapBar").style.background = "linear-gradient(90deg," + META.colors.join(",") + ")";
+  let ticks = ""; for(let k=0;k<7;k++){ const v = -META.bound + k*META.bound/3; ticks += "<span>" + signed(v, 1) + " m</span>"; }
+  $("mapTicks").innerHTML = ticks.replace("+0.0", "0.0");
+  const svg = $("mapOver"), NS = "http://www.w3.org/2000/svg";
+  const make = (tag, att) => { const e = document.createElementNS(NS, tag); for(const k in att) e.setAttribute(k, att[k]); svg.appendChild(e); return e; };
+  MAP.rings = META.markers.map(() => [make("circle", {fill:"none", stroke:"#fff", "stroke-width":4.4}), make("circle", {fill:"none", stroke:"#191919", "stroke-width":1.9})]);
+  MAP.tags = META.labels.map(l => { const line = make("line", {stroke:"#191919", "stroke-width":1.3});
+    const box = make("rect", {fill:"#fff", stroke:"#c2c2c2", "stroke-width":1, rx:5, height:26});
+    const text = make("text", {"dominant-baseline":"central"}); text.textContent = num(l.v, 1) + " m"; return {line, box, text, w:0}; });
+  MAP.cross = make("path", {fill:"none", stroke:"#191919", "stroke-width":1.4, d:"M-9 0H-3M3 0H9M0-9V-3M0 3V9", visibility:"hidden"});
+  mapBind(cv);
+}
+function mapSize(){
+  const cv = $("mapGl"), r = cv.getBoundingClientRect(); if(!r.width || !r.height) return;
+  MAP.vw = r.width; MAP.vh = r.height; MAP.dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const w = Math.round(r.width*MAP.dpr), h = Math.round(r.height*MAP.dpr); if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  const low = r.width > r.height && r.height <= 520;       // short landscape screens: the map runs under the panels
+  const head = $("mapHead").getBoundingClientRect(), leg = $("mapLegend").getBoundingClientRect();
+  MAP.pad = low ? {t:8, b:8} : {t: head.bottom - r.top + 8, b: r.bottom - leg.top + 8};
+  MAP.fit = Math.min((MAP.vw - 16)/W, (MAP.vh - MAP.pad.t - MAP.pad.b)/HH);
+}
+function mapFit(){
+  MAP.s = MAP.fit; MAP.cx = (W-1)/2;
+  MAP.cy = (HH-1)/2 - ((MAP.pad.t + (MAP.vh - MAP.pad.t - MAP.pad.b)/2) - MAP.vh/2)/MAP.s;
+  mapChanged();
+}
+function mapZoom(sx, sy, k){                    // zoom by k, keeping the cell under (sx, sy) where it is
+  const i = MAP.cx + (sx - MAP.vw/2)/MAP.s, j = MAP.cy + (sy - MAP.vh/2)/MAP.s;
+  MAP.s = clamp(MAP.s*k, MAP.fit*0.6, 16);
+  MAP.cx = i - (sx - MAP.vw/2)/MAP.s; MAP.cy = j - (sy - MAP.vh/2)/MAP.s; mapChanged();
+}
+function mapChanged(){
+  MAP.s = clamp(MAP.s, MAP.fit*0.6, 16); MAP.cx = clamp(MAP.cx, 0, W-1); MAP.cy = clamp(MAP.cy, 0, HH-1);
+  if(!MAP.dirty){ MAP.dirty = true; requestAnimationFrame(mapDraw); }
+}
+function mapDraw(){
+  MAP.dirty = false; const gl = MAP.gl, U = MAP.U, cv = $("mapGl"); if(!gl) return;
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.uniform2f(U.uCenter, MAP.cx, MAP.cy); gl.uniform2f(U.uView, cv.width, cv.height);
+  gl.uniform1f(U.uScale, MAP.s*MAP.dpr); gl.uniform1f(U.uLines, MAP.lines ? 1 : 0); gl.uniform1f(U.uPx, MAP.dpr);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const X = i => (i - MAP.cx)*MAP.s + MAP.vw/2, Y = j => (j - MAP.cy)*MAP.s + MAP.vh/2;
+  const r = Math.max(7.5, 3.2*MAP.s);          // rings never shrink below 7.5 px and grow with the zoom to stay around the feature
+  META.markers.forEach((m, k) => { for(const c of MAP.rings[k]){ c.setAttribute("cx", X(m.ci)); c.setAttribute("cy", Y(m.cj)); c.setAttribute("r", r); } });
+  META.labels.forEach((l, k) => { const t = MAP.tags[k], ax = X(l.i), ay = Y(l.j);
+    if(!t.w){ try{ t.w = t.text.getComputedTextLength() + 18; }catch(e){} if(!t.w) t.w = 66; t.box.setAttribute("width", t.w); }
+    const bx = ax + 46, by = ay - 62;
+    t.line.setAttribute("x1", ax); t.line.setAttribute("y1", ay); t.line.setAttribute("x2", bx + 8); t.line.setAttribute("y2", by + 24);
+    t.box.setAttribute("x", bx); t.box.setAttribute("y", by); t.text.setAttribute("x", bx + 9); t.text.setAttribute("y", by + 13.5); });
+  let L = 1; for(const v of [1, 2, 5, 10, 20, 50, 100, 200]) if(v/CX*MAP.s <= 120) L = v;
+  const sc = $("mapScale"); sc.firstElementChild.style.width = (L/CX*MAP.s).toFixed(1) + "px"; sc.children[1].textContent = L + " m";
+  if(MAP.probe) mapProbe(X(MAP.probe.i), Y(MAP.probe.j), true);
+}
+function mapProbe(sx, sy, keep){                 // what the survey says at one spot
+  const i = Math.round(MAP.cx + (sx - MAP.vw/2)/MAP.s), j = Math.round(MAP.cy + (sy - MAP.vh/2)/MAP.s), el = $("mapRead");
+  if(i < 0 || j < 0 || i >= W || j >= HH || !MAP.data.M[j*W+i]){ el.hidden = true; MAP.cross.setAttribute("visibility", "hidden"); MAP.probe = null; return; }
+  const rel = MAP.data.H[j*W+i];
+  el.innerHTML = "<b>" + signed(rel + META.water - META.usual, 2) + " m</b> from the usual level · bed " + num(-rel, 1) + " m below the surface";
+  el.hidden = false; MAP.probe = keep ? MAP.probe : {i, j};
+  const b = el.getBoundingClientRect(), px = (i - MAP.cx)*MAP.s + MAP.vw/2, py = (j - MAP.cy)*MAP.s + MAP.vh/2;
+  el.style.transform = "translate(" + clamp(px + 14, 8, MAP.vw - b.width - 8).toFixed(0) + "px," + clamp(py - b.height - 14, 8, MAP.vh - b.height - 8).toFixed(0) + "px)";
+  MAP.cross.setAttribute("transform", "translate(" + px + "," + py + ")"); MAP.cross.setAttribute("visibility", "visible");
+}
+function mapBind(cv){
+  const pts = new Map(); let pinch = null, travel = 0, lastTap = 0;
+  const at = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+  const two = () => { const [a, b] = [...pts.values()]; return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, d:Math.max(1, Math.hypot(a.x-b.x, a.y-b.y))}; };
+  cv.addEventListener("pointerdown", e => { try{ cv.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId, at(e)); travel = 0; pinch = pts.size === 2 ? two() : null; cv.classList.add("drag"); e.preventDefault(); });
+  cv.addEventListener("pointermove", e => {
+    const p = pts.get(e.pointerId), q = at(e);
+    if(!p){ if(e.pointerType === "mouse") mapProbe(q.x, q.y); return; }
+    if(pts.size === 1){ MAP.cx -= (q.x - p.x)/MAP.s; MAP.cy -= (q.y - p.y)/MAP.s; travel += Math.abs(q.x - p.x) + Math.abs(q.y - p.y); p.x = q.x; p.y = q.y; mapChanged(); }
+    else if(pts.size === 2 && pinch){ p.x = q.x; p.y = q.y; const n = two(); mapZoom(pinch.x, pinch.y, n.d/pinch.d);
+      MAP.cx -= (n.x - pinch.x)/MAP.s; MAP.cy -= (n.y - pinch.y)/MAP.s; pinch = n; travel += 9; mapChanged(); }
+  });
+  const end = e => { const p = pts.get(e.pointerId); if(!p) return; pts.delete(e.pointerId); pinch = null; if(!pts.size) cv.classList.remove("drag");
+    if(e.type === "pointerup" && travel < 7 && !pts.size){ const now = performance.now();
+      if(now - lastTap < 320){ mapZoom(p.x, p.y, 2); lastTap = 0; } else { lastTap = now; mapProbe(p.x, p.y); } } };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("pointerleave", e => { if(e.pointerType === "mouse" && !pts.size){ $("mapRead").hidden = true; MAP.cross.setAttribute("visibility", "hidden"); MAP.probe = null; } });
+  cv.addEventListener("wheel", e => { e.preventDefault(); const q = at(e); mapZoom(q.x, q.y, Math.exp(-e.deltaY*(e.ctrlKey ? 0.012 : 0.0017))); }, {passive:false});
+  $("mapIn").onclick = () => mapZoom(MAP.vw/2, MAP.vh/2, 1.7);
+  $("mapOut").onclick = () => mapZoom(MAP.vw/2, MAP.vh/2, 1/1.7);
+  $("mapFit").onclick = () => { MAP.probe = null; $("mapRead").hidden = true; MAP.cross.setAttribute("visibility", "hidden"); mapFit(); };
+  $("mapLines").onclick = () => mapLines(!MAP.lines);
+  $("mapDive").onclick = () => go("3d");
+  $("mapHome").onclick = () => go("home");
+  addEventListener("resize", () => { if(view === "map" && MAP.ready){ const atFit = Math.abs(MAP.s - MAP.fit) < 1e-6; mapSize(); if(atFit) mapFit(); else mapChanged(); } });
+  addEventListener("keydown", e => { if(view !== "map" || e.target.tagName === "BUTTON") return; const step = 60/MAP.s;
+    if(e.key === "+" || e.key === "=") mapZoom(MAP.vw/2, MAP.vh/2, 1.5); else if(e.key === "-") mapZoom(MAP.vw/2, MAP.vh/2, 1/1.5);
+    else if(e.key === "ArrowLeft"){ MAP.cx -= step; mapChanged(); } else if(e.key === "ArrowRight"){ MAP.cx += step; mapChanged(); }
+    else if(e.key === "ArrowUp"){ MAP.cy -= step; mapChanged(); } else if(e.key === "ArrowDown"){ MAP.cy += step; mapChanged(); } else return;
+    e.preventDefault(); });
+}
+function mapLines(on){
+  MAP.lines = on; const b = $("mapLines"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.innerHTML = "Contour lines: <b>" + (on ? "every 0.5 m" : "off") + "</b>"; mapChanged();
+}
+
+/* ---------- 4. 3D: shaders ---------- */
+const COMMON = `
+uniform vec3 uCam; uniform vec3 uAim; uniform float uTime; uniform vec3 uSun; uniform vec3 uSunW;
+uniform float uUnder; uniform float uWater; uniform vec3 uFog; uniform float uDens; uniform vec3 uExt;
+uniform vec3 uHorizon; uniform vec3 uZenith; uniform vec2 uHalf; uniform float uLamp; uniform float uShaft; uniform vec3 uBody; uniform vec3 uBodyExt; uniform vec3 uBodyFog; uniform float uBodyD;
+float hash(vec2 p){ vec3 q = fract(vec3(p.x, p.y, p.x + p.y)*vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 31.32); return fract((q.x + q.y)*q.z); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0 - 2.0*f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
+float fbm(vec2 p){ float a = 0.5, s = 0.0; for(int k = 0; k < 4; k++){ s += a*vnoise(p); p = p*2.03 + vec2(17.1, 9.2); a *= 0.5; } return s; }
+float fbm3(vec2 p){ float a = 0.5, s = 0.0; for(int k = 0; k < 3; k++){ s += a*vnoise(p); p = p*2.11 + vec2(5.3, 1.7); a *= 0.5; } return s; }
+vec3 opaque(vec3 V){                             // water with no bed to show: a flat bed at the median depth, seen through the same water
+  vec3 tr = exp(-uBodyExt*1.25*uBodyD/max(-V.y, 0.18));
+  return uBody*tr + uBodyFog*0.8*(1.0 - tr);
+}
+vec3 dither(vec3 c){ return c + (hash(gl_FragCoord.xy + fract(uTime)*61.0) - 0.5)/255.0; }
+vec3 finish(vec3 c){                             // highlights roll off softly, mid-tones are left alone
+  c = max(c, 0.0);
+  vec3 k = max(c - 0.8, 0.0); c = min(c, 0.8) + 0.2*(1.0 - exp(-k*5.0));
+  float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, 1.08);
+  return dither(c);
+}
+vec3 sky(vec3 d){
+  float h = clamp(d.y, 0.0, 1.0);
+  vec3 col = mix(uHorizon, uZenith, pow(h, 0.55));
+  float s = max(dot(d, uSun), 0.0);
+  col += vec3(1.0, 0.93, 0.8)*(pow(s, 700.0)*3.0 + pow(s, 14.0)*0.16);
+  vec2 c = d.xz/(d.y + 0.25)*1.4 + vec2(uTime*0.004, uTime*0.0025);
+  float cl = smoothstep(0.46, 0.86, fbm(c*0.7))*smoothstep(0.03, 0.30, d.y);
+  col = mix(col, vec3(0.96, 0.97, 0.97), cl*0.26);
+  return mix(uHorizon, col, smoothstep(-0.02, 0.04, d.y));
+}
+`;
+const WAVES = `
+// Surface ripples as a sum of plane waves: slope (g) and curvature (h = xx, zz, xz) at one point.
+#define WAVE(dx, dz, f, w, ph, a) { float th = ((dx)*p.x + (dz)*p.y)*(f) + t*(w) + (ph); float s_ = sin(th), c_ = cos(th); g += ((a)*(f)*c_)*vec2(dx, dz); h += (-(a)*(f)*(f)*s_)*vec3((dx)*(dx), (dz)*(dz), (dx)*(dz)); }
+void waves(vec2 p, float t, out vec2 g, out vec3 h){
+  g = vec2(0.0); h = vec3(0.0);
+  p += 0.8*vec2(sin(p.y*0.37 + t*0.21) + 0.5*sin(p.y*0.83 - t*0.13 + 1.3), cos(p.x*0.33 - t*0.17) + 0.5*cos(p.x*0.71 + t*0.11 + 2.1));
+  WAVE( 0.921,  0.391, 1.10, 0.92, 0.0, 0.2025)
+  WAVE(-0.342,  0.940, 1.31, 1.05, 1.7, 0.1428)
+  WAVE( 0.559, -0.829, 1.67, 1.21, 4.1, 0.0878)
+  WAVE(-0.866, -0.500, 2.13, 1.38, 2.6, 0.0540)
+  WAVE( 0.259,  0.966, 2.71, 1.57, 5.3, 0.0334)
+  WAVE( 0.743,  0.669, 3.37, 1.78, 0.9, 0.0216)
+  WAVE(-0.656,  0.755, 4.19, 2.02, 3.3, 0.0140)
+  WAVE( 0.985, -0.174, 5.23, 2.31, 6.0, 0.0090)
+}
+// Sunlight focused by those ripples on a surface "depth" metres below: bright where neighbouring rays converge.
+vec3 caustic(vec2 p, float depth, float t){
+  vec2 g; vec3 h; vec2 w = p*2.3; waves(w, t*0.9, g, h);
+  h += vec3(vnoise(w*0.30 + vec2(t*0.11, 3.0)) - 0.5, vnoise(w*0.30 + vec2(9.0, -t*0.09)) - 0.5, (vnoise(w*0.30 + vec2(21.0 + t*0.07, 14.0)) - 0.5)*0.8)*0.30;   // keeps the network irregular
+  vec3 k = (0.50 + 0.36*min(depth, 9.0))*vec3(0.94, 1.0, 1.06);          // red, green and blue bend slightly differently
+  vec3 det = (1.0 + k*h.x)*(1.0 + k*h.y) - k*k*h.z*h.z;
+  vec3 i = 1.0/(abs(det) + 0.11 + 0.025*depth);
+  return 0.34 + 0.52*i;
+}
+// Shafts of light radiating from the sun, as seen from under water (they depend on where you look, not on the bed).
+vec3 shafts(vec3 V){
+  vec3 L = uSunW;
+  vec3 a = normalize(cross(L, vec3(0.0, 0.0, 1.0))), b = cross(L, a);
+  vec2 r = vec2(dot(V, a), dot(V, b)); vec2 u = r/(length(r) + 1e-4);
+  float t = uTime*0.06;
+  float n = vnoise(u*2.3 + vec2(t, 3.1 + uCam.x*0.02))*0.6 + vnoise(u*5.9 + vec2(7.7 - t*1.3, uCam.z*0.02))*0.4;
+  float rays = smoothstep(0.44, 0.72, n);
+  float toward = max(dot(V, L), 0.0);
+  return vec3(0.58, 0.80, 0.64)*rays*(0.22 + 0.78*toward*toward)*smoothstep(-0.25, 0.5, V.y)*exp(0.06*min(uCam.y, 0.0))*1.05*uShaft;
+}
+`;
+const PHOTO = `
+uniform sampler2D uPhoto; uniform vec4 uPhotoBox; uniform float uPhotoOn;
+vec3 land(vec2 q){                               // aerial photo laid flat; fades into the haze at its edges
+  vec2 uv = (q - uPhotoBox.xy)*uPhotoBox.zw;
+  vec3 c = mix(vec3(0.43, 0.45, 0.42), texture2D(uPhoto, uv).rgb, uPhotoOn);
+  float e = min(min(uv.x, 1.0 - uv.x)/uPhotoBox.z, min(uv.y, 1.0 - uv.y)/uPhotoBox.w);
+  return mix(uHorizon*0.95, c, smoothstep(0.0, 120.0, e));
+}
+`;
+const BED_VS = `
+attribute vec4 aL0; attribute vec4 aL1; attribute vec4 aL2; attribute vec2 aBank;
+uniform float uExag;
+varying vec3 vPos; varying vec3 vN; varying float vTrue; varying float vFlat; varying vec4 vL0; varying vec4 vL1; varying vec4 vL2; varying vec2 vBank;
+void main(){
+  vec3 p = position; vTrue = p.y;
+  float e = p.y < 0.0 ? uExag : 1.0; p.y *= e;                 // the relief factor only stretches what is under water
+  vPos = p; vN = normalize(vec3(normal.x*e, normal.y, normal.z*e)); vFlat = normal.y;
+  vL0 = aL0; vL1 = aL1; vL2 = aL2; vBank = aBank*2.0 - 1.0;
+  gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.0);
+}`;
+const BED_FS = COMMON + WAVES + PHOTO + `
+uniform vec3 uSel;
+varying vec3 vPos; varying vec3 vN; varying float vTrue; varying float vFlat; varying vec4 vL0; varying vec4 vL1; varying vec4 vL2; varying vec2 vBank;
+void main(){
+  vec2 q = vPos.xz;
+  vec3 Vv = vPos - uCam; float dist = length(Vv); vec3 V = Vv/dist;
+  vec3 fn = normalize(cross(dFdx(vPos), dFdy(vPos))); if(dot(fn, V) > 0.0) fn = -fn;
+  float mask = vL1.a;                                          // 1 on surveyed cells, 0 on the bank plateau
+  if(mask < 0.004){                                            // flat piece of bank inside a mixed cell: same photo as the land around
+    gl_FragColor = vec4(dither(mix(uHorizon, land(q), exp(-0.0011*dist))), 1.0); return;
+  }
+  float depth = max(-vTrue, 0.0);                              // real depth of this spot below the surface (m)
+  float rough = vL0.a, slope = 1.0 - vFlat;                    // measured small-scale roughness and real slope
+  float px = max(length(dFdx(q)), length(dFdy(q)));            // metres of bed covered by one pixel: fine detail fades before it can shimmer
+  vec3 N = normalize(vN), Nb, alb;
+  if(mask < 0.996){
+    // schematic wall between the last surveyed cell and the bank plateau
+    N = dot(vBank, vBank) > 0.02 ? normalize(vec3(vBank.x, 0.28, vBank.y)) : fn; Nb = N;
+    alb = vec3(0.47, 0.46, 0.43)*(0.90 + 0.12*vnoise(q*0.31) + 0.08*vnoise(q*9.0)*clamp(0.05/px, 0.0, 1.0));
+    alb = mix(alb, vec3(0.12, 0.15, 0.10), 0.6*exp(-pow((vPos.y - 0.03)/0.20, 2.0)));
+    alb = mix(alb, alb*vec3(0.62, 0.74, 0.60), step(vPos.y, 0.0)*0.5);
+  }else{
+    // bed: tone follows what was measured (roughness, slope, depth); the grain is finer than the 50 cm cell
+    float g1 = vnoise(q*7.0), g2 = vnoise(q*19.0), g3 = vnoise(q*53.0);
+    vec3 silt = vec3(0.44, 0.40, 0.30), sand = vec3(0.61, 0.56, 0.43), stone = vec3(0.41, 0.41, 0.39);
+    alb = mix(silt, sand, smoothstep(0.06, 0.55, rough));
+    alb = mix(alb, stone, smoothstep(0.12, 0.42, slope));
+    vec3 keep = clamp((vec3(0.143, 0.053, 0.019)/px - 1.5)/3.0, 0.0, 1.0);
+    alb *= 1.0 + ((g1 - 0.5)*0.22*keep.x + (g2 - 0.5)*0.20*keep.y + (g3 - 0.5)*0.26*keep.z)*(0.7 + 0.8*rough);
+    alb = mix(alb, vec3(0.19, 0.27, 0.11)*(0.8 + 0.4*g1), smoothstep(1.7, 0.5, depth)*0.7);
+    float e = 0.06, f = 3.3;
+    float h0 = fbm3(q*f), hx = fbm3((q + vec2(e, 0.0))*f), hz = fbm3((q + vec2(0.0, e))*f);
+    float amp = (0.13 + 0.20*rough)*clamp((0.15/px - 1.5)/3.0, 0.0, 1.0);
+    Nb = normalize(N - amp*vec3((hx - h0)/e, 0.0, (hz - h0)/e));
+  }
+
+  // light
+  float under = step(vPos.y, 0.0)*uWater;                      // is this spot under water?
+  float colw = max(-vPos.y, 0.0);
+  vec3 att = mix(vec3(1.0), exp(-uExt*colw), under);
+  float ao = mix(1.0, dot(vL0.rgb, uSel), 0.9);
+  float shadow = mix(dot(vL2.rgb, uSel), dot(vL1.rgb, uSel), uWater);
+  vec3 L = mix(uSun, uSunW, under);
+  float ndl = max(dot(Nb, L), 0.0);
+  vec3 ca = vec3(1.0);
+  if(under > 0.5){
+    float cf = smoothstep(0.1, 0.7, Nb.y)*exp(-0.09*colw)*mix(0.45, 1.0, uUnder)*clamp((0.55/px - 1.5)/3.0, 0.0, 1.0);
+    ca = mix(vec3(1.0), caustic(q + L.xz/L.y*colw, colw, uTime), cf);
+  }
+  vec3 skyl = mix(vec3(0.44, 0.50, 0.56), vec3(0.25, 0.32, 0.30), under)*(0.5 + 0.5*Nb.y);
+  float sh = mix(1.0, shadow, mix(0.88, 0.72, under));
+  vec3 col = alb*(skyl*att*ao + vec3(1.0, 0.95, 0.86)*att*sh*ndl*1.2*ca);
+  float wet = (1.0 - uWater)*smoothstep(0.3, -0.2, vTrue);     // drained: the bed is still wet
+  col *= 1.0 - 0.22*wet;
+  col += wet*0.22*pow(max(dot(reflect(V, Nb), uSun), 0.0), 28.0)*sh;
+  float cone = smoothstep(0.80, 0.95, dot(V, uAim));           // hand-held lamp
+  col += uLamp*alb*vec3(1.0, 0.96, 0.86)*cone*max(dot(Nb, -V), 0.0)*2.6/(1.0 + 0.045*dist*dist);
+
+  // what the light crosses on its way to the eye
+  float inside = smoothstep(0.0, 26.0, min(uHalf.x - abs(q.x), uHalf.y - abs(q.y)));   // the survey frame ends here
+  if(uUnder > 0.5){
+    float tr = exp(-uDens*dist);
+    vec3 fog = uFog*(1.0 + 0.35*V.y);
+    col = mix(fog + shafts(V)*(1.0 - tr), col, tr);
+    col = mix(fog, col, inside);
+  }else{
+    if(under > 0.5){
+      vec3 tr = exp(-uExt*1.25*colw/max(-V.y, 0.18));
+      col = col*tr + uFog*0.8*(1.0 - tr);
+    }
+    col = mix(opaque(V), col, inside);
+    col = mix(uHorizon, col, exp(-0.0011*dist));
+  }
+  gl_FragColor = vec4(finish(col), 1.0);
+}`;
+const FLAT_VS = `varying vec3 vPos; void main(){ vPos = (modelMatrix*vec4(position, 1.0)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vPos, 1.0); }`;
+const WATER_FS = COMMON + WAVES + `
+uniform float uBedY;
+varying vec3 vPos;
+void main(){
+  vec3 Vv = vPos - uCam; float dist = length(Vv); vec3 V = Vv/dist;
+  vec2 q = vPos.xz; float t = uTime;
+  float farK = 1.0/(1.0 + dist*0.03);
+  vec2 g; vec3 hh; waves(q*1.7, t*0.9, g, hh);
+  float fine = 1.0/(1.0 + dist*0.20);
+  g = g*0.15 + (vec2(vnoise(q*3.1 + t*0.4), vnoise(q*3.1 + 7.0 - t*0.35)) - 0.5)*0.08
+    + (vec2(vnoise(q*11.0 + t*1.1), vnoise(q*11.0 + 3.0 - t*0.9)) - 0.5)*0.09*fine;
+  g *= farK;
+  vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
+  float edge = min(uHalf.x - abs(q.x), uHalf.y - abs(q.y));
+  if(uWater < 0.5 && edge > 0.0) discard;                       // drained: the survey frame is pumped dry, the river stays around it
+  float inside = smoothstep(0.0, 26.0, edge)*uWater;
+  vec3 col; float a = 1.0;
+  if(uUnder > 0.5){
+    // from below: the sky squeezed into Snell's window, total reflection around it
+    float c = dot(V, N);
+    float win = smoothstep(0.662, 0.682, c);
+    vec3 T = refract(V, -N, 1.333);
+    T = dot(T, T) > 0.5 ? T : normalize(vec3(V.x, 0.03, V.z));
+    float s = max(dot(T, uSun), 0.0);
+    vec3 day = sky(T)*vec3(0.80, 0.93, 0.90) + uFog*0.25 + vec3(1.0, 0.97, 0.86)*(pow(s, 500.0)*3.0 + pow(s, 60.0)*0.22);
+    // around the window the surface is a mirror: it shows the sunlit bed below, blurred by the ripples
+    vec3 R = reflect(V, -normalize(vec3(-g.x*0.45, 1.0, -g.y*0.45))); R.y = -abs(R.y) - 0.05;
+    float drop = max(-uBedY, 0.5), reach = drop/(-R.y);
+    vec3 lit = vec3(0.46, 0.43, 0.32)*(vec3(0.25, 0.32, 0.30) + vec3(1.0, 0.95, 0.86)*mix(vec3(0.85), caustic(q*0.6 + R.xz*reach, drop, t), 0.20)*0.9)*exp(-uExt*drop);
+    vec3 mirror = mix(uFog, lit, exp(-uDens*reach))*(0.90 + 0.15*vnoise(q*1.3 + t*0.2));
+    col = mix(mirror, day, win);
+    float tr = exp(-uDens*dist);
+    col = mix(uFog*(1.0 + 0.35*V.y) + shafts(V)*(1.0 - tr), col, tr);
+  }else{
+    vec3 R = reflect(V, N); R.y = abs(R.y);
+    float fres = 0.02 + 0.98*pow(1.0 - max(dot(-V, N), 0.0), 5.0);
+    vec3 refl = sky(R);
+    float sr = max(dot(R, uSun), 0.0);
+    float sp = smoothstep(0.60, 0.95, vnoise(q*17.0 + t*vec2(1.9, -1.4)))*fine + smoothstep(0.62, 0.95, vnoise(q*4.3 - t*0.8))*(1.0 - fine)*0.7;
+    float glint = pow(sr, 300.0)*1.2 + pow(sr, 40.0)*(0.04 + 1.7*sp);
+    col = refl + glint; a = clamp(fres*0.95 + 0.06 + glint, 0.0, 1.0);
+    col = mix(mix(opaque(V), refl, fres) + glint, col, inside);     // outside the survey frame there is no bed to show
+    a = mix(1.0, a, inside);
+    col = mix(uHorizon, col, exp(-0.0011*dist));
+  }
+  gl_FragColor = vec4(finish(col), a);
+}`;
+const LAND_FS = COMMON + PHOTO + `
+uniform sampler2D uAround; uniform vec4 uAroundBox;
+varying vec3 vPos;
+void main(){
+  vec2 q = vPos.xz;
+  vec2 am = (q - uAroundBox.xy)*uAroundBox.zw;
+  float wetHere = texture2D(uAround, am).r*step(0.0, am.x)*step(am.x, 1.0)*step(0.0, am.y)*step(am.y, 1.0);
+  if(wetHere > 0.004) discard;                                  // surveyed water: the river shows through
+  gl_FragColor = vec4(dither(mix(uHorizon, land(q), exp(-0.0011*length(vPos - uCam)))), 1.0);
+}`;
+const SKY_VS = `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix*viewMatrix*vec4(position + cameraPosition, 1.0); }`;
+const SKY_FS = COMMON + `varying vec3 vDir; void main(){ gl_FragColor = vec4(dither(sky(normalize(vDir))), 1.0); }`;
+const DUST_VS = `attribute vec3 aSeed; uniform vec3 uCam; uniform float uTime; uniform float uBox; uniform float uSize; varying float vA;
+void main(){
+  vec3 p = aSeed*uBox + vec3(0.25*sin(uTime*0.21 + aSeed.y*40.0), -0.035*uTime, 0.25*cos(uTime*0.17 + aSeed.x*40.0));
+  p = mod(p - uCam, uBox) - 0.5*uBox;
+  float d = length(p);
+  vA = smoothstep(uBox*0.5, uBox*0.3, d)*smoothstep(0.15, 0.9, d);
+  if(p.y + uCam.y > -0.03) vA = 0.0;
+  vec4 mv = viewMatrix*vec4(p + uCam, 1.0);
+  gl_PointSize = uSize*(0.6 + 0.8*fract(aSeed.z*91.7))/max(-mv.z, 0.2);
+  gl_Position = projectionMatrix*mv;
+}`;
+const DUST_FS = `uniform vec3 uTint; uniform float uAlpha; varying float vA;
+void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(uTint, smoothstep(0.5, 0.05, r)*vA*uAlpha); }`;
+
+/* ---------- 5. 3D: scene ---------- */
+const S = { x:0, z:0, eyes:150, yaw:0, pitch:-0.8, ground:0, y:0, exag:1, water:0, marks:true, lamp:false, time:0, ready:false };
+const WATERS = [
+  { name:"clear",   fog:[0.10,0.26,0.235],   dens:0.042, ext:[0.17,0.07,0.11], dust:0.45, shaft:1.0 },
+  { name:"murky",   fog:[0.265,0.280,0.155], dens:0.32,  ext:[0.55,0.33,0.46], dust:0.9,  shaft:0.55 },
+  { name:"drained", fog:[0.74,0.80,0.84],    dens:0.0,   ext:[0,0,0],          dust:0,    shaft:0 }
+];
+let renderer, scene, camera, U, bedGroup, waterMesh, landMesh, skyMesh, dust, markGroup, fogColor, Hs, Ms, dpr = 1, diveStarted = false, exact = true;
+const exagY = h => h < 0 ? h*S.exag : h;         // the relief factor only stretches what is under water
+const smooth = u => u*u*(3 - 2*u);
+const turn = (to, from) => { const d = to - from; return Math.atan2(Math.sin(d), Math.cos(d)); };
+
+function height(x, z){                           // real height of the terrain (m, 0 = water surface), between survey cells
+  let fi = (x + halfX)/CX, fj = (z + halfZ)/CZ;
+  fi = clamp(fi, 0, W - 1.001); fj = clamp(fj, 0, HH - 1.001);
+  const i = fi|0, j = fj|0, a = fi - i, b = fj - j, k = j*W + i;
+  return (Hs[k]*(1-a) + Hs[k+1]*a)*(1-b) + (Hs[k+W]*(1-a) + Hs[k+W+1]*a)*b;
+}
+function inWater(x, z){ const i = Math.round((x + halfX)/CX), j = Math.round((z + halfZ)/CZ); return i >= 0 && j >= 0 && i < W && j < HH && Ms[j*W+i] === 1; }
+
+function buildScene(d){
+  Hs = d.H; Ms = d.M; exact = d.exact; fogColor = new THREE.Color();
+  const light = d.light, P = W*HH*4, ph = META.photo, ar = META.around;
+  U = {
+    uCam:{value:new THREE.Vector3()}, uAim:{value:new THREE.Vector3(0,0,-1)}, uTime:{value:0},
+    uSun:{value:new THREE.Vector3().fromArray(META.sun)}, uSunW:{value:new THREE.Vector3().fromArray(META.sunWater)},
+    uUnder:{value:0}, uWater:{value:1}, uFog:{value:new THREE.Vector3()}, uDens:{value:0.04}, uExt:{value:new THREE.Vector3()},
+    uHorizon:{value:new THREE.Vector3(0.74,0.80,0.84)}, uZenith:{value:new THREE.Vector3(0.30,0.50,0.74)},
+    uHalf:{value:new THREE.Vector2(halfX, halfZ)}, uLamp:{value:0}, uShaft:{value:1}, uExag:{value:1}, uSel:{value:new THREE.Vector3(1,0,0)},
+    uBody:{value:new THREE.Vector3()}, uBodyExt:{value:new THREE.Vector3()}, uBodyFog:{value:new THREE.Vector3()}, uBodyD:{value:META.depthMedian}, uBedY:{value:-4},
+    uPhoto:{value:null}, uPhotoOn:{value:0}, uPhotoBox:{value:new THREE.Vector4(-W*CX/2 - ph.left, -HH*CZ/2 - ph.top, 1/ph.width, 1/ph.height)},
+    uAround:{value:null}, uAroundBox:{value:new THREE.Vector4(-W*CX/2 - ar.left*CX, -HH*CZ/2 - ar.top*CZ, 1/(ar.w*CX), 1/(ar.h*CZ))}
+  };
+
+  // The bed: one vertex per survey cell, in blocks so that only what is in view gets drawn.
+  // Cells with no surveyed corner are left to the flat bank plane.
+  const bedMat = new THREE.ShaderMaterial({uniforms:U, vertexShader:BED_VS, fragmentShader:BED_FS, extensions:{derivatives:true}});
+  bedGroup = new THREE.Group(); scene.add(bedGroup);
+  const slope = (k, step, lo, hi, cell) => {     // slope from surveyed neighbours only
+    const a = lo && Ms[k-step], b = hi && Ms[k+step];
+    return a && b ? (Hs[k+step] - Hs[k-step])/(2*cell) : b ? (Hs[k+step] - Hs[k])/cell : a ? (Hs[k] - Hs[k-step])/cell : 0;
+  };
+  const BLOCK = 128; let cells = 0;
+  for(let cj = 0; cj < HH - 1; cj += BLOCK) for(let ci = 0; ci < W - 1; ci += BLOCK){
+    const i1 = Math.min(ci + BLOCK, W - 1), j1 = Math.min(cj + BLOCK, HH - 1), lw = i1 - ci + 1, lh = j1 - cj + 1;
+    const local = new Int32Array(lw*lh).fill(-1), idx = []; let nv = 0;
+    const vert = (i, j) => { const l = (j - cj)*lw + (i - ci); return local[l] < 0 ? (local[l] = nv++) : local[l]; };
+    for(let j = cj; j < j1; j++) for(let i = ci; i < i1; i++){
+      const k = j*W + i; if(!(Ms[k] | Ms[k+1] | Ms[k+W] | Ms[k+W+1])) continue;
+      const a = vert(i, j), b = vert(i+1, j), c = vert(i, j+1), e = vert(i+1, j+1);
+      idx.push(a, c, b, b, c, e); cells++;
+    }
+    if(!nv) continue;
+    const pos = new Float32Array(nv*3), nor = new Float32Array(nv*3), l0 = new Uint8Array(nv*4), l1 = new Uint8Array(nv*4), l2 = new Uint8Array(nv*4), bank = new Uint8Array(nv*2);
+    let lowest = 0, highest = 0;
+    for(let lj = 0; lj < lh; lj++) for(let li = 0; li < lw; li++){
+      const v = local[lj*lw + li]; if(v < 0) continue;
+      const i = ci + li, j = cj + lj, k = j*W + i, h = Hs[k], o = 4*k;
+      pos[3*v] = wx(i); pos[3*v+1] = h; pos[3*v+2] = wz(j);
+      if(h < lowest) lowest = h; if(h > highest) highest = h;
+      let hx = 0, hz = 0; if(Ms[k]){ hx = slope(k, 1, i > 0, i < W - 1, CX); hz = slope(k, W, j > 0, j < HH - 1, CZ); }
+      const len = Math.hypot(hx, 1, hz); nor[3*v] = -hx/len; nor[3*v+1] = 1/len; nor[3*v+2] = -hz/len;
+      l0[4*v] = light[o]; l0[4*v+1] = light[o+1]; l0[4*v+2] = light[o+2]; l0[4*v+3] = light[3*P + o + 1];
+      l1[4*v] = light[P + o]; l1[4*v+1] = light[P + o + 1]; l1[4*v+2] = light[P + o + 2]; l1[4*v+3] = Ms[k]*255;
+      l2[4*v] = light[2*P + o]; l2[4*v+1] = light[2*P + o + 1]; l2[4*v+2] = light[2*P + o + 2];
+      const e = 3*P + o + 2, gx = light[e + (i < W - 1 ? 4 : 0)] - light[e - (i > 0 ? 4 : 0)], gz = light[e + (j < HH - 1 ? 4*W : 0)] - light[e - (j > 0 ? 4*W : 0)], gl = Math.hypot(gx, gz);
+      bank[2*v] = gl > 4 ? Math.round(127.5 + 127*gx/gl) : 128; bank[2*v+1] = gl > 4 ? Math.round(127.5 + 127*gz/gl) : 128;   // which way the bank faces, from the softened water edge
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+    g.setAttribute("aL0", new THREE.BufferAttribute(l0, 4, true)); g.setAttribute("aL1", new THREE.BufferAttribute(l1, 4, true)); g.setAttribute("aL2", new THREE.BufferAttribute(l2, 4, true)); g.setAttribute("aBank", new THREE.BufferAttribute(bank, 2, true));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(idx), 1));
+    const box = new THREE.Box3(new THREE.Vector3(wx(ci), lowest*3, wz(cj)), new THREE.Vector3(wx(i1), highest, wz(j1)));   // room for the relief factor
+    g.boundingBox = box; g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    bedGroup.add(new THREE.Mesh(g, bedMat));
+  }
+  bedGroup.userData.cells = cells;
+
+  const plane = y => { const p = new THREE.PlaneGeometry(9000, 9000); p.rotateX(-Math.PI/2); p.translate(0, y, 0); return p; };
+  landMesh = new THREE.Mesh(plane(META.quay), new THREE.ShaderMaterial({uniforms:U, vertexShader:FLAT_VS, fragmentShader:LAND_FS}));
+  landMesh.frustumCulled = false; scene.add(landMesh);
+  waterMesh = new THREE.Mesh(plane(0), new THREE.ShaderMaterial({uniforms:U, vertexShader:FLAT_VS, fragmentShader:WATER_FS, transparent:true, depthWrite:false, side:THREE.DoubleSide}));
+  waterMesh.renderOrder = 1; waterMesh.frustumCulled = false; scene.add(waterMesh);
+  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 32, 16), new THREE.ShaderMaterial({uniforms:U, vertexShader:SKY_VS, fragmentShader:SKY_FS, side:THREE.BackSide, depthWrite:false, depthTest:false}));
+  skyMesh.renderOrder = -1; skyMesh.frustumCulled = false; scene.add(skyMesh);
+
+  const ND = 1500, seeds = new Float32Array(ND*3); let s = 12345;
+  for(let k = 0; k < ND*3; k++){ s = (s*1664525 + 1013904223) >>> 0; seeds[k] = s/4294967296; }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(ND*3), 3)); dg.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 3));
+  const dustU = { uCam:U.uCam, uTime:U.uTime, uBox:{value:14}, uSize:{value:7*Math.min(window.devicePixelRatio || 1, 2)}, uTint:{value:new THREE.Vector3(0.78,0.86,0.76)}, uAlpha:{value:0.45} };
+  dust = new THREE.Points(dg, new THREE.ShaderMaterial({uniforms:dustU, vertexShader:DUST_VS, fragmentShader:DUST_FS, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending}));
+  dust.renderOrder = 3; dust.frustumCulled = false; scene.add(dust);
+
+  markGroup = new THREE.Group(); markGroup.renderOrder = 2; scene.add(markGroup);
+  placeMarkers();
+}
+function loadTextures(){                         // aerial photo and outline of the surveyed water around the frame
+  const loader = new THREE.TextureLoader();
+  const one = (file, set) => new Promise(done => loader.load(file, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; set(t); t.needsUpdate = true; done(true); }, undefined, () => done(false)));
+  return Promise.all([
+    one("photo.jpg", t => { t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.minFilter = THREE.LinearMipmapLinearFilter; U.uPhoto.value = t; U.uPhotoOn.value = 1; }),
+    one("around.png", t => { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; U.uAround.value = t; })
+  ]);
+}
+
+function tag(text){
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const x = c.getContext("2d");
+  x.font = "600 54px 'Barlow Condensed','Arial Narrow',sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.lineWidth = 9; x.strokeStyle = "rgba(6,24,28,.9)"; x.strokeText(text, 128, 50); x.fillStyle = "#ffb347"; x.fillText(text, 128, 50);
+  const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false})); sp.scale.set(2.2, 0.82, 1); return sp;
+}
+function placeMarkers(){                         // the same isolated features as the circles on the map
+  while(markGroup.children.length) markGroup.remove(markGroup.children[0]);
+  const pole = new THREE.MeshBasicMaterial({color:0xffb347, transparent:true, opacity:0.42, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide});
+  const head = new THREE.MeshBasicMaterial({color:0xffb347});
+  for(const m of META.markers){
+    const x = wx(m.ci), z = wz(m.cj), low = exagY(Hs[m.j*W + m.i]), top = 3.2, len = top - low;
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, len, 8, 1, true), pole); f.position.set(x, low + len/2, z); f.renderOrder = 2; markGroup.add(f);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 8), head); b.position.set(x, top, z); markGroup.add(b);
+    const e = tag(signed(m.v, 2) + " m"); e.position.set(x, low + 1.25, z); e.renderOrder = 2; markGroup.add(e);
+  }
+  markGroup.visible = S.marks;
+}
+
+/* ---------- 6. 3D: mini-map ---------- */
+function drawMini(){
+  const c = $("miniBed"); c.width = W; c.height = HH; const x = c.getContext("2d"), im = x.createImageData(W, HH), d = im.data;
+  const ramp = [[1.0,[214,198,140]],[2.6,[88,160,150]],[3.6,[38,110,128]],[4.8,[18,66,104]],[6.2,[10,36,72]]];
+  for(let j = 0; j < HH; j++) for(let i = 0; i < W; i++){
+    const k = j*W + i, o = 4*k; let r, g, b;
+    if(Ms[k]){
+      const p = -Hs[k]; let a = ramp[0], bb = ramp[ramp.length-1];
+      for(let q = 0; q < ramp.length - 1; q++) if(p >= ramp[q][0] && p <= ramp[q+1][0]){ a = ramp[q]; bb = ramp[q+1]; break; }
+      if(p < ramp[0][0]) bb = a; if(p > bb[0]) a = bb;
+      const t = bb[0] === a[0] ? 0 : (p - a[0])/(bb[0] - a[0]);
+      const lum = 0.82 + 2.2*clamp((Hs[k] - Hs[Math.min(k+1, W*HH-1)]) + (Hs[k] - Hs[Math.min(k+W, W*HH-1)]), -0.12, 0.12);
+      r = (a[1][0] + (bb[1][0] - a[1][0])*t)*lum; g = (a[1][1] + (bb[1][1] - a[1][1])*t)*lum; b = (a[1][2] + (bb[1][2] - a[1][2])*t)*lum;
+    }else{ r = 30; g = 36; b = 38; }
+    d[o] = r; d[o+1] = g; d[o+2] = b; d[o+3] = 255;
+  }
+  x.putImageData(im, 0, 0); sizeMini();
+}
+function sizeMini(){
+  const c = $("miniBed"), p = $("miniPos"), w = c.getBoundingClientRect().width || 116, h = w*HH/W, r = Math.min(window.devicePixelRatio || 1, 3);
+  p.style.width = w + "px"; p.style.height = h + "px"; p.width = Math.round(w*r); p.height = Math.round(h*r);
+}
+function drawMiniPos(){
+  const p = $("miniPos"), x = p.getContext("2d"), w = p.width, h = p.height, e = w/W;
+  x.clearRect(0, 0, w, h);
+  if(S.marks){ x.fillStyle = "#ffb347"; for(const m of META.markers){ x.beginPath(); x.arc(m.ci*e, m.cj*e, Math.max(1.6, w*0.012), 0, 7); x.fill(); } }
+  const cx = (S.x + halfX)/CX*e, cy = (S.z + halfZ)/CZ*e, t = Math.max(6, w*0.05);
+  x.save(); x.translate(clamp(cx, 0, w), clamp(cy, 0, h)); x.rotate(-S.yaw);
+  x.beginPath(); x.moveTo(0, -t*1.25); x.lineTo(t*0.8, t*0.9); x.lineTo(0, t*0.45); x.lineTo(-t*0.8, t*0.9); x.closePath();
+  x.fillStyle = "#fff"; x.strokeStyle = "rgba(6,24,28,.9)"; x.lineWidth = Math.max(1.5, w*0.012); x.fill(); x.stroke(); x.restore();
+}
+
+/* ---------- 7. 3D: moving around ---------- */
+const cmd = { fwd:0, side:0, lift:0 }, keys = new Set();
+let glide = null;
+function goTo(target, duration){
+  if(reducedMotion || !duration){ Object.assign(S, target); S.ground = exagY(height(S.x, S.z)); S.y = S.ground + S.eyes; glide = null; return; }
+  glide = { t:0, duration, from:{x:S.x, z:S.z, eyes:S.eyes, yaw:S.yaw, pitch:S.pitch}, to:Object.assign({}, target, {yaw:S.yaw + turn(target.yaw, S.yaw)}) };
+}
+const PLACES = {
+  top: () => camera.aspect < 0.8                     // tall screens look along the wider river, wide screens look north
+    ? { x: -halfX + 42, z: halfZ - 30, eyes: 150, yaw: -0.90, pitch: -0.52 }
+    : { x: halfX - 60, z: 40, eyes: 150, yaw: 1.18, pitch: -0.60 },
+  bed: () => { const here = inWater(S.x, S.z), sx = wx(META.start.i), sz = wz(META.start.j), t = META.tour && META.tour.stops[1];
+    return { x: here ? S.x : sx, z: here ? S.z : sz, eyes: 1.6, pitch: -0.06,
+      yaw: here ? S.yaw : (t ? Math.atan2(sx - wx(t.i), sz - wz(t.j)) : 0.5) }; }
+};
+function advance(dt){
+  if(TOUR.on){ tourStep(dt); return; }
+  if(glide){
+    glide.t += dt/glide.duration; const u = Math.min(1, glide.t), k = smooth(u), a = glide.from, b = glide.to;
+    S.x = a.x + (b.x - a.x)*k; S.z = a.z + (b.z - a.z)*k; S.yaw = a.yaw + (b.yaw - a.yaw)*k; S.pitch = a.pitch + (b.pitch - a.pitch)*k;
+    S.eyes = Math.exp(Math.log(a.eyes) + (Math.log(b.eyes) - Math.log(a.eyes))*k);
+    S.ground = exagY(height(S.x, S.z)); S.y = S.ground + S.eyes;
+    if(u >= 1) glide = null; return;
+  }
+  let fwd = cmd.fwd, side = cmd.side, lift = cmd.lift;
+  if(keys.has("z") || keys.has("w") || keys.has("arrowup")) fwd += 1;
+  if(keys.has("s") || keys.has("arrowdown")) fwd -= 1;
+  if(keys.has("d") || keys.has("arrowright")) side += 1;
+  if(keys.has("q") || keys.has("a") || keys.has("arrowleft")) side -= 1;
+  if(keys.has(" ") || keys.has("e")) lift += 1;
+  if(keys.has("shift") || keys.has("c")) lift -= 1;
+  const n = Math.hypot(fwd, side); if(n > 1){ fwd /= n; side /= n; }
+  S.eyes = clamp(S.eyes + lift*(0.7 + 0.95*S.eyes)*dt, 0.4, 260);
+  const v = Math.min(60, 2.4 + 0.85*S.eyes), sn = Math.sin(S.yaw), cs = Math.cos(S.yaw);
+  const dx = (-sn*fwd + cs*side)*v*dt, dz = (-cs*fwd - sn*side)*v*dt;
+  const attempt = (nx, nz) => {
+    nx = clamp(nx, -halfX + 5, halfX - 5); nz = clamp(nz, -halfZ + 5, halfZ - 5);
+    const g0 = height(S.x, S.z), g1 = height(nx, nz), d = Math.hypot(nx - S.x, nz - S.z);
+    if(d > 1e-6 && (g1 - g0)/d > 2.0 && S.y < exagY(g1) + 0.3) return false;   // a wall: go up first
+    S.x = nx; S.z = nz; return true;
+  };
+  if(dx || dz){ if(!attempt(S.x + dx, S.z + dz)){ if(!attempt(S.x + dx, S.z)) attempt(S.x, S.z + dz); } }
+  const g = exagY(height(S.x, S.z));
+  S.ground += (g - S.ground)*Math.min(1, dt*7);
+  S.y = Math.max(S.ground + S.eyes, g + 0.35);
+}
+
+/* ---------- 8. 3D: tour (fly over, then dive, on its own) ---------- */
+const TOUR = { on:false, t:0, s:0, hold:0 }, ROUTE = META.tour ? META.tour.path : null, T_IN = 3, T_OVER = 15, T_DIVE = 7;
+function routeAt(s){
+  const n = ROUTE.length/2, f = clamp(s/1.5, 0, n - 1.001), k = Math.floor(f), a = f - k;
+  return [ROUTE[2*k]*(1-a) + ROUTE[2*k+2]*a, ROUTE[2*k+1]*(1-a) + ROUTE[2*k+3]*a];
+}
+function caption(title, text, last){
+  const c = $("caption"); if(!title){ c.classList.remove("show"); return; }
+  c.firstElementChild.textContent = title; c.children[1].textContent = text; c.lastElementChild.hidden = !!last; c.classList.add("show");
+}
+function stopText(st, k){
+  if(st.type === "cluster") return [st.name || (st.n + " features grouped on the bed"), st.n + " isolated features, each more than 25 cm above or below the bed around it" + (st.d ? " · about " + num(st.d, 1) + " m under the surface" : "")];
+  return [st.name || (k === 0 ? "The deepest hollow in the frame" : "Another hollow in the bed"), num(-st.v, 1) + " m below the usual bed level · " + num(st.d, 1) + " m under the surface"];
+}
+function over(u){                                // one position of the fly-over: an arc around the middle of the frame, coming down
+  const e = smooth(u), a = TOUR.a0 + (TOUR.yawEnd - TOUR.a0)*e, R = 215 - 85*e, Y = 165 - 105*e;
+  return { x: TOUR.c[0] + R*Math.sin(a), z: TOUR.c[1] + R*Math.cos(a), y: Y, yaw: a, pitch: 0.06 - Math.atan2(Y, R) };
+}
+function tourStart(){
+  if(!ROUTE || !S.ready) return;
+  $("intro").hidden = true; $("info").hidden = true; glide = null;
+  if(S.water === 2){ S.water = 0; setWater(); }
+  const p0 = routeAt(0), p1 = routeAt(12), yawEnd = Math.atan2(p0[0] - p1[0], p0[1] - p1[1]);   // heading of the first metres under water
+  Object.assign(TOUR, { on:true, t:0, s:0, hold:0, c:[wx(META.start.i), wz(META.start.j)], yawEnd, a0:yawEnd - 2.2, look:yawEnd,
+    from:{x:S.x, z:S.z, y:S.y, yaw:S.yaw, pitch:S.pitch}, gy:exagY(height(p0[0], p0[1])) + 2 });
+  const b = $("bTour"); b.classList.add("on"); b.lastElementChild.textContent = "Stop tour";
+  caption(META.title, "Flying over the surveyed frame: " + Math.round(W*CX) + " m by " + Math.round(HH*CZ) + " m");
+}
+function tourStop(finished){
+  if(!TOUR.on) return;
+  TOUR.on = false; S.ground = exagY(height(S.x, S.z)); S.eyes = clamp(S.y - S.ground, 0.4, 260);
+  const b = $("bTour"); b.classList.remove("on"); b.lastElementChild.textContent = "Tour";
+  if(finished){ caption("Your turn", "The tour is over: you have the controls.", true); setTimeout(() => { if(!TOUR.on) caption(); }, 4200); } else caption();
+}
+function tourStep(dt){
+  TOUR.t += dt; const t = TOUR.t; let p;
+  if(t < T_IN + T_OVER){
+    const o = over(t/(T_IN + T_OVER)), k = smooth(clamp(t/T_IN, 0, 1)), f = TOUR.from;       // leaves from wherever the camera was
+    p = { x: f.x + (o.x - f.x)*k, z: f.z + (o.z - f.z)*k, y: f.y + (o.y - f.y)*k, yaw: f.yaw + turn(o.yaw, f.yaw)*k, pitch: f.pitch + (o.pitch - f.pitch)*k };
+  }else if(t < T_IN + T_OVER + T_DIVE){
+    const u = (t - T_IN - T_OVER)/T_DIVE, e = smooth(u), o = over(1), a = routeAt(0);
+    p = { x: o.x + (a[0] - o.x)*e, z: o.z + (a[1] - o.z)*e, y: o.y + (TOUR.gy - o.y)*e, yaw: o.yaw,
+      pitch: u < 0.5 ? o.pitch + (-1.0 - o.pitch)*smooth(u*2) : -1.0 + 0.9*smooth(u*2 - 1) };
+    if(u > 0.45) caption("Going under", "The bed lies " + num(META.depthMedian, 1) + " m below the surface on average, " + num(META.depthMax, 1) + " m at the deepest");
+  }else{
+    const stops = META.tour.stops, end = META.tour.length; let near = null, gap = 1e9, idx = 0;
+    stops.forEach((st, k) => { const g = Math.abs(st.s - TOUR.s); if(g < gap){ gap = g; near = st; idx = k; } });
+    const v = 1.8 + 5.4*smooth(clamp((gap - 3)/18, 0, 1));                                   // slows down at each stop
+    if(TOUR.s < end) TOUR.s = Math.min(end, TOUR.s + v*dt); else TOUR.hold += dt;
+    const a = routeAt(TOUR.s), b = routeAt(Math.min(end, TOUR.s + 8));
+    let want = end - TOUR.s > 2 ? Math.atan2(a[0] - b[0], a[1] - b[1]) : TOUR.look;
+    if(near.type === "cluster" && gap < 24){ const fx = wx(near.i) - a[0], fz = wz(near.j) - a[1]; if(Math.hypot(fx, fz) > 5) want = Math.atan2(-fx, -fz); }
+    TOUR.look += turn(want, TOUR.look)*Math.min(1, dt*1.5);
+    const g = Math.max(height(a[0], a[1]), height(...routeAt(Math.min(end, TOUR.s + 3))), height(...routeAt(Math.min(end, TOUR.s + 6))));
+    TOUR.gy += (exagY(g) + 2 - TOUR.gy)*Math.min(1, dt*2.5);
+    p = { x: a[0], z: a[1], y: TOUR.gy, yaw: TOUR.look, pitch: -0.10 };
+    if(gap < 20) caption(...stopText(near, idx)); else caption();
+    if(TOUR.hold > 3.2){ Object.assign(S, p); tourStop(true); return; }
+  }
+  S.x = p.x; S.z = p.z; S.y = p.y; S.yaw = p.yaw; S.pitch = p.pitch;
+  S.ground = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))); S.eyes = Math.max(0.4, S.y - S.ground);
+}
+
+/* ---------- 9. 3D: picture, readouts ---------- */
+function setWater(){
+  const w = WATERS[S.water], present = S.water !== 2;
+  U.uWater.value = present ? 1 : 0; U.uExt.value.set(w.ext[0], w.ext[1], w.ext[2]); U.uShaft.value = w.shaft;
+  dust.material.uniforms.uAlpha.value = w.dust;
+  // colour of opaque water seen from above: a flat bed at the median depth, through this water (drained: the clear river around the frame)
+  const b = present ? w : WATERS[0], d = META.depthMedian*S.exag, tone = [0.50, 0.46, 0.35], amb = [0.25, 0.32, 0.30], sun = [1.0, 0.95, 0.86];
+  const body = [0, 1, 2].map(c => tone[c]*(amb[c] + sun[c]*0.9)*Math.exp(-b.ext[c]*d));
+  U.uBody.value.set(body[0], body[1], body[2]); U.uBodyExt.value.set(b.ext[0], b.ext[1], b.ext[2]); U.uBodyFog.value.set(b.fog[0], b.fog[1], b.fog[2]); U.uBodyD.value = d;
+  $("bWater").innerHTML = "Water: <b>" + w.name + "</b>";
+}
+function draw(){
+  const w = WATERS[S.water], under = S.water !== 2 && S.y < 0;
+  camera.position.set(S.x, S.y, S.z); camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
+  camera.getWorldDirection(U.uAim.value);
+  U.uCam.value.copy(camera.position); U.uTime.value = S.time; U.uUnder.value = under ? 1 : 0;
+  const lum = under ? Math.max(0.3, Math.exp(-0.5*w.ext[1]*(-S.y))) : 1;
+  U.uFog.value.set(w.fog[0]*lum, w.fog[1]*lum, w.fog[2]*lum); U.uDens.value = w.dens;
+  U.uLamp.value = S.lamp ? 1 : 0; U.uBedY.value = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ)));
+  skyMesh.visible = !under; landMesh.visible = !under; dust.visible = under;
+  if(under) renderer.setClearColor(fogColor.setRGB(U.uFog.value.x, U.uFog.value.y, U.uFog.value.z)); else renderer.setClearColor(fogColor.setRGB(U.uBodyFog.value.x*0.8, U.uBodyFog.value.y*0.8, U.uBodyFog.value.z*0.8));
+  renderer.render(scene, camera);
+}
+function hud(){
+  const x = clamp(S.x, -halfX, halfX), z = clamp(S.z, -halfZ, halfZ), framed = Math.abs(S.x) <= halfX && Math.abs(S.z) <= halfZ;
+  const wet = framed && inWater(x, z), depth = -height(x, z);
+  $("hudBed").innerHTML = wet ? num(Math.max(0, depth), 1) + " m <small>below the surface</small>" : (framed ? "bank <small>not surveyed</small>" : "— <small>outside the frame</small>");
+  const h = S.y - exagY(height(x, z));
+  $("hudEyes").innerHTML = (h < 10 ? num(h, 1) : Math.round(h)) + " m <small>above the " + (wet ? "bed" : "bank") + "</small>";
+  drawMiniPos();
+}
+function frame(){
+  const w = window.innerWidth, h = window.innerHeight; if(!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h; camera.fov = clamp(2*Math.atan(Math.tan(Math.PI/6)/Math.min(1, camera.aspect))*180/Math.PI*0.84, 58, 86); camera.updateProjectionMatrix();
+}
+
+/* ---------- 10. 3D: controls ---------- */
+function bind(){
+  const cv = $("gl"); let look = null;
+  $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#bTour")) tourStop(false); }, true);   // any touch hands the controls back
+  cv.addEventListener("pointerdown", e => { if(look) return; look = {id:e.pointerId, x:e.clientX, y:e.clientY}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+  cv.addEventListener("pointermove", e => { if(!look || e.pointerId !== look.id) return;
+    const k = 0.0042; S.yaw -= (e.clientX - look.x)*k; S.pitch = clamp(S.pitch - (e.clientY - look.y)*k, -1.5, 1.5);
+    look.x = e.clientX; look.y = e.clientY; glide = null; });
+  const endLook = e => { if(look && e.pointerId === look.id) look = null; };
+  cv.addEventListener("pointerup", endLook); cv.addEventListener("pointercancel", endLook);
+  cv.addEventListener("wheel", e => { e.preventDefault(); if(TOUR.on) tourStop(false); S.eyes = clamp(S.eyes*Math.exp(e.deltaY*0.0012), 0.4, 260); }, {passive:false});
+
+  const stick = $("stick"), knob = stick.querySelector("i"); let held = null;
+  const push = e => { const r = stick.getBoundingClientRect(), R = r.width/2 - 20; let dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
+    const d = Math.hypot(dx, dy); if(d > R){ dx *= R/d; dy *= R/d; } knob.style.transform = "translate(" + dx + "px," + dy + "px)";
+    const dead = v => Math.abs(v) < 0.12 ? 0 : v; cmd.side = dead(dx/R); cmd.fwd = dead(-dy/R); glide = null; };
+  stick.addEventListener("pointerdown", e => { held = e.pointerId; try{ stick.setPointerCapture(e.pointerId); }catch(_){} push(e); e.preventDefault(); });
+  stick.addEventListener("pointermove", e => { if(e.pointerId === held) push(e); });
+  const release = e => { if(e.pointerId !== held) return; held = null; cmd.fwd = cmd.side = 0; knob.style.transform = ""; };
+  stick.addEventListener("pointerup", release); stick.addEventListener("pointercancel", release);
+
+  for(const [id, dir] of [["bUp", 1], ["bDown", -1]]){
+    const b = $(id); const on = e => { cmd.lift = dir; b.classList.add("held"); glide = null; try{ b.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); };
+    const off = () => { if(cmd.lift === dir) cmd.lift = 0; b.classList.remove("held"); };
+    b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("lostpointercapture", off);
+    b.addEventListener("keydown", e => { if(e.key === " " || e.key === "Enter"){ cmd.lift = dir; e.preventDefault(); } }); b.addEventListener("keyup", off);
+  }
+  addEventListener("keydown", e => { if(view !== "3d") return; if(e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
+    if(TOUR.on) tourStop(false); keys.add(e.key.toLowerCase()); if(e.key.startsWith("Arrow") || e.key === " ") e.preventDefault(); });
+  addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
+  addEventListener("blur", () => keys.clear());
+  document.addEventListener("gesturestart", e => e.preventDefault());
+
+  $("bTour").onclick = () => { if(TOUR.on) tourStop(false); else tourStart(); };
+  $("bTop").onclick = () => goTo(PLACES.top(), 1.6);
+  $("bBed").onclick = () => goTo(PLACES.bed(), 1.6);
+  $("bWater").onclick = () => { S.water = (S.water + 1) % 3; setWater(); };
+  $("bRelief").onclick = () => { S.exag = S.exag % 3 + 1; U.uExag.value = S.exag; U.uSel.value.set(S.exag === 1 ? 1 : 0, S.exag === 2 ? 1 : 0, S.exag === 3 ? 1 : 0);
+    S.ground = exagY(height(S.x, S.z)); placeMarkers(); setWater(); $("bRelief").innerHTML = "Relief <b>×" + S.exag + "</b>";
+    const n = $("exagNote"); n.style.display = S.exag > 1 ? "block" : "none"; n.textContent = "Depths multiplied by " + S.exag + " to make the relief easier to read"; };
+  $("bMarks").onclick = () => { S.marks = !S.marks; markGroup.visible = S.marks; $("bMarks").innerHTML = "Markers: <b>" + (S.marks ? "on" : "off") + "</b>"; };
+  $("bLamp").onclick = () => { S.lamp = !S.lamp; $("bLamp").innerHTML = "Lamp: <b>" + (S.lamp ? "on" : "off") + "</b>"; };
+  $("bInfo").onclick = () => { $("intro").hidden = true; $("info").hidden = false; };
+  $("bCloseInfo").onclick = () => { $("info").hidden = true; };
+  $("bGoTour").onclick = () => tourStart();
+  $("bGoDive").onclick = () => { $("intro").hidden = true; goTo(PLACES.bed(), 2.4); };
+  $("bStay").onclick = () => { $("intro").hidden = true; };
+  $("bHome").onclick = () => go("home");
+  $("bMap").onclick = () => go("map");
+
+  const mini = $("mini");
+  mini.addEventListener("pointerdown", e => { const r = $("miniBed").getBoundingClientRect(), i = (e.clientX - r.left)/r.width*W, j = (e.clientY - r.top)/r.height*HH;
+    if(i < 0 || j < 0 || i >= W || j >= HH) return; const x = clamp(wx(i), -halfX + 6, halfX - 6), z = clamp(wz(j), -halfZ + 6, halfZ - 6);
+    $("intro").hidden = true; goTo({x, z, eyes: Math.max(S.eyes, inWater(x, z) ? 0.4 : 1.7), yaw: S.yaw, pitch: S.pitch}, 1.2); e.preventDefault(); });
+  addEventListener("resize", () => { if(view === "3d" && S.ready){ frame(); sizeMini(); } });
+}
+
+/* ---------- 11. 3D: start ---------- */
+function diveFail(msg){ const a = $("wait"); a.hidden = false; a.textContent = msg; }
+async function diveOpen(){
+  if(diveStarted){ if(S.ready){ frame(); sizeMini(); } return; }
+  diveStarted = true;
+  if(!window.THREE){ diveFail("The 3D library could not be loaded. Check the connection, then reload the page."); return; }
+  try{ renderer = new THREE.WebGLRenderer({canvas:$("gl"), antialias:true, powerPreference:"high-performance"}); }
+  catch(e){ diveFail("This browser cannot display 3D (WebGL unavailable)."); return; }
+  dpr = Math.min(window.devicePixelRatio || 1, 3); renderer.setPixelRatio(dpr);
+  scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(70, 1, 0.12, 4000);
+  let d;
+  try{ d = await loadData(); }catch(e){ diveFail("The riverbed could not be loaded (" + e.message + "). Reload the page."); return; }
+  buildScene(d); setWater(); frame(); drawMini(); bind();
+  await Promise.race([loadTextures(), new Promise(r => setTimeout(r, 9000))]);
+  const L = META.level, ph = META.photo, flown = new Date(ph.date + "T12:00:00Z").toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"});
+  $("infoBed").textContent = "Bathymetry of Wallonia's navigable waterways, Service public de Wallonie (SPW), 2023 edition: 50 cm grid, stated accuracy better than 10 cm, licence CC BY 4.0. It combines surveys made mostly between 2019 and 2023, chiefly by multibeam sonar. Each vertex of the bed and each value of the map is one cell of that survey, to the nearest 5 mm; nothing is added. A riverbed keeps changing: this is its shape on the day of the survey."
+    + (exact ? "" : " Note: this browser decoded the heights with a small rounding error.");
+  $("infoWater").textContent = "Surface set at " + num(META.water, 2) + " m DNG (DNG is the Belgian height reference): the most frequent level among " + L.n + " points read on open water in SPW's airborne laser survey of 2021–2022 (lowest reading " + num(L.low, 2) + " m). It is consistent with the highest point sounded under water, " + num(L.sounded, 2) + " m. With river flow and weir operation it moves by a few tens of centimetres. Median depth in the frame: " + num(META.depthMedian, 1) + " m, maximum " + num(META.depthMax, 1) + " m.";
+  $("infoBanks").textContent = "SPW orthophotos 2026, 25 cm pixels, flown on " + flown + ", licence CC BY 4.0. The photo lies flat on a plateau " + num(META.quay, 1) + " m above the water, the median ground level within 6 m of the banks in the laser survey. No building and no bridge is modelled; the wall between the last surveyed cell and the plateau is schematic. Outside the frame the water is opaque: the bed is not shown there.";
+  $("infoLook").textContent = "Colour and grain of the bed, light, particles and water clarity are made up for the rendering. The grain is finer than the 50 cm grid and moves no vertex; the tone follows the measured roughness, slope and depth. The sun stands where it stood during the photo flight. Real visibility in these rivers is usually far shorter than the “clear” setting; “murky” is closer, with 3 to 4 m of visibility so that it stays usable.";
+  $("infoMarks").textContent = META.markers.length + " isolated features more than 25 cm above or below the bed around them, more than 8 m from the banks: the same ones as the circles on the map. The figure is their height (+) or depth (−). What they are (block, wreck, deposit, scour hole) is not known.";
+  Object.assign(S, PLACES.top()); S.ground = exagY(height(S.x, S.z)); S.y = S.ground + S.eyes;
+  $("wait").hidden = true; $("intro").hidden = false; S.ready = true;
+  draw(); hud();
+  const tick = dt => { S.time += reducedMotion ? 0 : dt; advance(dt); draw(); };
+  if(window.__TEST__){ window.__scene__ = { S, U, TOUR, PLACES, META, renderer, draw, hud, goTo, setWater, height, frame, tourStart, tourStop, exact, cells: bedGroup.userData.cells,
+    audit: () => { let worst = 0, verts = 0;      // every vertex of the bed against the decoded survey cell it stands for
+      for(const m of bedGroup.children){ const p = m.geometry.attributes.position.array;
+        for(let v = 0; v < p.length; v += 3){ const i = Math.round((p[v] + halfX)/CX), j = Math.round((p[v+2] + halfZ)/CZ); worst = Math.max(worst, Math.abs(p[v+1] - Hs[j*W + i])); verts++; } }
+      const name = o => o === bedGroup ? "bed" : o === landMesh ? "banks" : o === waterMesh ? "water" : o === skyMesh ? "sky" : o === dust ? "particles" : o === markGroup ? "markers" : "other";
+      return { worst, verts, blocks: bedGroup.children.length, objects: scene.children.map(name), markerParts: markGroup.children.length }; },
+    step: dt => { tick(dt); hud(); }, skip: seconds => { for(let k = 0; k < seconds/0.05; k++){ S.time += 0.05; advance(0.05); } draw(); hud(); }, alt: (i, j) => Ms[j*W + i] ? Hs[j*W + i] + META.water : null }; return; }
+  let before = performance.now(), hudT = 0, slow = 0, frames = 0;
+  const loop = t => {
+    requestAnimationFrame(loop);
+    if(document.hidden || view !== "3d"){ before = t; return; }
+    const raw = (t - before)/1000, dt = Math.min(0.05, raw); before = t;
+    tick(dt);
+    hudT += dt; if(hudT > 0.12){ hudT = 0; hud(); }
+    frames++; if(raw > 0.034) slow++;           // too slow: lower the pixel density, step by step
+    if(frames >= 60){ if(slow > 30 && dpr > 1){ dpr = Math.max(1, dpr - 0.5); renderer.setPixelRatio(dpr); frame(); } frames = 0; slow = 0; }
+  };
+  requestAnimationFrame(loop);
+}
+if(window.__TEST__) window.__map__ = { MAP, draw: mapDraw, fit: mapFit, zoom: mapZoom, lines: mapLines, probe: mapProbe };
+show(location.hash.slice(1) || "home");
+setTimeout(() => { loadData().catch(() => {}); }, 600);   // fetch the survey while the home screen is being read
+</script>
+</body>
+</html>

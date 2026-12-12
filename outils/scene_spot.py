@@ -1,0 +1,411 @@
+"""Fichiers d'une page « carte zoomable + 3D » pour un spot, à partir de la bathymétrie SPW (GeoTIFF 50 cm).
+
+Usage : python3 -I scene_spot.py DOSSIER_TIF LON LAT DEMI_LARGEUR_M DEMI_HAUTEUR_M DOSSIER_SORTIE
+        --titre "Sambre–Meuse confluence" --titre-carte "Sambre – Meuse at Namur: depth differences"
+        [--cache DOSSIER] [--apercu-3d IMAGE.jpg] [--sans-reseau]
+
+Même cadre et mêmes reliefs que carte_ecarts.py (le module est importé : une seule lecture, une seule analyse).
+Rien n'est inventé dans le relief : bed.png contient les altitudes du relevé, maille par maille, au demi-centimètre.
+
+Fichiers écrits dans DOSSIER_SORTIE :
+  index.html     la page (gabarit scene_spot/gabarit.html + bloc META)
+  bed.png        altitude sur 16 bits (rouge x 256 + vert, pas de 5 mm, 0 = surface de l'eau) ; bleu = eau sondée
+  light.png      4 panneaux empilés : ciel visible x1 x2 x3 | ombre mouillée x1 x2 x3 | ombre à sec x1 x2 x3 |
+                 rouge = ombrage de la carte, vert = rugosité mesurée, bleu = bord de l'eau adouci
+  around.png     eau sondée autour du cadre (pour découper la photo aérienne là où il y a la rivière)
+  photo.jpg      orthophoto SPW, 25 cm, cadre élargi
+  home-map.jpg   miniature de la carte ; home-3d.jpg : aperçu 3D (capture de la page, voir --apercu-3d)
+
+Sources en ligne (mises en cache) : MNT laser 2021-2022 du SPW (niveau de l'eau, hauteur des berges),
+orthophotos 2026 du SPW (photo et date de vol).
+"""
+import argparse
+import json
+import math
+import os
+import shutil
+import ssl
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+import numpy as np
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+import carte_ecarts as ce  # noqa: E402
+
+GEO = "https://geoservices.wallonie.be/arcgis/rest/services/"
+MNT = GEO + "RELIEF/WALLONIE_MNT_2021_2022/MapServer/identify"
+ORTHO = GEO + "IMAGERIE/ORTHO_2026_PRINTEMPS/MapServer/export"
+ORTHO_MAILLES = GEO + "IMAGERIE/ORTHO_MAILLAGE_TUILAGE_2026_PRINTEMPS/MapServer/0/query"
+ECHELLE, DECALAGE = 200.0, 20.0  # 5 mm par pas ; les altitudes relatives restent positives une fois décalées
+PHOTO_PX_M = 0.25  # taille du pixel de l'orthophoto
+PHOTO_MAX = 4096  # limite du service par appel, et taille de texture sûre
+
+
+def lire_url(url, params, binaire=False, essais=3, delai=60):
+    ctx = ssl.create_default_context(cafile=os.environ.get("SSL_CERT_FILE"))
+    err = None
+    for _ in range(essais):
+        try:
+            with urllib.request.urlopen(url + "?" + urllib.parse.urlencode(params), timeout=delai, context=ctx) as r:
+                d = r.read()
+            return d if binaire else json.loads(d)
+        except Exception as e:  # réseau capricieux : on réessaie
+            err = e
+            time.sleep(1.5)
+    raise RuntimeError(f"lecture impossible : {url} ({err})")
+
+
+def sonder_mnt(g, cache):
+    """Niveau de l'eau et hauteur des berges lus dans le MNT laser 2021-2022, sur beaucoup de points."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from scipy import ndimage
+
+    f = os.path.join(cache, "mnt_points.json")
+    if os.path.isfile(f):
+        return json.load(open(f))
+    eau, res = g["eau"], g["res"]
+    rng = np.random.default_rng(20261212)
+    d_dans = ndimage.distance_transform_edt(eau) * res
+    d_hors = ndimage.distance_transform_edt(~eau) * res
+
+    def tirer(masque, n):
+        jj, ii = np.nonzero(masque)
+        k = rng.choice(len(jj), size=min(n, len(jj)), replace=False)
+        return [(int(ii[a]), int(jj[a])) for a in k]
+
+    def lire(p):
+        i, j = p
+        x = g["x0"] + (i + 0.5) * g["pas_x"]
+        y = g["y0"] - (j + 0.5) * g["pas_y"]
+        try:
+            d = lire_url(MNT, {"geometry": f"{x},{y}", "geometryType": "esriGeometryPoint", "sr": 31370, "layers": "all",
+                               "tolerance": 0, "mapExtent": f"{x-5},{y-5},{x+5},{y+5}", "imageDisplay": "100,100,96",
+                               "returnGeometry": "false", "f": "json"})
+            att = d["results"][0]["attributes"]  # « Pixel Value » ou « Stretch.Pixel Value » selon le service
+            return [i, j, float(next(v for k, v in att.items() if k.endswith("Pixel Value")))]
+        except Exception:
+            return [i, j, None]
+
+    pts = {"eau_large": tirer(d_dans >= 12, 220), "berge_2_6": tirer((d_hors >= 2) & (d_hors < 6), 160)}
+    out = {}
+    with ThreadPoolExecutor(8) as ex:
+        for k, liste in pts.items():
+            out[k] = list(ex.map(lire, liste))
+    lus = sum(1 for liste in out.values() for p in liste if p[2] is not None)
+    if lus < 0.8 * sum(len(liste) for liste in out.values()):
+        sys.exit("MNT : trop de points illisibles, niveau de l'eau non déterminé")
+    json.dump(out, open(f, "w"))
+    return out
+
+
+def niveau_eau(g, pts):
+    """Cote de l'eau : médiane de la tranche de 10 cm la plus fournie des points lus sur l'eau, loin des berges.
+
+    Un point isolé ne vaut rien (interpolations du MNT sur l'eau, bateaux, ponts) : on prend le niveau le plus fréquent,
+    puis on le recoupe avec le point le plus haut sondé sous l'eau, qui doit rester en dessous.
+    """
+    v = np.sort(np.array([p[2] for p in pts["eau_large"] if p[2] is not None]))
+    meilleur, debut = 0, v[0]
+    for a in v:
+        n = int(((v >= a) & (v < a + 0.10)).sum())
+        if n > meilleur:
+            meilleur, debut = n, a
+    eau = round(float(np.median(v[(v >= debut) & (v < debut + 0.10)])), 2)
+    berge = np.array([p[2] for p in pts["berge_2_6"] if p[2] is not None])
+    plus_haut = float(np.nanmax(g["alt"]))
+    if plus_haut > eau + 0.05:
+        print("ATTENTION : le point le plus haut sondé (", plus_haut, ") dépasse le niveau retenu (", eau, ")")
+    return {"eau": eau, "n": int(len(v)), "n_tranche": meilleur, "mini": round(float(v[0]), 2), "mediane": round(float(np.median(v)), 2),
+            "plus_haut_sonde": round(plus_haut, 2), "berge_mediane": round(float(np.median(berge)), 2), "n_berge": int(len(berge)),
+            "quai": max(0.3, round(float(np.median(berge)) - eau, 1))}
+
+
+def photo_aerienne(g, cache, sans_reseau=False):
+    """Orthophoto 2026 calée sur la grille : cadre élargi (au plus 2 fois le cadre et 4 096 px), pixel de 25 cm."""
+    h, w = g["alt"].shape
+    larg_m, haut_m = w * g["pas_x"], h * g["pas_y"]
+    pl = min(2 * larg_m, PHOTO_MAX * PHOTO_PX_M)
+    ph = min(2 * haut_m, PHOTO_MAX * PHOTO_PX_M)
+    gauche = round((pl - larg_m) / 2 / PHOTO_PX_M) * PHOTO_PX_M  # marge à gauche, en pixels entiers de photo
+    haut = round((ph - haut_m) / 2 / PHOTO_PX_M) * PHOTO_PX_M
+    px_l, px_h = int(round(pl / PHOTO_PX_M)), int(round(ph / PHOTO_PX_M))
+    xmin, ymax = g["x0"] - gauche, g["y0"] + haut
+    xmax, ymin = xmin + px_l * PHOTO_PX_M, ymax - px_h * PHOTO_PX_M
+    f = os.path.join(cache, f"ortho2026_{px_l}x{px_h}.png")
+    if not os.path.isfile(f):
+        if sans_reseau:
+            sys.exit("photo absente du cache : " + f)
+        d = lire_url(ORTHO, {"bbox": f"{xmin},{ymin},{xmax},{ymax}", "bboxSR": 31370, "imageSR": 31370, "size": f"{px_l},{px_h}",
+                             "format": "png24", "f": "image"}, binaire=True, delai=300)
+        open(f, "wb").write(d)
+    fm = os.path.join(cache, "ortho2026_vol.json")
+    if not os.path.isfile(fm):
+        x, y = g["x0"] + larg_m / 2, g["y0"] - haut_m / 2
+        d = lire_url(ORTHO_MAILLES, {"geometry": f"{x},{y}", "geometryType": "esriGeometryPoint", "inSR": 31370,
+                                     "spatialRel": "esriSpatialRelIntersects", "outFields": "ACQ_TIME,SUN_ELEVAT,SUN_AZIMUT,PROVIDER",
+                                     "returnGeometry": "false", "f": "json"})
+        json.dump(d["features"][0]["attributes"], open(fm, "w"))
+    vol = json.load(open(fm))
+    return {"fichier": f, "px": (px_l, px_h), "gauche_m": gauche, "haut_m": haut, "larg_m": px_l * PHOTO_PX_M, "haut_tot_m": px_h * PHOTO_PX_M,
+            "date": time.strftime("%Y-%m-%d", time.gmtime(vol["ACQ_TIME"] / 1000)), "soleil_elev": vol["SUN_ELEVAT"], "soleil_azim": vol["SUN_AZIMUT"]}
+
+
+def masque_autour(g, photo):
+    """Eau sondée autour du cadre, dans la même grille de 50 cm (sert seulement à découper la photo des berges)."""
+    import rasterio
+    from rasterio.windows import Window
+
+    h, w = g["alt"].shape
+    ex = int(math.ceil(photo["gauche_m"] / g["pas_x"]))
+    ey = int(math.ceil(photo["haut_m"] / g["pas_y"])) + 1
+    with rasterio.open(g["fichier"]) as src:
+        a = src.read(1, window=Window(g["col0"] - ex, g["lig0"] - ey, w + 2 * ex, h + 2 * ey), boundless=True, fill_value=-9999)
+    m = np.isfinite(a) & (a > -1000)
+    assert np.array_equal(m[ey:ey + h, ex:ex + w], g["eau"]), "le masque élargi ne recouvre pas le cadre"
+    return m, ex, ey
+
+
+def eclairage(rel, g, soleil, soleil_eau, tmp):
+    """Lance lumiere.c (compilé au besoin) : ciel visible et ombres portées, pour le relief x1, x2 et x3."""
+    h, w = rel.shape
+    exe = os.path.join(tmp, "lumiere")
+    src = os.path.join(ICI, "scene_spot", "lumiere.c")
+    if not os.path.isfile(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-fopenmp", "-o", exe, src, "-lm"], check=True)
+    fe, fs = os.path.join(tmp, "hauteurs.f32"), os.path.join(tmp, "lumiere.u8")
+    rel.astype("<f4").tofile(fe)
+    subprocess.run([exe, fe, str(w), str(h), str(g["pas_x"]), str(g["pas_y"])] + [f"{v:.6f}" for v in soleil] + [f"{v:.6f}" for v in soleil_eau] + [fs], check=True)
+    return np.fromfile(fs, dtype=np.uint8).reshape(9, h, w)
+
+
+def grappe(cercles, res, rayon_m=12.0):
+    """Le groupe de reliefs le plus fourni (reliefs à moins de 12 m les uns des autres) ; None s'il compte moins de 3 reliefs."""
+    n = len(cercles)
+    parent = list(range(n))
+
+    def racine(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for a in range(n):
+        for b in range(a + 1, n):
+            if math.hypot(cercles[a][2] - cercles[b][2], cercles[a][3] - cercles[b][3]) * res <= rayon_m:
+                parent[racine(a)] = racine(b)
+    groupes = {}
+    for a in range(n):
+        groupes.setdefault(racine(a), []).append(a)
+    g = max(groupes.values(), key=len) if groupes else []
+    return g if len(g) >= 3 else None
+
+
+def trajet_du_tour(g, an, niveau):
+    """Trajet sous l'eau du Tour : du creux le plus marqué au groupe de reliefs, puis au second creux, au large des berges."""
+    from scipy import ndimage
+    from skimage.graph import route_through_array
+
+    eau, res, alt = g["eau"], g["res"], g["alt"]
+    h, w = eau.shape
+    d = ndimage.distance_transform_edt(eau) * res
+    arrets = []
+    for prof, cx, cy, tx, ty in an["etiquettes"]:
+        arrets.append({"type": "hollow", "i": float(cx), "j": float(cy), "v": round(prof, 2)})
+    gr = grappe(an["cercles"], res)
+    if gr:
+        ci = float(np.mean([an["cercles"][a][2] for a in gr]))
+        cj = float(np.mean([an["cercles"][a][3] for a in gr]))
+        arrets.insert(1 if len(arrets) >= 1 else 0, {"type": "cluster", "i": ci, "j": cj, "n": len(gr)})
+    if len(arrets) < 2:
+        return None
+
+    def au_large(i, j, marge=6.0):  # maille d'eau la plus proche, à plus de 6 m des berges si possible
+        jj, ii = np.nonzero(d >= marge) if (d >= marge).any() else np.nonzero(eau)
+        k = np.argmin((ii - i) ** 2 + (jj - j) ** 2)
+        return int(ii[k]), int(jj[k])
+
+    cout = np.where(eau, 1.0 + 60.0 / (1.0 + d) ** 1.5, 1e6)
+    pts, cumul = [], [0.0]
+    for a in arrets:
+        a["pi"], a["pj"] = au_large(a["i"], a["j"])
+    for a, b in zip(arrets[:-1], arrets[1:]):
+        chemin, _ = route_through_array(cout, (a["pj"], a["pi"]), (b["pj"], b["pi"]), fully_connected=True, geometric=True)
+        seg = [(c[1], c[0]) for c in chemin]
+        pts += seg if not pts else seg[1:]
+    p = np.array(pts, dtype=float)
+
+    def degage(a, b):  # le segment reste-t-il dans l'eau, à plus de 5 m des berges (ou aussi loin que ses extrémités) ?
+        n = int(np.hypot(*(b - a)) * res) + 2
+        s = np.linspace(0, 1, n)
+        ii, jj = np.round(a[0] + (b[0] - a[0]) * s).astype(int), np.round(a[1] + (b[1] - a[1]) * s).astype(int)
+        return bool((d[jj, ii] >= min(5.0, d[jj[0], ii[0]], d[jj[-1], ii[-1]]) - 0.5).all())
+
+    passages = sorted({int(np.argmin((p[:, 0] - a["pi"]) ** 2 + (p[:, 1] - a["pj"]) ** 2)) for a in arrets})
+    garde, k = [0], 0  # on tend la corde : chaque point visible du précédent remplace les détours, les arrêts restent
+    while k < len(p) - 1:
+        limite = min([q for q in passages if q > k] + [len(p) - 1])
+        j = limite
+        while j > k + 1 and not degage(p[k], p[j]):
+            j -= 1
+        garde.append(j)
+        k = j
+    p = p[garde]
+    fin = [p[0]]  # points intermédiaires tous les 12 m au plus, pour que le lissage n'arrondisse que les angles
+    for a, b in zip(p[:-1], p[1:]):
+        n = max(1, int(np.hypot(*(b - a)) * res / 12))
+        fin += [a + (b - a) * (m + 1) / n for m in range(n)]
+    p = np.array(fin)
+    for _ in range(4):  # coins coupés (Chaikin) : la courbe reste entre les points
+        q = [p[0]]
+        for a, b in zip(p[:-1], p[1:]):
+            q += [0.75 * a + 0.25 * b, 0.25 * a + 0.75 * b]
+        q.append(p[-1])
+        p = np.array(q)
+    seg = np.hypot(np.diff(p[:, 0]) * g["pas_x"], np.diff(p[:, 1]) * g["pas_y"])
+    s = np.concatenate([[0], np.cumsum(seg)])
+    cible = np.arange(0, s[-1], 1.5)
+    pi, pj = np.interp(cible, s, p[:, 0]), np.interp(cible, s, p[:, 1])
+    dans = eau[np.clip(np.round(pj).astype(int), 0, h - 1), np.clip(np.round(pi).astype(int), 0, w - 1)]
+    assert dans.all(), "le trajet du Tour sort de l'eau"
+    for a in arrets:  # abscisse de chaque arrêt le long du trajet
+        k = int(np.argmin((pi - a["pi"]) ** 2 + (pj - a["pj"]) ** 2))
+        a["s"] = round(float(cible[k]), 1)
+        jj, ii = int(round(a["j"])), int(round(a["i"]))
+        a["d"] = round(niveau - float(alt[jj, ii]), 2) if eau[jj, ii] else None
+    x = (pi - (w - 1) / 2) * g["pas_x"]
+    z = (pj - (h - 1) / 2) * g["pas_y"]
+    return {"path": [round(float(v), 1) for xz in zip(x, z) for v in xz], "length": round(float(cible[-1]), 1),
+            "stops": [{k: a[k] for k in a if k in ("type", "v", "n", "s", "d")} | {"i": round(a["i"], 1), "j": round(a["j"], 1)} for a in arrets]}
+
+
+def main():
+    from PIL import Image
+    from scipy import ndimage
+
+    ap = argparse.ArgumentParser(description="Page « carte + 3D » d'un spot (bathymétrie SPW, 50 cm)")
+    ap.add_argument("dossier"), ap.add_argument("lon", type=float), ap.add_argument("lat", type=float)
+    ap.add_argument("dx", type=float), ap.add_argument("dy", type=float), ap.add_argument("sortie")
+    ap.add_argument("--titre", required=True, help="nom du spot, en tête de page")
+    ap.add_argument("--titre-carte", required=True, help="titre de la carte zoomable")
+    ap.add_argument("--cache", default="", help="dossier des téléchargements (MNT, photo)")
+    ap.add_argument("--apercu-3d", default="", help="capture de la vue 3D pour la page d'accueil")
+    ap.add_argument("--sans-reseau", action="store_true")
+    ap.add_argument("--arrets", default="", help="noms des arrêts du Tour, séparés par |, dans l'ordre du trajet")
+    a = ap.parse_args()
+    os.makedirs(a.sortie, exist_ok=True)
+    cache = a.cache or os.path.join(a.sortie, "_cache")
+    os.makedirs(cache, exist_ok=True)
+    Image.MAX_IMAGE_PIXELS = None
+
+    g = ce.lire_fenetre(a.dossier, a.lon, a.lat, a.dx, a.dy)
+    an = ce.analyser(g["alt"], g["eau"], g["res"])
+    alt, eau, res = g["alt"], g["eau"], g["res"]
+    h, w = alt.shape
+
+    # 1. Niveau de l'eau et hauteur du plateau des berges
+    niv = niveau_eau(g, sonder_mnt(g, cache))
+    print("niveau de l'eau:", niv)
+    rel = np.where(eau, alt - niv["eau"], niv["quai"])
+
+    # 2. Relief sur 16 bits + masque ; somme de contrôle
+    v = np.round((rel + DECALAGE) * ECHELLE).astype(np.int64)
+    assert v.min() >= 0 and v.max() < 65536
+    assert np.abs(v / ECHELLE - DECALAGE - rel).max() < 0.0026, "le pas de 5 mm ne suffit pas"
+    img = np.zeros((h, w, 3), np.uint8)
+    img[..., 0], img[..., 1], img[..., 2] = v >> 8, v & 255, np.where(eau, 255, 0)
+    Image.fromarray(img).save(os.path.join(a.sortie, "bed.png"))
+    somme = int(v.sum() % 4294967296)
+
+    # 3. Photo aérienne (et soleil du jour de vol, pour que les ombres du fond aillent dans le même sens)
+    photo = photo_aerienne(g, cache, a.sans_reseau)
+    az, el = math.radians(photo["soleil_azim"]), math.radians(photo["soleil_elev"])
+    soleil = [math.sin(az) * math.cos(el), math.sin(el), -math.cos(az) * math.cos(el)]  # x est, y haut, z sud
+    c = math.cos(el) / 1.333  # loi de Snell : le rayon se redresse en entrant dans l'eau
+    soleil_eau = [math.sin(az) * c, math.sqrt(1 - c * c), -math.cos(az) * c]
+    Image.open(photo["fichier"]).convert("RGB").save(os.path.join(a.sortie, "photo.jpg"), quality=84, subsampling=1, progressive=True)
+
+    # 4. Eau sondée autour du cadre
+    autour, ex, ey = masque_autour(g, photo)
+    Image.fromarray(np.where(autour, 255, 0).astype(np.uint8)).save(os.path.join(a.sortie, "around.png"))
+
+    # 5. Éclairage précalculé + couches de la carte
+    plans = eclairage(rel.astype(np.float32), g, soleil, soleil_eau, cache)
+    from matplotlib.colors import LightSource
+    import cv2
+    ombrage = LightSource(azdeg=315, altdeg=45).hillshade(np.where(eau, alt, an["fond_habituel"]), vert_exag=6, dx=res, dy=res)
+    plein = alt[tuple(ndimage.distance_transform_edt(~eau, return_distances=False, return_indices=True))]
+    fin = plein - ndimage.median_filter(plein, size=5)  # ce qui dépasse du fond lissé sur 2,5 m
+    rug = ndimage.gaussian_filter(np.abs(fin), 1.2)  # rugosité : écart moyen au fond lissé, autour de chaque maille
+    rug = np.where(eau, np.clip(rug / max(1e-6, float(np.percentile(rug[eau], 97))), 0, 1), 0)
+    bord = cv2.GaussianBlur(eau.astype(np.float32), (0, 0), 0.6)
+    atlas = np.zeros((4 * h, w, 3), np.uint8)
+    for k in range(3):
+        atlas[k * h:(k + 1) * h] = np.moveaxis(plans[3 * k:3 * k + 3], 0, -1)
+    atlas[3 * h:, :, 0] = np.round(np.clip(ombrage, 0, 1) * 255)
+    atlas[3 * h:, :, 1] = np.round(rug * 255)
+    atlas[3 * h:, :, 2] = np.round(bord * 255)
+    Image.fromarray(atlas).save(os.path.join(a.sortie, "light.png"))
+
+    # 6. Repères (les cercles de la carte), étiquettes, départ, Tour
+    def maille(r):
+        i, j = int(round(r[2])), int(round(r[3]))
+        return {"i": i, "j": j, "ci": round(float(r[2]), 2), "cj": round(float(r[3]), 2), "v": round(r[0], 2), "d": round(niv["eau"] - float(plein[j, i]), 2)}
+    reperes = [maille(r) for r in an["cercles"]]
+    etiquettes = [{"i": int(e[1]), "j": int(e[2]), "v": round(e[0], 2), "d": round(niv["eau"] - float(alt[int(e[2]), int(e[1])]), 2)} for e in an["etiquettes"]]
+    d_berge = ndimage.distance_transform_edt(eau) * res
+    jj, ii = np.mgrid[0:h, 0:w]
+    pres = np.hypot((ii - w / 2) * res, (jj - h / 2) * res) <= 60
+    k = np.argmax(np.where(pres, d_berge, -1))
+    depart = {"i": int(k % w), "j": int(k // w)}
+    tour = trajet_du_tour(g, an, niv["eau"])
+    if tour and a.arrets:  # noms donnés aux arrêts du Tour, dans l'ordre du trajet
+        for arret, nom in zip(tour["stops"], a.arrets.split("|")):
+            if nom.strip():
+                arret["name"] = nom.strip()
+
+    # 7. Miniature de la carte (même rendu que la carte en image)
+    from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+    mini = ce.rendu_net(alt, eau, an["fond_habituel"], res, 1300, int(round(1300 * h / w)),
+                        LinearSegmentedColormap.from_list("ecart", ce.COULEURS), TwoSlopeNorm(vmin=-ce.BORNE, vcenter=0.0, vmax=ce.BORNE))
+    Image.fromarray(np.round(mini[..., :3] * 255).astype(np.uint8)).save(os.path.join(a.sortie, "home-map.jpg"), quality=88)
+    if a.apercu_3d:
+        shutil.copyfile(a.apercu_3d, os.path.join(a.sortie, "home-3d.jpg"))
+
+    # 8. META + page
+    meta = {
+        "title": a.titre, "mapTitle": a.titre_carte,
+        "w": w, "h": h, "cellX": g["pas_x"], "cellZ": round(g["pas_y"], 9), "scale": ECHELLE, "shift": DECALAGE, "sum": somme,
+        "water": niv["eau"], "quay": niv["quai"], "usual": round(an["fond_habituel"], 3), "bound": ce.BORNE, "colors": ce.COULEURS,
+        "depthMedian": round(niv["eau"] - an["fond_habituel"], 2), "depthMax": round(niv["eau"] - float(np.nanmin(alt)), 2),
+        "grid": {"epsg": 31370, "x0": round(g["x0"], 3), "y0": round(g["y0"], 3), "col0": g["col0"], "row0": g["lig0"]},
+        "level": {"n": niv["n"], "low": niv["mini"], "sounded": niv["plus_haut_sonde"], "bank": niv["berge_mediane"]},
+        "start": depart, "markers": reperes, "labels": etiquettes, "tour": tour,
+        "sun": [round(s, 4) for s in soleil], "sunWater": [round(s, 4) for s in soleil_eau],
+        "photo": {"w": photo["px"][0], "h": photo["px"][1], "left": photo["gauche_m"], "top": photo["haut_m"],
+                  "width": photo["larg_m"], "height": photo["haut_tot_m"], "date": photo["date"]},
+        "around": {"w": int(autour.shape[1]), "h": int(autour.shape[0]), "left": ex, "top": ey},
+    }
+    gabarit = open(os.path.join(ICI, "scene_spot", "gabarit.html"), encoding="utf-8").read()
+    assert "/*META*/" in gabarit
+    page = gabarit.replace("/*META*/", json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
+    page = page.replace("%%TITLE%%", a.titre)
+    open(os.path.join(a.sortie, "index.html"), "w", encoding="utf-8").write(page)
+    json.dump(meta, open(os.path.join(cache, "meta.json"), "w"), ensure_ascii=False, indent=1)
+
+    total = 0
+    for f in sorted(os.listdir(a.sortie)):
+        p = os.path.join(a.sortie, f)
+        if os.path.isfile(p):
+            total += os.path.getsize(p)
+            print(f"  {f:14s} {os.path.getsize(p)/1e6:6.2f} Mo")
+    print(f"  total          {total/1e6:6.2f} Mo | repères: {len(reperes)} | somme de contrôle: {somme}")
+
+
+if __name__ == "__main__":
+    main()
