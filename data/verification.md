@@ -1,6 +1,6 @@
 # Vérification des estimations émises avec les alertes
 
-Mis à jour le 12/12/2026 00:01. 9 alerte(s) journalisée(s), 117 estimation(s) déjà comparée(s) au débit réel.
+Mis à jour le 12/12/2026 10:00. 9 alerte(s) journalisée(s), 117 estimation(s) déjà comparée(s) au débit réel.
 
 Erreur = écart entre le débit estimé et le débit moyen observé le jour visé. « Débit constant » = ce qu'aurait donné l'hypothèse « le débit ne bouge pas ». Le modèle n'est utile que s'il fait mieux.
 
@@ -11,7 +11,7 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 | J+1 | 8 | 27 % | 52 % | -16 % | 2/7 |
 | J+2 à J+3 | 16 | 25 % | 74 % | -20 % | 7/14 |
 | J+4 à J+7 | 32 | 23 % | 82 % | -11 % | 14/28 |
-| J+8 à J+14 | 47 | 73 % | 56 % | +73 % | 5/41 |
+| J+8 à J+14 | 47 | 73 % | 56 % | +73 % | 6/41 |
 
 ## Sambre (Landelies)
 
