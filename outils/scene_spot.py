@@ -2,7 +2,7 @@
 
 Usage : python3 -I scene_spot.py DOSSIER_TIF LON LAT DEMI_LARGEUR_M DEMI_HAUTEUR_M DOSSIER_SORTIE
         --titre "Sambre–Meuse confluence" --titre-carte "Sambre – Meuse at Namur: depth differences"
-        [--cache DOSSIER] [--apercu-3d IMAGE.jpg] [--sans-reseau]
+        [--lieu "Namur, Belgium"] [--arrets "nom 1|nom 2|nom 3"] [--cache DOSSIER] [--apercu-3d IMAGE.jpg] [--sans-reseau]
 
 Même cadre et mêmes reliefs que carte_ecarts.py (le module est importé : une seule lecture, une seule analyse).
 Rien n'est inventé dans le relief : bed.png contient les altitudes du relevé, maille par maille, au demi-centimètre.
@@ -293,6 +293,7 @@ def main():
     ap.add_argument("dx", type=float), ap.add_argument("dy", type=float), ap.add_argument("sortie")
     ap.add_argument("--titre", required=True, help="nom du spot, en tête de page")
     ap.add_argument("--titre-carte", required=True, help="titre de la carte zoomable")
+    ap.add_argument("--lieu", default="", help="où se trouve le spot, pour la page d'accueil (ex. « Namur, Belgium »)")
     ap.add_argument("--cache", default="", help="dossier des téléchargements (MNT, photo)")
     ap.add_argument("--apercu-3d", default="", help="capture de la vue 3D pour la page d'accueil")
     ap.add_argument("--sans-reseau", action="store_true")
@@ -343,7 +344,7 @@ def main():
     fin = plein - ndimage.median_filter(plein, size=5)  # ce qui dépasse du fond lissé sur 2,5 m
     rug = ndimage.gaussian_filter(np.abs(fin), 1.2)  # rugosité : écart moyen au fond lissé, autour de chaque maille
     rug = np.where(eau, np.clip(rug / max(1e-6, float(np.percentile(rug[eau], 97))), 0, 1), 0)
-    bord = cv2.GaussianBlur(eau.astype(np.float32), (0, 0), 0.6)
+    bord = cv2.GaussianBlur(eau.astype(np.float32), (0, 0), 2.0)  # même lissage du bord que la carte en image
     atlas = np.zeros((4 * h, w, 3), np.uint8)
     for k in range(3):
         atlas[k * h:(k + 1) * h] = np.moveaxis(plans[3 * k:3 * k + 3], 0, -1)
@@ -379,7 +380,7 @@ def main():
 
     # 8. META + page
     meta = {
-        "title": a.titre, "mapTitle": a.titre_carte,
+        "title": a.titre, "mapTitle": a.titre_carte, "place": a.lieu,
         "w": w, "h": h, "cellX": g["pas_x"], "cellZ": round(g["pas_y"], 9), "scale": ECHELLE, "shift": DECALAGE, "sum": somme,
         "water": niv["eau"], "quay": niv["quai"], "usual": round(an["fond_habituel"], 3), "bound": ce.BORNE, "colors": ce.COULEURS,
         "depthMedian": round(niv["eau"] - an["fond_habituel"], 2), "depthMax": round(niv["eau"] - float(np.nanmin(alt)), 2),

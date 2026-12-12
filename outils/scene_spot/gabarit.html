@@ -41,7 +41,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 .choice img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;animation:drift 18s ease-in-out infinite alternate}
 .choice:nth-child(2) img{animation-duration:22s;animation-direction:alternate-reverse}
 @keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.11) translate(-1.2%,-1%)}}
-.choice::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,28,0) 42%,rgba(6,24,28,.86) 100%);pointer-events:none}
+.choice::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,24,28,0) 38%,rgba(6,24,28,.62) 68%,rgba(6,24,28,.94) 100%);pointer-events:none}
 .choice .cap{position:absolute;left:0;right:0;bottom:0;padding:16px 18px 16px;z-index:1;display:grid;gap:3px}
 .choice .cap b{font:600 clamp(26px,3.4vw,40px)/1 var(--head);letter-spacing:.02em;display:flex;align-items:center;gap:10px}
 .choice .cap b::after{content:"";width:.55em;height:.55em;border-right:3px solid var(--amber);border-top:3px solid var(--amber);transform:rotate(45deg);margin-left:2px;transition:transform .3s}
@@ -54,7 +54,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 </style>
 <section id="home" class="view">
   <header>
-    <p class="kicker">Riverbed survey · one point every 50 cm</p>
+    <p class="kicker" id="homeKicker">Riverbed survey · one point every 50 cm</p>
     <h1 id="homeTitle">%%TITLE%%</h1>
     <p>What lies under the water, as measured by the Service public de Wallonie. Pick a view.</p>
   </header>
@@ -68,7 +68,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
       <div class="cap"><b>3D</b><span>Fly over, dive down to the bed, or sit back and take the tour.</span></div>
     </a>
   </nav>
-  <footer>Data: Service public de Wallonie (SPW) – bathymetry of navigable waterways (2023) and orthophotos (2026) – CC BY 4.0</footer>
+  <footer>Data: Service public de Wallonie (SPW) – bathymetry of navigable waterways (2023) and orthophotos (2026), CC BY 4.0; water level from its airborne laser survey (2021–2022)</footer>
 </section>
 
 <style>
@@ -91,7 +91,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #mapTools .dive{background:var(--abyss);color:var(--foam);border-color:var(--abyss)}
 #mapLegend{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));padding:9px 14px 7px}
 #mapLegend .bar{height:13px;border-radius:2px;border:1px solid var(--rule)}
-#mapLegend .ticks{display:grid;grid-template-columns:repeat(7,1fr);margin:3px -7.14% 0;font:500 11.5px/1.2 var(--text);color:var(--grey);text-align:center;font-variant-numeric:tabular-nums}
+#mapLegend .ticks{display:flex;justify-content:space-between;margin-top:3px;font:500 11.5px/1.2 var(--text);color:var(--grey);font-variant-numeric:tabular-nums}
+#mapLegend .ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
+#mapLegend .ticks span:first-child{justify-content:flex-start}
+#mapLegend .ticks span:last-child{justify-content:flex-end}
+#mapLegend .ticks i{font-style:normal;white-space:pre}
+#mapLegend .ends .unit{display:none;color:var(--grey)}
 #mapLegend .ends{display:flex;justify-content:space-between;font:500 12.5px/1.3 var(--text);margin-top:2px}
 #mapLegend small{display:block;margin-top:3px;font:400 10.5px/1.25 var(--text);color:var(--grey)}
 #mapScale{position:absolute;left:14px;bottom:118px;display:flex;align-items:center;gap:9px;font:500 13px/1 var(--text);padding:6px 10px}
@@ -102,13 +107,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #mapRead b{font-weight:600}
 #mapWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 15px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--grey);text-align:center;max-width:80%}
 @media (max-width:640px){
-  #mapHead p{display:none}
-  #mapTools{top:auto;bottom:128px}
-  #mapScale{bottom:128px}
+  #mapLegend .ticks i{display:none} #mapLegend .ends .unit{display:inline}
+  #mapHead p{font-size:12px}
+  #mapTools{top:auto;bottom:150px}
+  #mapScale{bottom:150px}
 }
 @media (orientation:landscape) and (max-height:520px){
-  #mapHead p{display:none} #mapHead{max-width:46%}
-  #mapLegend{left:12px;transform:none;width:min(430px,56%);padding:6px 12px 5px} #mapLegend small{display:none}
+  #mapLegend .ticks i{display:none} #mapLegend .ends .unit{display:inline}
+  #mapHead p .more{display:none} #mapHead p{font-size:11.5px} #mapHead{max-width:46%}
+  #mapLegend{left:12px;transform:none;width:min(430px,56%);padding:6px 12px 5px} #mapLegend small .long{display:none}
   #mapScale{left:auto;right:12px;bottom:10px}
   #mapTools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
 }
@@ -120,7 +127,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   <div id="mapHead" class="paper">
     <button class="back" id="mapHome" type="button" aria-label="Back to the home screen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1 id="mapTitle"></h1>
-    <p>Difference from the usual riverbed level in this area (0 = usual level). Circles: isolated features more than 25 cm high or deep, more than 8 m from the banks.</p>
+    <p><span>Difference from the usual riverbed level in this area (0 = usual level).</span> <span class="more">Circles: isolated features more than 25 cm high or deep, more than 8 m from the banks.</span></p>
   </div>
   <div id="mapTools">
     <button id="mapLines" type="button" aria-pressed="false">Contour lines: <b>off</b></button>
@@ -132,8 +139,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   <div id="mapLegend" class="paper">
     <div class="bar" id="mapBar"></div>
     <div class="ticks" id="mapTicks"></div>
-    <div class="ends"><span>← deeper</span><span>shallower →</span></div>
-    <small>Source: Service public de Wallonie (SPW), bathymetry of navigable waterways, 50 cm grid, CC BY 4.0.</small>
+    <div class="ends"><span>← deeper</span><span class="unit">metres</span><span>shallower →</span></div>
+    <small><span class="long" id="mapUsual"></span>Source: Service public de Wallonie (SPW), bathymetry<span class="long"> of navigable waterways, 50 cm grid</span>, CC BY 4.0.</small>
   </div>
   <div id="mapRead" class="paper" hidden></div>
 </section>
@@ -174,13 +181,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   background:radial-gradient(circle at 50% 50%,rgba(233,244,240,.10),rgba(6,24,28,.5) 70%);border:1px solid var(--line)}
 #stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
   background:rgba(233,244,240,.82);box-shadow:0 2px 10px rgba(0,0,0,.45);will-change:transform}
-#stick em{position:absolute;left:0;right:0;top:-20px;text-align:center;font:500 11px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--mist);font-style:normal}
+#stick em{position:absolute;left:0;right:0;top:-20px;text-align:center;font:500 11px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--foam);font-style:normal;text-shadow:0 0 3px #000,0 1px 2px #000}
 #lift{position:absolute;right:16px;bottom:26px;display:flex;flex-direction:column;gap:10px}
 #lift button{width:84px;height:60px;border-radius:14px;background:rgba(6,24,28,.62);border:1px solid var(--line);cursor:pointer;touch-action:none;
   font:600 12px/1.15 var(--head);letter-spacing:.06em;text-transform:uppercase;display:grid;place-items:center;padding:0}
 #lift button svg{display:block;margin:0 auto 2px}
 #lift button.held{background:var(--deep);border-color:var(--amber)}
-#credit{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:400 10.5px/1.2 var(--text);color:var(--mist);white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #000}
+#credit{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:400 10.5px/1.2 var(--text);color:var(--foam);white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #000,0 1px 2px #000}
 #caption{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 330px));padding:10px 16px 11px;text-align:center;pointer-events:none;
   transition:opacity .5s;opacity:0}
 #caption.show{opacity:1}
@@ -189,12 +196,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #caption em[hidden]{display:none}
 #caption em{display:block;margin-top:5px;font:500 11px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--mist);font-style:normal}
 @media (max-width:640px){ #caption{bottom:176px;max-width:calc(100% - 24px)} }
-@media (orientation:landscape) and (max-height:520px){ #caption{bottom:18px;max-width:calc(100% - 330px)} #credit{display:none} }
+@media (orientation:landscape) and (max-height:520px){ #caption{bottom:26px;max-width:calc(100% - 330px)} }
 
 .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;
   padding:20px 20px 18px;background:rgba(6,24,28,.88);border:1px solid var(--line);border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   -webkit-user-select:text;user-select:text}
 .card[hidden]{display:none}
+.card .shut{position:sticky;top:0;float:right;margin:-6px -6px 0 8px;width:36px;height:36px;padding:0;border-radius:50%;background:rgba(6,24,28,.9);font:500 22px/1 var(--text);display:grid;place-items:center;z-index:1}
 .card h2{font:600 27px/1.05 var(--head);margin:0 0 8px;text-wrap:balance}
 .card p{margin:0 0 12px;color:var(--mist)}
 .card ul{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:7px}
@@ -245,7 +253,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     <button id="bDown" type="button" aria-label="Go down"><span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Down</span></button>
   </div>
   <div id="caption" class="glass" role="status"><b></b><span></span><em>Tour · touch anywhere to take over</em></div>
-  <div id="credit">Data: SPW, bathymetry of navigable waterways and orthophotos 2026, CC BY 4.0</div>
+  <div id="credit">Data: Service public de Wallonie (SPW) – bathymetry and orthophotos 2026, CC BY 4.0</div>
   <div id="wait">Loading the riverbed…</div>
   <section id="intro" class="card" hidden>
     <h2>The riverbed, in 3D</h2>
@@ -263,6 +271,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     </div>
   </section>
   <section id="info" class="card" hidden>
+    <button class="shut" id="bShutInfo" type="button" aria-label="Close">×</button>
     <h2>Sources &amp; limits</h2>
     <dl>
       <div><dt>Riverbed relief: measured</dt><dd id="infoBed"></dd></div>
@@ -290,7 +299,7 @@ const wx = i => i*CX - halfX, wz = j => j*CZ - halfZ;      // cell index -> metr
 
 /* ---------- 1. Survey data: heights on 16 bits in bed.png, baked light in light.png ---------- */
 function loadImage(src){
-  return new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error(src + " could not be loaded")); im.src = src; });
+  return new Promise((done, fail) => { const im = new Image(); im.onload = () => done(im); im.onerror = () => fail(new Error(src + " could not be loaded")); im.src = src; });
 }
 function pixels(im, w, h){
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -323,6 +332,7 @@ function go(name){ try{ location.hash = name === "home" ? "" : name; }catch(e){}
 addEventListener("hashchange", () => show(location.hash.slice(1) || "home"));
 $("goMap").addEventListener("click", e => { e.preventDefault(); go("map"); });
 $("go3d").addEventListener("click", e => { e.preventDefault(); go("3d"); });
+if(META.place) $("homeKicker").textContent = META.place + " · riverbed survey, one point every 50 cm";
 $("homeTitle").textContent = META.title; $("mapTitle").textContent = META.mapTitle; $("hudTitle").textContent = META.title;
 if(!reducedMotion && window.matchMedia && matchMedia("(hover:hover)").matches){   // the two cards lean towards the pointer
   for(const c of document.querySelectorAll(".choice")){
@@ -408,8 +418,9 @@ function mapInit(d){
 
   // legend, circles, labels
   $("mapBar").style.background = "linear-gradient(90deg," + META.colors.join(",") + ")";
-  let ticks = ""; for(let k=0;k<7;k++){ const v = -META.bound + k*META.bound/3; ticks += "<span>" + signed(v, 1) + " m</span>"; }
-  $("mapTicks").innerHTML = ticks.replace("+0.0", "0.0");
+  let ticks = ""; for(let k=0;k<7;k++){ const v = -META.bound + k*META.bound/3; ticks += "<span>" + (k === 0 ? "≤ " : k === 6 ? "≥ " : "") + signed(v, 1) + "<i> m</i></span>"; }
+  $("mapTicks").innerHTML = ticks.replace("+0.0", "0.0");      // the two end colours also stand for everything beyond them
+  $("mapUsual").textContent = "Usual level: the median bed level of this frame, " + num(META.usual, 2) + " m in the Belgian height reference (DNG). ";
   const svg = $("mapOver"), NS = "http://www.w3.org/2000/svg";
   const make = (tag, att) => { const e = document.createElementNS(NS, tag); for(const k in att) e.setAttribute(k, att[k]); svg.appendChild(e); return e; };
   MAP.rings = META.markers.map(() => [make("circle", {fill:"none", stroke:"#fff", "stroke-width":4.4}), make("circle", {fill:"none", stroke:"#191919", "stroke-width":1.9})]);
@@ -671,7 +682,7 @@ void main(){
 }`;
 const FLAT_VS = `varying vec3 vPos; void main(){ vPos = (modelMatrix*vec4(position, 1.0)).xyz; gl_Position = projectionMatrix*viewMatrix*vec4(vPos, 1.0); }`;
 const WATER_FS = COMMON + WAVES + `
-uniform float uBedY;
+uniform float uBedY; uniform vec4 uPhotoBox;
 varying vec3 vPos;
 void main(){
   vec3 Vv = vPos - uCam; float dist = length(Vv); vec3 V = Vv/dist;
@@ -710,9 +721,12 @@ void main(){
     float sr = max(dot(R, uSun), 0.0);
     float sp = smoothstep(0.60, 0.95, vnoise(q*17.0 + t*vec2(1.9, -1.4)))*fine + smoothstep(0.62, 0.95, vnoise(q*4.3 - t*0.8))*(1.0 - fine)*0.7;
     float glint = pow(sr, 300.0)*1.2 + pow(sr, 40.0)*(0.04 + 1.7*sp);
-    col = refl + glint; a = clamp(fres*0.95 + 0.06 + glint, 0.0, 1.0);
-    col = mix(mix(opaque(V), refl, fres) + glint, col, inside);     // outside the survey frame there is no bed to show
-    a = mix(1.0, a, inside);
+    float see = clamp(fres*0.95 + 0.06 + glint, 0.0, 1.0);          // inside the frame the bed shows through
+    a = mix(1.0, see, inside);                                      // outside there is no bed to show: opaque water
+    col = mix(mix(opaque(V), refl, fres) + glint, (refl + glint)*see, inside)/a;
+    vec2 uv = (q - uPhotoBox.xy)*uPhotoBox.zw;                      // like the banks, the river fades into the haze where the photo ends
+    float rim = smoothstep(0.0, 120.0, min(min(uv.x, 1.0 - uv.x)/uPhotoBox.z, min(uv.y, 1.0 - uv.y)/uPhotoBox.w));
+    col = mix(uHorizon*0.95, col, rim); a = mix(1.0, a, rim);
     col = mix(uHorizon, col, exp(-0.0011*dist));
   }
   gl_FragColor = vec4(finish(col), a);
@@ -908,7 +922,7 @@ function goTo(target, duration){
   glide = { t:0, duration, from:{x:S.x, z:S.z, eyes:S.eyes, yaw:S.yaw, pitch:S.pitch}, to:Object.assign({}, target, {yaw:S.yaw + turn(target.yaw, S.yaw)}) };
 }
 const PLACES = {
-  top: () => camera.aspect < 0.8                     // tall screens look along the wider river, wide screens look north
+  top: () => camera.aspect < 0.8                     // tall screens look along the wider river, wide screens look across it towards the confluence
     ? { x: -halfX + 42, z: halfZ - 30, eyes: 150, yaw: -0.90, pitch: -0.52 }
     : { x: halfX - 60, z: 40, eyes: 150, yaw: 1.18, pitch: -0.60 },
   bed: () => { const here = inWater(S.x, S.z), sx = wx(META.start.i), sz = wz(META.start.j), t = META.tour && META.tour.stops[1];
@@ -990,7 +1004,7 @@ function tourStep(dt){
     const u = (t - T_IN - T_OVER)/T_DIVE, e = smooth(u), o = over(1), a = routeAt(0);
     p = { x: o.x + (a[0] - o.x)*e, z: o.z + (a[1] - o.z)*e, y: o.y + (TOUR.gy - o.y)*e, yaw: o.yaw,
       pitch: u < 0.5 ? o.pitch + (-1.0 - o.pitch)*smooth(u*2) : -1.0 + 0.9*smooth(u*2 - 1) };
-    if(u > 0.45) caption("Going under", "The bed lies " + num(META.depthMedian, 1) + " m below the surface on average, " + num(META.depthMax, 1) + " m at the deepest");
+    if(u > 0.12) caption("Going under", "Half of the bed lies more than " + num(META.depthMedian, 1) + " m below the surface; the deepest point is at " + num(META.depthMax, 1) + " m");
   }else{
     const stops = META.tour.stops, end = META.tour.length; let near = null, gap = 1e9, idx = 0;
     stops.forEach((st, k) => { const g = Math.abs(st.s - TOUR.s); if(g < gap){ gap = g; near = st; idx = k; } });
@@ -1090,7 +1104,7 @@ function bind(){
   $("bMarks").onclick = () => { S.marks = !S.marks; markGroup.visible = S.marks; $("bMarks").innerHTML = "Markers: <b>" + (S.marks ? "on" : "off") + "</b>"; };
   $("bLamp").onclick = () => { S.lamp = !S.lamp; $("bLamp").innerHTML = "Lamp: <b>" + (S.lamp ? "on" : "off") + "</b>"; };
   $("bInfo").onclick = () => { $("intro").hidden = true; $("info").hidden = false; };
-  $("bCloseInfo").onclick = () => { $("info").hidden = true; };
+  $("bCloseInfo").onclick = $("bShutInfo").onclick = () => { $("info").hidden = true; };
   $("bGoTour").onclick = () => tourStart();
   $("bGoDive").onclick = () => { $("intro").hidden = true; goTo(PLACES.bed(), 2.4); };
   $("bStay").onclick = () => { $("intro").hidden = true; };
@@ -1119,11 +1133,11 @@ async function diveOpen(){
   buildScene(d); setWater(); frame(); drawMini(); bind();
   await Promise.race([loadTextures(), new Promise(r => setTimeout(r, 9000))]);
   const L = META.level, ph = META.photo, flown = new Date(ph.date + "T12:00:00Z").toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"});
-  $("infoBed").textContent = "Bathymetry of Wallonia's navigable waterways, Service public de Wallonie (SPW), 2023 edition: 50 cm grid, stated accuracy better than 10 cm, licence CC BY 4.0. It combines surveys made mostly between 2019 and 2023, chiefly by multibeam sonar. Each vertex of the bed and each value of the map is one cell of that survey, to the nearest 5 mm; nothing is added. A riverbed keeps changing: this is its shape on the day of the survey."
+  $("infoBed").textContent = "Bathymetry of Wallonia's navigable waterways, Service public de Wallonie (SPW), 2023 edition: 50 cm grid, stated accuracy better than 10 cm, licence CC BY 4.0. It combines surveys made mostly between 2019 and 2023, chiefly by multibeam sonar. Under water, each vertex of the bed and each value of the map is one cell of that survey, to the nearest 5 mm; nothing is added. A riverbed keeps changing: this is its shape at the time of the surveys."
     + (exact ? "" : " Note: this browser decoded the heights with a small rounding error.");
   $("infoWater").textContent = "Surface set at " + num(META.water, 2) + " m DNG (DNG is the Belgian height reference): the most frequent level among " + L.n + " points read on open water in SPW's airborne laser survey of 2021–2022 (lowest reading " + num(L.low, 2) + " m). It is consistent with the highest point sounded under water, " + num(L.sounded, 2) + " m. With river flow and weir operation it moves by a few tens of centimetres. Median depth in the frame: " + num(META.depthMedian, 1) + " m, maximum " + num(META.depthMax, 1) + " m.";
   $("infoBanks").textContent = "SPW orthophotos 2026, 25 cm pixels, flown on " + flown + ", licence CC BY 4.0. The photo lies flat on a plateau " + num(META.quay, 1) + " m above the water, the median ground level within 6 m of the banks in the laser survey. No building and no bridge is modelled; the wall between the last surveyed cell and the plateau is schematic. Outside the frame the water is opaque: the bed is not shown there.";
-  $("infoLook").textContent = "Colour and grain of the bed, light, particles and water clarity are made up for the rendering. The grain is finer than the 50 cm grid and moves no vertex; the tone follows the measured roughness, slope and depth. The sun stands where it stood during the photo flight. Real visibility in these rivers is usually far shorter than the “clear” setting; “murky” is closer, with 3 to 4 m of visibility so that it stays usable.";
+  $("infoLook").textContent = "Colour and grain of the bed, light, particles and water clarity are not measured: they are reconstructed for the rendering. The grain is finer than the 50 cm grid and moves no vertex; the tone follows the measured roughness, slope and depth. The sun stands where it stood during the photo flight. Real visibility in these rivers is usually far shorter than the “clear” setting; “murky” is closer, with 3 to 4 m of visibility so that it stays usable.";
   $("infoMarks").textContent = META.markers.length + " isolated features more than 25 cm above or below the bed around them, more than 8 m from the banks: the same ones as the circles on the map. The figure is their height (+) or depth (−). What they are (block, wreck, deposit, scour hole) is not known.";
   Object.assign(S, PLACES.top()); S.ground = exagY(height(S.x, S.z)); S.y = S.ground + S.eyes;
   $("wait").hidden = true; $("intro").hidden = false; S.ready = true;

@@ -9,7 +9,8 @@ Sans option, la carte est celle d'origine : textes français, 1 360 px de large,
 --langue en      textes anglais, point décimal (le TITRE reste celui donné en argument).
 --largeur 4080   image plus grande ; au-delà de 1 360 px le rendu devient « net » : couleur interpolée
                  entre les centres des mailles (bilinéaire, donc jamais hors des valeurs mesurées voisines)
-                 et bord de l'eau lissé à moins d'une demi-maille. Aucune valeur n'est créée.
+                 et bord de l'eau lissé (les marches d'une maille deviennent une ligne continue, déplacée
+                 d'une demi-maille au plus le long d'une berge droite). Aucune valeur n'est créée.
 --json FICHIER   écrit l'analyse (calage, fond habituel, creux, reliefs, cercles, étiquettes) pour les autres outils.
 
 Le module s'importe aussi (lire_fenetre, analyser) : scene_spot.py s'en sert pour que la carte et la 3D
@@ -167,7 +168,7 @@ def rendu_net(alt, eau, fond_habituel, res, larg_px, haut_px, bleu_rouge, norme)
     - couleur : écart interpolé entre les centres des mailles (bilinéaire : toujours compris entre
       les valeurs mesurées voisines) ; jusqu'au bord, la dernière maille mesurée est prolongée d'une demi-maille ;
     - ombrage : calculé maille par maille comme sur la carte d'origine, puis interpolé de la même façon ;
-    - bord de l'eau : contour de la zone sondée, adouci sur moins d'une demi-maille.
+    - bord de l'eau : contour de la zone sondée, lissé pour effacer les marches d'une maille (demi-maille au plus sur une berge droite).
     """
     import cv2
     from matplotlib.colors import LightSource
@@ -181,7 +182,7 @@ def rendu_net(alt, eau, fond_habituel, res, larg_px, haut_px, bleu_rouge, norme)
     taille = (larg_px, haut_px)
     e_grand = cv2.resize(ecart, taille, interpolation=cv2.INTER_LINEAR)
     o_grand = np.clip(cv2.resize(ombre.astype(np.float32), taille, interpolation=cv2.INTER_LINEAR), 0, 1)
-    sigma = 0.6  # en mailles
+    sigma = 2.0  # en mailles : assez large pour qu'une marche d'une maille devienne une ligne continue
     m = cv2.GaussianBlur(eau.astype(np.float32), (0, 0), sigma)
     m_grand = cv2.resize(m, taille, interpolation=cv2.INTER_LINEAR)
     pente_px = (1.0 / (sigma * math.sqrt(2 * math.pi))) / (larg_px / w)  # pente du bord adouci, par pixel

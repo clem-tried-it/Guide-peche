@@ -17,12 +17,12 @@ Le relevé (518 Mo, 7 Go une fois extrait) se télécharge depuis le géoportail
 
 Arguments : dossier du GeoTIFF, longitude, latitude, demi-largeur et demi-hauteur du cadre en mètres, titre, image.
 `--langue fr|en` change les textes et le séparateur décimal ; `--largeur` la taille. Au-delà de 1 360 px le rendu est
-« net » : couleur interpolée entre les centres des mailles, bord de l'eau lissé à moins d'une demi-maille.
+« net » : couleur interpolée entre les centres des mailles, bord de l'eau lissé (une demi-maille au plus sur une berge droite).
 Sans option, l'image est identique au pixel près à celle de la première version de l'outil.
 
 ## 2. Page « carte zoomable + 3D » — `scene_spot.py`
 
-    python3 -I scene_spot.py DOSSIER_TIF 4.8710 50.4612 260 220 SITE --titre "Sambre–Meuse confluence" \
+    python3 -I scene_spot.py DOSSIER_TIF 4.8710 50.4612 260 220 SITE --titre "Sambre–Meuse confluence" --lieu "Namur, Belgium" \
         --titre-carte "Sambre – Meuse at Namur: depth differences" --cache CACHE --apercu-3d apercu.jpg \
         --arrets "The Meuse channel, downstream of the point|Off the point of the confluence|The pit along the left bank of the Meuse"
 
