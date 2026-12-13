@@ -5,7 +5,8 @@ Usage : python3 -I carte_ecarts.py DOSSIER_TIF LON LAT DEMI_LARGEUR_M DEMI_HAUTE
 
 Écart = altitude du fond moins altitude médiane du fond dans la fenêtre (0 = fond habituel).
 
-Sans option, la carte est celle d'origine : textes français, 1 360 px de large, mailles au plus proche voisin.
+Sans option : textes français, 1 360 px de large, mailles au plus proche voisin, sans cercles (depuis le 13/12/2026).
+--cercles        entoure les reliefs isolés et ajoute leur ligne au sous-titre, comme sur la carte d'origine.
 --langue en      textes anglais, point décimal (le TITRE reste celui donné en argument).
 --largeur 4080   image plus grande ; au-delà de 1 360 px le rendu devient « net » : couleur interpolée
                  entre les centres des mailles (bilinéaire, donc jamais hors des valeurs mesurées voisines)
@@ -30,8 +31,8 @@ COULEURS = ["#0e3d7e", "#257de0", "#9dc8f7", "#efefef", "#f5b0a8", "#ec4647", "#
 
 TEXTES = {
     "fr": {
-        "sous_titre": "Écart au fond habituel du secteur (0 = fond habituel).\n"
-                      "Cercles : reliefs isolés de plus de 25 cm, à plus de 8 m des berges.",
+        "sous_titre": "Écart au fond habituel du secteur (0 = fond habituel).",
+        "sous_titre_cercles": "\nCercles : reliefs isolés de plus de 25 cm, à plus de 8 m des berges.",
         "creux": "← plus creux",
         "haut": "moins profond →",
         "source": "Source : Service public de Wallonie (SPW), bathymétrie des voies navigables, maille 50 cm, CC-BY 4.0.",
@@ -39,8 +40,8 @@ TEXTES = {
         "virgule": True,
     },
     "en": {
-        "sous_titre": "Difference from the usual riverbed level in this area (0 = usual level).\n"
-                      "Circles: isolated features more than 25 cm high or deep, more than 8 m from the banks.",
+        "sous_titre": "Difference from the usual riverbed level in this area (0 = usual level).",
+        "sous_titre_cercles": "\nCircles: isolated features more than 25 cm high or deep, more than 8 m from the banks.",
         "creux": "← deeper",
         "haut": "shallower →",
         "source": "Source: Service public de Wallonie (SPW), bathymetry of navigable waterways, 50 cm grid, CC BY 4.0.",
@@ -195,7 +196,7 @@ def rendu_net(alt, eau, fond_habituel, res, larg_px, haut_px, bleu_rouge, norme)
     return image
 
 
-def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGINE, courant=None):
+def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGINE, courant=None, cercles=False):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -239,7 +240,7 @@ def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGI
 
     reliefs = an["reliefs"]
     taille = 11 if len(reliefs) <= 30 else (8 if len(reliefs) <= 80 else 6)
-    for v, surf, cx, cy in an["cercles"]:
+    for v, surf, cx, cy in (an["cercles"] if cercles else []):  # sans cercles par défaut depuis le 13/12/2026
         ax.plot(cx, cy, marker="o", ms=taille, mfc="none", mec="white", mew=2.6 if taille < 11 else 3.2)
         ax.plot(cx, cy, marker="o", ms=taille, mfc="none", mec="#191919", mew=1.1 if taille < 11 else 1.4)
 
@@ -271,7 +272,7 @@ def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGI
         bande.text(w * 0.60, 0.5, T["courant"] + " " + fleche, ha="center", va="center", fontsize=13, color="#191919")
 
     fig.text(0.03, 1 - 0.32 / fig_h, titre, fontsize=19, fontweight="bold", color="#191919", va="top")
-    fig.text(0.03, 1 - 0.72 / fig_h, T["sous_titre"], fontsize=12.5, color="#666666", va="top")
+    fig.text(0.03, 1 - 0.72 / fig_h, T["sous_titre"] + (T["sous_titre_cercles"] if cercles else ""), fontsize=12.5, color="#666666", va="top")
 
     cax = fig.add_axes([0.10, 0.95 / fig_h, 0.80, 0.22 / fig_h])
     sm = plt.cm.ScalarMappable(norm=norme, cmap=bleu_rouge)
@@ -317,13 +318,14 @@ def main():
     ap.add_argument("--json", default="", help="fichier où écrire l'analyse")
     ap.add_argument("--borne", type=float, default=BORNE, help="échelle de couleur ± (m) ; 3 pour une fosse")
     ap.add_argument("--courant", type=float, default=None, help="cap du courant en degrés (0 = nord)")
+    ap.add_argument("--cercles", action="store_true", help="entoure les reliefs isolés (carte d'origine) ; sans cette option, aucun cercle")
     a = ap.parse_args()
 
     g = lire_fenetre(a.dossier, a.lon, a.lat, a.dx, a.dy)
     print("fichier:", g["fichier"].split("/")[-1], "| maille (m):", g["res"], "| pixels d'eau:", int(g["eau"].sum()))
     an = analyser(g["alt"], g["eau"], g["res"])
     globals()["BORNE"] = a.borne
-    dessiner(g, an, a.titre, a.sortie, a.repere, a.langue, a.largeur, a.courant)
+    dessiner(g, an, a.titre, a.sortie, a.repere, a.langue, a.largeur, a.courant, a.cercles)
     if a.json:
         exporter(g, an, a.json)
 

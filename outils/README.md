@@ -18,7 +18,8 @@ Le relevé (518 Mo, 7 Go une fois extrait) se télécharge depuis le géoportail
 Arguments : dossier du GeoTIFF, longitude, latitude, demi-largeur et demi-hauteur du cadre en mètres, titre, image.
 `--langue fr|en` change les textes et le séparateur décimal ; `--largeur` la taille. Au-delà de 1 360 px le rendu est
 « net » : couleur interpolée entre les centres des mailles, bord de l'eau lissé (une demi-maille au plus sur une berge droite).
-Sans option, l'image est identique au pixel près à celle de la première version de l'outil.
+Depuis le 13/12/2026 la carte sort sans cercles ; `--cercles` les remet, avec leur ligne de sous-titre (même tracé qu'avant,
+non recontrôlé au pixel près ce jour-là).
 
 ## 2. Page « carte zoomable + 3D » — `scene_spot.py`
 
@@ -62,3 +63,15 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
 - Dans les shaders, les bruits doivent rester précis à plusieurs centaines de mètres du centre : la fonction `hash`
   réduit les coordonnées avant de les multiplier.
 - Le grain décoratif du fond reste plus petit que la maille (longueur d'onde maximale 30 cm) et ne déplace aucun sommet.
+
+## Changements du 13/12/2026 (demandes de Clément)
+
+- **Carte en image** : plus de cercles par défaut (`--cercles` pour les remettre).
+- **Page** (`scene_spot/gabarit.html`, déjà publié pour la confluence) :
+  - carte zoomable sans cercles ; 3D sans marqueurs, ni sur la mini-carte (les reliefs restent dans `META.markers`, le Tour s'en sert) ;
+  - relief fixé à x3, bouton « Relief » retiré ; une ligne du cadre le rappelle, la profondeur affichée reste la vraie ;
+  - bouton « Invert Y » : inverse le regard haut/bas, retenu dans le navigateur (`riverbed.invertY`) ;
+  - double-tap sur la scène : on se rend à l'endroit touché (rayon lancé contre le relief étiré, arrêt 4 m avant, à 2,5 m du fond dans l'eau) ;
+  - un tap ne fait plus bouger la vue (zone morte de 8 px avant de tourner le regard).
+- `scene_spot/examen.py` relève les valeurs sans les juger : il affichera 0 cercle et la nouvelle liste de commandes.
+- Constat : à x3, vu du dessus, l'eau « clear » cache davantage le fond (trois fois plus d'eau traversée). Non corrigé.
