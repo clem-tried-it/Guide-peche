@@ -359,7 +359,8 @@ RELEVE = r"""() => { const vus = new Set(), racine = document.documentElement;
 BOUTONS = "[...document.querySelectorAll('#tools button')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())"
 BOUTONS_EN = ["Tour", "Overview", "On the bed", "Water: clear", "Invert X: off", "Invert Y: off", "Lamp: off", "Sources & limits"]
 BOUTONS_FR = ["Visite", "Vue d'ensemble", "Au fond", "Eau : claire", "Inverser X : non", "Inverser Y : non", "Lampe : non", "Sources et limites"]
-ETIQUETTES = "[...document.querySelectorAll('#mapOver text')].map(t => t.textContent)"
+GRADUATIONS_EN = "≤ −1.5 m−1.0 m−0.5 m0.0 m+0.5 m+1.0 m≥ +1.5 m"
+GRADUATIONS_FR = "≤ −1,5 m−1,0 m−0,5 m0,0 m+0,5 m+1,0 m≥ +1,5 m"
 # Mots anglais qui n'existent pas en français : aucun ne doit rester quand la page est en français.
 ANGLAIS = """the The and of to from with Tour tour Overview bed Bed Water water Lamp Home Map Loading Close below above level Data
 Contour lines Whole See deeper shallower metres Move Up Down Stick Take Dive Stay Going Your turn features bank frame off clear murky drained
@@ -373,13 +374,18 @@ def textes_accueil(nav, locale):
     return vus
 
 
+def touche_la_carte(p):
+    """Un toucher sur l'eau : la carte affiche ce que le relevé dit à cet endroit."""
+    x, y = p.js("(() => { const M = __map__.MAP; return [(POINT_CARTE[0] - M.cx)*M.s + M.vw/2, (POINT_CARTE[1] - M.cy)*M.s + M.vh/2]; })()".replace("POINT_CARTE", json.dumps(POINT_CARTE)))
+    p.pg.mouse.click(x, y)
+
+
 def textes_carte(nav, locale):
     p = Page(nav, locale=locale, vue="map")
     vus = set(p.js(RELEVE))
     p.pg.click("#mapLines")
     vus.update(p.js(RELEVE))
-    x, y = p.js("(() => { const M = __map__.MAP; return [(POINT_CARTE[0] - M.cx)*M.s + M.vw/2, (POINT_CARTE[1] - M.cy)*M.s + M.vh/2]; })()".replace("POINT_CARTE", json.dumps(POINT_CARTE)))
-    p.pg.mouse.click(x, y)                      # un toucher sur l'eau : lecture du relevé à cet endroit
+    touche_la_carte(p)
     vus.update(p.js(RELEVE))
     p.pg.click("#mapIn")
     p.pg.wait_for_timeout(200)
@@ -431,13 +437,13 @@ def accueil_le_bouton_de_langue_change_les_trois_vues(nav):
     accueil = (p.texte("#homeTitle"), p.texte("#goMap .cap b"))
     p.pg.click("#goMap")
     p.attendre("map")
-    carte = (p.texte("#mapTitle"), p.texte("#mapFit"), p.js(ETIQUETTES))
+    carte = (p.texte("#mapTitle"), p.texte("#mapFit"), p.texte("#mapTicks"))
     p.pg.click("#mapDive")
     p.attendre("3d")
     boutons = p.js(BOUTONS)
     p.fermer()
     assert accueil == ("Confluence Sambre–Meuse", "Carte"), "accueil : %s" % (accueil,)
-    assert carte == ("Sambre – Meuse à Namur : écarts de profondeur", "Carte entière", ["−1,7 m", "−1,3 m"]), "carte : %s" % (carte,)
+    assert carte == ("Sambre – Meuse à Namur : écarts de profondeur", "Carte entière", GRADUATIONS_FR), "carte : %s" % (carte,)
     assert boutons == BOUTONS_FR, "3D : %s" % boutons
 
 
@@ -475,12 +481,25 @@ def langue_changee_dans_la_3d_sans_perdre_la_vue(nav):
 def carte_bouton_de_langue_et_nombres(nav):
     p = Page(nav, locale="en-GB", vue="map")
     assert p.js("!!document.getElementById('mapLang')"), "pas de bouton de langue sur la carte"
-    en = (p.js(ETIQUETTES), p.texte("#mapTicks"))
-    p.pg.click("#mapLang")
-    fr = (p.js(ETIQUETTES), p.texte("#mapTicks"), p.texte("#mapLines"))
+    touche_la_carte(p)
+    en = (p.texte("#mapTicks"), p.texte("#mapRead"))
+    p.pg.click("#mapLang")              # à la souris, quitter la carte pour le bouton efface la lecture : on touche de nouveau
+    touche_la_carte(p)
+    fr = (p.texte("#mapTicks"), p.texte("#mapLines"), p.texte("#mapRead"))
     p.fermer()
-    assert en == (["−1.7 m", "−1.3 m"], "≤ −1.5 m−1.0 m−0.5 m0.0 m+0.5 m+1.0 m≥ +1.5 m"), "en anglais : %s" % (en,)
-    assert fr == (["−1,7 m", "−1,3 m"], "≤ −1,5 m−1,0 m−0,5 m0,0 m+0,5 m+1,0 m≥ +1,5 m", "Lignes de niveau : non"), "en français : %s" % (fr,)
+    assert en[0] == GRADUATIONS_EN, "graduations en anglais : %r" % en[0]
+    assert re.fullmatch(r"[−+]\d\.\d\d m from the usual level · bed \d\.\d m below the surface", en[1]), "lecture en anglais : %r" % en[1]
+    assert fr[:2] == (GRADUATIONS_FR, "Lignes de niveau : non"), "en français : %s" % (fr[:2],)
+    assert re.fullmatch(r"[−+]\d,\d\d m par rapport au fond habituel · fond à \d,\d m sous la surface", fr[2]), "lecture en français : %r" % fr[2]
+
+
+@essai
+def carte_sans_etiquette_de_profondeur(nav):
+    # Demande du 14/12/2026 : plus de note du genre « −1,7 m » posée sur la carte (ni texte, ni trait, ni boîte).
+    p = Page(nav, locale="fr-BE", vue="map")
+    notes = p.js("[...document.querySelectorAll('#mapOver text, #mapOver line, #mapOver rect')].map(e => e.tagName + ' ' + e.textContent)")
+    p.fermer()
+    assert notes == [], "%d éléments d'étiquette sur la carte : %s" % (len(notes), notes)
 
 
 @essai
@@ -518,11 +537,9 @@ def carte_deja_ouverte_puis_langue_changee_dans_la_3d(nav):
     p.pg.click("#bLang")
     p.pg.click("#bMap")
     p.pg.wait_for_timeout(300)
-    vu = (p.js(ETIQUETTES), p.texte("#mapTitle"), p.texte("#mapLines"))
-    boites = p.js("""[...document.querySelectorAll('#mapOver text')].map(t => { const b = t.previousElementSibling.getBBox(), q = t.getBBox(); return [q.x - b.x, b.x + b.width - q.x - q.width]; })""")
+    vu = (p.texte("#mapTicks"), p.texte("#mapTitle"), p.texte("#mapLines"))
     p.fermer()
-    assert vu == (["−1,7 m", "−1,3 m"], "Sambre – Meuse à Namur : écarts de profondeur", "Lignes de niveau : non"), "carte après retour : %s" % (vu,)
-    assert all(g >= 5 and d >= 5 for g, d in boites), "étiquettes mal cadrées dans leur boîte (marges gauche, droite) : %s" % boites
+    assert vu == (GRADUATIONS_FR, "Sambre – Meuse à Namur : écarts de profondeur", "Lignes de niveau : non"), "carte après retour : %s" % (vu,)
 
 
 @essai
@@ -562,7 +579,8 @@ def anglais_memes_textes_que_la_version_precedente(nav):
 
 # Seuls changements voulus du texte anglais : la ligne de la manette (elle dit maintenant qu'on va plus vite en poussant), le nom du groupe
 # de boutons de langue, et la note du relief x3, écrite dès le chargement (elle reste cachée tant que la 3D n'est pas ouverte).
-CHANGES_VOULUS = ["move forward, back and sideways"]
+# Depuis le 14/12/2026, les deux étiquettes de profondeur de la carte sont retirées (demande de Clément).
+CHANGES_VOULUS = ["move forward, back and sideways", "−1.7 m", "−1.3 m"]
 AJOUTS_VOULUS = ["move around; push further to go faster", "Language", "Depths multiplied by 3 to make the relief easier to read"]
 
 

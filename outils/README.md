@@ -19,7 +19,8 @@ Arguments : dossier du GeoTIFF, longitude, latitude, demi-largeur et demi-hauteu
 `--langue fr|en` change les textes et le séparateur décimal ; `--largeur` la taille. Au-delà de 1 360 px le rendu est
 « net » : couleur interpolée entre les centres des mailles, bord de l'eau lissé (une demi-maille au plus sur une berge droite).
 Depuis le 13/12/2026 la carte sort sans cercles ; `--cercles` les remet, avec leur ligne de sous-titre (même tracé qu'avant,
-non recontrôlé au pixel près ce jour-là).
+non recontrôlé au pixel près ce jour-là). Depuis le 14/12/2026 elle sort aussi sans étiquettes de profondeur (« −1,7 m ») ;
+`--etiquettes` les remet. Sans ces deux options, la carte ne porte que ses couleurs, son échelle et sa légende.
 
 ## 2. Page « carte zoomable + 3D » — `scene_spot.py`
 
@@ -106,3 +107,6 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
   réglages lui laissent 324 px ; la ligne de crédit rétrécit sur les écrans étroits.
 - Piège : une étiquette de la carte ne se mesure pas quand la carte est cachée (largeur nulle). Après un changement de
   langue fait ailleurs, la carte ne se redessine qu'à son retour à l'écran.
+- **14/12, plus d'étiquettes de profondeur** (« retire toute note du genre −1,3 m et −1,7 ») : `carte_ecarts.py` n'en écrit plus
+  sans `--etiquettes` ; `scene_spot.py` laisse `META.labels` vide sans `--etiquettes`, et la carte zoomable n'affiche alors
+  aucune étiquette (le code du gabarit est inchangé). Les creux restent dans l'analyse : le Tour s'y arrête et les annonce.

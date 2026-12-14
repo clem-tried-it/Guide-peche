@@ -4,7 +4,7 @@ Usage : python3 -I scene_spot.py DOSSIER_TIF LON LAT DEMI_LARGEUR_M DEMI_HAUTEUR
         --titre "Sambre–Meuse confluence" --titre-carte "Sambre – Meuse at Namur: depth differences"
         [--lieu "Namur, Belgium"] [--arrets "nom 1|nom 2|nom 3"] [--cache DOSSIER] [--apercu-3d IMAGE.jpg] [--sans-reseau]
         [--titre-fr "Confluence Sambre–Meuse" --titre-carte-fr "Sambre – Meuse à Namur : écarts de profondeur"
-         --lieu-fr "Namur, Belgique" --arrets-fr "nom 1|nom 2|nom 3"]
+         --lieu-fr "Namur, Belgique" --arrets-fr "nom 1|nom 2|nom 3"] [--etiquettes]
 
 La page est en deux langues : les textes anglais et français sont dans le gabarit, les noms propres au spot (titres,
 lieu, arrêts du Tour) viennent des arguments. Sans les arguments « -fr », la page française reprend les noms anglais.
@@ -303,6 +303,7 @@ def main():
     ap.add_argument("--apercu-3d", default="", help="capture de la vue 3D pour la page d'accueil")
     ap.add_argument("--sans-reseau", action="store_true")
     ap.add_argument("--arrets", default="", help="noms des arrêts du Tour, séparés par |, dans l'ordre du trajet")
+    ap.add_argument("--etiquettes", action="store_true", help="pose sur la carte zoomable la profondeur des creux les plus marqués ; sans cette option, aucune étiquette")
     ap.add_argument("--titre-fr", default="", help="nom du spot en français")
     ap.add_argument("--titre-carte-fr", default="", help="titre de la carte zoomable en français")
     ap.add_argument("--lieu-fr", default="", help="où se trouve le spot, en français (ex. « Namur, Belgique »)")
@@ -395,7 +396,7 @@ def main():
         "depthMedian": round(niv["eau"] - an["fond_habituel"], 2), "depthMax": round(niv["eau"] - float(np.nanmin(alt)), 2),
         "grid": {"epsg": 31370, "x0": round(g["x0"], 3), "y0": round(g["y0"], 3), "col0": g["col0"], "row0": g["lig0"]},
         "level": {"n": niv["n"], "low": niv["mini"], "sounded": niv["plus_haut_sonde"], "bank": niv["berge_mediane"]},
-        "start": depart, "markers": reperes, "labels": etiquettes, "tour": tour,
+        "start": depart, "markers": reperes, "labels": etiquettes if a.etiquettes else [], "tour": tour,
         "sun": [round(s, 4) for s in soleil], "sunWater": [round(s, 4) for s in soleil_eau],
         "photo": {"w": photo["px"][0], "h": photo["px"][1], "left": photo["gauche_m"], "top": photo["haut_m"],
                   "width": photo["larg_m"], "height": photo["haut_tot_m"], "date": photo["date"]},

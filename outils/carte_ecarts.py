@@ -1,12 +1,14 @@
 """Carte des écarts de profondeur autour d'un point, à partir de la bathymétrie SPW (GeoTIFF 50 cm).
 
 Usage : python3 -I carte_ecarts.py DOSSIER_TIF LON LAT DEMI_LARGEUR_M DEMI_HAUTEUR_M TITRE SORTIE.png [REPERE]
-        [--langue fr|en] [--largeur PIXELS] [--json FICHIER.json]
+        [--langue fr|en] [--largeur PIXELS] [--json FICHIER.json] [--cercles] [--etiquettes]
 
 Écart = altitude du fond moins altitude médiane du fond dans la fenêtre (0 = fond habituel).
 
-Sans option : textes français, 1 360 px de large, mailles au plus proche voisin, sans cercles (depuis le 13/12/2026).
+Sans option : textes français, 1 360 px de large, mailles au plus proche voisin, sans cercles (depuis le 13/12/2026)
+et sans étiquettes de profondeur (depuis le 14/12/2026) : la carte ne porte que ses couleurs.
 --cercles        entoure les reliefs isolés et ajoute leur ligne au sous-titre, comme sur la carte d'origine.
+--etiquettes     écrit la profondeur des creux les plus marqués (« −1,7 m »), comme sur la carte d'origine.
 --langue en      textes anglais, point décimal (le TITRE reste celui donné en argument).
 --largeur 4080   image plus grande ; au-delà de 1 360 px le rendu devient « net » : couleur interpolée
                  entre les centres des mailles (bilinéaire, donc jamais hors des valeurs mesurées voisines)
@@ -196,7 +198,7 @@ def rendu_net(alt, eau, fond_habituel, res, larg_px, haut_px, bleu_rouge, norme)
     return image
 
 
-def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGINE, courant=None, cercles=False):
+def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGINE, courant=None, cercles=False, etiquettes=False):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -244,7 +246,7 @@ def dessiner(g, an, titre, sortie, repere="", langue="fr", largeur=LARGEUR_ORIGI
         ax.plot(cx, cy, marker="o", ms=taille, mfc="none", mec="white", mew=2.6 if taille < 11 else 3.2)
         ax.plot(cx, cy, marker="o", ms=taille, mfc="none", mec="#191919", mew=1.1 if taille < 11 else 1.4)
 
-    for prof, cx, cy, tx, ty in an["etiquettes"]:
+    for prof, cx, cy, tx, ty in (an["etiquettes"] if etiquettes else []):  # sans étiquettes par défaut depuis le 14/12/2026
         ax.annotate(
             nombre(prof, langue) + " m",
             xy=(cx, cy), xytext=(tx, ty),
@@ -319,13 +321,14 @@ def main():
     ap.add_argument("--borne", type=float, default=BORNE, help="échelle de couleur ± (m) ; 3 pour une fosse")
     ap.add_argument("--courant", type=float, default=None, help="cap du courant en degrés (0 = nord)")
     ap.add_argument("--cercles", action="store_true", help="entoure les reliefs isolés (carte d'origine) ; sans cette option, aucun cercle")
+    ap.add_argument("--etiquettes", action="store_true", help="écrit la profondeur des creux les plus marqués (carte d'origine) ; sans cette option, aucune étiquette")
     a = ap.parse_args()
 
     g = lire_fenetre(a.dossier, a.lon, a.lat, a.dx, a.dy)
     print("fichier:", g["fichier"].split("/")[-1], "| maille (m):", g["res"], "| pixels d'eau:", int(g["eau"].sum()))
     an = analyser(g["alt"], g["eau"], g["res"])
     globals()["BORNE"] = a.borne
-    dessiner(g, an, a.titre, a.sortie, a.repere, a.langue, a.largeur, a.courant, a.cercles)
+    dessiner(g, an, a.titre, a.sortie, a.repere, a.langue, a.largeur, a.courant, a.cercles, a.etiquettes)
     if a.json:
         exporter(g, an, a.json)
 
