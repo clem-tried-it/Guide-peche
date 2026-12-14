@@ -337,6 +337,128 @@ def visite_un_peu_plus_rapide_et_complete(nav):
     assert yeux and min(yeux) > 1.2, "sous l'eau, la caméra descend à %.2f m du fond" % min(yeux)
 
 
+# ---------------------------------------------------------------- tout cacher
+
+HABILLAGE_3D = ["#hud", "#side", "#stick", "#lift", "#credit"]          # ce qui est toujours à l'écran dans la 3D
+HABILLAGE_CARTE = ["#mapHead", "#mapTools", "#mapScale", "#mapLegend"]   # ce qui est toujours à l'écran sur la carte
+A_PORTEE = """sel => [...document.querySelectorAll(sel)].filter(b => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);
+    return !(e && (e === b || b.contains(e))); }).map(b => b.textContent.trim() || b.id)"""
+
+
+@essai
+def tout_cacher_dans_la_3d_puis_tout_reafficher(nav):
+    # Demande du 14/12/2026 : sur un petit téléphone, pouvoir ne garder que l'image.
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    p.pg.click("#bInfo")                       # un panneau ouvert doit disparaître aussi
+    assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
+    p.js("document.getElementById('bCloseInfo').click(); document.getElementById('bInfo').click(); document.getElementById('bHide').click()")
+    cache = [s for s in HABILLAGE_3D + ["#caption", "#intro", "#info"] if p.pg.is_visible(s)]
+    retour = p.pg.is_visible("#bShow")
+    p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
+    a = p.etat()
+    p.pg.mouse.move(195, 400); p.pg.mouse.down(); p.pg.mouse.move(205, 400); p.pg.mouse.move(305, 400); p.pg.mouse.up()
+    tourne = p.etat()["yaw"] - a["yaw"]
+    p.pg.click("#bShow")
+    revenu = [s for s in HABILLAGE_3D if not p.pg.is_visible(s)]
+    reste = p.pg.is_visible("#bShow")
+    p.fermer()
+    assert cache == [], "encore à l'écran après « Tout cacher » : %s" % cache
+    assert retour, "aucun bouton pour tout réafficher"
+    proche(tourne, -0.42, 0.005)               # l'écran nu répond toujours : on regarde en glissant
+    assert revenu == [] and not reste, "après « Tout afficher » : manquent %s, bouton de retour encore là = %s" % (revenu, reste)
+
+
+@essai
+def tout_cacher_pendant_la_visite_ne_l_arrete_pas(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
+    p.pg.click("#bTour")
+    p.avance(3)
+    p.pg.click("#bHide")
+    p.avance(2)
+    a = p.etat()["tour"]
+    p.pg.click("#bShow")
+    p.avance(1)
+    b = p.etat()["tour"]
+    p.fermer()
+    assert a and b, "visite en cours après « Tout cacher » = %s, après « Tout afficher » = %s" % (a, b)
+
+
+@essai
+def tout_cacher_lache_la_manette(nav):
+    # Un doigt tient la manette, un autre touche « Tout cacher » : la manette disparaît, la caméra doit s'arrêter.
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
+    p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
+    p.js("""(() => { const st = document.getElementById('stick'), r = st.getBoundingClientRect();
+        st.dispatchEvent(new PointerEvent('pointerdown', {pointerId: 31, clientX: r.left + r.width/2, clientY: r.top + 4, bubbles: true, cancelable: true})); })()""")
+    p.avance(0.5)
+    lance = p.etat()
+    p.js("document.getElementById('bHide').click()")
+    a = p.etat()
+    p.avance(1)
+    b = p.etat()
+    p.fermer()
+    assert math.hypot(lance["x"] - COULOIR["x"], lance["z"] - COULOIR["z"]) > 1, "la manette tenue ne faisait pas avancer : essai mal posé"
+    assert math.hypot(b["x"] - a["x"], b["z"] - a["z"]) < 0.01, "la caméra continue seule après « Tout cacher » : %.2f m en 1 s" % math.hypot(b["x"] - a["x"], b["z"] - a["z"])
+
+
+@essai
+def tout_cacher_sur_la_carte_qui_prend_alors_tout_l_ecran(nav):
+    p = Page(nav, locale="fr-BE", vue="map")
+    assert p.js("!!document.getElementById('mapHide')"), "pas de bouton pour tout cacher sur la carte"
+    # Les polices arrivent parfois après le premier cadrage de la carte : on recadre une fois qu'elles sont là, pour comparer à mesures égales.
+    p.js("document.fonts.ready.then(() => window.dispatchEvent(new Event('resize')))")
+    p.pg.wait_for_timeout(200)
+    s0 = p.js("__map__.MAP.s")
+    p.pg.click("#mapHide")
+    p.pg.wait_for_timeout(200)
+    cache = [s for s in HABILLAGE_CARTE + ["#mapRead"] if p.pg.is_visible(s)]
+    retour, s1 = p.pg.is_visible("#mapShow"), p.js("__map__.MAP.s")
+    p.pg.click("#mapShow")
+    p.pg.wait_for_timeout(200)
+    revenu, reste, s2 = [s for s in HABILLAGE_CARTE if not p.pg.is_visible(s)], p.pg.is_visible("#mapShow"), p.js("__map__.MAP.s")
+    p.fermer()
+    assert cache == [] and retour, "après « Tout cacher » : encore à l'écran %s, bouton de retour = %s" % (cache, retour)
+    assert s1 > s0 * 1.15, "la carte n'a pas grandi : échelle %.3f avant, %.3f écran nu" % (s0, s1)
+    assert revenu == [] and not reste and abs(s2 - s0) < 1e-6, "après « Tout afficher » : manquent %s, bouton de retour = %s, échelle %.3f (%.3f au départ)" % (revenu, reste, s2, s0)
+
+
+@essai
+def petit_telephone_tous_les_boutons_du_cadre_sont_a_portee(nav):
+    # 320 x 568 : le plus petit écran courant. En français, le bouton de langue passait sous la mini-carte.
+    p = Page(nav, locale="fr-BE", taille=(320, 568))
+    caches = p.js(A_PORTEE, "#hud nav button")
+    p.fermer()
+    assert caches == [], "boutons du cadre recouverts ou hors de l'écran : %s" % caches
+
+
+@essai
+def petit_telephone_le_cadre_ne_passe_pas_sous_la_mini_carte(nav):
+    p = Page(nav, locale="fr-BE", taille=(320, 568))
+    r = p.js("[document.getElementById('hud').getBoundingClientRect().right, document.getElementById('mini').getBoundingClientRect().left]")
+    p.fermer()
+    assert r[0] <= r[1], "le cadre d'infos finit à %.0f px, la mini-carte commence à %.0f px" % tuple(r)
+
+
+@essai
+def petit_telephone_carte_aucun_bouton_recouvert(nav):
+    # 320 x 568 : la barre d'échelle et la colonne de boutons partagent le bas de l'écran.
+    p = Page(nav, locale="fr-BE", taille=(320, 568), vue="map")
+    caches = p.js(A_PORTEE, "#mapTools button, #mapHead button")
+    p.fermer()
+    assert caches == [], "boutons de la carte recouverts ou hors de l'écran : %s" % caches
+
+
+@essai
+def petit_telephone_tout_cacher_se_touche_sans_defiler(nav):
+    p = Page(nav, locale="fr-BE", taille=(320, 568))
+    assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
+    caches = p.js(A_PORTEE, "#bHide")
+    p.fermer()
+    assert caches == [], "« Tout cacher » n'est pas à portée de doigt sur un petit écran"
+
+
 # ---------------------------------------------------------------- relevé
 
 @essai
@@ -357,14 +479,14 @@ RELEVE = r"""() => { const vus = new Set(), racine = document.documentElement;
   for(const a of ['aria-label', 'alt', 'title']) for(const e of document.querySelectorAll('[' + a + ']')) if(!autreLangue(e)) ajoute(e.getAttribute(a));
   return [...vus]; }"""
 BOUTONS = "[...document.querySelectorAll('#tools button')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())"
-BOUTONS_EN = ["Tour", "Overview", "On the bed", "Water: clear", "Invert X: off", "Invert Y: off", "Lamp: off", "Sources & limits"]
-BOUTONS_FR = ["Visite", "Vue d'ensemble", "Au fond", "Eau : claire", "Inverser X : non", "Inverser Y : non", "Lampe : non", "Sources et limites"]
+BOUTONS_EN = ["Tour", "Hide all", "Overview", "On the bed", "Water: clear", "Invert X: off", "Invert Y: off", "Lamp: off", "Sources & limits"]
+BOUTONS_FR = ["Visite", "Tout cacher", "Vue d'ensemble", "Au fond", "Eau : claire", "Inverser X : non", "Inverser Y : non", "Lampe : non", "Sources et limites"]
 GRADUATIONS_EN = "≤ −1.5 m−1.0 m−0.5 m0.0 m+0.5 m+1.0 m≥ +1.5 m"
 GRADUATIONS_FR = "≤ −1,5 m−1,0 m−0,5 m0,0 m+0,5 m+1,0 m≥ +1,5 m"
 # Mots anglais qui n'existent pas en français : aucun ne doit rester quand la page est en français.
 ANGLAIS = """the The and of to from with Tour tour Overview bed Bed Water water Lamp Home Map Loading Close below above level Data
 Contour lines Whole See deeper shallower metres Move Up Down Stick Take Dive Stay Going Your turn features bank frame off clear murky drained
-Invert every usual riverbed Riverbed survey Pick view Fly Drag Tap spot Views Language is are it at in for under over""".split()
+Invert every usual riverbed Riverbed survey Pick view Fly Drag Tap spot Views Language is are it at in for under over Hide Show all""".split()
 
 
 def textes_accueil(nav, locale):
@@ -581,7 +703,8 @@ def anglais_memes_textes_que_la_version_precedente(nav):
 # de boutons de langue, et la note du relief x3, écrite dès le chargement (elle reste cachée tant que la 3D n'est pas ouverte).
 # Depuis le 14/12/2026, les deux étiquettes de profondeur de la carte sont retirées (demande de Clément).
 CHANGES_VOULUS = ["move forward, back and sideways", "−1.7 m", "−1.3 m"]
-AJOUTS_VOULUS = ["move around; push further to go faster", "Language", "Depths multiplied by 3 to make the relief easier to read"]
+AJOUTS_VOULUS = ["move around; push further to go faster", "Language", "Depths multiplied by 3 to make the relief easier to read",
+                 "Hide all", "Show all"]      # boutons « tout cacher » et « tout afficher », ajoutés le 14/12/2026
 
 
 class Saute(Exception):

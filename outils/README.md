@@ -60,9 +60,10 @@ Chrome sans écran, rendu logiciel, aucune requête extérieure. Préparer un do
 
 `captures.py` : dans le plan, `"locale": "fr-BE"` ouvre la page en français (anglais sans cela).
 
-`essais.py` : 24 essais de comportement avec de vrais gestes (souris, clavier, clics), horloge avancée à la main.
+`essais.py` : 33 essais de comportement avec de vrais gestes (souris, clavier, clics), horloge avancée à la main.
 Manette (vitesse à petite et à pleine course, quais), regard (chaque axe s'inverse seul), visite (eau retirable, durée,
-arrêts), langues (langue de l'appareil, boutons, nombres, aucun mot anglais en français, mise en page sur téléphone).
+arrêts), « tout cacher » (3D, carte, manette tenue), langues (langue de l'appareil, boutons, nombres, aucun mot anglais
+en français), mise en page sur téléphone (390 x 844 debout, 844 x 390 couché, 320 x 568 pour les petits écrans).
 Les points d'essai en tête de fichier sont ceux de la confluence : les rechoisir pour un autre spot. Avant de toucher
 aux textes : `essais.py SITE vendor --textes reference.json` relève tous les textes anglais, puis
 `REFERENCE_EN=reference.json` les compare après la modification. Tout changement de la page commence par un essai
@@ -110,3 +111,11 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
 - **14/12, plus d'étiquettes de profondeur** (« retire toute note du genre −1,3 m et −1,7 ») : `carte_ecarts.py` n'en écrit plus
   sans `--etiquettes` ; `scene_spot.py` laisse `META.labels` vide sans `--etiquettes`, et la carte zoomable n'affiche alors
   aucune étiquette (le code du gabarit est inchangé). Les creux restent dans l'analyse : le Tour s'y arrête et les annonce.
+- **14/12, « Tout cacher »** (l'ami de Clément a un petit téléphone, les indications prennent toute la place) : un bouton dans
+  la 3D (2e de la colonne) et un sur la carte (à côté du bouton de langue). Il ne reste que l'image et un bouton
+  « Tout afficher » en haut à droite. Dans la 3D on regarde toujours en glissant et on se déplace en touchant deux fois ;
+  la visite continue. Sur la carte, l'image prend tout l'écran. Une manette encore tenue est lâchée (sinon la caméra file).
+- **14/12, petits écrans (320 px)** : les boutons du cadre d'infos passent à la ligne et le cadre s'arrête avant la
+  mini-carte ; sur la carte, la colonne de boutons passe au-dessus de la barre d'échelle.
+- Piège des essais : la carte peut se cadrer avant l'arrivée des polices. Pour comparer deux cadrages, attendre
+  `document.fonts.ready` puis déclencher un `resize`.

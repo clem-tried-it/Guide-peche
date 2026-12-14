@@ -117,7 +117,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 @media (max-width:640px){
   #mapLegend .ticks i{display:none} #mapLegend .ends .unit{display:inline}
   #mapHead p{font-size:12px}
-  #mapTools{top:auto;bottom:150px}
+  #mapTools{top:auto;bottom:196px}
   #mapScale{bottom:150px}
 }
 @media (orientation:landscape) and (max-height:520px){
@@ -142,8 +142,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     <div class="zoom"><button id="mapOut" type="button" aria-label="Zoom out" data-ta="zoomOut">−</button><button id="mapIn" type="button" aria-label="Zoom in" data-ta="zoomIn">+</button></div>
     <button id="mapFit" type="button" data-t="mapFit">Whole map</button>
     <button id="mapDive" class="dive" type="button" data-t="mapDive">See it in 3D</button>
-    <button id="mapLang" type="button"></button>
+    <div class="pair"><button id="mapLang" type="button"></button><button id="mapHide" type="button" data-t="hideAll">Hide all</button></div>
   </div>
+  <button id="mapShow" type="button" data-t="showAll">Show all</button>
   <div id="mapScale" class="paper"><i></i><span></span><b>N ↑</b></div>
   <div id="mapLegend" class="paper">
     <div class="bar" id="mapBar"></div>
@@ -157,8 +158,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 <style>
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .glass{background:rgba(6,24,28,.62);border:1px solid var(--line);border-radius:10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#hud{position:absolute;left:12px;top:12px;padding:7px 12px 9px;max-width:56vw;pointer-events:none}
-#hud nav{display:flex;gap:6px;margin:0 0 7px -4px;pointer-events:auto}
+#hud{position:absolute;left:12px;top:12px;padding:7px 12px 9px;max-width:min(56vw,calc(100% - 162px));pointer-events:none}
+#hud nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px -4px;pointer-events:auto}
 #hud nav button{border:1px solid var(--line);background:rgba(6,24,28,.5);border-radius:999px;padding:5px 11px 5px 8px;min-height:28px;font:600 12px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:4px;touch-action:manipulation}
 #hud h1{font:600 13px/1.1 var(--head);letter-spacing:.09em;text-transform:uppercase;margin:0 0 6px;color:var(--mist)}
 #hud dl{margin:0;display:grid;gap:5px}
@@ -227,6 +228,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #info dd{margin:2px 0 0;color:var(--foam)}
 #wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 15px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--mist);text-align:center;max-width:80%}
 #wait[hidden]{display:none}
+/* "Hide all": only the picture stays on screen, with one small button to bring everything back */
+#bShow,#mapShow{display:none;position:absolute;right:12px;top:12px;border-radius:999px;padding:8px 13px;min-height:36px;cursor:pointer;touch-action:manipulation;opacity:.74}
+#bShow{border:1px solid var(--line);background:rgba(6,24,28,.62);font:600 12px/1 var(--head);letter-spacing:.08em;text-transform:uppercase}
+#mapShow{border:1px solid var(--rule);background:rgba(255,255,255,.95);font:500 13.5px/1 var(--text);color:var(--ink);box-shadow:0 1px 8px rgba(0,0,0,.08)}
+#dive.bare #bShow,#map.bare #mapShow{display:block}
+#dive.bare #hud,#dive.bare #side,#dive.bare #stick,#dive.bare #lift,#dive.bare #caption,#dive.bare #credit,#dive.bare .card{display:none}
+#map.bare #mapHead,#map.bare #mapTools,#map.bare #mapScale,#map.bare #mapLegend,#map.bare #mapRead,#map.bare #mapOver{display:none}
+#mapTools .pair{display:flex;gap:6px}
 </style>
 <section id="dive" class="view" hidden>
   <canvas id="gl" aria-label="3D view of the riverbed" data-ta="glAria"></canvas>
@@ -249,6 +258,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     </div>
     <nav id="tools" aria-label="View settings" data-ta="toolsAria">
       <button id="bTour" type="button"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg><span>Tour</span></button>
+      <button id="bHide" type="button" data-t="hideAll">Hide all</button>
       <button id="bTop" type="button" data-t="top">Overview</button>
       <button id="bBed" type="button" data-t="onBed">On the bed</button>
       <button id="bWater" type="button">Water: <b>clear</b></button>
@@ -263,6 +273,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     <button id="bUp" type="button" aria-label="Go up" data-ta="goUp"><span data-tn="up"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 12 11 3l9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Up</span></button>
     <button id="bDown" type="button" aria-label="Go down" data-ta="goDown"><span data-tn="down"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Down</span></button>
   </div>
+  <button id="bShow" type="button" data-t="showAll">Show all</button>
   <div id="caption" class="glass" role="status"><b></b><span></span><em data-t="tourHint">Tour · touch anywhere to take over</em></div>
   <div id="credit" data-t="credit">Data: Service public de Wallonie (SPW) – bathymetry and orthophotos 2026, CC BY 4.0</div>
   <div id="wait" data-t="wait">Loading the riverbed…</div>
@@ -341,7 +352,7 @@ const TEXT = {
     introP: "The relief is the one measured by the Service public de Wallonie, one point every 50 cm. Light, water clarity and the grain of the bed are reconstructed.",
     i1b: "Stick, bottom left", i1s: "move around; push further to go faster", i2b: "Drag the screen", i2s: "look around", i3b: "Double-tap a spot", i3s: "go there",
     i4b: "Up, Down", i4s: "from 40 cm above the bed to a bird's-eye view", i5b: "Tap the mini-map", i5s: "go to that spot",
-    goTour: "Take the tour", goDive: "Dive to the bed", stay: "Stay above", close: "Close",
+    goTour: "Take the tour", goDive: "Dive to the bed", stay: "Stay above", close: "Close", hideAll: "Hide all", showAll: "Show all",
     infoBedT: "Riverbed relief: measured", infoWaterT: "Water level: estimated", infoBanksT: "Banks: aerial photo laid flat", infoLookT: "Look: reconstructed",
     infoBed: "Bathymetry of Wallonia's navigable waterways, Service public de Wallonie (SPW), 2023 edition: 50 cm grid, stated accuracy better than 10 cm, licence CC BY 4.0. It combines surveys made mostly between 2019 and 2023, chiefly by multibeam sonar. Under water, each vertex of the bed and each value of the map is one cell of that survey, to the nearest 5 mm; nothing is added. A riverbed keeps changing: this is its shape at the time of the surveys.",
     inexact: " Note: this browser decoded the heights with a small rounding error.",
@@ -387,7 +398,7 @@ const TEXT = {
     introP: "Le relief est celui mesuré par le Service public de Wallonie, un point tous les 50 cm. La lumière, la clarté de l'eau et le grain du fond sont reconstitués.",
     i1b: "Manette, à gauche", i1s: "se déplacer ; plus on pousse, plus on va vite", i2b: "Glisser sur l'écran", i2s: "regarder autour de soi", i3b: "Toucher deux fois", i3s: "aller à cet endroit",
     i4b: "Haut, Bas", i4s: "de 40 cm au-dessus du fond à la vue aérienne", i5b: "Mini-carte", i5s: "la toucher pour s'y rendre",
-    goTour: "Suivre la visite", goDive: "Plonger au fond", stay: "Rester en haut", close: "Fermer",
+    goTour: "Suivre la visite", goDive: "Plonger au fond", stay: "Rester en haut", close: "Fermer", hideAll: "Tout cacher", showAll: "Tout afficher",
     infoBedT: "Relief du fond : mesuré", infoWaterT: "Niveau de l'eau : estimé", infoBanksT: "Berges : photo aérienne posée à plat", infoLookT: "Aspect : reconstitué",
     infoBed: "Bathymétrie des voies navigables de Wallonie, Service public de Wallonie (SPW), édition 2023 : maille de 50 cm, précision annoncée meilleure que 10 cm, licence CC BY 4.0. Elle réunit des relevés faits pour la plupart entre 2019 et 2023, surtout au sonar multifaisceaux. Sous l'eau, chaque sommet du fond et chaque valeur de la carte est une maille de ce relevé, à 5 mm près ; rien n'est ajouté. Le fond d'une rivière change sans cesse : c'est sa forme au moment des relevés.",
     inexact: " Remarque : ce navigateur a décodé les hauteurs avec une petite erreur d'arrondi.",
@@ -570,7 +581,7 @@ function mapSize(){
   const cv = $("mapGl"), r = cv.getBoundingClientRect(); if(!r.width || !r.height) return;
   MAP.vw = r.width; MAP.vh = r.height; MAP.dpr = Math.min(window.devicePixelRatio || 1, 3);
   const w = Math.round(r.width*MAP.dpr), h = Math.round(r.height*MAP.dpr); if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
-  const low = r.width > r.height && r.height <= 520;       // short landscape screens: the map runs under the panels
+  const low = MAP.bare || (r.width > r.height && r.height <= 520);       // short landscape screens, or everything hidden: the map runs under the panels
   const head = $("mapHead").getBoundingClientRect(), leg = $("mapLegend").getBoundingClientRect();
   MAP.pad = low ? {t:8, b:8} : {t: head.bottom - r.top + 8, b: r.bottom - leg.top + 8};
   MAP.fit = Math.min((MAP.vw - 16)/W, (MAP.vh - MAP.pad.t - MAP.pad.b)/HH);
@@ -639,6 +650,13 @@ function mapBind(cv){
   $("mapOut").onclick = () => mapZoom(MAP.vw/2, MAP.vh/2, 1/1.7);
   $("mapFit").onclick = () => { MAP.probe = null; $("mapRead").hidden = true; MAP.cross.setAttribute("visibility", "hidden"); mapFit(); };
   $("mapLines").onclick = () => mapLines(!MAP.lines);
+  const bare = on => {                           // "Hide all": the map alone, on the whole screen
+    const atFit = Math.abs(MAP.s - MAP.fit) < 1e-6;
+    MAP.bare = on; $("map").classList.toggle("bare", on);
+    MAP.probe = null; $("mapRead").hidden = true; MAP.cross.setAttribute("visibility", "hidden");
+    mapSize(); if(atFit) mapFit(); else mapChanged();
+  };
+  $("mapHide").onclick = () => bare(true); $("mapShow").onclick = () => bare(false);
   $("mapDive").onclick = () => go("3d");
   $("mapHome").onclick = () => go("home");
   addEventListener("resize", () => { if(view === "map" && MAP.ready){ const atFit = Math.abs(MAP.s - MAP.fit) < 1e-6; mapSize(); if(atFit) mapFit(); else mapChanged(); } });
@@ -1234,7 +1252,7 @@ function frame(){
 /* ---------- 10. 3D: controls ---------- */
 function bind(){
   const cv = $("gl"); let look = null;
-  $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#bTour, #bWater, #bLang")) tourStop(false); }, true);   // any touch hands the controls back, except on the water and language settings
+  $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#bTour, #bWater, #bLang, #bHide, #bShow")) tourStop(false); }, true);   // any touch hands the controls back, except on the settings that only change what is shown
   let lastTap = null;
   cv.addEventListener("pointerdown", e => { if(look) return; look = {id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, t0:performance.now(), moved:false}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
   cv.addEventListener("pointermove", e => { if(!look || e.pointerId !== look.id) return;
@@ -1281,6 +1299,11 @@ function bind(){
   $("bLamp").onclick = () => { S.lamp = !S.lamp; paintToggles(); };
   paintToggles();
   $("bInfo").onclick = () => { $("intro").hidden = true; $("info").hidden = false; };
+  $("bHide").onclick = () => {                   // "Hide all": the scene alone; looking around and double-tap still work
+    $("intro").hidden = true; $("info").hidden = true; $("dive").classList.add("bare");
+    held = null; cmd.fwd = cmd.side = cmd.lift = 0; knob.style.transform = ""; $("bUp").classList.remove("held"); $("bDown").classList.remove("held");   // a stick still held would never be released
+  };
+  $("bShow").onclick = () => { $("dive").classList.remove("bare"); };
   $("bCloseInfo").onclick = $("bShutInfo").onclick = () => { $("info").hidden = true; };
   $("bGoTour").onclick = () => tourStart();
   $("bGoDive").onclick = () => { $("intro").hidden = true; goTo(PLACES.bed(), 2.4); };
