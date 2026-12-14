@@ -337,39 +337,69 @@ def visite_un_peu_plus_rapide_et_complete(nav):
     assert yeux and min(yeux) > 1.2, "sous l'eau, la caméra descend à %.2f m du fond" % min(yeux)
 
 
-# ---------------------------------------------------------------- tout cacher
+# ---------------------------------------------------------------- tout cacher (bouton « … »)
 
-HABILLAGE_3D = ["#hud", "#side", "#stick", "#lift", "#credit"]          # ce qui est toujours à l'écran dans la 3D
-HABILLAGE_CARTE = ["#mapHead", "#mapTools", "#mapScale", "#mapLegend"]   # ce qui est toujours à l'écran sur la carte
+CACHE_3D = ["#hud", "#side", "#credit"]            # ce que le bouton « … » cache dans la 3D (et la légende de la visite, les panneaux)
+GARDE_3D = ["#stick", "#bUp", "#bDown", "#bHide"]  # ce qui reste pour continuer à naviguer
+HABILLAGE_CARTE = ["#mapHead", "#mapTools", "#mapScale", "#mapLegend"]   # ce que le bouton « … » cache sur la carte
 A_PORTEE = """sel => [...document.querySelectorAll(sel)].filter(b => { const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);
     return !(e && (e === b || b.contains(e))); }).map(b => b.textContent.trim() || b.id)"""
 
 
 @essai
-def tout_cacher_dans_la_3d_puis_tout_reafficher(nav):
-    # Demande du 14/12/2026 : sur un petit téléphone, pouvoir ne garder que l'image.
+def bouton_trois_points_au_dessus_des_fleches(nav):
+    # Demande du 14/12/2026 : le bouton qui cache tout est un « … », au-dessus des flèches, en bas à droite.
     p = Page(nav, locale="fr-BE", taille=(390, 844))
-    p.pg.click("#bInfo")                       # un panneau ouvert doit disparaître aussi
     assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
-    p.js("document.getElementById('bCloseInfo').click(); document.getElementById('bInfo').click(); document.getElementById('bHide').click()")
-    cache = [s for s in HABILLAGE_3D + ["#caption", "#intro", "#info"] if p.pg.is_visible(s)]
-    retour = p.pg.is_visible("#bShow")
-    p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
-    a = p.etat()
-    p.pg.mouse.move(195, 400); p.pg.mouse.down(); p.pg.mouse.move(205, 400); p.pg.mouse.move(305, 400); p.pg.mouse.up()
-    tourne = p.etat()["yaw"] - a["yaw"]
-    p.pg.click("#bShow")
-    revenu = [s for s in HABILLAGE_3D if not p.pg.is_visible(s)]
-    reste = p.pg.is_visible("#bShow")
+    r = p.js("""(() => { const q = id => document.getElementById(id).getBoundingClientRect(), h = q('bHide'), u = q('bUp'), b = document.getElementById('bHide');
+        return {texte: b.textContent.trim(), points: b.querySelectorAll('circle').length, nom: b.getAttribute('aria-label'),
+                bas: h.bottom, hautFleche: u.top, droite: h.right, droiteFleche: u.right, large: innerWidth, haut: innerHeight}; })()""")
     p.fermer()
-    assert cache == [], "encore à l'écran après « Tout cacher » : %s" % cache
-    assert retour, "aucun bouton pour tout réafficher"
-    proche(tourne, -0.42, 0.005)               # l'écran nu répond toujours : on regarde en glissant
-    assert revenu == [] and not reste, "après « Tout afficher » : manquent %s, bouton de retour encore là = %s" % (revenu, reste)
+    assert (r["texte"], r["points"], r["nom"]) == ("", 3, "Tout cacher"), "bouton : texte %r, %d points, nom %r" % (r["texte"], r["points"], r["nom"])
+    assert r["bas"] <= r["hautFleche"] and r["hautFleche"] - r["bas"] < 24, "le bouton finit à %.0f px, la flèche Haut commence à %.0f px" % (r["bas"], r["hautFleche"])
+    assert abs(r["droite"] - r["droiteFleche"]) < 1 and r["droite"] > r["large"] - 40 and r["bas"] > r["haut"] / 2, "le bouton n'est pas en bas à droite : %s" % r
 
 
 @essai
-def tout_cacher_pendant_la_visite_ne_l_arrete_pas(nav):
+def trois_points_cache_tout_sauf_la_manette_et_les_fleches(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
+    p.pg.click("#bInfo")                       # un panneau ouvert doit disparaître aussi
+    p.js("document.getElementById('bHide').click()")
+    encore = [s for s in CACHE_3D + ["#caption", "#intro", "#info"] if p.pg.is_visible(s)]
+    garde = [s for s in GARDE_3D if not p.pg.is_visible(s)]
+    nom = p.js("document.getElementById('bHide').getAttribute('aria-label')")
+    p.pg.click("#bHide")
+    revenu = [s for s in CACHE_3D + GARDE_3D if not p.pg.is_visible(s)]
+    p.fermer()
+    assert encore == [], "encore à l'écran après « … » : %s" % encore
+    assert garde == [], "disparus alors qu'ils servent à naviguer : %s" % garde
+    assert nom == "Tout afficher", "nom du bouton quand tout est caché : %r" % nom
+    assert revenu == [], "après un second appui, manquent : %s" % revenu
+
+
+@essai
+def ecran_nu_on_navigue_toujours(nav):
+    # Tout caché, la manette va toujours à 3 fois l'ancienne vitesse à fond (24,6 m en 2 s), la flèche Haut fait monter, le doigt tourne le regard.
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
+    p.pg.click("#bHide")
+    p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
+    d = p.manette(66, 2)
+    a = p.etat()
+    p.pg.mouse.move(195, 300); p.pg.mouse.down(); p.pg.mouse.move(205, 300); p.pg.mouse.move(305, 300); p.pg.mouse.up()
+    tourne = p.etat()["yaw"] - a["yaw"]
+    r = p.js("(() => { const r = document.getElementById('bUp').getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; })()")
+    p.pg.mouse.move(r[0], r[1]); p.pg.mouse.down(); p.avance(1); p.pg.mouse.up()
+    monte = p.etat()["eyes"] - a["eyes"]
+    p.fermer()
+    assert 23.8 <= d <= 25.4, "manette à fond, écran nu : %.2f m en 2 s, attendu 24,6 m" % d
+    proche(tourne, -0.42, 0.005)
+    assert monte > 1, "la flèche Haut tenue 1 s fait monter de %.2f m" % monte
+
+
+@essai
+def trois_points_pendant_la_visite_ne_l_arrete_pas(nav):
     p = Page(nav, locale="fr-BE", taille=(390, 844))
     assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
     p.pg.click("#bTour")
@@ -377,51 +407,34 @@ def tout_cacher_pendant_la_visite_ne_l_arrete_pas(nav):
     p.pg.click("#bHide")
     p.avance(2)
     a = p.etat()["tour"]
-    p.pg.click("#bShow")
+    p.pg.click("#bHide")
     p.avance(1)
     b = p.etat()["tour"]
     p.fermer()
-    assert a and b, "visite en cours après « Tout cacher » = %s, après « Tout afficher » = %s" % (a, b)
+    assert a and b, "visite en cours après « … » = %s, après un second appui = %s" % (a, b)
 
 
 @essai
-def tout_cacher_lache_la_manette(nav):
-    # Un doigt tient la manette, un autre touche « Tout cacher » : la manette disparaît, la caméra doit s'arrêter.
-    p = Page(nav, locale="fr-BE", taille=(390, 844))
-    assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
-    p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
-    p.js("""(() => { const st = document.getElementById('stick'), r = st.getBoundingClientRect();
-        st.dispatchEvent(new PointerEvent('pointerdown', {pointerId: 31, clientX: r.left + r.width/2, clientY: r.top + 4, bubbles: true, cancelable: true})); })()""")
-    p.avance(0.5)
-    lance = p.etat()
-    p.js("document.getElementById('bHide').click()")
-    a = p.etat()
-    p.avance(1)
-    b = p.etat()
-    p.fermer()
-    assert math.hypot(lance["x"] - COULOIR["x"], lance["z"] - COULOIR["z"]) > 1, "la manette tenue ne faisait pas avancer : essai mal posé"
-    assert math.hypot(b["x"] - a["x"], b["z"] - a["z"]) < 0.01, "la caméra continue seule après « Tout cacher » : %.2f m en 1 s" % math.hypot(b["x"] - a["x"], b["z"] - a["z"])
-
-
-@essai
-def tout_cacher_sur_la_carte_qui_prend_alors_tout_l_ecran(nav):
+def trois_points_sur_la_carte_qui_prend_alors_tout_l_ecran(nav):
     p = Page(nav, locale="fr-BE", vue="map")
     assert p.js("!!document.getElementById('mapHide')"), "pas de bouton pour tout cacher sur la carte"
     # Les polices arrivent parfois après le premier cadrage de la carte : on recadre une fois qu'elles sont là, pour comparer à mesures égales.
     p.js("document.fonts.ready.then(() => window.dispatchEvent(new Event('resize')))")
     p.pg.wait_for_timeout(200)
     s0 = p.js("__map__.MAP.s")
+    avant = p.js("(() => { const b = document.getElementById('mapHide'); return [b.textContent.trim(), b.querySelectorAll('circle').length, b.getAttribute('aria-label')]; })()")
     p.pg.click("#mapHide")
     p.pg.wait_for_timeout(200)
     cache = [s for s in HABILLAGE_CARTE + ["#mapRead"] if p.pg.is_visible(s)]
-    retour, s1 = p.pg.is_visible("#mapShow"), p.js("__map__.MAP.s")
-    p.pg.click("#mapShow")
+    reste, nom, s1 = p.pg.is_visible("#mapHide"), p.js("document.getElementById('mapHide').getAttribute('aria-label')"), p.js("__map__.MAP.s")
+    p.pg.click("#mapHide")
     p.pg.wait_for_timeout(200)
-    revenu, reste, s2 = [s for s in HABILLAGE_CARTE if not p.pg.is_visible(s)], p.pg.is_visible("#mapShow"), p.js("__map__.MAP.s")
+    revenu, s2 = [s for s in HABILLAGE_CARTE if not p.pg.is_visible(s)], p.js("__map__.MAP.s")
     p.fermer()
-    assert cache == [] and retour, "après « Tout cacher » : encore à l'écran %s, bouton de retour = %s" % (cache, retour)
+    assert avant == ["", 3, "Tout cacher"], "bouton de la carte : %s" % avant
+    assert cache == [] and reste and nom == "Tout afficher", "après « … » : encore à l'écran %s, bouton resté = %s, nom %r" % (cache, reste, nom)
     assert s1 > s0 * 1.15, "la carte n'a pas grandi : échelle %.3f avant, %.3f écran nu" % (s0, s1)
-    assert revenu == [] and not reste and abs(s2 - s0) < 1e-6, "après « Tout afficher » : manquent %s, bouton de retour = %s, échelle %.3f (%.3f au départ)" % (revenu, reste, s2, s0)
+    assert revenu == [] and abs(s2 - s0) < 1e-6, "après un second appui : manquent %s, échelle %.3f (%.3f au départ)" % (revenu, s2, s0)
 
 
 @essai
@@ -445,18 +458,25 @@ def petit_telephone_le_cadre_ne_passe_pas_sous_la_mini_carte(nav):
 def petit_telephone_carte_aucun_bouton_recouvert(nav):
     # 320 x 568 : la barre d'échelle et la colonne de boutons partagent le bas de l'écran.
     p = Page(nav, locale="fr-BE", taille=(320, 568), vue="map")
-    caches = p.js(A_PORTEE, "#mapTools button, #mapHead button")
+    caches = p.js(A_PORTEE, "#mapTools button, #mapHead button, #mapHide")
     p.fermer()
     assert caches == [], "boutons de la carte recouverts ou hors de l'écran : %s" % caches
 
 
 @essai
-def petit_telephone_tout_cacher_se_touche_sans_defiler(nav):
-    p = Page(nav, locale="fr-BE", taille=(320, 568))
-    assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
-    caches = p.js(A_PORTEE, "#bHide")
-    p.fermer()
-    assert caches == [], "« Tout cacher » n'est pas à portée de doigt sur un petit écran"
+def telephones_fleches_et_reglages_ne_se_recouvrent_pas(nav):
+    # Le « … » rallonge la colonne des flèches : sur un petit écran debout et sur un téléphone couché, tout doit rester à portée de doigt.
+    rate = []
+    for taille in ((320, 568), (390, 844), (844, 390)):
+        p = Page(nav, locale="fr-BE", taille=taille)
+        assert p.js("!!document.getElementById('bHide')"), "pas de bouton pour tout cacher dans la 3D"
+        caches = p.js(A_PORTEE, "#lift button, #hud nav button")
+        dessus = p.js("""(() => { const l = document.getElementById('lift').getBoundingClientRect(), t = document.getElementById('tools').getBoundingClientRect(), m = document.getElementById('mini').getBoundingClientRect();
+            const croise = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; return [croise(l, t), croise(l, m)]; })()""")
+        p.fermer()
+        if caches or dessus[0] or dessus[1]:
+            rate.append("%d x %d : boutons recouverts %s, flèches sur les réglages = %s, sur la mini-carte = %s" % (taille[0], taille[1], caches, dessus[0], dessus[1]))
+    assert not rate, " ; ".join(rate)
 
 
 # ---------------------------------------------------------------- relevé
@@ -479,8 +499,8 @@ RELEVE = r"""() => { const vus = new Set(), racine = document.documentElement;
   for(const a of ['aria-label', 'alt', 'title']) for(const e of document.querySelectorAll('[' + a + ']')) if(!autreLangue(e)) ajoute(e.getAttribute(a));
   return [...vus]; }"""
 BOUTONS = "[...document.querySelectorAll('#tools button')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())"
-BOUTONS_EN = ["Tour", "Hide all", "Overview", "On the bed", "Water: clear", "Invert X: off", "Invert Y: off", "Lamp: off", "Sources & limits"]
-BOUTONS_FR = ["Visite", "Tout cacher", "Vue d'ensemble", "Au fond", "Eau : claire", "Inverser X : non", "Inverser Y : non", "Lampe : non", "Sources et limites"]
+BOUTONS_EN = ["Tour", "Overview", "On the bed", "Water: clear", "Invert X: off", "Invert Y: off", "Lamp: off", "Sources & limits"]
+BOUTONS_FR = ["Visite", "Vue d'ensemble", "Au fond", "Eau : claire", "Inverser X : non", "Inverser Y : non", "Lampe : non", "Sources et limites"]
 GRADUATIONS_EN = "≤ −1.5 m−1.0 m−0.5 m0.0 m+0.5 m+1.0 m≥ +1.5 m"
 GRADUATIONS_FR = "≤ −1,5 m−1,0 m−0,5 m0,0 m+0,5 m+1,0 m≥ +1,5 m"
 # Mots anglais qui n'existent pas en français : aucun ne doit rester quand la page est en français.
