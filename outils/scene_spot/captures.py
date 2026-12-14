@@ -1,7 +1,7 @@
 """Captures d'une page « carte + 3D » dans Chrome sans écran (rendu logiciel), boucle d'affichage arrêtée.
 
 Usage : python3 -I captures.py DOSSIER_PAGE PLAN.json DOSSIER_SORTIE [DOSSIER_VENDOR]
-PLAN.json : {"viewport":[w,h], "dpr":1, "hash":"#3d", "essai":false, "init":["window.__TEST__ = true;"],
+PLAN.json : {"viewport":[w,h], "dpr":1, "hash":"#3d", "locale":"fr-BE", "essai":false, "init":["window.__TEST__ = true;"],
              "ready":"window.__scene__ !== undefined", "shots":[{"name":"x","js":"...","wait":0}]}
 Les fichiers de DOSSIER_PAGE sont servis sur http://page.test/ ; three.js et les polices viennent de DOSSIER_VENDOR
 (three.r128.min.js et fonts/fonts.css + .woff2, voir README.md) : aucune requête ne sort de la machine.
@@ -54,7 +54,7 @@ with sync_playwright() as p:
         "--disable-gpu-vsync", "--no-sandbox", "--hide-scrollbars"])
     vw, vh = plan.get("viewport", [1440, 900])
     ctx = b.new_context(viewport={"width": vw, "height": vh}, device_scale_factor=plan.get("dpr", 1),
-                        has_touch=plan.get("touch", False), is_mobile=plan.get("mobile", False))
+                        has_touch=plan.get("touch", False), is_mobile=plan.get("mobile", False), locale=plan.get("locale", "en-GB"))
     page = ctx.new_page()
     page.on("console", lambda m: erreurs.append(m.type + ": " + m.text) if m.type in ("error", "warning") and "GPU stall due to ReadPixels" not in m.text else None)
     page.on("pageerror", lambda e: erreurs.append("pageerror: " + str(e)))

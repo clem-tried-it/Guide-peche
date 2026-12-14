@@ -35,6 +35,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #home .kicker{margin:0 0 6px;font:600 13px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
 #home h1{margin:0;font:600 clamp(34px,6.2vw,68px)/.98 var(--head);letter-spacing:.005em;text-wrap:balance}
 #home header p:last-child{margin:10px 0 0;max-width:60ch;color:var(--mist);font-size:clamp(14px,1.5vw,17px)}
+#home .top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 6px}
+#home .top .kicker{margin:0}
+#langs{display:flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(6,24,28,.5)}
+#langs button{border:0;background:none;padding:0 13px;min-width:46px;min-height:36px;font:600 13px/1 var(--head);letter-spacing:.1em;color:var(--mist);cursor:pointer;touch-action:manipulation}
+#langs button[aria-pressed="true"]{background:var(--amber);color:#1d1405}
 #choices{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,26px);min-height:0;perspective:1400px}
 .choice{position:relative;display:block;min-height:210px;border-radius:16px;overflow:hidden;border:1px solid var(--line);color:inherit;text-decoration:none;
   background:#0b2428;box-shadow:0 18px 40px rgba(0,0,0,.35);transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s;cursor:pointer}
@@ -54,21 +59,24 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 </style>
 <section id="home" class="view">
   <header>
-    <p class="kicker" id="homeKicker">Riverbed survey · one point every 50 cm</p>
+    <div class="top">
+      <p class="kicker" id="homeKicker">Riverbed survey · one point every 50 cm</p>
+      <div id="langs" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
+    </div>
     <h1 id="homeTitle">%%TITLE%%</h1>
-    <p>What lies under the water, as measured by the Service public de Wallonie. Pick a view.</p>
+    <p data-t="homeLead">What lies under the water, as measured by the Service public de Wallonie. Pick a view.</p>
   </header>
-  <nav id="choices" aria-label="Views">
+  <nav id="choices" aria-label="Views" data-ta="views">
     <a class="choice" id="goMap" href="#map">
-      <img src="home-map.jpg" alt="Map of the riverbed seen from above, deeper areas in blue and shallower areas in red">
-      <div class="cap"><b>Map</b><span>Depth differences seen from above. Zoom right in, switch on the contour lines.</span></div>
+      <img src="home-map.jpg" alt="Map of the riverbed seen from above, deeper areas in blue and shallower areas in red" data-tl="altMap">
+      <div class="cap"><b data-t="map">Map</b><span data-t="homeMap">Depth differences seen from above. Zoom right in, switch on the contour lines.</span></div>
     </a>
     <a class="choice" id="go3d" href="#3d">
-      <img src="home-3d.jpg" alt="3D view of the riverbed under water, lit by the sun through the surface">
-      <div class="cap"><b>3D</b><span>Fly over, dive down to the bed, or sit back and take the tour.</span></div>
+      <img src="home-3d.jpg" alt="3D view of the riverbed under water, lit by the sun through the surface" data-tl="alt3d">
+      <div class="cap"><b>3D</b><span data-t="home3d">Fly over, dive down to the bed, or sit back and take the tour.</span></div>
     </a>
   </nav>
-  <footer>Data: Service public de Wallonie (SPW) – bathymetry of navigable waterways (2023) and orthophotos (2026), CC BY 4.0; water level from its airborne laser survey (2021–2022)</footer>
+  <footer data-t="homeFoot">Data: Service public de Wallonie (SPW) – bathymetry of navigable waterways (2023) and orthophotos (2026), CC BY 4.0; water level from its airborne laser survey (2021–2022)</footer>
 </section>
 
 <style>
@@ -121,26 +129,27 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 }
 </style>
 <section id="map" class="view" hidden>
-  <canvas id="mapGl" aria-label="Zoomable map of depth differences on the riverbed"></canvas>
+  <canvas id="mapGl" aria-label="Zoomable map of depth differences on the riverbed" data-ta="mapAria"></canvas>
   <svg id="mapOver" aria-hidden="true"></svg>
-  <div id="mapWait">Loading the survey…</div>
+  <div id="mapWait" data-t="mapWait">Loading the survey…</div>
   <div id="mapHead" class="paper">
-    <button class="back" id="mapHome" type="button" aria-label="Back to the home screen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="back" id="mapHome" type="button" aria-label="Back to the home screen" data-ta="backHome"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1 id="mapTitle"></h1>
-    <p><span>Difference from the usual riverbed level in this area (0 = usual level).</span></p>
+    <p><span data-t="mapSub">Difference from the usual riverbed level in this area (0 = usual level).</span></p>
   </div>
   <div id="mapTools">
     <button id="mapLines" type="button" aria-pressed="false">Contour lines: <b>off</b></button>
-    <div class="zoom"><button id="mapOut" type="button" aria-label="Zoom out">−</button><button id="mapIn" type="button" aria-label="Zoom in">+</button></div>
-    <button id="mapFit" type="button">Whole map</button>
-    <button id="mapDive" class="dive" type="button">See it in 3D</button>
+    <div class="zoom"><button id="mapOut" type="button" aria-label="Zoom out" data-ta="zoomOut">−</button><button id="mapIn" type="button" aria-label="Zoom in" data-ta="zoomIn">+</button></div>
+    <button id="mapFit" type="button" data-t="mapFit">Whole map</button>
+    <button id="mapDive" class="dive" type="button" data-t="mapDive">See it in 3D</button>
+    <button id="mapLang" type="button"></button>
   </div>
   <div id="mapScale" class="paper"><i></i><span></span><b>N ↑</b></div>
   <div id="mapLegend" class="paper">
     <div class="bar" id="mapBar"></div>
     <div class="ticks" id="mapTicks"></div>
-    <div class="ends"><span>← deeper</span><span class="unit">metres</span><span>shallower →</span></div>
-    <small><span class="long" id="mapUsual"></span>Source: Service public de Wallonie (SPW), bathymetry<span class="long"> of navigable waterways, 50 cm grid</span>, CC BY 4.0.</small>
+    <div class="ends"><span data-t="deeper">← deeper</span><span class="unit" data-t="metres">metres</span><span data-t="shallower">shallower →</span></div>
+    <small><span class="long" id="mapUsual"></span><span data-t="mapSrc">Source: Service public de Wallonie (SPW), bathymetry</span><span class="long" data-t="mapSrcLong"> of navigable waterways, 50 cm grid</span>, CC BY 4.0.</small>
   </div>
   <div id="mapRead" class="paper" hidden></div>
 </section>
@@ -171,7 +180,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #tools #bTour{border-color:var(--amber);color:var(--amber);font-weight:600;display:flex;align-items:center;gap:7px}
 #tools #bTour.on{background:var(--amber);color:#1d1405}
 @media (orientation:landscape) and (max-height:520px){
-  #side{flex-direction:row-reverse;align-items:flex-start;max-height:none;max-width:calc(100% - 262px)}
+  #side{flex-direction:row-reverse;align-items:flex-start;max-height:none;max-width:calc(100% - 324px)}
+  #hud{max-width:300px}
   #tools{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;overflow:visible}
   #mini canvas{width:92px}
   #hud dl{grid-auto-flow:column;gap:12px} #hud dd{font-size:18px}
@@ -187,7 +197,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   font:600 12px/1.15 var(--head);letter-spacing:.06em;text-transform:uppercase;display:grid;place-items:center;padding:0}
 #lift button svg{display:block;margin:0 auto 2px}
 #lift button.held{background:var(--deep);border-color:var(--amber)}
-#credit{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:400 10.5px/1.2 var(--text);color:var(--foam);white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #000,0 1px 2px #000}
+#credit{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:400 min(10.5px,2.5vw)/1.2 var(--text);color:var(--foam);white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #000,0 1px 2px #000}
 #caption{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 330px));padding:10px 16px 11px;text-align:center;pointer-events:none;
   transition:opacity .5s;opacity:0}
 #caption.show{opacity:1}
@@ -219,67 +229,69 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #wait[hidden]{display:none}
 </style>
 <section id="dive" class="view" hidden>
-  <canvas id="gl" aria-label="3D view of the riverbed"></canvas>
+  <canvas id="gl" aria-label="3D view of the riverbed" data-ta="glAria"></canvas>
   <section id="hud" class="glass" aria-live="off">
-    <nav aria-label="Other views">
-      <button id="bHome" type="button"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</button>
-      <button id="bMap" type="button">Map</button>
+    <nav aria-label="Other views" data-ta="otherViews">
+      <button id="bHome" type="button" data-tn="home"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</button>
+      <button id="bMap" type="button" data-t="map">Map</button>
+      <button id="bLang" type="button"></button>
     </nav>
     <h1 id="hudTitle"></h1>
     <dl>
-      <div><dt>Bed below you</dt><dd id="hudBed">—</dd></div>
-      <div><dt>Your eyes</dt><dd id="hudEyes">—</dd></div>
+      <div><dt data-t="hudBedT">Bed below you</dt><dd id="hudBed">—</dd></div>
+      <div><dt data-t="hudEyesT">Your eyes</dt><dd id="hudEyes">—</dd></div>
     </dl>
     <div id="exagNote"></div>
   </section>
   <aside id="side">
-    <div id="mini" class="glass" role="button" tabindex="0" aria-label="Mini-map: tap a spot to go there">
+    <div id="mini" class="glass" role="button" tabindex="0" aria-label="Mini-map: tap a spot to go there" data-ta="miniAria">
       <canvas id="miniBed"></canvas><canvas id="miniPos"></canvas><span>N ↑</span>
     </div>
-    <nav id="tools" aria-label="View settings">
+    <nav id="tools" aria-label="View settings" data-ta="toolsAria">
       <button id="bTour" type="button"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg><span>Tour</span></button>
-      <button id="bTop" type="button">Overview</button>
-      <button id="bBed" type="button">On the bed</button>
+      <button id="bTop" type="button" data-t="top">Overview</button>
+      <button id="bBed" type="button" data-t="onBed">On the bed</button>
       <button id="bWater" type="button">Water: <b>clear</b></button>
+      <button id="bInvertX" type="button" aria-pressed="false">Invert X: <b>off</b></button>
       <button id="bInvert" type="button" aria-pressed="false">Invert Y: <b>off</b></button>
       <button id="bLamp" type="button">Lamp: <b>off</b></button>
-      <button id="bInfo" type="button">Sources &amp; limits</button>
+      <button id="bInfo" type="button" data-t="info">Sources &amp; limits</button>
     </nav>
   </aside>
-  <div id="stick" role="application" aria-label="Stick: move forward, back and sideways"><em>Move</em><i></i></div>
+  <div id="stick" role="application" aria-label="Stick: move forward, back and sideways" data-ta="stickAria"><em data-t="move">Move</em><i></i></div>
   <div id="lift">
-    <button id="bUp" type="button" aria-label="Go up"><span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 12 11 3l9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Up</span></button>
-    <button id="bDown" type="button" aria-label="Go down"><span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Down</span></button>
+    <button id="bUp" type="button" aria-label="Go up" data-ta="goUp"><span data-tn="up"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 12 11 3l9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Up</span></button>
+    <button id="bDown" type="button" aria-label="Go down" data-ta="goDown"><span data-tn="down"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Down</span></button>
   </div>
-  <div id="caption" class="glass" role="status"><b></b><span></span><em>Tour · touch anywhere to take over</em></div>
-  <div id="credit">Data: Service public de Wallonie (SPW) – bathymetry and orthophotos 2026, CC BY 4.0</div>
-  <div id="wait">Loading the riverbed…</div>
+  <div id="caption" class="glass" role="status"><b></b><span></span><em data-t="tourHint">Tour · touch anywhere to take over</em></div>
+  <div id="credit" data-t="credit">Data: Service public de Wallonie (SPW) – bathymetry and orthophotos 2026, CC BY 4.0</div>
+  <div id="wait" data-t="wait">Loading the riverbed…</div>
   <section id="intro" class="card" hidden>
-    <h2>The riverbed, in 3D</h2>
-    <p>The relief is the one measured by the Service public de Wallonie, one point every 50 cm. Light, water clarity and the grain of the bed are reconstructed.</p>
+    <h2 data-t="introH">The riverbed, in 3D</h2>
+    <p data-t="introP">The relief is the one measured by the Service public de Wallonie, one point every 50 cm. Light, water clarity and the grain of the bed are reconstructed.</p>
     <ul>
-      <li><b>Stick, bottom left</b><span>move forward, back and sideways</span></li>
-      <li><b>Drag the screen</b><span>look around</span></li>
-      <li><b>Double-tap a spot</b><span>go there</span></li>
-      <li><b>Up, Down</b><span>from 40 cm above the bed to a bird's-eye view</span></li>
-      <li><b>Tap the mini-map</b><span>go to that spot</span></li>
+      <li><b data-t="i1b">Stick, bottom left</b><span data-t="i1s">move around; push further to go faster</span></li>
+      <li><b data-t="i2b">Drag the screen</b><span data-t="i2s">look around</span></li>
+      <li><b data-t="i3b">Double-tap a spot</b><span data-t="i3s">go there</span></li>
+      <li><b data-t="i4b">Up, Down</b><span data-t="i4s">from 40 cm above the bed to a bird's-eye view</span></li>
+      <li><b data-t="i5b">Tap the mini-map</b><span data-t="i5s">go to that spot</span></li>
     </ul>
     <div class="row">
-      <button id="bGoTour" class="solid" type="button">Take the tour</button>
-      <button id="bGoDive" type="button">Dive to the bed</button>
-      <button id="bStay" type="button">Stay above</button>
+      <button id="bGoTour" class="solid" type="button" data-t="goTour">Take the tour</button>
+      <button id="bGoDive" type="button" data-t="goDive">Dive to the bed</button>
+      <button id="bStay" type="button" data-t="stay">Stay above</button>
     </div>
   </section>
   <section id="info" class="card" hidden>
-    <button class="shut" id="bShutInfo" type="button" aria-label="Close">×</button>
-    <h2>Sources &amp; limits</h2>
+    <button class="shut" id="bShutInfo" type="button" aria-label="Close" data-ta="close">×</button>
+    <h2 data-t="info">Sources &amp; limits</h2>
     <dl>
-      <div><dt>Riverbed relief: measured</dt><dd id="infoBed"></dd></div>
-      <div><dt>Water level: estimated</dt><dd id="infoWater"></dd></div>
-      <div><dt>Banks: aerial photo laid flat</dt><dd id="infoBanks"></dd></div>
-      <div><dt>Look: reconstructed</dt><dd id="infoLook"></dd></div>
+      <div><dt data-t="infoBedT">Riverbed relief: measured</dt><dd id="infoBed"></dd></div>
+      <div><dt data-t="infoWaterT">Water level: estimated</dt><dd id="infoWater"></dd></div>
+      <div><dt data-t="infoBanksT">Banks: aerial photo laid flat</dt><dd id="infoBanks"></dd></div>
+      <div><dt data-t="infoLookT">Look: reconstructed</dt><dd id="infoLook"></dd></div>
     </dl>
-    <div class="row"><button id="bCloseInfo" class="solid" type="button">Close</button></div>
+    <div class="row"><button id="bCloseInfo" class="solid" type="button" data-t="close">Close</button></div>
   </section>
 </section>
 
@@ -288,7 +300,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 "use strict";
 const META = /*META*/;
 const $ = id => document.getElementById(id);
-const num = (v, n) => v.toFixed(n).replace("-", "−");
+let lang = "en";
+const num = (v, n) => { const s = v.toFixed(n).replace("-", "−"); return lang === "fr" ? s.replace(".", ",") : s; };   // decimal comma in French
 const signed = (v, n) => (v > 0 ? "+" : "") + num(v, n);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const reducedMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -296,9 +309,125 @@ const W = META.w, HH = META.h, CX = META.cellX, CZ = META.cellZ;
 const halfX = (W-1)*CX/2, halfZ = (HH-1)*CZ/2;
 const wx = i => i*CX - halfX, wz = j => j*CZ - halfZ;      // cell index -> metres from the centre of the frame (x east, z south)
 
+/* ---------- 0. Languages: every text of the page, in English and in French ---------- */
+const TEXT = {
+  en: {
+    switchTo: "Switch to English", language: "Language", dateLocale: "en-GB",
+    kicker: "Riverbed survey · one point every 50 cm", kickerPlace: " · riverbed survey, one point every 50 cm",
+    homeLead: "What lies under the water, as measured by the Service public de Wallonie. Pick a view.",
+    views: "Views", map: "Map",
+    altMap: "Map of the riverbed seen from above, deeper areas in blue and shallower areas in red",
+    alt3d: "3D view of the riverbed under water, lit by the sun through the surface",
+    homeMap: "Depth differences seen from above. Zoom right in, switch on the contour lines.",
+    home3d: "Fly over, dive down to the bed, or sit back and take the tour.",
+    homeFoot: "Data: Service public de Wallonie (SPW) – bathymetry of navigable waterways (2023) and orthophotos (2026), CC BY 4.0; water level from its airborne laser survey (2021–2022)",
+    mapAria: "Zoomable map of depth differences on the riverbed", mapWait: "Loading the survey…", backHome: "Back to the home screen",
+    mapSub: "Difference from the usual riverbed level in this area (0 = usual level).",
+    lines: "Contour lines: ", linesOn: "every 0.5 m", on: "on", off: "off", zoomOut: "Zoom out", zoomIn: "Zoom in", mapFit: "Whole map", mapDive: "See it in 3D",
+    deeper: "← deeper", metres: "metres", shallower: "shallower →",
+    mapSrc: "Source: Service public de Wallonie (SPW), bathymetry", mapSrcLong: " of navigable waterways, 50 cm grid",
+    mapUsual: v => "Usual level: the median bed level of this frame, " + v + " m in the Belgian height reference (DNG). ",
+    probe: (d, b) => d + " from the usual level · bed " + b + " m below the surface",
+    mapNoData: f => "The survey could not be loaded (" + f + "). Reload the page.", mapNoGl: "This browser cannot draw the map (WebGL unavailable).",
+    glAria: "3D view of the riverbed", otherViews: "Other views", home: "Home", hudBedT: "Bed below you", hudEyesT: "Your eyes",
+    below: "below the surface", bankNo: "bank <small>not surveyed</small>", outside: "— <small>outside the frame</small>", aboveBed: "above the bed", aboveBank: "above the bank",
+    exag: n => "Depths multiplied by " + n + " to make the relief easier to read",
+    miniAria: "Mini-map: tap a spot to go there", toolsAria: "View settings", tour: "Tour", tourStop: "Stop tour", top: "Overview", onBed: "On the bed",
+    water: "Water: ", waters: ["clear", "murky", "drained"], invert: a => "Invert " + a + ": ", lamp: "Lamp: ", info: "Sources & limits",
+    stickAria: "Stick: move forward, back and sideways", move: "Move", goUp: "Go up", up: "Up", goDown: "Go down", down: "Down",
+    tourHint: "Tour · touch anywhere to take over",
+    credit: "Data: Service public de Wallonie (SPW) – bathymetry and orthophotos 2026, CC BY 4.0", wait: "Loading the riverbed…",
+    introH: "The riverbed, in 3D",
+    introP: "The relief is the one measured by the Service public de Wallonie, one point every 50 cm. Light, water clarity and the grain of the bed are reconstructed.",
+    i1b: "Stick, bottom left", i1s: "move around; push further to go faster", i2b: "Drag the screen", i2s: "look around", i3b: "Double-tap a spot", i3s: "go there",
+    i4b: "Up, Down", i4s: "from 40 cm above the bed to a bird's-eye view", i5b: "Tap the mini-map", i5s: "go to that spot",
+    goTour: "Take the tour", goDive: "Dive to the bed", stay: "Stay above", close: "Close",
+    infoBedT: "Riverbed relief: measured", infoWaterT: "Water level: estimated", infoBanksT: "Banks: aerial photo laid flat", infoLookT: "Look: reconstructed",
+    infoBed: "Bathymetry of Wallonia's navigable waterways, Service public de Wallonie (SPW), 2023 edition: 50 cm grid, stated accuracy better than 10 cm, licence CC BY 4.0. It combines surveys made mostly between 2019 and 2023, chiefly by multibeam sonar. Under water, each vertex of the bed and each value of the map is one cell of that survey, to the nearest 5 mm; nothing is added. A riverbed keeps changing: this is its shape at the time of the surveys.",
+    inexact: " Note: this browser decoded the heights with a small rounding error.",
+    infoWater: (w, n, low, snd, med, max) => "Surface set at " + w + " m DNG (DNG is the Belgian height reference): the most frequent level among " + n + " points read on open water in SPW's airborne laser survey of 2021–2022 (lowest reading " + low + " m). It is consistent with the highest point sounded under water, " + snd + " m. With river flow and weir operation it moves by a few tens of centimetres. Median depth in the frame: " + med + " m, maximum " + max + " m.",
+    infoBanks: (flown, quay) => "SPW orthophotos 2026, 25 cm pixels, flown on " + flown + ", licence CC BY 4.0. The photo lies flat on a plateau " + quay + " m above the water, the median ground level within 6 m of the banks in the laser survey. No building and no bridge is modelled; the wall between the last surveyed cell and the plateau is schematic. Outside the frame the water is opaque: the bed is not shown there.",
+    infoLook: n => "Colour and grain of the bed, light, particles and water clarity are not measured: they are reconstructed for the rendering. The grain is finer than the 50 cm grid and moves no vertex; the tone follows the measured roughness, slope and depth. The sun stands where it stood during the photo flight. Real visibility in these rivers is usually far shorter than the “clear” setting; “murky” is closer, with 3 to 4 m of visibility so that it stays usable. Under water, the relief is drawn " + n + " times deeper than it is, to make it easier to read; the depth shown under “Bed below you” is the real one.",
+    flying: (w, h) => "Flying over the surveyed frame: " + w + " m by " + h + " m",
+    goingUnder: "Going under", goingDown: "Going down",
+    half: (med, max) => "Half of the bed lies more than " + med + " m below the surface; the deepest point is at " + max + " m",
+    cluster: n => n + " features grouped on the bed", clusterText: n => n + " isolated features, each more than 25 cm above or below the bed around it", about: d => " · about " + d + " m under the surface",
+    deepest: "The deepest hollow in the frame", hollow: "Another hollow in the bed", hollowText: (v, d) => v + " m below the usual bed level · " + d + " m under the surface",
+    yourTurn: "Your turn", tourOver: "The tour is over: you have the controls.",
+    noLib: "The 3D library could not be loaded. Check the connection, then reload the page.", noGl: "This browser cannot display 3D (WebGL unavailable).",
+    noBed: f => "The riverbed could not be loaded (" + f + "). Reload the page."
+  },
+  fr: {
+    switchTo: "Passer en français", language: "Langue", dateLocale: "fr-BE",
+    kicker: "Relevé du fond · un point tous les 50 cm", kickerPlace: " · relevé du fond, un point tous les 50 cm",
+    homeLead: "Ce qu'il y a sous l'eau, mesuré par le Service public de Wallonie. Choisissez une vue.",
+    views: "Vues", map: "Carte",
+    altMap: "Carte du fond vue du dessus, zones plus profondes en bleu, moins profondes en rouge",
+    alt3d: "Vue 3D du fond sous l'eau, éclairé par le soleil à travers la surface",
+    homeMap: "Les écarts de profondeur vus du dessus. Zoomez à fond, affichez les lignes de niveau.",
+    home3d: "Survolez, plongez jusqu'au fond, ou laissez-vous guider par la visite.",
+    homeFoot: "Données : Service public de Wallonie (SPW) – bathymétrie des voies navigables (2023) et orthophotos (2026), CC BY 4.0 ; niveau de l'eau d'après son relevé laser aérien (2021-2022)",
+    mapAria: "Carte zoomable des écarts de profondeur du fond", mapWait: "Chargement du relevé…", backHome: "Retour à l'accueil",
+    mapSub: "Écart au fond habituel du secteur (0 = fond habituel).",
+    lines: "Lignes de niveau : ", linesOn: "tous les 0,5 m", on: "oui", off: "non", zoomOut: "Dézoomer", zoomIn: "Zoomer", mapFit: "Carte entière", mapDive: "Voir en 3D",
+    deeper: "← plus creux", metres: "mètres", shallower: "moins profond →",
+    mapSrc: "Source : Service public de Wallonie (SPW), bathymétrie", mapSrcLong: " des voies navigables, maille 50 cm",
+    mapUsual: v => "Fond habituel : le niveau médian du fond dans ce cadre, " + v + " m dans le référentiel altimétrique belge (DNG). ",
+    probe: (d, b) => d + " par rapport au fond habituel · fond à " + b + " m sous la surface",
+    mapNoData: f => "Le relevé n'a pas pu être chargé (" + f + "). Rechargez la page.", mapNoGl: "Ce navigateur ne peut pas dessiner la carte (WebGL indisponible).",
+    glAria: "Vue 3D du fond", otherViews: "Autres vues", home: "Accueil", hudBedT: "Fond sous vous", hudEyesT: "Vos yeux",
+    below: "sous la surface", bankNo: "berge <small>non relevée</small>", outside: "— <small>hors du cadre</small>", aboveBed: "au-dessus du fond", aboveBank: "au-dessus de la berge",
+    exag: n => "Profondeurs multipliées par " + n + " pour mieux lire le relief",
+    miniAria: "Mini-carte : touchez un endroit pour y aller", toolsAria: "Réglages de la vue", tour: "Visite", tourStop: "Arrêter la visite", top: "Vue d'ensemble", onBed: "Au fond",
+    water: "Eau : ", waters: ["claire", "trouble", "retirée"], invert: a => "Inverser " + a + " : ", lamp: "Lampe : ", info: "Sources et limites",
+    stickAria: "Manette : avancer, reculer, aller sur les côtés", move: "Bouger", goUp: "Monter", up: "Haut", goDown: "Descendre", down: "Bas",
+    tourHint: "Visite · touchez l'écran pour reprendre la main",
+    credit: "Données : Service public de Wallonie (SPW) – bathymétrie et orthophotos 2026, CC BY 4.0", wait: "Chargement du fond…",
+    introH: "Le fond de la rivière, en 3D",
+    introP: "Le relief est celui mesuré par le Service public de Wallonie, un point tous les 50 cm. La lumière, la clarté de l'eau et le grain du fond sont reconstitués.",
+    i1b: "Manette, à gauche", i1s: "se déplacer ; plus on pousse, plus on va vite", i2b: "Glisser sur l'écran", i2s: "regarder autour de soi", i3b: "Toucher deux fois", i3s: "aller à cet endroit",
+    i4b: "Haut, Bas", i4s: "de 40 cm au-dessus du fond à la vue aérienne", i5b: "Mini-carte", i5s: "la toucher pour s'y rendre",
+    goTour: "Suivre la visite", goDive: "Plonger au fond", stay: "Rester en haut", close: "Fermer",
+    infoBedT: "Relief du fond : mesuré", infoWaterT: "Niveau de l'eau : estimé", infoBanksT: "Berges : photo aérienne posée à plat", infoLookT: "Aspect : reconstitué",
+    infoBed: "Bathymétrie des voies navigables de Wallonie, Service public de Wallonie (SPW), édition 2023 : maille de 50 cm, précision annoncée meilleure que 10 cm, licence CC BY 4.0. Elle réunit des relevés faits pour la plupart entre 2019 et 2023, surtout au sonar multifaisceaux. Sous l'eau, chaque sommet du fond et chaque valeur de la carte est une maille de ce relevé, à 5 mm près ; rien n'est ajouté. Le fond d'une rivière change sans cesse : c'est sa forme au moment des relevés.",
+    inexact: " Remarque : ce navigateur a décodé les hauteurs avec une petite erreur d'arrondi.",
+    infoWater: (w, n, low, snd, med, max) => "Surface placée à " + w + " m DNG (le DNG est le référentiel altimétrique belge) : le niveau le plus fréquent parmi " + n + " points lus sur l'eau libre dans le relevé laser aérien du SPW de 2021-2022 (lecture la plus basse : " + low + " m). Il concorde avec le point le plus haut sondé sous l'eau, " + snd + " m. Avec le débit et la manœuvre des barrages, il varie de quelques dizaines de centimètres. Profondeur médiane dans le cadre : " + med + " m, maximale " + max + " m.",
+    infoBanks: (flown, quay) => "Orthophotos 2026 du SPW, pixels de 25 cm, vol du " + flown + ", licence CC BY 4.0. La photo est posée à plat sur un plateau à " + quay + " m au-dessus de l'eau, le niveau médian du sol à moins de 6 m des berges dans le relevé laser. Aucun bâtiment ni aucun pont n'est modélisé ; le mur entre la dernière maille relevée et le plateau est schématique. Hors du cadre, l'eau est opaque : le fond n'y est pas montré.",
+    infoLook: n => "La couleur et le grain du fond, la lumière, les particules et la clarté de l'eau ne sont pas mesurés : ils sont reconstitués pour le rendu. Le grain est plus fin que la maille de 50 cm et ne déplace aucun sommet ; la teinte suit la rugosité, la pente et la profondeur mesurées. Le soleil est là où il était pendant le vol photo. La visibilité réelle dans ces rivières est en général bien plus courte que le réglage « claire » ; « trouble » s'en approche, avec 3 à 4 m de visibilité pour rester utilisable. Sous l'eau, le relief est dessiné " + n + " fois plus profond qu'il ne l'est, pour mieux le lire ; la profondeur affichée sous « Fond sous vous » est la vraie.",
+    flying: (w, h) => "Survol du cadre relevé : " + w + " m sur " + h + " m",
+    goingUnder: "On plonge", goingDown: "On descend",
+    half: (med, max) => "La moitié du fond est à plus de " + med + " m sous la surface ; le point le plus profond est à " + max + " m",
+    cluster: n => n + " reliefs groupés sur le fond", clusterText: n => n + " reliefs isolés, chacun à plus de 25 cm au-dessus ou au-dessous du fond qui l'entoure", about: d => " · à environ " + d + " m sous la surface",
+    deepest: "Le creux le plus profond du cadre", hollow: "Un autre creux du fond", hollowText: (v, d) => v + " m sous le fond habituel · " + d + " m sous la surface",
+    yourTurn: "À vous", tourOver: "La visite est finie : vous avez les commandes.",
+    noLib: "La bibliothèque 3D n'a pas pu être chargée. Vérifiez la connexion, puis rechargez la page.", noGl: "Ce navigateur ne peut pas afficher la 3D (WebGL indisponible).",
+    noBed: f => "Le fond n'a pas pu être chargé (" + f + "). Rechargez la page."
+  }
+};
+const txt = k => TEXT[lang][k];
+const named = k => (META[lang] && META[lang][k]) || META[k];      // title, place: they come with the data of the spot
+const REPAINT = [];                              // what the views redraw when the language changes
+function firstLang(){                            // the language chosen before, else the language of the device
+  try{ const kept = localStorage.getItem("riverbed.lang"); if(TEXT[kept]) return kept; }catch(_){}
+  const mine = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+  return /^fr\b/i.test(mine) ? "fr" : "en";
+}
+function setLang(to, keep){
+  lang = TEXT[to] ? to : "en"; document.documentElement.lang = lang;
+  if(keep){ try{ localStorage.setItem("riverbed.lang", lang); }catch(_){} }
+  for(const e of document.querySelectorAll("[data-t]")) e.textContent = txt(e.dataset.t);
+  for(const e of document.querySelectorAll("[data-tn]")) e.lastChild.nodeValue = txt(e.dataset.tn);      // the text that follows an icon
+  for(const e of document.querySelectorAll("[data-ta]")) e.setAttribute("aria-label", txt(e.dataset.ta));
+  for(const e of document.querySelectorAll("[data-tl]")) e.alt = txt(e.dataset.tl);
+  for(const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
+  const other = lang === "fr" ? "en" : "fr";     // inside the views, one button offers the other language, written in that language
+  for(const id of ["mapLang", "bLang"]){ const b = $(id); b.textContent = other.toUpperCase(); b.lang = other; b.setAttribute("aria-label", TEXT[other].switchTo); }
+  for(const f of REPAINT) f();
+}
+
 /* ---------- 1. Survey data: heights on 16 bits in bed.png, baked light in light.png ---------- */
 function loadImage(src){
-  return new Promise((done, fail) => { const im = new Image(); im.onload = () => done(im); im.onerror = () => fail(new Error(src + " could not be loaded")); im.src = src; });
+  return new Promise((done, fail) => { const im = new Image(); im.onload = () => done(im); im.onerror = () => fail(new Error(src)); im.src = src; });
 }
 function pixels(im, w, h){
   const c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -331,8 +460,12 @@ function go(name){ try{ location.hash = name === "home" ? "" : name; }catch(e){}
 addEventListener("hashchange", () => show(location.hash.slice(1) || "home"));
 $("goMap").addEventListener("click", e => { e.preventDefault(); go("map"); });
 $("go3d").addEventListener("click", e => { e.preventDefault(); go("3d"); });
-if(META.place) $("homeKicker").textContent = META.place + " · riverbed survey, one point every 50 cm";
-$("homeTitle").textContent = META.title; $("mapTitle").textContent = META.mapTitle; $("hudTitle").textContent = META.title;
+REPAINT.push(() => {                             // the names that come with the data of the spot
+  $("homeKicker").textContent = META.place ? named("place") + txt("kickerPlace") : txt("kicker");
+  $("homeTitle").textContent = named("title"); $("mapTitle").textContent = named("mapTitle"); $("hudTitle").textContent = named("title");
+});
+for(const b of document.querySelectorAll("#langs button")) b.onclick = () => setLang(b.dataset.lang, true);
+$("mapLang").onclick = $("bLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
 if(!reducedMotion && window.matchMedia && matchMedia("(hover:hover)").matches){   // the two cards lean towards the pointer
   for(const c of document.querySelectorAll(".choice")){
     c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(), u = (e.clientX - r.left)/r.width - 0.5, v = (e.clientY - r.top)/r.height - 0.5;
@@ -376,12 +509,12 @@ void main(){
   }
   gl_FragColor = vec4(mix(vec3(1.0), col, alpha), 1.0);
 }`;
-function mapFail(msg){ const w = $("mapWait"); w.hidden = false; w.textContent = msg; }
+function mapFail(msg){ const w = $("mapWait"); w.hidden = false; w.removeAttribute("data-t"); w.textContent = msg; }
 async function mapOpen(){
   if(MAP.started){ if(MAP.ready){ mapSize(); mapChanged(); } return; }
   MAP.started = true;
   let d;
-  try{ d = await loadData(); }catch(e){ mapFail("The survey could not be loaded (" + e.message + "). Reload the page."); return; }
+  try{ d = await loadData(); }catch(e){ mapFail(txt("mapNoData")(e.message)); return; }
   try{ mapInit(d); }catch(e){ mapFail(e.message); return; }
   $("mapWait").hidden = true; MAP.ready = true; mapSize(); mapFit();
 }
@@ -389,7 +522,7 @@ function mapInit(d){
   MAP.data = d;
   const cv = $("mapGl");
   const gl = cv.getContext("webgl", {antialias:false, alpha:false, depth:false, stencil:false});
-  if(!gl || !gl.getExtension("OES_standard_derivatives")) throw new Error("This browser cannot draw the map (WebGL unavailable).");
+  if(!gl || !gl.getExtension("OES_standard_derivatives")) throw new Error(txt("mapNoGl"));
   const high = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
   const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
     if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error("Map shader: " + gl.getShaderInfoLog(s)); return s; };
@@ -417,9 +550,13 @@ function mapInit(d){
 
   // legend, labels
   $("mapBar").style.background = "linear-gradient(90deg," + META.colors.join(",") + ")";
-  let ticks = ""; for(let k=0;k<7;k++){ const v = -META.bound + k*META.bound/3; ticks += "<span>" + (k === 0 ? "≤ " : k === 6 ? "≥ " : "") + signed(v, 1) + "<i> m</i></span>"; }
-  $("mapTicks").innerHTML = ticks.replace("+0.0", "0.0");      // the two end colours also stand for everything beyond them
-  $("mapUsual").textContent = "Usual level: the median bed level of this frame, " + num(META.usual, 2) + " m in the Belgian height reference (DNG). ";
+  const words = () => {                          // the numbers and sentences of the map, in the current language
+    let ticks = ""; for(let k=0;k<7;k++){ const v = -META.bound + k*META.bound/3; ticks += "<span>" + (k === 0 ? "≤ " : k === 6 ? "≥ " : "") + signed(v, 1) + "<i> m</i></span>"; }
+    $("mapTicks").innerHTML = ticks.replace("+" + num(0, 1), num(0, 1));      // the two end colours also stand for everything beyond them
+    $("mapUsual").textContent = txt("mapUsual")(num(META.usual, 2));
+    if(MAP.tags){ META.labels.forEach((l, k) => { const g = MAP.tags[k]; g.text.textContent = num(l.v, 1) + " m"; g.w = 0; }); if(view === "map") mapChanged(); }   // hidden, a label cannot be measured: it is redrawn when the map comes back
+  };
+  words(); REPAINT.push(words);
   const svg = $("mapOver"), NS = "http://www.w3.org/2000/svg";
   const make = (tag, att) => { const e = document.createElementNS(NS, tag); for(const k in att) e.setAttribute(k, att[k]); svg.appendChild(e); return e; };
   MAP.rings = META.markers.map(() => []);      // no rings around the isolated features on the map (owner's choice, 13 Dec 2026); the 3D markers keep them
@@ -474,7 +611,7 @@ function mapProbe(sx, sy, keep){                 // what the survey says at one 
   const i = Math.round(MAP.cx + (sx - MAP.vw/2)/MAP.s), j = Math.round(MAP.cy + (sy - MAP.vh/2)/MAP.s), el = $("mapRead");
   if(i < 0 || j < 0 || i >= W || j >= HH || !MAP.data.M[j*W+i]){ el.hidden = true; MAP.cross.setAttribute("visibility", "hidden"); MAP.probe = null; return; }
   const rel = MAP.data.H[j*W+i];
-  el.innerHTML = "<b>" + signed(rel + META.water - META.usual, 2) + " m</b> from the usual level · bed " + num(-rel, 1) + " m below the surface";
+  el.innerHTML = txt("probe")("<b>" + signed(rel + META.water - META.usual, 2) + " m</b>", num(-rel, 1));
   el.hidden = false; MAP.probe = keep ? MAP.probe : {i, j};
   const b = el.getBoundingClientRect(), px = (i - MAP.cx)*MAP.s + MAP.vw/2, py = (j - MAP.cy)*MAP.s + MAP.vh/2;
   el.style.transform = "translate(" + clamp(px + 14, 8, MAP.vw - b.width - 8).toFixed(0) + "px," + clamp(py - b.height - 14, 8, MAP.vh - b.height - 8).toFixed(0) + "px)";
@@ -513,8 +650,10 @@ function mapBind(cv){
 }
 function mapLines(on){
   MAP.lines = on; const b = $("mapLines"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
-  b.innerHTML = "Contour lines: <b>" + (on ? "every 0.5 m" : "off") + "</b>"; mapChanged();
+  paintLines(); mapChanged();
 }
+function paintLines(){ $("mapLines").innerHTML = txt("lines") + "<b>" + txt(MAP.lines ? "linesOn" : "off") + "</b>"; }
+REPAINT.push(paintLines);
 
 /* ---------- 4. 3D: shaders ---------- */
 const COMMON = `
@@ -757,7 +896,7 @@ const DUST_FS = `uniform vec3 uTint; uniform float uAlpha; varying float vA;
 void main(){ float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(uTint, smoothstep(0.5, 0.05, r)*vA*uAlpha); }`;
 
 /* ---------- 5. 3D: scene ---------- */
-const S = { x:0, z:0, eyes:150, yaw:0, pitch:-0.8, ground:0, y:0, exag:3, water:0, marks:false, invert:false, lamp:false, time:0, ready:false };
+const S = { x:0, z:0, eyes:150, yaw:0, pitch:-0.8, ground:0, y:0, exag:3, water:0, marks:false, invert:false, invertX:false, lamp:false, time:0, ready:false };
 const WATERS = [
   { name:"clear",   fog:[0.10,0.26,0.235],   dens:0.042, ext:[0.17,0.07,0.11], dust:0.45, shaft:1.0 },
   { name:"murky",   fog:[0.265,0.280,0.155], dens:0.32,  ext:[0.55,0.33,0.46], dust:0.9,  shaft:0.55 },
@@ -957,7 +1096,7 @@ function advance(dt){
     S.ground = exagY(height(S.x, S.z)); S.y = S.ground + S.eyes;
     if(u >= 1) glide = null; return;
   }
-  let fwd = cmd.fwd, side = cmd.side, lift = cmd.lift;
+  let fwd = 0, side = 0, lift = cmd.lift;
   if(keys.has("z") || keys.has("w") || keys.has("arrowup")) fwd += 1;
   if(keys.has("s") || keys.has("arrowdown")) fwd -= 1;
   if(keys.has("d") || keys.has("arrowright")) side += 1;
@@ -965,6 +1104,8 @@ function advance(dt){
   if(keys.has(" ") || keys.has("e")) lift += 1;
   if(keys.has("shift") || keys.has("c")) lift -= 1;
   const n = Math.hypot(fwd, side); if(n > 1){ fwd /= n; side /= n; }
+  const reach = Math.min(1, Math.hypot(cmd.fwd, cmd.side)), boost = 0.5 + 2.5*reach*reach;   // stick: gentle near the centre, three times the former top speed when pushed all the way
+  fwd += cmd.fwd*boost; side += cmd.side*boost;
   S.eyes = clamp(S.eyes + lift*(0.7 + 0.95*S.eyes)*dt, 0.4, 260);
   const v = Math.min(60, 2.4 + 0.85*S.eyes), sn = Math.sin(S.yaw), cs = Math.cos(S.yaw);
   const dx = (-sn*fwd + cs*side)*v*dt, dz = (-cs*fwd - sn*side)*v*dt;
@@ -981,7 +1122,7 @@ function advance(dt){
 }
 
 /* ---------- 8. 3D: tour (fly over, then dive, on its own) ---------- */
-const TOUR = { on:false, t:0, s:0, hold:0 }, ROUTE = META.tour ? META.tour.path : null, T_IN = 3, T_OVER = 15, T_DIVE = 7;
+const TOUR = { on:false, t:0, s:0, hold:0 }, ROUTE = META.tour ? META.tour.path : null, T_IN = 3, T_OVER = 15, T_DIVE = 7, TOUR_PACE = 1.3;   // the whole tour runs at 1.3 times the pace it was written for
 function routeAt(s){
   const n = ROUTE.length/2, f = clamp(s/1.5, 0, n - 1.001), k = Math.floor(f), a = f - k;
   return [ROUTE[2*k]*(1-a) + ROUTE[2*k+2]*a, ROUTE[2*k+1]*(1-a) + ROUTE[2*k+3]*a];
@@ -991,9 +1132,13 @@ function caption(title, text, last){
   c.firstElementChild.textContent = title; c.children[1].textContent = text; c.lastElementChild.hidden = !!last; c.classList.add("show");
 }
 function stopText(st, k){
-  if(st.type === "cluster") return [st.name || (st.n + " features grouped on the bed"), st.n + " isolated features, each more than 25 cm above or below the bed around it" + (st.d ? " · about " + num(st.d, 1) + " m under the surface" : "")];
-  return [st.name || (k === 0 ? "The deepest hollow in the frame" : "Another hollow in the bed"), num(-st.v, 1) + " m below the usual bed level · " + num(st.d, 1) + " m under the surface"];
+  const names = META[lang] && META[lang].stops, name = (names && names[k]) || st.name;
+  if(st.type === "cluster") return [name || txt("cluster")(st.n), txt("clusterText")(st.n) + (st.d ? txt("about")(num(st.d, 1)) : "")];
+  return [name || txt(k === 0 ? "deepest" : "hollow"), txt("hollowText")(num(-st.v, 1), num(st.d, 1))];
 }
+function tourOpening(){ caption(named("title"), txt("flying")(Math.round(W*CX), Math.round(HH*CZ))); }
+function paintTour(){ $("bTour").lastElementChild.textContent = txt(TOUR.on ? "tourStop" : "tour"); }
+REPAINT.push(paintTour);
 function over(u){                                // one position of the fly-over: an arc around the middle of the frame, coming down
   const e = smooth(u), a = TOUR.a0 + (TOUR.yawEnd - TOUR.a0)*e, R = 215 - 85*e, Y = 165 - 105*e;
   return { x: TOUR.c[0] + R*Math.sin(a), z: TOUR.c[1] + R*Math.cos(a), y: Y, yaw: a, pitch: 0.06 - Math.atan2(Y, R) };
@@ -1001,29 +1146,29 @@ function over(u){                                // one position of the fly-over
 function tourStart(){
   if(!ROUTE || !S.ready) return;
   $("intro").hidden = true; $("info").hidden = true; glide = null;
-  if(S.water === 2){ S.water = 0; setWater(); }
   const p0 = routeAt(0), p1 = routeAt(12), yawEnd = Math.atan2(p0[0] - p1[0], p0[1] - p1[1]);   // heading of the first metres under water
   Object.assign(TOUR, { on:true, t:0, s:0, hold:0, c:[wx(META.start.i), wz(META.start.j)], yawEnd, a0:yawEnd - 2.2, look:yawEnd,
     from:{x:S.x, z:S.z, y:S.y, yaw:S.yaw, pitch:S.pitch}, gy:exagY(height(p0[0], p0[1])) + 2 });
-  const b = $("bTour"); b.classList.add("on"); b.lastElementChild.textContent = "Stop tour";
-  caption(META.title, "Flying over the surveyed frame: " + Math.round(W*CX) + " m by " + Math.round(HH*CZ) + " m");
+  $("bTour").classList.add("on"); paintTour();
+  tourOpening();
 }
 function tourStop(finished){
   if(!TOUR.on) return;
   TOUR.on = false; S.ground = exagY(height(S.x, S.z)); S.eyes = clamp(S.y - S.ground, 0.4, 260);
-  const b = $("bTour"); b.classList.remove("on"); b.lastElementChild.textContent = "Tour";
-  if(finished){ caption("Your turn", "The tour is over: you have the controls.", true); setTimeout(() => { if(!TOUR.on) caption(); }, 4200); } else caption();
+  $("bTour").classList.remove("on"); paintTour();
+  if(finished){ caption(txt("yourTurn"), txt("tourOver"), true); setTimeout(() => { if(!TOUR.on) caption(); }, 4200); } else caption();
 }
 function tourStep(dt){
-  TOUR.t += dt; const t = TOUR.t; let p;
+  dt *= TOUR_PACE; TOUR.t += dt; const t = TOUR.t; let p;
   if(t < T_IN + T_OVER){
     const o = over(t/(T_IN + T_OVER)), k = smooth(clamp(t/T_IN, 0, 1)), f = TOUR.from;       // leaves from wherever the camera was
     p = { x: f.x + (o.x - f.x)*k, z: f.z + (o.z - f.z)*k, y: f.y + (o.y - f.y)*k, yaw: f.yaw + turn(o.yaw, f.yaw)*k, pitch: f.pitch + (o.pitch - f.pitch)*k };
+    tourOpening();
   }else if(t < T_IN + T_OVER + T_DIVE){
     const u = (t - T_IN - T_OVER)/T_DIVE, e = smooth(u), o = over(1), a = routeAt(0);
     p = { x: o.x + (a[0] - o.x)*e, z: o.z + (a[1] - o.z)*e, y: o.y + (TOUR.gy - o.y)*e, yaw: o.yaw,
       pitch: u < 0.5 ? o.pitch + (-1.0 - o.pitch)*smooth(u*2) : -1.0 + 0.9*smooth(u*2 - 1) };
-    if(u > 0.12) caption("Going under", "Half of the bed lies more than " + num(META.depthMedian, 1) + " m below the surface; the deepest point is at " + num(META.depthMax, 1) + " m");
+    if(u > 0.12) caption(txt(S.water === 2 ? "goingDown" : "goingUnder"), txt("half")(num(META.depthMedian, 1), num(META.depthMax, 1)));
   }else{
     const stops = META.tour.stops, end = META.tour.length; let near = null, gap = 1e9, idx = 0;
     stops.forEach((st, k) => { const g = Math.abs(st.s - TOUR.s); if(g < gap){ gap = g; near = st; idx = k; } });
@@ -1052,8 +1197,14 @@ function setWater(){
   const b = present ? w : WATERS[0], d = META.depthMedian*S.exag, tone = [0.50, 0.46, 0.35], amb = [0.25, 0.32, 0.30], sun = [1.0, 0.95, 0.86];
   const body = [0, 1, 2].map(c => tone[c]*(amb[c] + sun[c]*0.9)*Math.exp(-b.ext[c]*d));
   U.uBody.value.set(body[0], body[1], body[2]); U.uBodyExt.value.set(b.ext[0], b.ext[1], b.ext[2]); U.uBodyFog.value.set(b.fog[0], b.fog[1], b.fog[2]); U.uBodyD.value = d;
-  $("bWater").innerHTML = "Water: <b>" + w.name + "</b>";
+  paintWater();
 }
+function paintWater(){ $("bWater").innerHTML = txt("water") + "<b>" + txt("waters")[S.water] + "</b>"; }
+function paintToggles(){                         // the on/off settings of the 3D view
+  for(const [id, key, label] of [["bInvertX", "invertX", txt("invert")("X")], ["bInvert", "invert", txt("invert")("Y")], ["bLamp", "lamp", txt("lamp")]]){
+    const b = $(id); b.innerHTML = label + "<b>" + txt(S[key] ? "on" : "off") + "</b>"; if(key !== "lamp") b.setAttribute("aria-pressed", S[key] ? "true" : "false"); }
+}
+REPAINT.push(paintWater, paintToggles, () => { $("exagNote").textContent = txt("exag")(S.exag); }, () => { if(S.ready) hud(); });
 function draw(){
   const w = WATERS[S.water], under = S.water !== 2 && S.y < 0;
   camera.position.set(S.x, S.y, S.z); camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
@@ -1069,9 +1220,9 @@ function draw(){
 function hud(){
   const x = clamp(S.x, -halfX, halfX), z = clamp(S.z, -halfZ, halfZ), framed = Math.abs(S.x) <= halfX && Math.abs(S.z) <= halfZ;
   const wet = framed && inWater(x, z), depth = -height(x, z);
-  $("hudBed").innerHTML = wet ? num(Math.max(0, depth), 1) + " m <small>below the surface</small>" : (framed ? "bank <small>not surveyed</small>" : "— <small>outside the frame</small>");
+  $("hudBed").innerHTML = wet ? num(Math.max(0, depth), 1) + " m <small>" + txt("below") + "</small>" : txt(framed ? "bankNo" : "outside");
   const h = S.y - exagY(height(x, z));
-  $("hudEyes").innerHTML = (h < 10 ? num(h, 1) : Math.round(h)) + " m <small>above the " + (wet ? "bed" : "bank") + "</small>";
+  $("hudEyes").innerHTML = (h < 10 ? num(h, 1) : Math.round(h)) + " m <small>" + txt(wet ? "aboveBed" : "aboveBank") + "</small>";
   drawMiniPos();
 }
 function frame(){
@@ -1083,12 +1234,12 @@ function frame(){
 /* ---------- 10. 3D: controls ---------- */
 function bind(){
   const cv = $("gl"); let look = null;
-  $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#bTour")) tourStop(false); }, true);   // any touch hands the controls back
+  $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#bTour, #bWater, #bLang")) tourStop(false); }, true);   // any touch hands the controls back, except on the water and language settings
   let lastTap = null;
   cv.addEventListener("pointerdown", e => { if(look) return; look = {id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, t0:performance.now(), moved:false}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
   cv.addEventListener("pointermove", e => { if(!look || e.pointerId !== look.id) return;
     if(!look.moved){ if(Math.hypot(e.clientX - look.x0, e.clientY - look.y0) < 8) return; look.moved = true; look.x = e.clientX; look.y = e.clientY; }   // a tap does not move the view
-    const k = 0.0042; S.yaw -= (e.clientX - look.x)*k; S.pitch = clamp(S.pitch - (e.clientY - look.y)*k*(S.invert ? -1 : 1), -1.5, 1.5);
+    const k = 0.0042; S.yaw -= (e.clientX - look.x)*k*(S.invertX ? -1 : 1); S.pitch = clamp(S.pitch - (e.clientY - look.y)*k*(S.invert ? -1 : 1), -1.5, 1.5);
     look.x = e.clientX; look.y = e.clientY; glide = null; });
   const endLook = e => { if(!look || e.pointerId !== look.id) return; const l = look, now = performance.now(); look = null;
     if(e.type !== "pointerup" || l.moved || now - l.t0 > 350) return;                          // not a tap
@@ -1122,12 +1273,13 @@ function bind(){
   $("bTop").onclick = () => goTo(PLACES.top(), 1.6);
   $("bBed").onclick = () => goTo(PLACES.bed(), 1.6);
   $("bWater").onclick = () => { S.water = (S.water + 1) % 3; setWater(); };
-  { const n = $("exagNote"); n.style.display = "block"; n.textContent = "Depths multiplied by " + S.exag + " to make the relief easier to read"; }   // the relief factor is fixed
-  const paintInvert = () => { const b = $("bInvert"); b.innerHTML = "Invert Y: <b>" + (S.invert ? "on" : "off") + "</b>"; b.setAttribute("aria-pressed", S.invert ? "true" : "false"); };
-  try{ S.invert = localStorage.getItem("riverbed.invertY") === "1"; }catch(_){}
-  paintInvert();
-  $("bInvert").onclick = () => { S.invert = !S.invert; paintInvert(); try{ localStorage.setItem("riverbed.invertY", S.invert ? "1" : "0"); }catch(_){} };
-  $("bLamp").onclick = () => { S.lamp = !S.lamp; $("bLamp").innerHTML = "Lamp: <b>" + (S.lamp ? "on" : "off") + "</b>"; };
+  $("exagNote").style.display = "block";         // the relief factor is fixed
+  for(const [id, key, axis] of [["bInvertX", "invertX", "X"], ["bInvert", "invert", "Y"]]){        // look: each axis is reversed on its own, and the choice is kept
+    try{ S[key] = localStorage.getItem("riverbed.invert" + axis) === "1"; }catch(_){}
+    $(id).onclick = () => { S[key] = !S[key]; paintToggles(); try{ localStorage.setItem("riverbed.invert" + axis, S[key] ? "1" : "0"); }catch(_){} };
+  }
+  $("bLamp").onclick = () => { S.lamp = !S.lamp; paintToggles(); };
+  paintToggles();
   $("bInfo").onclick = () => { $("intro").hidden = true; $("info").hidden = false; };
   $("bCloseInfo").onclick = $("bShutInfo").onclick = () => { $("info").hidden = true; };
   $("bGoTour").onclick = () => tourStart();
@@ -1144,25 +1296,27 @@ function bind(){
 }
 
 /* ---------- 11. 3D: start ---------- */
-function diveFail(msg){ const a = $("wait"); a.hidden = false; a.textContent = msg; }
+function diveFail(msg){ const a = $("wait"); a.hidden = false; a.removeAttribute("data-t"); a.textContent = msg; }
 async function diveOpen(){
   if(diveStarted){ if(S.ready){ frame(); sizeMini(); } return; }
   diveStarted = true;
-  if(!window.THREE){ diveFail("The 3D library could not be loaded. Check the connection, then reload the page."); return; }
+  if(!window.THREE){ diveFail(txt("noLib")); return; }
   try{ renderer = new THREE.WebGLRenderer({canvas:$("gl"), antialias:true, powerPreference:"high-performance"}); }
-  catch(e){ diveFail("This browser cannot display 3D (WebGL unavailable)."); return; }
+  catch(e){ diveFail(txt("noGl")); return; }
   dpr = Math.min(window.devicePixelRatio || 1, 3); renderer.setPixelRatio(dpr);
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(70, 1, 0.12, 4000);
   let d;
-  try{ d = await loadData(); }catch(e){ diveFail("The riverbed could not be loaded (" + e.message + "). Reload the page."); return; }
+  try{ d = await loadData(); }catch(e){ diveFail(txt("noBed")(e.message)); return; }
   buildScene(d); setWater(); frame(); drawMini(); bind();
   await Promise.race([loadTextures(), new Promise(r => setTimeout(r, 9000))]);
-  const L = META.level, ph = META.photo, flown = new Date(ph.date + "T12:00:00Z").toLocaleDateString("en-GB", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"});
-  $("infoBed").textContent = "Bathymetry of Wallonia's navigable waterways, Service public de Wallonie (SPW), 2023 edition: 50 cm grid, stated accuracy better than 10 cm, licence CC BY 4.0. It combines surveys made mostly between 2019 and 2023, chiefly by multibeam sonar. Under water, each vertex of the bed and each value of the map is one cell of that survey, to the nearest 5 mm; nothing is added. A riverbed keeps changing: this is its shape at the time of the surveys."
-    + (exact ? "" : " Note: this browser decoded the heights with a small rounding error.");
-  $("infoWater").textContent = "Surface set at " + num(META.water, 2) + " m DNG (DNG is the Belgian height reference): the most frequent level among " + L.n + " points read on open water in SPW's airborne laser survey of 2021–2022 (lowest reading " + num(L.low, 2) + " m). It is consistent with the highest point sounded under water, " + num(L.sounded, 2) + " m. With river flow and weir operation it moves by a few tens of centimetres. Median depth in the frame: " + num(META.depthMedian, 1) + " m, maximum " + num(META.depthMax, 1) + " m.";
-  $("infoBanks").textContent = "SPW orthophotos 2026, 25 cm pixels, flown on " + flown + ", licence CC BY 4.0. The photo lies flat on a plateau " + num(META.quay, 1) + " m above the water, the median ground level within 6 m of the banks in the laser survey. No building and no bridge is modelled; the wall between the last surveyed cell and the plateau is schematic. Outside the frame the water is opaque: the bed is not shown there.";
-  $("infoLook").textContent = "Colour and grain of the bed, light, particles and water clarity are not measured: they are reconstructed for the rendering. The grain is finer than the 50 cm grid and moves no vertex; the tone follows the measured roughness, slope and depth. The sun stands where it stood during the photo flight. Real visibility in these rivers is usually far shorter than the “clear” setting; “murky” is closer, with 3 to 4 m of visibility so that it stays usable. Under water, the relief is drawn " + S.exag + " times deeper than it is, to make it easier to read; the depth shown under “Bed below you” is the real one.";
+  const paintInfo = () => {                      // "Sources & limits", with the numbers of this spot
+    const L = META.level, flown = new Date(META.photo.date + "T12:00:00Z").toLocaleDateString(txt("dateLocale"), {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"});
+    $("infoBed").textContent = txt("infoBed") + (exact ? "" : txt("inexact"));
+    $("infoWater").textContent = txt("infoWater")(num(META.water, 2), L.n, num(L.low, 2), num(L.sounded, 2), num(META.depthMedian, 1), num(META.depthMax, 1));
+    $("infoBanks").textContent = txt("infoBanks")(flown, num(META.quay, 1));
+    $("infoLook").textContent = txt("infoLook")(S.exag);
+  };
+  paintInfo(); REPAINT.push(paintInfo);
   Object.assign(S, PLACES.top()); S.ground = exagY(height(S.x, S.z)); S.y = S.ground + S.eyes;
   $("wait").hidden = true; $("intro").hidden = false; S.ready = true;
   draw(); hud();
@@ -1187,6 +1341,7 @@ async function diveOpen(){
   requestAnimationFrame(loop);
 }
 if(window.__TEST__) window.__map__ = { MAP, draw: mapDraw, fit: mapFit, zoom: mapZoom, lines: mapLines, probe: mapProbe };
+setLang(firstLang());
 show(location.hash.slice(1) || "home");
 setTimeout(() => { loadData().catch(() => {}); }, 600);   // fetch the survey while the home screen is being read
 </script>

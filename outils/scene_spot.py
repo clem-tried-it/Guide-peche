@@ -3,6 +3,11 @@
 Usage : python3 -I scene_spot.py DOSSIER_TIF LON LAT DEMI_LARGEUR_M DEMI_HAUTEUR_M DOSSIER_SORTIE
         --titre "Sambre–Meuse confluence" --titre-carte "Sambre – Meuse at Namur: depth differences"
         [--lieu "Namur, Belgium"] [--arrets "nom 1|nom 2|nom 3"] [--cache DOSSIER] [--apercu-3d IMAGE.jpg] [--sans-reseau]
+        [--titre-fr "Confluence Sambre–Meuse" --titre-carte-fr "Sambre – Meuse à Namur : écarts de profondeur"
+         --lieu-fr "Namur, Belgique" --arrets-fr "nom 1|nom 2|nom 3"]
+
+La page est en deux langues : les textes anglais et français sont dans le gabarit, les noms propres au spot (titres,
+lieu, arrêts du Tour) viennent des arguments. Sans les arguments « -fr », la page française reprend les noms anglais.
 
 Même cadre et mêmes reliefs que carte_ecarts.py (le module est importé : une seule lecture, une seule analyse).
 Rien n'est inventé dans le relief : bed.png contient les altitudes du relevé, maille par maille, au demi-centimètre.
@@ -298,6 +303,10 @@ def main():
     ap.add_argument("--apercu-3d", default="", help="capture de la vue 3D pour la page d'accueil")
     ap.add_argument("--sans-reseau", action="store_true")
     ap.add_argument("--arrets", default="", help="noms des arrêts du Tour, séparés par |, dans l'ordre du trajet")
+    ap.add_argument("--titre-fr", default="", help="nom du spot en français")
+    ap.add_argument("--titre-carte-fr", default="", help="titre de la carte zoomable en français")
+    ap.add_argument("--lieu-fr", default="", help="où se trouve le spot, en français (ex. « Namur, Belgique »)")
+    ap.add_argument("--arrets-fr", default="", help="noms français des arrêts du Tour, séparés par |, dans le même ordre que --arrets")
     a = ap.parse_args()
     os.makedirs(a.sortie, exist_ok=True)
     cache = a.cache or os.path.join(a.sortie, "_cache")
@@ -392,6 +401,11 @@ def main():
                   "width": photo["larg_m"], "height": photo["haut_tot_m"], "date": photo["date"]},
         "around": {"w": int(autour.shape[1]), "h": int(autour.shape[0]), "left": ex, "top": ey},
     }
+    fr = {"title": a.titre_fr, "mapTitle": a.titre_carte_fr, "place": a.lieu_fr,
+          "stops": [n.strip() for n in a.arrets_fr.split("|")] if a.arrets_fr else None}
+    fr = {k: v for k, v in fr.items() if v}
+    if fr:  # noms français du spot : la page les affiche quand elle est en français
+        meta["fr"] = fr
     gabarit = open(os.path.join(ICI, "scene_spot", "gabarit.html"), encoding="utf-8").read()
     assert "/*META*/" in gabarit
     page = gabarit.replace("/*META*/", json.dumps(meta, ensure_ascii=False, separators=(",", ":")))

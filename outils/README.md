@@ -25,7 +25,9 @@ non recontrôlé au pixel près ce jour-là).
 
     python3 -I scene_spot.py DOSSIER_TIF 4.8710 50.4612 260 220 SITE --titre "Sambre–Meuse confluence" --lieu "Namur, Belgium" \
         --titre-carte "Sambre – Meuse at Namur: depth differences" --cache CACHE --apercu-3d apercu.jpg \
-        --arrets "The Meuse channel, downstream of the point|Off the point of the confluence|The pit along the left bank of the Meuse"
+        --arrets "The Meuse channel, downstream of the point|Off the point of the confluence|The pit along the left bank of the Meuse" \
+        --titre-fr "Confluence Sambre–Meuse" --lieu-fr "Namur, Belgique" --titre-carte-fr "Sambre – Meuse à Namur : écarts de profondeur" \
+        --arrets-fr "Le chenal de la Meuse, en aval de la pointe|Devant la pointe de la confluence|La fosse le long de la rive gauche de la Meuse"
 
 Écrit dans `SITE` les 7 fichiers à publier : `index.html`, `bed.png`, `light.png`, `around.png`, `photo.jpg`,
 `home-map.jpg`, `home-3d.jpg`. Besoins : `gcc`, numpy, scipy, scikit-image, opencv, rasterio, matplotlib, Pillow.
@@ -38,10 +40,11 @@ non recontrôlé au pixel près ce jour-là).
 - **Éclairage** : `scene_spot/lumiere.c` calcule hors ligne le ciel visible et les ombres portées pour le relief x1, x2, x3.
 - **Tour** : du creux le plus marqué au groupe de reliefs le plus fourni, puis au second creux, au large des berges.
   `--arrets` donne un nom à chaque arrêt ; les chiffres des légendes viennent toujours des données.
-- `scene_spot/gabarit.html` est la page (anglais). `--apercu-3d` est une capture de la page elle-même : générer
-  une première fois sans, capturer, puis relancer.
+- `scene_spot/gabarit.html` est la page, en anglais et en français (tous les textes sont dans le bloc `TEXT` du gabarit ;
+  les noms propres au spot viennent des arguments, ceux en `-fr` vont dans `META.fr`). `--apercu-3d` est une capture de la
+  page elle-même : générer une première fois sans, capturer, puis relancer.
 
-## 3. Captures et contrôles — `scene_spot/captures.py`, `scene_spot/examen.py`
+## 3. Captures, essais et contrôles — `scene_spot/captures.py`, `scene_spot/essais.py`, `scene_spot/examen.py`
 
 Chrome sans écran, rendu logiciel, aucune requête extérieure. Préparer un dossier `vendor` :
 
@@ -51,7 +54,18 @@ Chrome sans écran, rendu logiciel, aucune requête extérieure. Préparer un do
     (cd vendor/fonts && for u in $(grep -o "https://fonts.gstatic.com[^)]*" fonts.css | sort -u); do curl -sO "$u"; done)
 
     python3 -I scene_spot/captures.py SITE plan.json SORTIE vendor
+    python3 -I scene_spot/essais.py SITE vendor [mot ...]
     python3 -I scene_spot/examen.py SITE FICHIER_TIF analyse.json vendor examen.json
+
+`captures.py` : dans le plan, `"locale": "fr-BE"` ouvre la page en français (anglais sans cela).
+
+`essais.py` : 24 essais de comportement avec de vrais gestes (souris, clavier, clics), horloge avancée à la main.
+Manette (vitesse à petite et à pleine course, quais), regard (chaque axe s'inverse seul), visite (eau retirable, durée,
+arrêts), langues (langue de l'appareil, boutons, nombres, aucun mot anglais en français, mise en page sur téléphone).
+Les points d'essai en tête de fichier sont ceux de la confluence : les rechoisir pour un autre spot. Avant de toucher
+aux textes : `essais.py SITE vendor --textes reference.json` relève tous les textes anglais, puis
+`REFERENCE_EN=reference.json` les compare après la modification. Tout changement de la page commence par un essai
+qui échoue.
 
 `examen.py` vérifie : 20 mailles tirées au hasard contre le GeoTIFF, la somme de contrôle, chaque sommet du fond
 contre sa maille, les repères contre les cercles de la carte, les lignes de niveau, le Tour, le poids des fichiers.
@@ -75,3 +89,20 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
   - un tap ne fait plus bouger la vue (zone morte de 8 px avant de tourner le regard).
 - `scene_spot/examen.py` relève les valeurs sans les juger : il affichera 0 cercle et la nouvelle liste de commandes.
 - Constat : à x3, vu du dessus, l'eau « clear » cache davantage le fond (trois fois plus d'eau traversée). Non corrigé.
+
+
+## Changements du 13 au 14/12/2026 (demandes de Clément, soir du 13)
+
+- **Manette progressive** : douce près du centre, 3 fois l'ancienne vitesse maximale à fond (gain 0,5 + 2,5 x course au carré).
+  Le clavier garde son ancienne vitesse.
+- **Visite** : le bouton de l'eau (et celui de la langue) ne rend plus la main ; lancée sans eau, elle reste sans eau
+  (titre « Going down » au lieu de « Going under ») ; allure x 1,3 (61 s au lieu de 79 s pour la confluence).
+- **Regard** : bouton « Invert X » à côté de « Invert Y », chacun retenu (`riverbed.invertX`, `riverbed.invertY`).
+  Constat : Y inversé seul donne un effet miroir au doigt (le haut-bas suit le doigt, le gauche-droite part à l'opposé).
+- **Deux langues** : anglais et français dans la même page. Au premier lancement, langue de l'appareil ; bouton FR / EN
+  sur l'accueil, bouton « EN » ou « FR » dans la carte et dans la 3D ; choix retenu (`riverbed.lang`). En français,
+  nombres à virgule. Le texte anglais est resté le même, sauf la ligne de la manette de la carte d'accueil de la 3D.
+- **Mise en page** : le français est plus long. Sur un téléphone couché, le cadre d'infos est limité à 300 px et les
+  réglages lui laissent 324 px ; la ligne de crédit rétrécit sur les écrans étroits.
+- Piège : une étiquette de la carte ne se mesure pas quand la carte est cachée (largeur nulle). Après un changement de
+  langue fait ailleurs, la carte ne se redessine qu'à son retour à l'écran.

@@ -148,7 +148,7 @@ def analyser(alt, eau, res, bavard=True):
 
     # Cercles tracés : les reliefs à plus de 12 mailles du bord de l'image
     cercles = [r for r in reliefs if 12 < r[2] < w - 12 and 12 < r[3] < h - 12]
-    dit("cercles tracés:", len(cercles))
+    dit("reliefs isolés (entourés seulement avec --cercles):", len(cercles))
 
     # Étiquettes : les 2 creux les plus marqués, s'ils sont éloignés l'un de l'autre
     etiquettes, poses = [], []
