@@ -782,7 +782,8 @@ void main(){
   if(mask < 0.996){
     // schematic wall between the last surveyed cell and the bank plateau
     N = dot(vBank, vBank) > 0.02 ? normalize(vec3(vBank.x, 0.28, vBank.y)) : fn; Nb = N;
-    alb = vec3(0.47, 0.46, 0.43)*(0.94 + 0.12*vnoise(q*0.31) + 0.08*(vnoise(q*9.0) - 0.5)*clamp(0.05/px, 0.0, 1.0)*near);
+    float fine = clamp(0.05/px, 0.0, 1.0);                       // same average tone as before at every distance; only the grain fades
+    alb = vec3(0.47, 0.46, 0.43)*(0.96 + 0.04*fine + 0.12*vnoise(q*0.31) + 0.08*(vnoise(q*9.0) - 0.5)*fine*near);
     alb = mix(alb, vec3(0.12, 0.15, 0.10), 0.6*exp(-pow((vPos.y - 0.03)/0.20, 2.0)));
     alb = mix(alb, alb*vec3(0.62, 0.74, 0.60), step(vPos.y, 0.0)*0.5);
   }else{
@@ -797,7 +798,7 @@ void main(){
       float speck = (vnoise(q*7.0) - 0.5)*0.20*keep.x + (vnoise(q*19.0) - 0.5)*0.18*keep.y + (vnoise(q*53.0) - 0.5)*0.23*keep.z;
       float e = 0.06, f = 3.3;                                                    // fine relief, drawn as light and shade on the sun's side
       float h0 = fbm3(q*f), hx = fbm3((q + vec2(e, 0.0))*f), hz = fbm3((q + vec2(0.0, e))*f);
-      float emboss = -dot(vec2(hx - h0, hz - h0), normalize(uSun.xz))/e*0.085*clamp((0.15/px - 1.5)/3.0, 0.0, 1.0);
+      float emboss = -dot(vec2(hx - h0, hz - h0), uSun.xz/max(length(uSun.xz), 0.001))/e*0.085*clamp((0.15/px - 1.5)/3.0, 0.0, 1.0);
       alb *= 1.0 + near*(speck + emboss);
     }
     Nb = N;
