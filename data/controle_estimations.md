@@ -1,11 +1,11 @@
 # Contrôle des estimations quotidiennes
 
-Mis à jour le 16/12/2026 00:01. Erreur = débit estimé comparé au débit moyen mesuré le jour visé (journée complète). Fenêtre glissante : 30 jours.
+Mis à jour le 17/12/2026 00:01. Erreur = débit estimé comparé au débit moyen mesuré le jour visé (journée complète). Fenêtre glissante : 30 jours.
 
 ## Sambre (Landelies)
-- Le 15/12 : estimé la veille 14 m³/s, mesuré 14 m³/s (-1 %).
-- Erreur médiane sur 30 j — J+1 : ±18 % (débit constant ±31 %, biais -2 %, 30 j) · J+3 : ±28 % (débit constant ±53 %, biais -9 %, 28 j) · J+7 : ±47 % (débit constant ±70 %, biais +5 %, 24 j).
+- Le 16/12 : estimé la veille 13 m³/s, mesuré 13 m³/s (+3 %).
+- Erreur médiane sur 30 j — J+1 : ±18 % (débit constant ±29 %, biais -2 %, 30 j) · J+3 : ±26 % (débit constant ±50 %, biais -8 %, 29 j) · J+7 : ±48 % (débit constant ±70 %, biais +7 %, 25 j).
 
 ## Meuse (Chooz)
-- Le 15/12 : estimé la veille 70 m³/s, mesuré 74 m³/s (-5 %).
-- Erreur médiane sur 30 j — J+1 : ±10 % (débit constant ±13 %, biais -5 %, 30 j) · J+3 : ±19 % (débit constant ±26 %, biais +2 %, 28 j) · J+7 : ±28 % (débit constant ±48 %, biais +20 %, 24 j).
+- Le 16/12 : estimé la veille 68 m³/s, mesuré 74 m³/s (-8 %).
+- Erreur médiane sur 30 j — J+1 : ±10 % (débit constant ±12 %, biais -5 %, 30 j) · J+3 : ±17 % (débit constant ±25 %, biais -0 %, 29 j) · J+7 : ±29 % (débit constant ±48 %, biais +24 %, 25 j).
