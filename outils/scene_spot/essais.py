@@ -1870,6 +1870,200 @@ def aucun_cercle_ni_marqueur_pose_sur_le_relief(nav):
     assert erreurs == [], erreurs
 
 
+# ---------------------------------------------------------------- après la relecture indépendante (17/12/2026)
+
+REPOND = r"""sel => { const muets = [], sortis = [];          // le centre de chaque bouton affiché répond-il à ce bouton ? Un bouton sorti de sa colonne à défilement est rendu à part
+    for(const b of document.querySelectorAll(sel)){
+        const r = b.getBoundingClientRect(); if(!r.width || !r.height || getComputedStyle(b).visibility === 'hidden') continue;
+        const x = r.left + r.width/2, y = r.top + r.height/2, nom = b.id || b.textContent.trim().slice(0, 24);
+        let boite = null; for(let e = b.parentElement; e && e !== document.body; e = e.parentElement){ const o = getComputedStyle(e).overflowY; if((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1){ boite = e; break; } }
+        if(boite){ const c = boite.getBoundingClientRect(); if(y <= c.top || y >= c.bottom){ sortis.push([nom, boite.id, y >= c.bottom ? 'bas' : 'haut']); continue; } }
+        const e = document.elementFromPoint(x, y);
+        if(!e || !(e === b || b.contains(e))) muets.push(nom + ' -> ' + (e ? (e.id || e.tagName.toLowerCase()) : 'rien'));
+    }
+    return {muets, sortis}; }"""
+COLONNE = """() => { const t = document.getElementById('tools'), s = getComputedStyle(t), m = s.maskImage && s.maskImage !== 'none' ? s.maskImage : (s.webkitMaskImage || 'none'), c = getComputedStyle(document.getElementById('side'), '::after');
+    return {fondu: m !== 'none', bas: t.classList.contains('below'), haut: t.classList.contains('above'), chevron: c.content !== 'none' && c.display !== 'none', top: t.scrollTop, max: t.scrollHeight - t.clientHeight}; }"""
+BOUTONS_3D = "#dive button, #dive [role=button], #dive a[href]"
+
+
+@essai
+def reglages_3d_le_centre_de_chaque_bouton_repond_et_une_colonne_coupee_le_dit(nav):
+    # Relecture : à 320 x 568 la colonne des réglages est coupée au-dessus de « Couches » ; rien ne disait qu'elle défile, et le centre
+    # de « Inverser Y », « Lampe » et « Sources et limites » tombait sur « Couches », « … » et « Haut ».
+    rate = []
+    for taille in ((320, 568), (390, 844), (844, 390)):
+        for locale in ("fr-BE", "en-GB"):
+            p = Page(nav, locale=locale, taille=taille)
+            exige(p)
+            nom = "%d x %d %s" % (taille[0], taille[1], locale[:2])
+            for etape in ("couches éteintes", "couches allumées"):
+                if etape == "couches allumées":
+                    p.js("['courant', 'carnassiers', 'egouts', 'bassins'].forEach(i => __lay__.set(i, true))")
+                    p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+                    p.avance(0.05)
+                p.js("document.getElementById('tools').scrollTop = 0")
+                p.pg.wait_for_timeout(80)
+                v, c = p.js(REPOND, BOUTONS_3D), p.js(COLONNE)
+                if v["muets"]:
+                    rate.append("%s, %s : le centre de ces boutons ne leur répond pas : %s" % (nom, etape, v["muets"]))
+                if not v["sortis"]:
+                    if c["bas"] or c["haut"] or c["chevron"]:
+                        rate.append("%s, %s : la colonne n'est pas coupée, pourtant elle annonce une suite %s" % (nom, etape, c))
+                    continue
+                if any(b[1] != "tools" for b in v["sortis"]):
+                    rate.append("%s, %s : boutons coupés hors de la colonne des réglages : %s" % (nom, etape, v["sortis"]))
+                if not (c["bas"] and c["fondu"] and c["chevron"]) or c["haut"]:
+                    rate.append("%s, %s : %d réglages sont sous le bord de la colonne (%s) et rien ne le dit (fondu %s, chevron %s, marque bas %s, haut %s)"
+                                % (nom, etape, len(v["sortis"]), ", ".join(b[0] for b in v["sortis"]), c["fondu"], c["chevron"], c["bas"], c["haut"]))
+                    continue
+                boite = p.js("(() => { const r = document.getElementById('tools').getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; })()")
+                p.pg.mouse.move(*boite)
+                p.pg.mouse.wheel(0, 900)                          # un vrai geste de défilement, pointeur sur la colonne
+                p.pg.wait_for_timeout(350)
+                fin = p.js(COLONNE)
+                if not (fin["top"] > 0 and fin["top"] >= fin["max"] - 1.5 and fin["haut"] and not fin["bas"]):
+                    rate.append("%s, %s : la colonne ne défile pas jusqu'au bout au geste, ou ses marques ne suivent pas : %s" % (nom, etape, fin))
+                for b in v["sortis"]:
+                    p.js("i => document.getElementById(i).scrollIntoView({block: 'nearest'})", b[0])
+                    p.pg.wait_for_timeout(60)
+                    w = p.js(REPOND, "#" + b[0])
+                    if w["muets"] or w["sortis"]:
+                        rate.append("%s, %s : après défilement, %s ne répond toujours pas (%s)" % (nom, etape, b[0], w))
+                croise = p.js("(c => { const f = %s; return f('#tools', '#bLay, #lift, #stick'); })()" % CROISE)
+                if croise:
+                    rate.append("%s, %s : la colonne passe sur une autre commande : %s" % (nom, etape, croise))
+            if p.erreurs:
+                rate.append("%s : %s" % (nom, p.erreurs[:2]))
+            p.fermer()
+    assert not rate, " ; ".join(rate)
+
+
+BRUT = ("licenseInfo", "…", "http", "CPU Type", "L’Utilisateur", "L'Utilisateur")
+
+
+@essai
+def fusion_licence_dite_en_une_phrase_propre(nav):
+    d = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    import scene_spot
+    jeux = {"egouts": {"existe": True, "publiable": "incertain", "licence": "Aucune licence affichée : service PASH et élément du portail INASEP (licenseInfo vide).",
+                       "source": "https://geoportail.inasep.be/portal/home/item.html?id=4045", "date": "2026-12-16", "points": []},
+            "bassins": {"existe": True, "publiable": "incertain", "licence": "CPU Type A SPW : L’Utilisateur ne peut pas redistribuer la donnée à un …",
+                        "source": "https://geoportail.wallonie.be/catalogue/92e1.html", "date": "2026-12-16", "points": []}}
+    L = scene_spot.fusionner_arrivees(jeux)
+    for cle, qui, fr, en in (("egouts", "INASEP", "aucune licence affichée", "no licence shown"),
+                             ("bassins", "SPW", "sans redistribution de la donnée", "do not allow redistributing the data")):
+        dit = L[cle].get("dit") or {}
+        assert "licence" not in L[cle], "%s : le texte brut de la licence part encore vers la page : %r" % (cle, L[cle].get("licence"))
+        assert qui in dit.get("fr", "") and fr in dit["fr"].lower() and "ne sont pas reprises dans la page" in dit["fr"], "%s, français : %r" % (cle, dit.get("fr"))
+        assert qui in dit.get("en", "") and en in dit["en"].lower() and "not shown on the page" in dit["en"], "%s, anglais : %r" % (cle, dit.get("en"))
+        assert not [b for b in BRUT for t in dit.values() if b in t], "%s : citation brute dans %s" % (cle, dit)
+    libre = scene_spot.fusionner_arrivees({"egouts": dict(jeux["egouts"], publiable="oui", licence="CC BY 4.0")})["egouts"]["dit"]
+    assert "CC BY 4.0" in libre["fr"] and "CC BY 4.0" in libre["en"] and "reprises" not in libre["fr"] and "not shown" not in libre["en"], "licence ouverte : %s" % libre
+    autre = scene_spot.fusionner_arrivees({"egouts": dict(jeux["egouts"], licence="Texte de licence jamais vu, long et particulier.", source="portail du fournisseur")})["egouts"]["dit"]
+    assert "jamais vu" not in autre["fr"] and "jamais vu" not in autre["en"] and "à lire à la source" in autre["fr"] and "read at the source" in autre["en"], "licence inconnue : %s" % autre
+
+
+@essai
+def info_arrivees_une_phrase_propre_par_jeu_de_donnees_dans_les_deux_langues(nav):
+    # Relecture : la licence s'affichait en texte brut, en français dans la version anglaise, avec « licenseInfo » et une phrase coupée par « … ».
+    L = meta_du_site()[0]["layers"]
+    propre = lambda t: re.sub(r"\s+", " ", t).strip()
+    for cle in ("egouts", "bassins"):
+        assert "licence" not in L[cle], "%s : le texte brut de la licence est dans la page" % cle
+        assert (L[cle].get("dit") or {}).get("fr") and L[cle]["dit"].get("en"), "%s : pas de phrase propre sur la source et la licence, en français et en anglais" % cle
+    for locale in ("fr-BE", "en-GB"):
+        p = Page(nav, locale=locale)
+        exige(p)
+        p.pg.click("#bInfo")
+        texte, erreurs = propre(p.texte("#infoOut")), p.erreurs
+        p.fermer()
+        langue = locale[:2]
+        for cle in ("egouts", "bassins"):
+            assert propre(L[cle]["dit"][langue]) in texte, "%s, %s : la phrase %r n'est pas dans l'info : %r" % (langue, cle, L[cle]["dit"][langue], texte)
+        assert not [b for b in BRUT if b in texte], "%s : citation brute dans l'info des arrivées : %r" % (langue, texte)
+        if langue == "en":
+            mots = [m for m in FRANCAIS if re.search(r"(?<![A-Za-zÀ-ÿ'’])" + re.escape(m) + r"(?![A-Za-zÀ-ÿ])", texte)] + [m for m in ("Aucune", "donnée", "licence affichée") if m in texte]
+            assert not mots, "anglais : du français dans l'info des arrivées (%s) : %r" % (", ".join(mots), texte)
+        assert erreurs == [], erreurs
+
+
+@essai
+def courant_legende_autant_de_mots_que_de_traits_sur_tous_les_ecrans(nav):
+    # Relecture : sur téléphone, trois traits mais deux mots seulement (« moyen » caché).
+    rate = []
+    for taille in ((320, 568), (390, 844), (844, 390), (1200, 750)):
+        for locale in ("fr-BE", "en-GB"):
+            classes = mots_du_courant(locale[:2])[0]
+            for vue in ("map", "3d"):
+                p = Page(nav, locale=locale, taille=taille, vue=vue)
+                exige(p)
+                p.js("__lay__.set('courant', true)")
+                p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+                p.js("document.fonts.ready.then(() => window.dispatchEvent(new Event('resize')))")
+                p.pg.wait_for_timeout(250)
+                v = p.js("""s => { const k = document.querySelector(s + ' [data-key=courant] .cl'); if(!k) return null; const r = k.getBoundingClientRect();
+                    const dans = e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && q.left >= -0.5 && q.right <= innerWidth + 0.5 && q.bottom <= innerHeight + 0.5; };
+                    return {traits: [...k.querySelectorAll('i')].filter(dans).length, texte: k.innerText, dans: dans(k)}; }""", panneau_de(vue)[2])
+                p.fermer()
+                nom = "%d x %d %s %s" % (taille[0], taille[1], locale[:2], vue)
+                if not v or not v["dans"]:
+                    rate.append("%s : pas de légende du courant à l'écran" % nom)
+                    continue
+                manque = [m for m in classes if m not in v["texte"]]
+                if manque or v["traits"] != len(classes):
+                    rate.append("%s : %d traits, mots lisibles %r, manque %s" % (nom, v["traits"], re.sub(r"\s+", " ", v["texte"]).strip(), manque))
+    assert not rate, " ; ".join(rate)
+
+
+@essai
+def courant_note_sur_les_contre_courants_dite_dans_l_info(nav):
+    # Niveau B : le calcul ne trouve aucun contre-courant dans ce cadre. C'est une limite à dire, là où la méthode est décrite.
+    import tempfile
+    from PIL import Image
+    d = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    import scene_spot
+    NOTE = {"fr": "Le calcul ne trouve aucun contre-courant dans ce cadre (phrase d'essai).", "en": "The calculation finds no return current in this frame (test sentence)."}
+    with tempfile.TemporaryDirectory() as t:                      # l'outil : la note passe, pas les comptes de pixels qui l'accompagnent
+        for nom in ("courant.png", "courant_zones.png"):
+            Image.new("RGB", (2, 8)).save(os.path.join(t, nom))
+        json.dump({"niveau": "B", "situations": [{"id": i} for i in scene_spot.SITUATIONS], "methode": {"fr": "m", "en": "m"}, "pour_aller_plus_loin": {"fr": "p", "en": "p"},
+                   "contre_courants": {"pixels_bruts_par_situation": {"etiage": 7}, "trouves": False, "note": dict(NOTE)}}, open(os.path.join(t, "courant.json"), "w"))
+        c = scene_spot.fusionner_couches([t], t, 8, 8)["courant"]
+    assert c.get("contre_courants") == {"note": NOTE}, "l'outil ne transmet pas la note sur les contre-courants (ou transmet autre chose) : %s" % c.get("contre_courants")
+    propre = lambda t: re.sub(r"\s+", " ", t).strip()
+
+    def avec(m):
+        m["layers"]["courant"]["contre_courants"] = {"note": dict(NOTE)}
+
+    def sans(m):
+        m["layers"]["courant"].pop("contre_courants", None)
+    for locale in ("fr-BE", "en-GB"):
+        vus = []
+        for modif in (avec, sans):
+            p = PageModifiee(nav, changer_meta(modif), locale=locale)
+            exige(p)
+            p.pg.click("#bInfo")
+            vus.append((propre(p.texte("#infoFlow")), p.erreurs))
+            p.fermer()
+        langue = locale[:2]
+        assert NOTE[langue] in vus[0][0], "%s : la note sur les contre-courants n'est pas dans l'info du courant : %r" % (langue, vus[0][0][:300])
+        assert NOTE[langue] not in vus[1][0] and "undefined" not in vus[1][0], "%s : sans note dans les données, l'info dit %r" % (langue, vus[1][0][:300])
+        assert vus[0][1] == [] and vus[1][1] == [], vus[0][1] + vus[1][1]
+    reel = (meta_du_site()[0]["layers"]["courant"].get("contre_courants") or {}).get("note")
+    if reel:                                                      # et sur ce site, avec ses propres données
+        for locale in ("fr-BE", "en-GB"):
+            p = Page(nav, locale=locale)
+            p.pg.click("#bInfo")
+            texte = propre(p.texte("#infoFlow"))
+            p.fermer()
+            assert propre(reel[locale[:2]]) in texte, "%s : la note du site (%r) n'est pas dans l'info" % (locale[:2], reel[locale[:2]])
+
+
 # Textes anglais ajoutés par les couches et le point GPS (17/12/2026) : relus un par un. Aucun texte d'avant n'a changé.
 AJOUTS_COUCHES = ["Layers", "River flow", "Low water", "Normal flow", "Flood", "Major flood", "Current", "Predators", "Sewer outlets", "Storm basin outlets", "My waypoints",
                   "trend", "hypothesis", "Press and hold the map or the 3D view: GPS position.",

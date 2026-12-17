@@ -299,12 +299,46 @@ def trajet_du_tour(g, an, niveau):
 SITUATIONS = ["etiage", "normal", "crue", "grosse_crue"]  # ordre des 4 panneaux empilés dans chaque image de couche
 
 
+FOURNISSEURS = (("inasep.be", "INASEP"), ("wallonie.be", "SPW"))
+
+
+def dire_la_licence(d):
+    """Source et licence d'un jeu de données d'arrivées, en une phrase propre par langue.
+
+    Le texte brut de la licence (souvent coupé, écrit dans une seule langue, avec des mots techniques) ne part jamais vers
+    la page : il est rangé dans une des quatre cases ci-dessous. Une licence qu'aucune case ne reconnaît donne « à lire à
+    la source », jamais une citation.
+    """
+    import re
+    brut = " ".join((d.get("licence") or "").lower().split())
+    source = (d.get("source") or "").strip()
+    hote = urllib.parse.urlparse(source).hostname or ""
+    qui = next((nom for suffixe, nom in FOURNISSEURS if hote == suffixe or hote.endswith("." + suffixe)), hote)
+    if not qui and source and "/" not in source and len(source) <= 40:
+        qui = source
+    cc = re.search(r"cc[ -]?by(?:[ -](?:sa|nc|nd))*(?:[ -]?\d\.\d)?", brut)
+    if not brut or "aucune licence" in brut or "licenseinfo vide" in brut or "no licen" in brut:
+        fr, en = "aucune licence affichée", "no licence shown"
+    elif re.search(r"ne peut pas redistribuer|sans redistribution|interdit de redistribuer|not (?:be )?redistribut", brut):
+        fr, en = "conditions d'utilisation sans redistribution de la donnée", "terms of use that do not allow redistributing the data"
+    elif cc:
+        nom = cc.group(0).upper().replace("-", " ")
+        fr, en = "licence " + nom, nom + " licence"
+    else:
+        fr, en = "conditions d'utilisation à lire à la source", "terms of use to be read at the source"
+    if d.get("publiable") != "oui":
+        fr, en = fr + " ; ces données ne sont pas reprises dans la page", en + "; this data is not shown on the page"
+    return {"fr": ("Source : %s. " % qui if qui else "") + fr[0].upper() + fr[1:] + ".",
+            "en": ("Source: %s. " % qui if qui else "") + en[0].upper() + en[1:] + "."}
+
+
 def fusionner_arrivees(arrivees):
     """Arrivées d'égouts et de bassins d'orage, telles que la page les reçoit.
 
     Une donnée dont la licence n'est pas clairement ouverte (« publiable » différent de « oui ») n'envoie aucun point à la
     page : seul leur nombre est gardé (« retenus »), pour que la page ne dise pas « aucune arrivée » à tort.
     Fonction à part : c'est ici qu'une option « page privée / page partagée » trouvera sa place.
+    La licence n'est jamais citée telle quelle : « dit » en donne une phrase propre, en français et en anglais.
     """
     sortie = {}
     for cle in ("egouts", "bassins"):
@@ -313,7 +347,7 @@ def fusionner_arrivees(arrivees):
             continue
         ouverte = d.get("publiable") == "oui"
         points = d.get("points") or []
-        sortie[cle] = {"existe": bool(d.get("existe")), "publiable": d.get("publiable", "incertain"), "licence": d.get("licence", ""),
+        sortie[cle] = {"existe": bool(d.get("existe")), "publiable": d.get("publiable", "incertain"), "dit": dire_la_licence(d),
                        "source": d.get("source", ""), "date": d.get("date", ""),
                        "points": [{"i": p["i"], "j": p["j"], "type": p.get("type", ""), "nom": p.get("nom", "")} for p in points] if ouverte else [],
                        "retenus": 0 if ouverte else len(points)}
@@ -364,6 +398,9 @@ def fusionner_couches(dossiers, sortie, w, h):
                               **garde(c, ("niveau", "methode", "pour_aller_plus_loin", "mot", "info", "niveau_dit", "classes", "types")),
                               "situations": [{"id": s["id"], **garde(s, ("regle",)), **{r: garde(s[r], riviere) for r in ("sambre", "meuse") if r in s}} for s in c["situations"]],
                               "niveau_eau": garde(c.get("niveau_eau", {}), ("valeur_m_dng", "note"))}
+        note = (c.get("contre_courants") or {}).get("note")
+        if isinstance(note, dict):  # la limite dite par le calcul (aucun contre-courant trouvé…) ; ses comptes de pixels restent dans l'outil
+            couches["courant"]["contre_courants"] = {"note": {k: note[k] for k in ("fr", "en") if note.get(k)}}
     f = trouve("carnassiers.json")
     if f:
         c = json.load(open(f, encoding="utf-8"))
