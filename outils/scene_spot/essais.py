@@ -725,7 +725,7 @@ def anglais_memes_textes_que_la_version_precedente(nav):
 CHANGES_VOULUS = ["move forward, back and sideways", "−1.7 m", "−1.3 m"]
 AJOUTS_VOULUS = ["move around; push further to go faster", "Language", "Depths multiplied by 3 to make the relief easier to read",
                  "Hide all", "Show all",      # boutons « tout cacher » et « tout afficher », ajoutés le 14/12/2026
-                 "How to use this page", "Map, 3D, layers, settings: what each one is for", "?", "not found here", "Fishing rules", "§", "official"]   # « ? » : pastille du bouton du mode d'emploi (17/12/2026)      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
+                 "How to use this page", "Map, 3D, layers, settings: what each one is for", "?", "not found here", "Fishing rules", "§", "official", "What is allowed and what is not"]   # « ? » : pastille du bouton du mode d'emploi (17/12/2026)      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
 
 
 
@@ -2672,9 +2672,25 @@ def accueil_onglet_reglementation_vide_a_developper(nav):
 
 
 @essai
-def reglementation_couche_ponts_en_rouge_et_zones_proches(nav):
-    """17/12/2026, Clément : « une couche où les 50 mètres et les zones où on ne peut pas pêcher sont en rouge ».
-    Source : cartographie officielle du SPW ; ici, pêche autorisée sauf du haut des ponts et passerelles."""
+def accueil_onglet_reglementation_meme_style_que_le_mode_d_emploi(nav):
+    """17/12/2026, Clément : « juste pas en rouge, on garde le style du reste »."""
+    vus = {}
+    for locale, taille in (("fr-BE", (390, 844)), ("fr-BE", (844, 390)), ("fr-BE", (320, 568))):
+        p = Page(nav, locale=locale, taille=taille, vue="")
+        vus[taille] = p.js("""(() => { const st = (s, q) => { const e = document.querySelector(s); if(!e) return null; const c = getComputedStyle(q ? e.querySelector(q) : e);
+                return [c.backgroundColor, c.color, c.borderRadius, c.fontFamily]; };
+            const r = id => { const b = document.getElementById(id).getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), Math.round(b.bottom)]; };
+            return {guide: st('#goGuide'), regl: st('#goRegl'), gi: st('#goGuide', 'span'), ri: st('#goRegl', 'span'), rg: r('goGuide'), rr: r('goRegl'), vh: innerHeight}; })()""")
+        p.fermer()
+    for taille, v in vus.items():
+        assert v["regl"] == v["guide"] and v["ri"] == v["gi"], "%s : style différent du mode d'emploi : %s / %s, pastille %s / %s" % (taille, v["regl"], v["guide"], v["ri"], v["gi"])
+        assert v["rr"][3] >= 44 and v["rr"][4] <= v["vh"] and v["rg"][4] <= v["vh"], "%s : bouton trop petit ou hors de l'écran : %s" % (taille, v)
+
+
+@essai
+def reglementation_filtre_rouge_sans_explication_sur_la_carte(nav):
+    """17/12/2026, Clément : « un filtre rouge sur les zones où c'est interdit, comme sur la carte de WalOnMap » ;
+    « ne pas préciser les autres endroits » ; les seules explications sont dans l'onglet de la page de garde."""
     import numpy as np
     L = meta_du_site()[0].get("layers", {})
     R = L.get("reglementation")
@@ -2684,20 +2700,19 @@ def reglementation_couche_ponts_en_rouge_et_zones_proches(nav):
     rouges = np.argwhere(img[..., 0] == 255)
     assert len(rouges), "aucune zone interdite dans reglementation.png"
     v, u = map(int, rouges[len(rouges) // 2])
-    z = next(q for q in R["zones"] if q["id"] == img[v, u, 2])
     ci, cj = 4 * u + 1.5, 4 * v + 1.5
     vus = {}
-    for locale, mots in (("fr-BE", ("Réglementation", "officiel", "interdite", "km")), ("en-GB", ("Fishing rules", "official", "no fishing", "km"))):
+    for locale, mots in (("fr-BE", ("Réglementation", "officiel", "interdite")), ("en-GB", ("Fishing rules", "official", "no fishing"))):
         p = Page(nav, locale=locale, vue="map")
         exige(p)
         allume(p, "map", "reglementation", ferme=False)
         inter = [x for x in interrupteurs(p, "#mapPanel") if x[0] == "reglementation"]
         etiquette = p.texte("#mapPanel [role=switch][data-layer=reglementation] small")
-        note = p.texte("#mapPanel [data-note=reglementation]")
+        note = p.js("(() => { const n = document.querySelector('#mapPanel [data-note=reglementation]'); return n ? n.textContent.trim() : ''; })()")
         p.pg.click("#mapPanel .shut")
         p.pg.wait_for_function("__lay__.pret()", timeout=60000)
         teinte = p.js("o => { const t = __lay__.LAY.tint; return [t[4*o], t[4*o+1], t[4*o+2], t[4*o+3]]; }", v * L["w2"] + u)
-        ailleurs = p.js("() => { const t = __lay__.LAY.tint; let n = 0; for(let q = 0; q < t.length; q += 4) if(t[q+3] > 150 && t[q] > 180 && t[q+1] < 90) n++; return n; }")
+        filtre = p.js("() => { const t = __lay__.LAY.tint; let n = 0; for(let q = 0; q < t.length; q += 4) if(t[q+3] > 60 && t[q] > 180 && t[q+1] < 90) n++; return n; }")
         cle = p.texte("#mapKey [data-key=reglementation]")
         p.js("([i, j]) => { const M = __map__.MAP; M.cx = i; M.cy = j; M.s = M.fit*4; __map__.zoom(M.vw/2, M.vh/2, 1); }", [ci, cj])
         p.js("() => __map__.probe(__map__.MAP.vw/2, __map__.MAP.vh/2)")
@@ -2706,18 +2721,17 @@ def reglementation_couche_ponts_en_rouge_et_zones_proches(nav):
         p.attendre("3d")
         p.avance(0.1)
         objets = p.js("__lay__.objets3d()")
-        vus[locale] = (inter, etiquette, note, teinte, ailleurs, cle, lecture, objets, mots, p.erreurs)
+        vus[locale] = (inter, etiquette, note, teinte, filtre, cle, lecture, objets, mots, p.erreurs)
         p.fermer()
-    n_rouge = int(sum(q["pixels"] for q in R["zones"]))
-    for locale, (inter, etiquette, note, teinte, ailleurs, cle, lecture, objets, mots, erreurs) in vus.items():
+    n_rouge = int((img[..., 0] == 255).sum())
+    for locale, (inter, etiquette, note, teinte, filtre, cle, lecture, objets, mots, erreurs) in vus.items():
         assert inter and inter[0][1] == mots[0] and inter[0][2] == "true" and etiquette == mots[1], "%s : interrupteur %s / %r" % (locale, inter, etiquette)
-        assert teinte[0] > 180 and teinte[1] < 90 and teinte[3] > 150, "%s : la zone interdite n'est pas en rouge : %s" % (locale, teinte)
-        assert abs(ailleurs - n_rouge) <= 0.1 * n_rouge + 4, "%s : %d pixels rouges, %d attendus" % (locale, ailleurs, n_rouge)
-        assert mots[2] in cle.lower(), "%s : légende %r" % (locale, cle)
-        assert mots[3] in note and all(s["nom"].split()[-1] in note for s in R["proches"] if s.get("nom")), "%s : zones proches absentes de la note : %r" % (locale, note)
-        type_mot = {"fr": {"pont": "pont", "passerelle": "passerelle", "officielle": "interdit"}, "en": {"pont": "bridge", "passerelle": "footbridge", "officielle": "no fishing"}}[locale[:2]][z["type"]]
-        assert type_mot in lecture.lower(), "%s : lecture au toucher %r (zone %s)" % (locale, lecture, z["type"])
-        assert "layTint" in objets or any("teinte" in o or "tint" in o.lower() for o in objets), "%s : rien dans la 3D : %s" % (locale, objets)
+        assert teinte[0] > 180 and teinte[1] < 90 and 70 <= teinte[3] <= 170, "%s : il faut un filtre rouge (translucide) : %s" % (locale, teinte)
+        assert abs(filtre - n_rouge) <= 0.1 * n_rouge + 4, "%s : %d pixels de filtre, %d attendus" % (locale, filtre, n_rouge)
+        assert mots[2] in cle.lower() and "km" not in cle, "%s : légende %r" % (locale, cle)
+        assert "km" not in note and len(note) < 60, "%s : aucune explication ni autre endroit dans le panneau : %r" % (locale, note)
+        assert not any(w in lecture.lower() for w in ("pont", "passerelle", "bridge", "interdit", "no fishing", "autoris", "allowed")), "%s : aucune explication au toucher : %r" % (locale, lecture)
+        assert "teinte" in objets, "%s : rien dans la 3D : %s" % (locale, objets)
         assert erreurs == [], erreurs
 
 

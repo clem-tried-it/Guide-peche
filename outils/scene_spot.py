@@ -433,7 +433,7 @@ def fusionner_couches(dossiers, sortie, w, h):
             sys.exit(f"couches : {g} est en {im.mode} {im.size}, attendu RGB {(w2, h2)}")
         if os.path.abspath(g) != os.path.abspath(os.path.join(sortie, r["png"])):
             shutil.copyfile(g, os.path.join(sortie, r["png"]))
-        couches["reglementation"] = garde(r, ("png", "existe", "mot", "regles", "zones", "proches", "source", "carte", "date_lecture"))
+        couches["reglementation"] = garde(r, ("png", "existe", "mot", "zones", "source", "carte", "date_lecture"))      # pas d'explication ni d'autres endroits sur la carte : ils iront dans l'onglet Réglementation
     return couches
 
 
