@@ -105,6 +105,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 #guide li{margin:5px 0}
 #guide b{color:#fff}
 #guide .lead{font-size:17px;color:var(--mist)}
+#guide .regle{margin:12px 0;padding:12px 16px;border-left:4px solid var(--amber);border-radius:0 12px 12px 0;background:rgba(255,181,71,.12);font-size:18px;line-height:1.35}
 #guide .tip{font-size:14px;color:var(--mist)}
 #guide .gtoc{margin:18px 0 6px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(6,24,28,.45)}
 #guide .gtoc>b{font:600 13px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
@@ -151,7 +152,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
         <li><a href="#g-couches-fr">Les couches</a></li>
         <li><a href="#g-regles-fr">Les règles des carnassiers</a></li>
         <li><a href="#g-zones-fr">Les zones de confluence</a></li>
-        <li><a href="#g-situations-fr">Lire la confluence selon le débit</a></li>
+        <li><a href="#g-situations-fr">Lire le courant selon le débit</a></li>
         <li><a href="#g-gps-fr">Point GPS et repères</a></li>
         <li><a href="#g-fiabilite-fr">Mesuré, calculé ou supposé</a></li>
         <li><a href="#g-depannage-fr">Si quelque chose ne marche pas</a></li>
@@ -411,16 +412,50 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     </figure>
     <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
-    <h2 id="g-situations-fr">Lire la confluence selon le débit</h2>
-    <h3>Étiage</h3>
-    <p>Le courant est faible partout&nbsp;: les traits bougent à peine. Le poisson se tient sur le relief. Règles actives&nbsp;: pointe à l'aval de la confluence, cassures, bord du chenal, berges avec du fond à leur pied, ponts, creux, hauts-fonds calmes, côté lent du cisaillement. Lisez la carte avec les <b>lignes de niveau</b> et la 3D avec <b>Eau&nbsp;: retirée</b>.</p>
-    <h3>Débit normal</h3>
-    <p>Le courant se dessine, surtout dans la Meuse. Règles actives&nbsp;: pointe à l'aval de la confluence, cassures, ponts, creux, hauts-fonds calmes, côté lent du cisaillement.</p>
-    <h3>Crue</h3>
-    <p>La Meuse tire fort, la ligne de cisaillement se marque, les remous de la confluence apparaissent. Le poisson quitte le plein courant et se poste à l'abri, collé à la limite. Règles actives&nbsp;: lisière entre le courant et le calme, contre-courants, calme derrière un obstacle, bordure calme, arrivées d'eau, cassures à l'abri, côté lent du cisaillement et remous de la confluence.</p>
-    <h3>Grosse crue</h3>
-    <p>Tout file. Le poisson se plaque au bord et dans les remous de la confluence. Règles actives&nbsp;: comme en crue, mais sans la bordure calme, les hauts-fonds ni les arrivées d'eau, et avec l'extrême bordure, tout contre la berge. Le calcul sous-estime ici les remous&nbsp;: ceux que vous voyez sur place font foi.</p>
-    <p><b>À savoir.</b> Les sources parlent de phases&nbsp;: le débit monte, culmine, puis baisse. La page ne connaît que des niveaux de débit. Autour du pic de crue, aucune règle n'est encore écrite.</p>
+    <h2 id="g-situations-fr">Lire le courant selon le débit</h2>
+    <p class="regle"><b>Toujours dans le calme, à la limite du rapide.</b></p>
+    <p>C'est la règle qui vaut partout, pas seulement aux confluences. Le poisson se repose dans l'eau calme, sans dépenser de force, et regarde passer ce que le courant lui apporte&nbsp;: il sort, tape, et revient. La limite entre les deux eaux, la <b>ligne de cisaillement</b>, est donc le poste n° 1. Elle se forme partout où le courant casse.</p>
+    <p>Le calme n'est pas seulement sur les côtés&nbsp;: près du fond, le frottement freine l'eau. C'est pour ça que la page dessine une nappe «&nbsp;Fond&nbsp;», plus lente que la mi-hauteur.</p>
+
+    <h3>Où le courant casse</h3>
+    <div class="tabw"><table>
+      <thead><tr><th>Endroit</th><th>Où est le calme</th><th>Où est la limite</th></tr></thead>
+      <tbody>
+        <tr><td><b>Confluence</b></td><td>Au bout de la pointe&nbsp;; côté de la rivière la plus lente, juste en aval de la pointe.</td><td>La bande où les deux eaux se frottent. En crue, souvent aussi une limite de couleur, si l'une des deux rivières arrive plus claire.</td></tr>
+        <tr><td><b>Amont d'île</b> (tête)</td><td>Juste devant la pointe&nbsp;: l'eau y bute, ralentit et se partage.</td><td>Le long des deux flancs, là où l'eau repart vite. C'est le même phénomène que la zone «&nbsp;Stagnation&nbsp;» d'une confluence.</td></tr>
+        <tr><td><b>Aval d'île</b> (cul d'île)</td><td>Une grande zone calme en forme de V, souvent avec un contre-courant de chaque côté.</td><td>Les deux veines d'eau qui se rejoignent. La nourriture s'accumule dans les remous du bout.</td></tr>
+        <tr><td><b>Méandre</b></td><td>À l'intérieur du virage&nbsp;: peu profond, lent. Dans un virage serré, un contre-courant juste après le sommet de la courbe.</td><td>Entre l'intérieur calme et l'extérieur, où le courant file sur un fond profond, contre une berge raide.</td></tr>
+        <tr><td><b>Entrée de darse, de port, bras mort</b></td><td>Tout l'intérieur. En crue forte, c'est le dernier refuge&nbsp;: le petit poisson s'y entasse.</td><td>Le goulet d'entrée, où le courant du fleuve frotte l'eau calme&nbsp;; souvent un contre-courant qui tourne dans l'entrée.</td></tr>
+        <tr><td><b>Grosse différence de profondeur</b> (cassure, bord du chenal)</td><td>Sur le haut-fond, et au pied de la cassure, près du fond, à l'abri de la marche.</td><td>Le long du bord du chenal&nbsp;: l'eau va plus vite sur le profond que sur le haut-fond.</td></tr>
+        <tr><td><b>Obstacle</b> (pile de pont, épi, enrochement, péniche amarrée, arbre couché)</td><td>Juste en aval&nbsp;: une «&nbsp;ombre&nbsp;» où l'eau ralentit.</td><td>Sur les deux côtés de cette ombre.</td></tr>
+        <tr><td><b>Anse, décroché de berge</b></td><td>Le creux lui-même&nbsp;: même de quelques mètres carrés, il casse le courant.</td><td>Sa sortie vers le courant.</td></tr>
+        <tr><td><b>Arrivée d'eau</b> (ruisseau, déversoir)</td><td>Le long de la berge, de part et d'autre.</td><td>Le panache de l'arrivée&nbsp;: en montée, il apporte de la nourriture.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Ce que change le débit</h3>
+    <p>Plus le débit monte, plus le plein courant devient invivable, et plus le poisson se serre dans le calme, contre la limite. Les postes changent donc avec la phase de la rivière&nbsp;:</p>
+    <ul>
+      <li><b>Étiage stable.</b> Le courant est faible partout, les limites aussi. Le poisson se cale sur le relief&nbsp;: cassures, bords de chenal, piles de pont, perrés profonds, zones ombragées. Lisez le fond&nbsp;: lignes de niveau sur la carte, «&nbsp;Eau&nbsp;: retirée&nbsp;» dans la 3D.</li>
+      <li><b>Débit normal.</b> Les limites se dessinent derrière les structures fortes&nbsp;: pointes, îles, piles, cassures. Le relief compte encore.</li>
+      <li><b>Début de montée.</b> Le moment fort. Le petit poisson gagne les bordures et les zones calmes&nbsp;; les carnassiers chassent sur le passage entre le chenal et ces premiers calmes. Postes&nbsp;: bordures, contre-courants, aval des obstacles, darses et ports, confluences.</li>
+      <li><b>Pic, grosse crue.</b> Le chenal devient invivable. Tout se replie dans les abris les plus calmes&nbsp;: darses, ports, bras morts, anses, et l'extrême bordure, parfois dans moins d'un mètre d'eau, à vos pieds. Les limites se rapprochent de la berge. À une confluence, les remous grossissent&nbsp;: c'est là qu'il faut aller.</li>
+      <li><b>Début de décrue.</b> Les bordures d'abord, puis les sorties des zones calmes vers le courant&nbsp;; le poisson se replace sur les ruptures de pente.</li>
+    </ul>
+    <p>Cette page connaît quatre <b>niveaux</b> de débit, pas les <b>phases</b> (montée, pic, décrue)&nbsp;: pour la phase, regardez la tendance dans le bulletin pêche ou l'alerte crue.</p>
+
+    <h3>Présenter le leurre</h3>
+    <ul>
+      <li>Faites travailler le leurre côté calme, au ras de la limite, ou faites-lui traverser lentement la limite.</li>
+      <li>Commencez par la bordure à vos pieds&nbsp;: un premier lancer parallèle à la berge, puis plus au large.</li>
+      <li>En crue, lancez trois quarts aval plutôt que vers l'amont&nbsp;: le courant ramènerait le leurre trop vite.</li>
+      <li>Sans touche en 20 à 30 minutes, changez de technique avant de changer de poste.</li>
+      <li>En montée, attention aux berges glissantes et au bois qui dérive.</li>
+    </ul>
+
+    <h3>Sur cette page</h3>
+    <p>À la confluence de Namur, la limite principale est celle entre la Meuse rapide et la Sambre plus lente&nbsp;: la couche <b>Ligne de cisaillement</b> la montre, ses points pleins marquant le côté calme. Les contre-courants sont en violet dans <b>Courant</b>, et la règle 17 des carnassiers traduit la règle d'or. Les règles actives pour chaque situation sont dans <a href="#g-regles-fr">Les règles des carnassiers</a>. En grosse crue, le calcul sous-estime les remous&nbsp;: ceux que vous voyez sur place font foi.</p>
+    <p class="tip">Sources&nbsp;: Dossier Débits (postes selon la phase, conseils avant la sortie), brouillons crue et décrue du projet, observations de terrain de Clément&nbsp;; pour les méandres et les têtes d'île, l'hydraulique des rivières.</p>
     <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
     <h2 id="g-gps-fr">Point GPS et repères</h2>
@@ -503,7 +538,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
         <li><a href="#g-couches-en">The layers</a></li>
         <li><a href="#g-regles-en">The predator rules</a></li>
         <li><a href="#g-zones-en">The confluence zones</a></li>
-        <li><a href="#g-situations-en">Reading the confluence by flow</a></li>
+        <li><a href="#g-situations-en">Reading the current by flow</a></li>
         <li><a href="#g-gps-en">GPS position and waypoints</a></li>
         <li><a href="#g-fiabilite-en">Measured, calculated or assumed</a></li>
         <li><a href="#g-depannage-en">If something does not work</a></li>
@@ -763,16 +798,50 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     </figure>
     <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
-    <h2 id="g-situations-en">Reading the confluence by flow</h2>
-    <h3>Low water</h3>
-    <p>The current is weak everywhere: the streaks barely move. Fish hold on the relief. Active rules: just below the confluence point, drop-offs, channel edge, banks with deep water at their foot, bridges, holes, calm shallows, slow side of the shear line. Read the map with <b>contour lines</b> and the 3D view with <b>Water: drained</b>.</p>
-    <h3>Normal flow</h3>
-    <p>The current takes shape, mostly in the Meuse. Active rules: just below the confluence point, drop-offs, bridges, holes, calm shallows, slow side of the shear line.</p>
-    <h3>Flood</h3>
-    <p>The Meuse pulls hard, the shear line stands out, the confluence eddies appear. Fish leave the main current and hold in shelter, right against the edge. Active rules: seam between current and slack water, back eddies, slack water behind an obstacle, slack margin, water inlets, sheltered drop-offs, slow side of the shear line and confluence eddies.</p>
-    <h3>Major flood</h3>
-    <p>Everything races. Fish press against the bank and into the confluence eddies. Active rules: as in flood, but without the slack margin, the shallows or the water inlets, and with the very edge, tight to the bank. Here the calculation underestimates the eddies: the ones you see on site are what counts.</p>
-    <p><b>Good to know.</b> The sources talk about phases: the river rises, peaks, then falls. The page only knows flow levels. Around the flood peak, no rule is written yet.</p>
+    <h2 id="g-situations-en">Reading the current by flow</h2>
+    <p class="regle"><b>Always in the calm, right at the edge of the fast water.</b></p>
+    <p>This rule holds everywhere, not just at confluences. Fish rest in calm water without spending energy and watch whatever the current brings: they dart out, strike, and come back. The edge between the two waters, the <b>shear line</b>, is therefore the number one spot. It forms wherever the current breaks.</p>
+    <p>The calm is not only at the sides: near the bed, friction slows the water. That is why the page draws a “Bottom” layer, slower than mid-depth.</p>
+
+    <h3>Where the current breaks</h3>
+    <div class="tabw"><table>
+      <thead><tr><th>Place</th><th>Where the calm is</th><th>Where the edge is</th></tr></thead>
+      <tbody>
+        <tr><td><b>Confluence</b></td><td>At the tip of the point; on the side of the slower river, just below the point.</td><td>The band where the two flows rub. In a flood, often a colour line too, if one river comes in clearer.</td></tr>
+        <tr><td><b>Head of an island</b></td><td>Just in front of the tip: the water runs into it, slows down and splits.</td><td>Along both flanks, where the water speeds up again. It is the same thing as the “Stagnation” zone of a confluence.</td></tr>
+        <tr><td><b>Tail of an island</b></td><td>A large V-shaped calm area, often with a back eddy on each side.</td><td>The two flows meeting again. Food gathers in the eddies at the end.</td></tr>
+        <tr><td><b>Bend</b></td><td>On the inside of the bend: shallow, slow. In a tight bend, a back eddy just past the apex.</td><td>Between the calm inside and the outside, where the current races over a deep bed against a steep bank.</td></tr>
+        <tr><td><b>Entrance of a basin, harbour, backwater</b></td><td>The whole inside. In a big flood, it is the last refuge: small fish crowd in.</td><td>The entrance, where the river's current rubs against the calm water; often a back eddy turning in the mouth.</td></tr>
+        <tr><td><b>Big change in depth</b> (drop-off, channel edge)</td><td>On the shallows, and at the foot of the drop, near the bed, sheltered by the step.</td><td>Along the channel edge: water runs faster over the deep part than over the shallows.</td></tr>
+        <tr><td><b>Obstacle</b> (bridge pier, groyne, riprap, moored barge, fallen tree)</td><td>Just downstream: a “shadow” where the water slows.</td><td>On both sides of that shadow.</td></tr>
+        <tr><td><b>Cove, notch in the bank</b></td><td>The hollow itself: even a few square metres breaks the current.</td><td>Its mouth onto the current.</td></tr>
+        <tr><td><b>Water inlet</b> (stream, overflow)</td><td>Along the bank, on either side.</td><td>The plume of the inlet: on a rising river, it brings food.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What the flow changes</h3>
+    <p>The higher the flow, the less fish can live in the main current, and the tighter they pack into the calm, against the edge. So the spots change with the phase of the river:</p>
+    <ul>
+      <li><b>Steady low water.</b> The current is weak everywhere, and so are the edges. Fish settle on the relief: drop-offs, channel edges, bridge piers, deep stone banks, shaded areas. Read the bed: contour lines on the map, “Water: drained” in the 3D view.</li>
+      <li><b>Normal flow.</b> Edges form behind strong features: points, islands, piers, drop-offs. The relief still matters.</li>
+      <li><b>Start of a rise.</b> The best moment. Small fish move to the margins and calm areas; predators hunt along the passage between the channel and these first calm spots. Spots: margins, back eddies, below obstacles, basins and harbours, confluences.</li>
+      <li><b>Peak, major flood.</b> The channel becomes unlivable. Everything retreats to the calmest shelter: basins, harbours, backwaters, coves, and the very margin, sometimes in less than a metre of water, at your feet. The edges move closer to the bank. At a confluence, the eddies grow: that is where to go.</li>
+      <li><b>Start of a fall.</b> The margins first, then the exits from calm areas into the current; fish take up position again on breaks in slope.</li>
+    </ul>
+    <p>This page knows four flow <b>levels</b>, not the <b>phases</b> (rising, peak, falling): for the phase, check the trend in the fishing bulletin or the flood alert.</p>
+
+    <h3>Presenting the lure</h3>
+    <ul>
+      <li>Work the lure on the calm side, skimming the edge, or bring it slowly across the edge.</li>
+      <li>Start with the margin at your feet: a first cast parallel to the bank, then further out.</li>
+      <li>In a flood, cast three-quarters downstream rather than upstream: the current would bring the lure back too fast.</li>
+      <li>No bite in 20 to 30 minutes? Change technique before changing spot.</li>
+      <li>On a rising river, watch for slippery banks and drifting wood.</li>
+    </ul>
+
+    <h3>On this page</h3>
+    <p>At the Namur confluence, the main edge runs between the fast Meuse and the slower Sambre: the <b>Shear line</b> layer shows it, its solid dots marking the calm side. Back eddies are purple in <b>Current</b>, and predator rule 17 puts the golden rule into practice. The rules active in each situation are in <a href="#g-regles-en">The predator rules</a>. In a major flood, the calculation underestimates the eddies: the ones you see on site are what counts.</p>
+    <p class="tip">Sources: the flow file (spots by phase, advice before a trip), the project's flood and falling-river drafts, Clément's field observations; for bends and island heads, river hydraulics.</p>
     <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
     <h2 id="g-gps-en">GPS position and waypoints</h2>
