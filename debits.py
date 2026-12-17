@@ -200,6 +200,15 @@ def fmt(v, nd=2):
     return "" if v is None or v == "" else round(float(v), nd)
 
 
+def notif_on(kind: str) -> bool:
+    """Notification ntfy active pour ce type (crue, decrue, point, confluence, conge) ? Absent ou illisible = active."""
+    try:
+        cfg = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        return bool(cfg.get("notifications", {}).get(kind, True))
+    except Exception:
+        return True
+
+
 def read_rules() -> dict:
     rules = {k: dict(v) for k, v in DEFAULT_RULES.items()}
     try:
@@ -816,9 +825,10 @@ def ensemble_rain(station: str) -> list[list[float]]:
 # ---------- Relevé, alertes, journal ----------
 
 def send_alert(station: str, titre: str, txt: str, tag: str, flows: dict, rain_series: list,
-               alert_t: datetime, hist, journal: str = "") -> None:
+               alert_t: datetime, hist, journal: str = "", envoyer: bool = True) -> None:
     """Envoie l'alerte avec graphiques ; repli sur un texte seul si le graphique échoue.
-    Si `journal` vaut « crue » ou « décrue », l'estimation est notée dans previsions.csv pour être vérifiée plus tard."""
+    Si `journal` vaut « crue » ou « décrue », l'estimation est notée dans previsions.csv pour être vérifiée plus tard.
+    Avec envoyer=False (notification en pause), l'estimation est quand même notée, mais rien ne part sur ntfy."""
     try:
         try:
             fc = rain_forecast(station)
@@ -833,8 +843,14 @@ def send_alert(station: str, titre: str, txt: str, tag: str, flows: dict, rain_s
                 logger.warning("Estimation non journalisée", error=str(e))
         if os.environ.get("APERCU"):  # mode test : copie de l'image, publiée dans l'onglet Actions
             Path(os.environ["APERCU"]).write_bytes(png)
+        if not envoyer:
+            logger.info("Notification en pause (config/seuils.json)", titre=titre)
+            return
         push_image(titre, txt, tag, png)
     except Exception as e:
+        if not envoyer:
+            logger.warning("Graphique impossible (notification en pause)", error=str(e))
+            return
         logger.warning("Graphique impossible, envoi du texte seul", error=str(e))
         push(titre, txt, tag)
 
@@ -1190,7 +1206,9 @@ def run() -> None:
     if notes:
         hist = read_history()
         for titre, txt, tag, st, t_al, typ in notes:
-            send_alert(st, titre, txt, tag, flows, rain_s if BASIN[st] == "S" else rain_m, t_al, hist, journal=typ)
+            kind = {"crue": "crue", "décrue": "decrue"}.get(typ, "point")
+            send_alert(st, titre, txt, tag, flows, rain_s if BASIN[st] == "S" else rain_m, t_al, hist, journal=typ,
+                       envoyer=notif_on(kind))
         append_csv(ALERTES, ALERT_COLS, alert_rows)
     STATE_FILE.write_text(json.dumps(state, indent=1, ensure_ascii=False) + "\n")
     logger.info("Relevé terminé", heure=local(last_ts), nouvelles_heures=len(new_hours), alertes=len(notes),

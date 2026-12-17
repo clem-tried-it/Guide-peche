@@ -1,5 +1,13 @@
 {
   "_aide": "Règles d'alerte modifiables. smooth = lissage (h) ; window/pct/abs = montée rapide : hausse minimale (%) ET (m³/s) sur la fenêtre (h) ; window2/pct2/abs2 = montée lente, même principe sur une fenêtre longue (ajoutée le 22/11/2026) ; pause = délai entre deux crues (h) ; baisse = décrue à -X % du pic.",
+  "_aide_notifications": "Notifications ntfy : true = envoyée, false = en pause (la détection, le journal et la vérification des estimations continuent). Mises en pause le 17/12/2026 : le widget Claude « Rivières » montre crue, décrue et confluence en direct ; seule l'alerte congé reste, car le widget ne voit pas 2 à 7 jours à l'avance.",
+  "notifications": {
+    "crue": false,
+    "decrue": false,
+    "point": false,
+    "confluence": false,
+    "conge": true
+  },
   "stations": {
     "Landelies": {
       "smooth": 3,

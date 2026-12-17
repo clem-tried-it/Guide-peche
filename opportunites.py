@@ -155,6 +155,9 @@ def verifier(state: dict, d) -> None:
         data = d.kiwis_values([ts for ts, _ in CONFLUENCE.values()], period="PT20H")
         series = {nom: d.to_hourly(data.get(ts, []), now) for nom, (ts, _) in CONFLUENCE.items()}
         for titre, txt in confluence_check(series, state, now, d.TZ):
+            if not d.notif_on("confluence"):
+                d.logger.info("Alerte confluence en pause (config/seuils.json)", texte=txt)
+                continue
             d.push(titre, txt, "fish", 4)
             d.logger.info("Alerte confluence envoyée", texte=txt)
     except Exception as e:
@@ -165,6 +168,9 @@ def verifier(state: dict, d) -> None:
             rows = [r for r in d.read_csv(d.PREVISIONS) if r["Type"] == d.QUOTIDIEN]
             if any(r["Alerte"][:10] == today.isoformat() for r in rows):
                 for titre, txt in conge_check(rows, d.read_rules(), state, today, d.P_FAV):
+                    if not d.notif_on("conge"):
+                        d.logger.info("Alerte congé en pause (config/seuils.json)", texte=txt)
+                        continue
                     d.push(titre, txt, "calendar", 4)
                     d.logger.info("Alerte congé envoyée", texte=txt)
                 state["conge:jour"] = today.isoformat()
