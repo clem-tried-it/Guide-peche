@@ -31,13 +31,22 @@ Options : --echantillons-ombre N (64)  --echantillons-ciel N (16, fois --rayons-
           --cone DEGRES (2.2)  --jupe METRES (60 : le profil du bord du cadre est prolongé vers l'extérieur pour que
           la lumière n'entre pas par les côtés ; 0 = rien autour, comme lumiere.c)
           --fenetre I0 J0 I1 J1 (ne cuit que ces mailles : mesure du temps sur un seizième du cadre)
-          --indirect LIGHT2.png (plan en plus, voir plus bas)  --albedo 0.45  --rebonds 2  --echantillons-indirect N (32)
+          --indirect LIGHT2.png  --texture LIGHTHD.png (fichiers en plus, voir plus bas)  --albedo 0.45  --rebonds 2
+          --echantillons-indirect N (32)  --lissage-ciel PIXELS (1)
           --fils N (2)  --travail DOSSIER (plans par sommet en .npy et temps.json)  --reprise (réutilise les plans déjà
           cuits dans --travail)  --controle (cuit la position de chaque pixel et la compare à celle attendue)
 
+--texture LIGHTHD.png écrit les trois plans à la définition de la cuisson (`facteur` pixels par maille : 2 080 x 1 760 pour la
+confluence) : rouge = ciel (lissé sur --lissage-ciel pixels, 1 par défaut ; avec --ciel-par-sommet, le plan par sommet
+interpolé, plus léger), vert = ombre mouillée, bleu = ombre à sec. Ici
+l'ombre est le rapport pixel par pixel : une facette qui tourne le dos au soleil est noire. Le pixel (c, r) est centré sur la
+maille fractionnaire ((c + 0,5 - 1,02) / 2, (r + 0,5 - 1,02) / 2) ; hors des mailles cuites, la valeur cuite la plus proche.
+La page le lit comme une texture (uniforme uLightBox du gabarit) là où un pixel d'écran est plus petit qu'une maille ; sans ce
+fichier elle garde la lumière par sommet de light.png.
+
 --indirect écrit une image w x h : rouge = lumière du ciel renvoyée par le relief voisin, vert = lumière du soleil
 mouillé renvoyée, bleu = soleil à sec renvoyé (255 = 0,5 fois l'éclairement d'une surface plane dégagée ; fond gris
-d'albédo 0,45, 2 rebonds). La page n'en dépend pas : c'est un plan proposé, à brancher ou non.
+d'albédo 0,45, 2 rebonds). La page la lit aussi comme une texture (light2.png) ; sans ce fichier, pas de lumière renvoyée.
 
 Confluence Sambre-Meuse (1 040 x 880 mailles, 313 282 mailles cuites, 2 fils) : 10 min 40 s pour les trois plans à
 192 et 48 x 16 échantillons, 15 min 20 s avec la lumière renvoyée.
@@ -234,6 +243,9 @@ def main():
     ap.add_argument("--jupe", type=float, default=60.0)
     ap.add_argument("--fenetre", type=int, nargs=4, metavar=("I0", "J0", "I1", "J1"))
     ap.add_argument("--indirect", default="", help="écrit aussi le plan de lumière renvoyée (light2.png)")
+    ap.add_argument("--texture", default="", help="écrit aussi les trois plans à la définition de la cuisson (lightHD.png, `facteur` pixels par maille)")
+    ap.add_argument("--lissage-ciel", type=float, default=1.0, help="lissage du ciel de la texture, en pixels (enlève le bruit de calcul ; 0 = aucun)")
+    ap.add_argument("--ciel-par-sommet", action="store_true", help="dans la texture, le ciel vient du plan par sommet, interpolé (fichier plus léger ; seules les ombres sont fines)")
     ap.add_argument("--albedo", type=float, default=0.45)
     ap.add_argument("--rebonds", type=int, default=2)
     ap.add_argument("--fils", type=int, default=2)
@@ -333,16 +345,23 @@ def main():
               f"pixels cuits hors des mailles : {hors} (Blender déborde d'un pixel à droite et en bas : ils sont écartés) ({d:.1f} s)", flush=True)
         assert ex < 0.02 and ey < 0.02 and vides == 0, "les pixels cuits ne sont pas là où on les attend"
 
+    hd = {}  # plans à la définition de la cuisson (pour --texture) : NaN là où rien n'est cuit
+
     def plan(nom, fabrique):
         """Un plan par sommet (NaN là où rien n'est cuit), gardé dans le dossier de travail pour pouvoir reprendre."""
-        fichier = os.path.join(travail, nom + ".npy")
-        if a.reprise and os.path.isfile(fichier):
+        fichier, fichier_hd = os.path.join(travail, nom + ".npy"), os.path.join(travail, nom + "_hd.npy")
+        if a.reprise and os.path.isfile(fichier) and (not a.texture or nom.startswith("renvoye") or os.path.isfile(fichier_hd) or (a.ciel_par_sommet and nom == "ciel_x3")):
             print(f"{nom} : repris de {fichier}", flush=True)
+            if a.texture and os.path.isfile(fichier_hd):
+                hd[nom] = np.load(fichier_hd).astype(np.float32)
             return np.load(fichier)
         t0 = time.time()
-        s = fabrique()
+        s, fin = fabrique()
         temps[nom] = time.time() - t0
         np.save(fichier, s.astype(np.float32))
+        if a.texture and fin is not None:
+            np.save(fichier_hd, fin.astype(np.float16))
+            hd[nom] = fin.astype(np.float16).astype(np.float32)  # les mêmes valeurs qu'à la reprise : le fichier écrit ne dépend pas du chemin
         print(f"{nom} : {temps[nom]:.1f} s ; sommets cuits {int(np.isfinite(s).sum())} ; min {np.nanmin(s):.3f} moyenne {np.nanmean(s):.3f} max {np.nanmax(s):.3f}", flush=True)
         return s
 
@@ -366,12 +385,15 @@ def main():
         s1, n = sommes(avec[..., 0].astype(np.float64), valide, f, w, h)
         s0, _ = sommes(sans[..., 0].astype(np.float64), valide, f, w, h)
         v = np.where(s0 > 0.02 * n, s1 / np.maximum(s0, 1e-9), 0.0)
-        return np.where(n > 0, np.clip(v, 0, 1), np.nan)
+        # à pleine définition : le même rapport, pixel par pixel (une facette qui tourne le dos au soleil est à l'ombre)
+        fin = np.where(sans[..., 0] > 0.02, avec[..., 0] / np.maximum(sans[..., 0], 1e-9), 0.0)
+        return np.where(n > 0, np.clip(v, 0, 1), np.nan), np.where(valide, np.clip(fin, 0, 1), np.nan)
 
     def ciel():
         soleil(bpy, lampe, None, a.cone, 0)
         monde(bpy, 0.0)
-        return moyenne(cuire(bpy, image, fond, ciel_m, "EMIT", set(), a.echantillons_ciel, 0, 3)[0])
+        v = cuire(bpy, image, fond, ciel_m, "EMIT", set(), a.echantillons_ciel, 0, 3)[0]
+        return moyenne(v), np.where(valide, v[..., 0], np.nan)
 
     p_mouille = plan("ombre_mouillee_x3", lambda: ombre(meta["sunWater"], 1))
     p_sec = plan("ombre_sec_x3", lambda: ombre(meta["sun"], 2))
@@ -386,12 +408,37 @@ def main():
     Image.fromarray(sortie).save(a.light_sortie)
     print("écrit", a.light_sortie, flush=True)
 
+    if a.texture:
+        # Rouge = ciel, vert = ombre mouillée, bleu = ombre à sec, `facteur` pixels par maille. Le pixel (c, r) est centré sur la maille
+        # fractionnaire ((c + 0,5 - f/2 - DECALAGE_UV) / f, idem en r). Hors des mailles cuites : la valeur cuite la plus proche,
+        # pour que le filtrage de la texture ne ramène ni noir ni blanc au bord.
+        from scipy import ndimage
+        if a.ciel_par_sommet or "ciel_x3" not in hd:  # le ciel varie doucement : le plan par sommet, interpolé au centre de chaque pixel, suffit
+            ok = np.isfinite(p_ciel)
+            plein = np.where(ok, p_ciel, 0)[tuple(ndimage.distance_transform_edt(~ok, return_distances=False, return_indices=True))]
+            ciel_fin = ndimage.map_coordinates(plein, np.meshgrid((r + 0.5 - f / 2 - DECALAGE_UV) / f, (c + 0.5 - f / 2 - DECALAGE_UV) / f, indexing="ij"), order=1, mode="nearest")
+            ciel_fin = np.where(valide, ciel_fin, np.nan)
+        else:  # ciel cuit à pleine définition, lissé : moyenne pondérée par les pixels cuits, le bruit de calcul s'en va, les bords ne bavent pas
+            ciel_fin = hd["ciel_x3"]
+            if a.lissage_ciel > 0:
+                poids = ndimage.gaussian_filter(valide.astype(np.float32), a.lissage_ciel)
+                lisse = ndimage.gaussian_filter(np.where(valide, ciel_fin, 0).astype(np.float32), a.lissage_ciel)
+                ciel_fin = np.where(valide, lisse / np.maximum(poids, 1e-6), np.nan)
+        plans_hd = [ciel_fin, hd["ombre_mouillee_x3"], hd["ombre_sec_x3"]]
+        proche = ndimage.distance_transform_edt(~valide, return_distances=False, return_indices=True)
+        tex = np.zeros((f * h, f * w, 3), np.uint8)
+        for k, p in enumerate(plans_hd):
+            plein = np.where(valide, p, 0)[tuple(proche)]
+            tex[..., k] = np.round(np.clip(plein, 0, 1) * 255)
+        Image.fromarray(tex).save(a.texture, optimize=True)
+        print("écrit", a.texture, tex.shape, f"{os.path.getsize(a.texture) / 1e6:.2f} Mo", flush=True)
+
     if a.indirect:
         def renvoye(direction, graine):
             def f_():
                 soleil(bpy, lampe, direction, a.cone, math.pi)
                 monde(bpy, 0.0 if direction else 1.0)
-                return moyenne(cuire(bpy, image, fond, diff, "DIFFUSE", {"INDIRECT"}, a.echantillons_indirect, a.rebonds, graine)[0])
+                return moyenne(cuire(bpy, image, fond, diff, "DIFFUSE", {"INDIRECT"}, a.echantillons_indirect, a.rebonds, graine)[0]), None
             return f_
         plans = [plan("renvoye_ciel_x3", renvoye(None, 4)), plan("renvoye_mouille_x3", renvoye(meta["sunWater"], 5)), plan("renvoye_sec_x3", renvoye(meta["sun"], 6))]
         img2 = np.zeros((h, w, 3), np.uint8)
