@@ -763,6 +763,22 @@ void main(){
 }`;
 const BED_FS = COMMON + WAVES + PHOTO + `
 uniform vec3 uSel; uniform float uGrainOff;      // uGrainOff: the page never sets it (0 = grain drawn); the tests set it to 1 to compare with and without
+uniform sampler2D uLightHD; uniform float uLightHDOn; uniform sampler2D uLight2; uniform float uLight2On; uniform vec4 uLightBox;   // optional light files, see loadTextures
+// The look of the light and of the grain is a chosen art direction (owner, 17 Dec 2026: a light "that pops", a livelier bed up close).
+// Nothing here touches the relief. Tune it here; the value in brackets is the plain look of before.
+const float SUN_GAIN = 1.32;       // strength of the sun [1.2]
+const float SKY_GAIN = 0.90;       // strength of the light of the sky [1.0]; lower = deeper shadows
+const float SHADE_DRY = 0.96;      // share of the sunlight a cast shadow takes away, out of water [0.88]
+const float SHADE_WET = 0.82;      // the same under water, where the water scatters light into the shadows [0.72]
+const float HOLLOW_DEPTH = 1.0;    // weight of the sky hidden by the relief [0.9]
+const float HOLLOW_GAMMA = 1.4;    // above 1, hollows get darker [1.0]
+const float BOUNCE_GAIN = 1.0;     // light sent back by the relief around (light2.png) [0 = none]
+const float CAUSTIC_FINE = 1.35;   // above 1, a finer network of caustics on the bed [1.0]
+const float CAUSTIC_PUNCH = 1.1;   // above 1, brighter lines and darker gaps [1.0]
+const float CAUSTIC_REAL = 0.6;    // 1 = caustics follow the real depth, not the depth drawn 3 times deeper: crisp and bright on the deep bed [0.0]
+const float GRAIN_GAIN = 1.0;      // strength of the grain up close
+const float GLINT_GAIN = 3.0;      // brightness of the glints of the wet bed (drained), times the bed around
+const float GLINT_WET = 0.4;       // share of it kept under water
 varying vec3 vPos; varying vec3 vN; varying float vTrue; varying float vFlat; varying vec4 vL0; varying vec4 vL1; varying vec4 vL2; varying vec2 vBank;
 void main(){
   vec2 q = vPos.xz;
@@ -775,7 +791,7 @@ void main(){
   float depth = max(-vTrue, 0.0);                              // real depth of this spot below the surface (m)
   float rough = vL0.a, slope = 1.0 - vFlat;                    // measured small-scale roughness and real slope
   float px = max(length(dFdx(q)), length(dFdy(q)));            // metres of bed covered by one pixel: fine detail fades before it can shimmer
-  vec3 N = normalize(vN), Nb, alb;
+  vec3 N = normalize(vN), Nb, alb, tone;
   // grain: decoration only. The survey gives depths, not what the bed is made of, so the grain is the same everywhere:
   // it follows neither depth, slope nor roughness. Plain from afar: nothing beyond 12 m from the eye, full within 3 m.
   float near = (1.0 - smoothstep(3.0, 12.0, dist))*(1.0 - uGrainOff);
@@ -785,21 +801,31 @@ void main(){
     float fine = clamp(0.05/px, 0.0, 1.0);                       // same average tone as before at every distance; only the grain fades
     alb = vec3(0.47, 0.46, 0.43)*(0.96 + 0.04*fine + 0.12*vnoise(q*0.31) + 0.08*(vnoise(q*9.0) - 0.5)*fine*near);
     alb = mix(alb, vec3(0.12, 0.15, 0.10), 0.6*exp(-pow((vPos.y - 0.03)/0.20, 2.0)));
-    alb = mix(alb, alb*vec3(0.62, 0.74, 0.60), step(vPos.y, 0.0)*0.5);
+    alb = mix(alb, alb*vec3(0.62, 0.74, 0.60), step(vPos.y, 0.0)*0.5); tone = alb;
   }else{
     // bed: tone follows what was measured (roughness, slope, depth)
     vec3 silt = vec3(0.44, 0.40, 0.30), sand = vec3(0.61, 0.56, 0.43), stone = vec3(0.41, 0.41, 0.39);
     alb = mix(silt, sand, smoothstep(0.06, 0.55, rough));
     alb = mix(alb, stone, smoothstep(0.12, 0.42, slope));
     alb = mix(alb, vec3(0.19, 0.27, 0.11), smoothstep(1.7, 0.5, depth)*0.7);
+    tone = alb;
     // the grain is finer than the 50 cm cell (30 cm at most); it only tints the bed: no vertex and no normal is moved
     if(near > 0.0){
-      vec3 keep = clamp((vec3(0.143, 0.053, 0.019)/px - 1.5)/3.0, 0.0, 1.0);      // each size of speck fades before it can shimmer
-      float speck = (vnoise(q*7.0) - 0.5)*0.20*keep.x + (vnoise(q*19.0) - 0.5)*0.18*keep.y + (vnoise(q*53.0) - 0.5)*0.23*keep.z;
-      float e = 0.06, f = 3.3;                                                    // fine relief, drawn as light and shade on the sun's side
-      float h0 = fbm3(q*f), hx = fbm3((q + vec2(e, 0.0))*f), hz = fbm3((q + vec2(0.0, e))*f);
-      float emboss = -dot(vec2(hx - h0, hz - h0), uSun.xz/max(length(uSun.xz), 0.001))/e*0.085*clamp((0.15/px - 1.5)/3.0, 0.0, 1.0);
-      alb *= 1.0 + near*(speck + emboss);
+      vec4 keep = clamp((vec4(0.143, 0.053, 0.019, 0.0071)/px - 1.0)/1.5, 0.0, 1.0);          // each size of speck fades before it can shimmer
+      vec2 q1 = mat2(0.8, 0.6, -0.6, 0.8)*q, q2 = mat2(0.28, 0.96, -0.96, 0.28)*q;             // the ground turned two ways: no noise shows its square mesh
+      vec2 s = uSun.xz/max(length(uSun.xz), 0.001);                                           // fine relief is drawn as light and shade on the sun's side
+      float mid = 0.6*vnoise(q2*53.0) + 0.4*vnoise(q1*89.0), tiny = 0.6*vnoise(q1*140.0) + 0.4*vnoise(q2*233.0);
+      float lit = mid - (0.6*vnoise((q2 + mat2(0.28, 0.96, -0.96, 0.28)*s*0.006)*53.0) + 0.4*vnoise((q1 + mat2(0.8, 0.6, -0.6, 0.8)*s*0.006)*89.0));
+      float speck = (vnoise(q1*19.0) - 0.5)*0.22*keep.y
+                  + ((smoothstep(0.38, 0.62, mid) - 0.5)*0.22 + lit*0.45)*keep.z + (smoothstep(0.38, 0.62, tiny) - 0.5)*0.20*keep.w;   // crisp grains, lit on one side
+      float coarse = (fbm3((q - s*0.05)*3.3) - fbm3((q + s*0.05)*3.3))*10.0*clamp((0.15/px - 1.0)/1.5, 0.0, 1.0);   // 30 cm at most
+      // glints of the wet bed: tiny mirrors facing every way around the vertical, the same everywhere. One lights up when it faces
+      // half-way between the eye and the sun, so they twinkle as you move. They are specks of light, not normals of the bed.
+      vec2 gc = q*80.0, gi = floor(gc); float r1 = hash(gi), r2 = hash(gi + 17.3), r3 = hash(gi + 41.7);
+      vec3 hv = normalize(mix(uSun, uSunW, step(vPos.y, 0.0)*uWater) - V);
+      float glint = pow(max(dot(normalize(vec3((r1 - 0.5)*1.2, 1.0, (r2 - 0.5)*1.2)), hv), 0.0), 300.0)
+                  * smoothstep(0.26, 0.10, length(fract(gc) - 0.5 - (vec2(r3, fract(r3*7.13)) - 0.5)*0.5))*clamp((0.0125/px - 1.0)/1.5, 0.0, 1.0);
+      alb *= 1.0 + near*((speck + coarse*0.11)*GRAIN_GAIN + glint*GLINT_GAIN*mix(1.0, GLINT_WET, step(vPos.y, 0.0)*uWater));
     }
     Nb = N;
   }
@@ -808,18 +834,28 @@ void main(){
   float under = step(vPos.y, 0.0)*uWater;                      // is this spot under water?
   float colw = max(-vPos.y, 0.0);
   vec3 att = mix(vec3(1.0), exp(-uExt*colw), under);
-  float ao = mix(1.0, dot(vL0.rgb, uSel), 0.9);
-  float shadow = mix(dot(vL2.rgb, uSel), dot(vL1.rgb, uSel), uWater);
+  vec2 luv = (q - uLightBox.xy)*uLightBox.zw;
+  vec3 hd = texture2D(uLightHD, luv).rgb;                      // sky, wet shadow, dry shadow at 2 pixels per cell, baked on the measured relief
+  float hdK = uLightHDOn*clamp((0.5 - px)/0.25, 0.0, 1.0);     // used where a pixel is smaller than a cell; from afar the values at the vertices do
+  float skyv = mix(dot(vL0.rgb, uSel), hd.r, hdK);
+  float shadow = mix(mix(dot(vL2.rgb, uSel), hd.b, hdK), mix(dot(vL1.rgb, uSel), hd.g, hdK), uWater);
+  float ao = mix(1.0, pow(skyv, HOLLOW_GAMMA), HOLLOW_DEPTH);
   vec3 L = mix(uSun, uSunW, under);
   float ndl = max(dot(Nb, L), 0.0);
   vec3 ca = vec3(1.0);
   if(under > 0.5){
-    float cf = smoothstep(0.1, 0.7, Nb.y)*exp(-0.09*colw)*mix(0.45, 1.0, uUnder)*clamp((0.55/px - 1.5)/3.0, 0.0, 1.0);
-    ca = mix(vec3(1.0), caustic(q + L.xz/L.y*colw, colw, uTime), cf);
+    float cd = mix(colw, depth, CAUSTIC_REAL);
+    float cf = smoothstep(0.1, 0.7, Nb.y)*exp(-0.09*cd)*mix(0.45, 1.0, uUnder)*clamp((0.55/px - 1.5)/3.0, 0.0, 1.0);
+    ca = mix(vec3(1.0), pow(caustic((q + L.xz/L.y*colw)*CAUSTIC_FINE, cd, uTime), vec3(CAUSTIC_PUNCH)), cf);
   }
-  vec3 skyl = mix(vec3(0.44, 0.50, 0.56), vec3(0.25, 0.32, 0.30), under)*(0.5 + 0.5*Nb.y);
-  float sh = mix(1.0, shadow, mix(0.88, 0.72, under));
-  vec3 col = alb*(skyl*att*ao + vec3(1.0, 0.95, 0.86)*att*sh*ndl*1.2*ca);
+  vec3 skyC = mix(vec3(0.44, 0.50, 0.56), vec3(0.25, 0.32, 0.30), under)*SKY_GAIN, sunC = vec3(1.0, 0.95, 0.86)*SUN_GAIN;
+  vec3 skyl = skyC*(0.5 + 0.5*Nb.y);
+  float sh = mix(1.0, shadow, mix(SHADE_DRY, SHADE_WET, under));
+  vec3 col = alb*(skyl*att*ao + sunC*att*sh*ndl*ca);
+  // light sent back by the relief around, baked (255 = half the light a clear flat surface gets), tinted by the bed it bounced on;
+  // under water it crosses about 2 m more
+  vec3 back = texture2D(uLight2, luv).rgb*(uLight2On*0.5*BOUNCE_GAIN);
+  col += alb*(tone/0.45)*att*(skyC*back.r + sunC*mix(back.b, back.g, uWater))*mix(vec3(1.0), exp(-uExt*2.0), under);
   float wet = (1.0 - uWater)*smoothstep(0.3, -0.2, vTrue);     // drained: the bed is still wet
   col *= 1.0 - 0.22*wet;
   col += wet*0.22*pow(max(dot(reflect(V, Nb), uSun), 0.0), 28.0)*sh;
@@ -951,7 +987,9 @@ function buildScene(d){
     uHalf:{value:new THREE.Vector2(halfX, halfZ)}, uLamp:{value:0}, uShaft:{value:1}, uExag:{value:3}, uSel:{value:new THREE.Vector3(0,0,1)},
     uBody:{value:new THREE.Vector3()}, uBodyExt:{value:new THREE.Vector3()}, uBodyFog:{value:new THREE.Vector3()}, uBodyD:{value:META.depthMedian}, uBedY:{value:-4},
     uPhoto:{value:null}, uPhotoOn:{value:0}, uPhotoBox:{value:new THREE.Vector4(-W*CX/2 - ph.left, -HH*CZ/2 - ph.top, 1/ph.width, 1/ph.height)},
-    uAround:{value:null}, uAroundBox:{value:new THREE.Vector4(-W*CX/2 - ar.left*CX, -HH*CZ/2 - ar.top*CZ, 1/(ar.w*CX), 1/(ar.h*CZ))}
+    uAround:{value:null}, uAroundBox:{value:new THREE.Vector4(-W*CX/2 - ar.left*CX, -HH*CZ/2 - ar.top*CZ, 1/(ar.w*CX), 1/(ar.h*CZ))},
+    uLightHD:{value:null}, uLightHDOn:{value:0}, uLight2:{value:null}, uLight2On:{value:0},     // optional light files: without them the light at the vertices (light.png) does
+    uLightBox:{value:new THREE.Vector4(-halfX - 0.51*CX, -halfZ - 0.51*CZ, 1/(W*CX), 1/(HH*CZ))}   // metres -> lightHD.png, whose pixel centres are 0.26 and 0.76 cell after each vertex
   };
 
   // The bed: one vertex per survey cell, in blocks so that only what is in view gets drawn.
@@ -1021,7 +1059,9 @@ function loadTextures(){                         // aerial photo and outline of 
   const one = (file, set) => new Promise(done => loader.load(file, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; set(t); t.needsUpdate = true; done(true); }, undefined, () => done(false)));
   return Promise.all([
     one("photo.jpg", t => { t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.minFilter = THREE.LinearMipmapLinearFilter; U.uPhoto.value = t; U.uPhotoOn.value = 1; }),
-    one("around.png", t => { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; U.uAround.value = t; })
+    one("around.png", t => { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; U.uAround.value = t; }),
+    one("lightHD.png", t => { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; U.uLightHD.value = t; U.uLightHDOn.value = 1; }),   // sky and shadows, 2 pixels per cell
+    one("light2.png", t => { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; U.uLight2.value = t; U.uLight2On.value = 1; })      // light sent back by the relief
   ]);
 }
 
