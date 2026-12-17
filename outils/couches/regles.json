@@ -60,12 +60,13 @@
   "reglage": "Seuils réglés le 17/12/2026 sur les aperçus de la confluence Sambre–Meuse avec le courant de niveau A. Repère : entre un dixième et un cinquième de l'eau couverte par situation ; au-delà d'un quart, la couche ne dit plus rien. À revoir quand le courant change de niveau (commencer par le seuil « lisiere »)."
  },
  "parametres": {
-  "densite_pleine": 6,
+  "densite_pleine": 12,
   "surface_min_m2": 24,
   "rayons_pointe_m": [
    30
   ],
-  "part_eau_pointe_min": 0.68
+  "part_eau_pointe_min": 0.68,
+  "densite_min": 2
  },
  "docs": {
   "dossier_debits": {
@@ -95,6 +96,10 @@
   "fosses_spw": {
    "nom": "Fosses de la Meuse - classement SPW.md",
    "lu": "NON LU (même raison)"
+  },
+  "clement": {
+   "nom": "Clément, observations de terrain",
+   "lu": "messages du 17/12/2026 transmis par Claude principal"
   }
  },
  "regles": [
@@ -128,6 +133,74 @@
     "decrue"
    ],
    "critere": {
+    "tous": [
+     {
+      "un_de": [
+       {
+        "un_de": [
+         {
+          "tous": [
+           {
+            "champ": "type",
+            "dans": [
+             "contre_courant",
+             "abritee"
+            ]
+           },
+           {
+            "champ": "dist_veine",
+            "max": 6
+           }
+          ]
+         },
+         {
+          "tous": [
+           {
+            "champ": "lisiere",
+            "min": 0.4
+           },
+           {
+            "champ": "dist_berge",
+            "min": 12
+           },
+           {
+            "champ": "classe",
+            "dans": [
+             "calme",
+             "moyen"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "champ": "cisaillement",
+        "min": 0.6
+       }
+      ]
+     },
+     {
+      "champ": "zone_confluence",
+      "min": 0.5
+     }
+    ]
+   },
+   "critere_texte": "Bord d'un abri ou d'un contre-courant à moins de 6 m du courant vif ; ou fort contraste de courant à 4 m à la ronde, côté calme ou moyen, à plus de 12 m de la berge (pour ne pas prendre le simple frein de la berge pour une lisière).",
+   "poids": 4,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "« lisière entre courant et calme (les quatre brouillons) »",
+     "verifie": true,
+     "trouve_dans": "Silure, 3 et 3.1 (ligne de cisaillement entre la veine rapide et l'eau calme) ; Brochet, 2 (« charnière courant / calme », poste numéro un) ; Sandre, 6.1 (montée rapide : lisière courant/calme). Perche : seulement « entrées de calmes » et « zones de transition ». Donc trois brouillons sur quatre le disent en toutes lettres."
+    }
+   ],
+   "surface_min_m2": 60,
+   "verifie_le": "2026-12-17",
+   "famille": "confluence",
+   "critere_avant_17_12": {
     "un_de": [
      {
       "tous": [
@@ -165,19 +238,7 @@
      }
     ]
    },
-   "critere_texte": "Bord d'un abri ou d'un contre-courant à moins de 6 m du courant vif ; ou fort contraste de courant à 4 m à la ronde, côté calme ou moyen, à plus de 12 m de la berge (pour ne pas prendre le simple frein de la berge pour une lisière).",
-   "poids": 3,
-   "a_verifier": false,
-   "a_verifier_passages": [
-    {
-     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
-     "phrase_pretee": "« lisière entre courant et calme (les quatre brouillons) »",
-     "verifie": true,
-     "trouve_dans": "Silure, 3 et 3.1 (ligne de cisaillement entre la veine rapide et l'eau calme) ; Brochet, 2 (« charnière courant / calme », poste numéro un) ; Sandre, 6.1 (montée rapide : lisière courant/calme). Perche : seulement « entrées de calmes » et « zones de transition ». Donc trois brouillons sur quatre le disent en toutes lettres."
-    }
-   ],
-   "surface_min_m2": 60,
-   "verifie_le": "2026-12-17"
+   "note_17_12": "lit aussi la ligne de cisaillement (contrat V2), sa partie franche (force relative d'au moins 0,6 : environ la moitié la plus forte de la bande) ; limitée à la zone de la confluence (hiérarchie de Clément)"
   },
   {
    "id": 2,
@@ -209,13 +270,29 @@
     "decrue"
    ],
    "critere": {
-    "champ": "type",
-    "dans": [
-     "contre_courant"
+    "tous": [
+     {
+      "un_de": [
+       {
+        "champ": "type",
+        "dans": [
+         "contre_courant"
+        ]
+       },
+       {
+        "champ": "best_decollement",
+        "min": 0.5
+       }
+      ]
+     },
+     {
+      "champ": "zone_confluence",
+      "min": 0.5
+     }
     ]
    },
    "critere_texte": "Zone que la couche Courant classe en contre-courant.",
-   "poids": 3,
+   "poids": 5,
    "a_verifier": false,
    "a_verifier_passages": [
     {
@@ -235,7 +312,15 @@
     "fr": "Contre-courants : la couche Courant n'en trace aucun dans ce cadre.",
     "en": "Back eddies: the flow layer draws none in this area."
    },
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "confluence",
+   "critere_avant_17_12": {
+    "champ": "type",
+    "dans": [
+     "contre_courant"
+    ]
+   },
+   "note_17_12": "contre-courants du calcul et bulles au fond derrière une cassure (nouveaux types), plus le décollement de Best ; dans la zone de la confluence (ceux des berges : règle 19)"
   },
   {
    "id": 3,
@@ -269,10 +354,7 @@
     ]
    },
    "critere_texte": "Zone que la couche Courant classe abritée ou morte.",
-   "poids": {
-    "crue": 2,
-    "grosse_crue": 3
-   },
+   "poids": 1,
    "a_verifier": false,
    "a_verifier_passages": [
     {
@@ -294,7 +376,12 @@
      "trouve_dans": "Silure, 3.2 (piles de pont, enrochements : poche d'eau calme à l'aval ; avals et culs d'île) ; Perche, 3 (piles de pont : cône de calme en aval ; pointe aval d'île : rencontre de deux veines). Les brouillons parlent d'une pointe aval d'île, pas d'une pointe de confluence : rapprochement fait par analogie."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "berge",
+   "poids_avant_17_12": {
+    "crue": 2,
+    "grosse_crue": 3
+   }
   },
   {
    "id": 4,
@@ -340,10 +427,10 @@
    },
    "critere_texte": "À moins de 40 m de la pointe, côté aval, hors du courant qui tire.",
    "poids": {
-    "etiage": 1,
-    "normal": 1,
-    "crue": 3,
-    "grosse_crue": 2
+    "etiage": 4,
+    "normal": 4,
+    "crue": 5,
+    "grosse_crue": 5
    },
    "si_vide": {
     "fr": "Confluence : aucune pointe trouvée dans ce cadre.",
@@ -364,7 +451,8 @@
      "trouve_dans": "Silure, 3.2 (piles de pont, enrochements : poche d'eau calme à l'aval ; avals et culs d'île) ; Perche, 3 (piles de pont : cône de calme en aval ; pointe aval d'île : rencontre de deux veines). Les brouillons parlent d'une pointe aval d'île, pas d'une pointe de confluence : rapprochement fait par analogie."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "confluence"
   },
   {
    "id": 5,
@@ -408,7 +496,7 @@
     ]
    },
    "critere_texte": "À moins de 6 m de la berge (la bible dit 2 à 5 m, 10 au plus) et classé calme.",
-   "poids": 2,
+   "poids": 1,
    "a_verifier": false,
    "a_verifier_passages": [
     {
@@ -430,7 +518,9 @@
      "trouve_dans": "Sandre, 2 (concentration dans les amortis et contre-courants ; prospecter bordures, calmes, lignes de cisaillement) ; Silure, 3 (amorti et contre-courant, bordure immédiate) ; Perche, 4, phase 2 (entassés le long des bordures)."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "berge",
+   "poids_avant_17_12": 2
   },
   {
    "id": 6,
@@ -461,7 +551,7 @@
     "max": 4
    },
    "critere_texte": "À moins de 4 m de la berge (les docs disent 3 m ; un pixel fait 2 m).",
-   "poids": 2,
+   "poids": 1,
    "a_verifier": false,
    "a_verifier_passages": [
     {
@@ -471,7 +561,9 @@
      "trouve_dans": "Sandre, 6.1 (pic de crue : extrême bordure, bois noyés, entrées de darses) ; Silure, 3.3 (débits extrêmes : darses, ports, embouchures d'affluents comme ultimes refuges)."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "berge",
+   "poids_avant_17_12": 2
   },
   {
    "id": 7,
@@ -511,7 +603,7 @@
     ]
    },
    "critere_texte": "Pente du fond d'au moins 10 %, à plus de 8 m de la berge (le talus de la berge est laissé aux règles 8 et 9).",
-   "poids": 2,
+   "poids": 1,
    "a_verifier": false,
    "a_verifier_passages": [
     {
@@ -521,7 +613,9 @@
      "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "berge",
+   "poids_avant_17_12": 2
   },
   {
    "id": 8,
@@ -573,7 +667,9 @@
      "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "berge",
+   "poids_avant_17_12": 1
   },
   {
    "id": 9,
@@ -621,7 +717,9 @@
      "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "berge",
+   "poids_avant_17_12": 1
   },
   {
    "id": 10,
@@ -662,7 +760,7 @@
     ]
    },
    "critere_texte": "Sous un tablier (emprises PICC), ou à moins de 8 m d'une pile (trou du relevé entouré d'eau).",
-   "poids": 2,
+   "poids": 1,
    "si_vide": {
     "fr": "Ponts : aucun dans les données de ce cadre.",
     "en": "Bridges: none in the data for this area."
@@ -682,7 +780,9 @@
      "trouve_dans": "Silure, 3.2 (piles de pont, enrochements : poche d'eau calme à l'aval ; avals et culs d'île) ; Perche, 3 (piles de pont : cône de calme en aval ; pointe aval d'île : rencontre de deux veines). Les brouillons parlent d'une pointe aval d'île, pas d'une pointe de confluence : rapprochement fait par analogie."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "berge",
+   "poids_avant_17_12": 2
   },
   {
    "id": 11,
@@ -715,7 +815,9 @@
    "elargir_m": 4,
    "surface_min_m2": 60,
    "poids": 1,
-   "a_verifier": false
+   "a_verifier": false,
+   "famille": "berge",
+   "poids_avant_17_12": 1
   },
   {
    "id": 12,
@@ -775,7 +877,9 @@
      "trouve_dans": "Sandre, 6.1 (montée rapide : lisière courant/calme, plages, pointes d'îles). Seule mention trouvée."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "berge",
+   "poids_avant_17_12": 1
   },
   {
    "id": 13,
@@ -819,7 +923,9 @@
    "raison_inactive": {
     "fr": "Écrite mais éteinte : elle poserait une petite tache sur chaque relief isolé, ce qui revient à les marquer.",
     "en": "Written but switched off: it would put a small patch on every lone feature, which amounts to marking them."
-   }
+   },
+   "famille": "berge",
+   "poids_avant_17_12": 1
   },
   {
    "id": 14,
@@ -853,7 +959,9 @@
     "en": "Sewer outlets: none in the public data for this area; that does not prove there is none."
    },
    "poids": 1,
-   "a_verifier": false
+   "a_verifier": false,
+   "famille": "berge",
+   "poids_avant_17_12": 1
   },
   {
    "id": 15,
@@ -898,8 +1006,10 @@
     ]
    },
    "critere_texte": "Pente du fond d'au moins 10 %, à plus de 8 m de la berge, classé calme.",
-   "poids": 2,
-   "a_verifier": false
+   "poids": 1,
+   "a_verifier": false,
+   "famille": "berge",
+   "poids_avant_17_12": 2
   },
   {
    "id": 16,
@@ -946,7 +1056,7 @@
     ]
    },
    "critere_texte": "Bord des zones calmes, à moins de 6 m du courant.",
-   "poids": 2,
+   "poids": 1,
    "a_verifier": false,
    "a_verifier_passages": [
     {
@@ -962,7 +1072,166 @@
      "trouve_dans": "Sandre, 1, phase 3 (ruptures de pente, sorties d'amortis) et 6.1 (décrue lente : sorties d'amortis, ruptures de pente)."
     }
    ],
-   "verifie_le": "2026-12-17"
+   "verifie_le": "2026-12-17",
+   "famille": "berge",
+   "poids_avant_17_12": 2
+  },
+  {
+   "id": 17,
+   "cle": "cote_lent_cisaillement",
+   "famille": "confluence",
+   "titre": {
+    "fr": "Côté lent de la ligne de cisaillement, collé au courant",
+    "en": "Slow side of the shear line, right against the current"
+   },
+   "source": {
+    "docs": [
+     "clement"
+    ],
+    "passage": "Clément, observation de terrain, 17/12/2026 : la Meuse tire très fort, la Sambre beaucoup moins ; le poisson se colle côté Sambre et tape ce qui passe. Ligne de cisaillement : couche Hydraulique (zone de Best, 1987).",
+    "affichage": {
+     "fr": "Clément, observation de terrain",
+     "en": "Clément, field observation"
+    },
+    "solidite": "solide",
+    "pourquoi": "Observation directe et répétée du pêcheur sur ce spot."
+   },
+   "situations": [
+    "etiage",
+    "normal",
+    "crue",
+    "grosse_crue"
+   ],
+   "critere": {
+    "tous": [
+     {
+      "champ": "cote_lent",
+      "min": 0.5
+     },
+     {
+      "champ": "dist_cote_rapide",
+      "max": 4
+     }
+    ]
+   },
+   "poids": {
+    "etiage": 4,
+    "normal": 5,
+    "crue": 5,
+    "grosse_crue": 5
+   },
+   "note_17_12": "collé au bord du courant : côté lent de la bande, à moins de 4 m de son côté rapide"
+  },
+  {
+   "id": 18,
+   "cle": "remous_confluence_crue",
+   "famille": "confluence",
+   "titre": {
+    "fr": "Remous de la confluence en crue",
+    "en": "Confluence eddies in high water"
+   },
+   "source": {
+    "docs": [
+     "clement"
+    ],
+    "passage": "Clément, observation de terrain en grosses crues, 17/12/2026 : plusieurs grosses crues vues à cette confluence ; remous spectaculaires, et c'est là que les poissons se mettent.",
+    "affichage": {
+     "fr": "Clément, observation en grosses crues",
+     "en": "Clément, seen in big floods"
+    },
+    "solidite": "solide",
+    "pourquoi": "Observation directe du pêcheur, en grosses crues, sur ce spot."
+   },
+   "situations": [
+    "crue",
+    "grosse_crue"
+   ],
+   "critere": {
+    "un_de": [
+     {
+      "tous": [
+       {
+        "champ": "type",
+        "dans": [
+         "contre_courant"
+        ]
+       },
+       {
+        "champ": "zone_confluence",
+        "min": 0.5
+       }
+      ]
+     },
+     {
+      "champ": "best_decollement",
+      "min": 0.5
+     },
+     {
+      "tous": [
+       {
+        "champ": "cote_lent",
+        "min": 0.5
+       },
+       {
+        "champ": "dist_cote_rapide",
+        "max": 4
+       }
+      ]
+     }
+    ]
+   },
+   "poids": 7
+  },
+  {
+   "id": 19,
+   "cle": "contre_courant_berge",
+   "famille": "berge",
+   "titre": {
+    "fr": "Contre-courant le long d'une berge",
+    "en": "Back eddy along a bank"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "skill",
+     "dossier_peche",
+     "bible"
+    ],
+    "passage": "Dossier Débits 6 ter, postes selon la phase : début de montée, contre-courants. Skill : alerte crue, le poisson se regroupe en bordure, dans les contre-courants et les zones calmes. Dossier pêche : observation de terrain (mêmes postes en montée et en descente) et sortie du 18/11/2026 (contre-courants et zones calmes seulement, plusieurs poissons, autre confluence). Bible, index : retours en début de montée, au pic et en début de décrue.",
+    "affichage": {
+     "fr": "Dossier Débits, postes selon la phase ; Dossier pêche",
+     "en": "Flow file, spots by phase; fishing file"
+    },
+    "solidite": "solide",
+    "pourquoi": "Quatre docs et une sortie réussie, mais sur un autre spot."
+   },
+   "situations": [
+    "crue",
+    "grosse_crue"
+   ],
+   "critere": {
+    "tous": [
+     {
+      "champ": "type",
+      "dans": [
+       "contre_courant"
+      ]
+     },
+     {
+      "sauf": {
+       "champ": "zone_confluence",
+       "min": 0.5
+      }
+     }
+    ]
+   },
+   "poids": 1,
+   "note_17_12": "partie « berges » de l'ancienne règle 2, poids faible (hiérarchie de Clément)",
+   "situations_notees": [],
+   "si_vide": {
+    "fr": "Contre-courants : la couche Courant n'en trace aucun dans ce cadre.",
+    "en": "Back eddies: the flow layer draws none in this area."
+   }
   }
  ],
  "trous": {
@@ -1036,5 +1305,11 @@
   "methode": "Recherche dans les docs du projet (project_search), lecture des passages rendus : Dossier Debits (6 ter) et les quatre brouillons « A reecrire … crue decrue ».",
   "resultat": "20 passages confirmés sur 20, dans la version actuelle des docs du projet.",
   "trous": "Confirmés dans les brouillons : fosses de 6 à 12 m (Silure, 2), fonte des neiges (Silure, 2.2 ; Sandre, 6.1), « boires » (Brochet, 2), règle de Dumoutier sur la turbidité (Silure, 3.4), plages citées une fois (Sandre, 6.1)."
+ },
+ "hierarchie": {
+  "source": "Clément, observation de terrain, 17/12/2026",
+  "fr": "La confluence passe avant tout : ses règles pèsent nettement plus que celles des berges, qui restent discrètes (une règle de berge seule n'est pas dessinée, deux qui se recoupent le sont, en léger).",
+  "en": "The confluence comes first: its rules weigh far more than bank rules, which stay discreet (a single bank rule is not drawn; two overlapping ones are, faintly).",
+  "citation": "Trop d'info tue l'info. Certains poissons se mettent au niveau des berges, mais le point le plus intéressant, et de loin, c'est la confluence."
  }
 }

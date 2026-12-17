@@ -144,7 +144,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     <div class="zoom"><button id="mapOut" type="button" aria-label="Zoom out" data-ta="zoomOut">−</button><button id="mapIn" type="button" aria-label="Zoom in" data-ta="zoomIn">+</button></div>
     <button id="mapFit" type="button" data-t="mapFit">Whole map</button>
     <button id="mapDive" class="dive" type="button" data-t="mapDive">See it in 3D</button>
-    <div class="pair"><button id="mapLay" type="button" aria-expanded="false" aria-controls="mapPanel" data-t="layers">Layers</button><button id="mapLang" type="button"></button></div>
+    <div class="pair"><button id="mapLay" type="button" aria-expanded="false" aria-controls="mapPanel" data-t="layers">Layers</button><button id="mapZones" type="button" aria-expanded="false" aria-controls="mapZonesP" data-t="zonesBtn" hidden>Zones</button><button id="mapLang" type="button"></button></div>
   </div>
   <button id="mapHide" type="button" aria-label="Hide all" aria-pressed="false"><svg width="24" height="6" viewBox="0 0 24 6" aria-hidden="true"><circle cx="3" cy="3" r="2.6" fill="currentColor"/><circle cx="12" cy="3" r="2.6" fill="currentColor"/><circle cx="21" cy="3" r="2.6" fill="currentColor"/></svg></button>
   <div id="mapScale" class="paper"><i></i><span></span><b>N ↑</b></div>
@@ -156,6 +156,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   </div>
   <div id="mapRead" class="paper" hidden></div>
   <section id="mapPanel" class="laypanel paper" hidden aria-label="Layers" data-ta="layers"></section>
+  <section id="mapZonesP" class="laypanel zonepanel paper" hidden aria-label="Confluence zones" data-ta="zonesH"></section>
 </section>
 
 <style>
@@ -279,8 +280,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     <button id="bDown" type="button" aria-label="Go down" data-ta="goDown"><span data-tn="down"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Down</span></button>
   </div>
   <button id="bLay" type="button" aria-expanded="false" aria-controls="divePanel" data-t="layers">Layers</button>
+  <button id="bZones" type="button" aria-expanded="false" aria-controls="diveZonesP" data-t="zonesBtn" hidden>Zones</button>
   <div id="diveRead" class="glass" role="status" hidden></div>
   <section id="divePanel" class="laypanel glass" hidden aria-label="Layers" data-ta="layers"></section>
+  <section id="diveZonesP" class="laypanel zonepanel glass" hidden aria-label="Confluence zones" data-ta="zonesH"></section>
   <div id="caption" class="glass" role="status"><b></b><span></span><em data-t="tourHint">Tour · touch anywhere to take over</em></div>
   <div id="credit" data-t="credit">Data: Service public de Wallonie (SPW) – bathymetry and orthophotos 2026, CC BY 4.0</div>
   <div id="wait" data-t="wait">Loading the riverbed…</div>
@@ -379,7 +382,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   display:grid;place-items:center;text-decoration:none;white-space:nowrap;touch-action:manipulation}
 #gps #gpsKeep{background:var(--amber);border-color:var(--amber);color:#1d1405}
 #gpsMsg{margin:8px 0 0;min-height:1.3em;font:400 12.5px/1.3 var(--text);color:var(--mist)}
-#dive.bare #bLay,#dive.bare .laypanel,#dive.bare #diveRead,#map.bare .laypanel{display:none}
+#dive.bare #bLay,#dive.bare #bZones,#dive.bare .laypanel,#dive.bare #diveRead,#map.bare .laypanel{display:none}
 #tools.below{-webkit-mask-image:linear-gradient(to top,transparent,#000 26px);mask-image:linear-gradient(to top,transparent,#000 26px)}          /* a settings column cut by a short screen: it fades at the edge where more is hidden */
 #tools.above{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 26px);mask-image:linear-gradient(to bottom,transparent,#000 26px)}
 #tools.above.below{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
@@ -391,7 +394,39 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #info ul.sits li{grid-template-columns:96px 1fr}
 #info .riv{display:block}
 #info dd span{overflow-wrap:anywhere}
-@media (min-width:1020px) and (min-height:700px){ #map:not([hidden]) ~ #gps.high{top:90px} }   /* wide screen, map: the sheet opens below the title card, not across its edge */
+@media (min-width:1020px) and (min-height:700px){ #map:not([hidden]) ~ #gps.high{top:90px} }
+/* Since 17/12/2026: the "Zones" button and its sheet (six zones of a confluence), the choice of the water layer, the keys of the two layers, of the shear line and of the chosen zone */
+#bZones{position:absolute;right:108px;bottom:214px;width:76px;height:38px;padding:0 4px;border-radius:14px;background:rgba(6,24,28,.62);border:1px solid var(--line);cursor:pointer;touch-action:manipulation;
+  font:600 12px/1 var(--head);letter-spacing:.06em;text-transform:uppercase}
+#bZones.on{border-color:#ff7fcf;color:#ff9fdc}
+#mapTools #mapZones.on{background:#b0247c;border-color:#b0247c;color:#fff}
+#bZones[hidden],#mapZones[hidden],.zonepanel[hidden]{display:none!important}
+.laypanel .nap{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 9px}
+.laypanel .nap button{min-height:42px;padding:2px 3px;border-radius:10px;border:1px solid var(--edge);background:transparent;font:600 13.5px/1.1 var(--head);letter-spacing:.02em;cursor:pointer;touch-action:manipulation}
+.laypanel .nap button[aria-checked="true"]{background:var(--amber);border-color:var(--amber);color:#1d1405}
+.laypanel .sw{grid-auto-flow:dense}
+.laypanel .sw .dessin{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.laypanel .sw .dessin button{min-height:44px;padding:2px 3px;border-radius:10px;text-align:center;font:600 13.5px/1.1 var(--head);letter-spacing:.02em}
+.laypanel .sw .dessin button[aria-checked="true"]{background:var(--amber);border-color:var(--amber);color:#1d1405}
+.zonepanel .liste{display:grid;grid-template-columns:1fr;gap:5px}
+.zonepanel .liste button,.zonepanel .none{min-height:44px;padding:5px 10px 6px;border-radius:11px;border:1px solid var(--edge);background:transparent;text-align:left;cursor:pointer;touch-action:manipulation;display:grid;gap:1px;align-content:center}
+.zonepanel .liste b,.zonepanel .none b{font:600 14px/1.15 var(--head);letter-spacing:.02em}
+.zonepanel .liste small{font:400 12px/1.25 var(--text);opacity:.86}
+.zonepanel .liste button[aria-checked="true"]{border-color:#e83ca8;box-shadow:inset 5px 0 0 #e83ca8}
+.zonepanel .none{width:100%;margin:5px 0 0}
+.zonepanel .none[aria-checked="true"]{border-color:var(--amber)}
+.zonepanel .etat{margin:8px 0 0;font:500 12.5px/1.3 var(--text)}
+.zonepanel .src{margin:4px 0 0;font:400 11.5px/1.3 var(--text);opacity:.75}
+.laykey .np > u,.laykey .cs > u{display:inline-block;white-space:nowrap;margin-right:9px}
+.laykey .np i{display:inline-block;vertical-align:middle;width:15px;height:0;border-top:2.5px solid;border-radius:2px;margin:0 4px 0 0}
+#mapKey .np i.mi{border-color:rgb(12,38,52)} #mapKey .np i.fo{border-color:rgb(140,78,18)} #diveKey .np i.mi{border-color:#d6f7ff} #diveKey .np i.fo{border-color:#ffc261}
+.laykey .cs i{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:0;margin:0 4px 0 0;background:#ffcd00;box-shadow:0 0 0 1.2px rgba(70,48,0,.8);opacity:.6}
+.laykey .cs i.lent{width:11px;height:11px;vertical-align:-1px;opacity:1}
+.laykey .zk{display:inline} .laykey .zk i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 7px;background:#e83ca8}
+#diveKey.f1 .np u,#diveKey.f1 .zn u,#diveKey.f1 .cs u{font-size:0;margin-right:6px} #diveKey.f2 .np,#diveKey.f2 .zn,#diveKey.f2 .cs{display:none} #diveKey.f3 .cl{display:none}      /* the 3D key, tightened on a short screen */
+@media (max-height:700px){ .zonepanel .liste small{font-size:11.5px;line-height:1.18} .zonepanel .liste button{padding:4px 9px 5px;min-height:42px} .zonepanel .liste{gap:4px}
+  .zonepanel header{margin-bottom:5px} .zonepanel .sit{margin-bottom:6px} .zonepanel .etat{margin-top:6px} .zonepanel .none{margin-top:4px} }
+@media (max-height:620px){ .zonepanel .liste button,.zonepanel .none{padding:3px 9px 4px;min-height:40px} .zonepanel .liste{gap:3px} .zonepanel .liste small{font-size:11px;line-height:1.14} .zonepanel .src{margin-top:2px} }   /* wide screen, map: the sheet opens below the title card, not across its edge */
 @media (max-width:640px){
   .laypanel,#map .laypanel{left:8px;right:8px;bottom:8px;width:auto;max-height:calc(100% - 16px)}
   .laykey{font-size:11.5px;line-height:1.22;padding:4px 8px 5px;gap:2px}
@@ -403,6 +438,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   #mapHead.keyed p{display:none}
   #diveRead{bottom:262px;max-width:calc(100% - 24px)}
   #caption{bottom:214px}
+  #bZones{right:16px;bottom:260px;width:84px} #side{max-height:calc(100% - 318px)}      /* on a phone held upright, "Zones" sits above "Layers": the settings column stops a little higher */
+  .laykey .np > u,.laykey .cs > u{margin-right:5px} #mapKey .np,#mapKey .cs{margin-left:7px}
   #gps{bottom:8px} #gps.high{top:8px}
 }
 @media (orientation:landscape) and (max-height:520px){
@@ -412,6 +449,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   #hud .laykey{left:154px;top:calc(100vh - 37px);top:calc(100dvh - 37px);transform:translateY(-100%);max-width:min(330px,calc(100vw - 420px));font-size:11.5px;line-height:1.22;gap:3px}
   .laykey .more{display:none} .laykey .less{display:inline}
   #side{max-height:none}
+  #bZones{right:108px;bottom:214px;width:76px}
   #dive.keyed #caption{bottom:calc(34px + var(--key,0px))}
   #diveRead{bottom:auto;top:144px;max-width:calc(100% - 330px)}
   #caption{bottom:26px}
@@ -492,7 +530,7 @@ const TEXT = {
     noLib: "The 3D library could not be loaded. Check the connection, then reload the page.", noGl: "This browser cannot display 3D (WebGL unavailable).",
     noBed: f => "The riverbed could not be loaded (" + f + "). Reload the page.",
     layers: "Layers", situation: "River flow", sits: ["Low water", "Normal flow", "Flood", "Major flood"],
-    lyr: {courant: "Current", carnassiers: "Predators", egouts: "Sewer outlets", bassins: "Storm basin outlets", reperes: "My waypoints"},
+    lyr: {courant: "Current", cisaillement: "Shear line", carnassiers: "Predators", egouts: "Sewer outlets", bassins: "Storm basin outlets", reperes: "My waypoints"},
     trend: "trend", hypo: "hypothesis", cls: ["calm", "medium", "strong pull"], types: {retour: "return current", abri: "sheltered or dead water"},
     denser: "denser where several rules overlap", outletsBoth: "Sewer and storm basin outlets", outletsShort: "Outlets:",
     noOutlet: "No outlet in the public data for this frame; that does not prove there is none.", noOutletShort: "none in the public data",
@@ -504,6 +542,10 @@ const TEXT = {
     apple: "Apple Maps", linkKo: "If nothing opened, copy this address:", wp: n => "Waypoint " + n, wpName: "Name",
     infoFlowT: "Current: computed trend", lvl: n => "Computation level: " + n + ".", infoPredT: "Predators: hypothesis", gaps: "What the sources do not say:",
     infoOutT: "Sewer and storm basin outlets: public data", infoGpsT: "GPS position: computed",
+    zonesBtn: "Zones", zonesH: "Confluence zones", zoneNone: "No zone", zoneKey: "Zone", zoneSrc: "Zones after Best’s confluence model (1987).",
+    zoneChoose: "Pick a zone to highlight it on the map and in 3D.", zoneShown: n => n + ": highlighted on the map and in 3D.", zoneMissing: (n, s) => n + ": not found in this frame for this flow situation (" + s + ").",
+    nappe: "Water layer", naps: ["Mid-depth", "Bottom", "Both"], dessin: "Current drawing", dessins: ["Streaks", "Arrows"], napKey: ["mid-depth", "bottom"], cisDense: "denser where the waters rub", cisSlow: "slow side",
+    napInfo: "Two layers of water, mid-depth and near the bottom, on one scale, so the bottom looks slower. Arrows move faster where the flow is stronger and turn back in return currents; no figures are shown.",
     infoGps: "Coordinates are converted from the Belgian Lambert 72 grid of the survey to GPS (WGS 84) with the official seven-parameter formula, stated accurate to about 1 m. Waypoints stay on this device; nothing is sent."
   },
   fr: {
@@ -552,7 +594,7 @@ const TEXT = {
     noLib: "La bibliothèque 3D n'a pas pu être chargée. Vérifiez la connexion, puis rechargez la page.", noGl: "Ce navigateur ne peut pas afficher la 3D (WebGL indisponible).",
     noBed: f => "Le fond n'a pas pu être chargé (" + f + "). Rechargez la page.",
     layers: "Couches", situation: "Situation de débit", sits: ["Étiage", "Débit normal", "Crue", "Grosse crue"],
-    lyr: {courant: "Courant", carnassiers: "Carnassiers", egouts: "Arrivées d'égouts", bassins: "Arrivées de bassins d'orage", reperes: "Mes repères"},
+    lyr: {courant: "Courant", cisaillement: "Ligne de cisaillement", carnassiers: "Carnassiers", egouts: "Arrivées d'égouts", bassins: "Arrivées de bassins d'orage", reperes: "Mes repères"},
     trend: "tendance", hypo: "hypothèse", cls: ["calme", "moyen", "ça tire"], types: {retour: "contre-courant", abri: "zone abritée ou morte"},
     denser: "plus dense là où plusieurs règles se recoupent", outletsBoth: "Arrivées d'égouts et de bassins d'orage", outletsShort: "Arrivées :",
     noOutlet: "Aucune arrivée dans les données publiques pour ce cadre ; cela ne prouve pas qu'il n'y en a pas.", noOutletShort: "aucune dans les données publiques",
@@ -564,6 +606,10 @@ const TEXT = {
     apple: "Plans", linkKo: "Si rien ne s'est ouvert, copiez cette adresse :", wp: n => "Repère " + n, wpName: "Nom",
     infoFlowT: "Courant : tendance calculée", lvl: n => "Niveau de calcul : " + n + ".", infoPredT: "Carnassiers : hypothèse", gaps: "Ce que les sources ne disent pas :",
     infoOutT: "Arrivées d'égouts et de bassins d'orage : données publiques", infoGpsT: "Point GPS : calculé",
+    zonesBtn: "Zones", zonesH: "Zones de confluence", zoneNone: "Aucune zone", zoneKey: "Zone", zoneSrc: "Zones d'après le modèle de confluence de Best (1987).",
+    zoneChoose: "Choisissez une zone : elle sera mise en évidence sur la carte et dans la 3D.", zoneShown: n => n + " : mise en évidence sur la carte et dans la 3D.", zoneMissing: (n, s) => n + " : pas trouvée dans ce cadre pour cette situation (" + s + ").",
+    nappe: "Nappe", naps: ["Mi-hauteur", "Fond", "Les deux"], dessin: "Dessin du courant", dessins: ["Traits", "Flèches"], napKey: ["mi-hauteur", "fond"], cisDense: "plus dense là où l'eau frotte", cisSlow: "côté lent",
+    napInfo: "Deux nappes, à mi-hauteur et près du fond, sur une même échelle : le fond paraît donc plus lent. Les flèches vont plus vite là où le courant est plus fort et se retournent dans les contre-courants ; aucun chiffre n'est affiché.",
     infoGps: "Les coordonnées sont converties de la grille Lambert belge 72 du relevé vers le GPS (WGS 84) par la formule officielle à sept paramètres, donnée à 1 m près environ. Les repères restent dans cet appareil ; rien n'est envoyé."
   }
 };
@@ -1528,35 +1574,53 @@ function bind(){
   layBind3d(cv);
 }
 
-/* ---------- 12. Layers: trend of the current, predator hypothesis, outlets, waypoints. Data: META.layers and small images (one pixel = 4 x 4 survey cells, one panel per flow situation) ---------- */
+/* ---------- 12. Layers: trend of the current (since 17/12/2026 in two water layers, mid-depth and near the bottom), shear line, confluence zones, predator hypothesis, outlets, waypoints. Data: META.layers and small images (one pixel = 4 x 4 survey cells, one panel per flow situation) ---------- */
 const LAYERS = META.layers || {};
 const SITS = LAYERS.situations || ["etiage", "normal", "crue", "grosse_crue"];
 const W2 = LAYERS.w2 || Math.ceil(W/4), H2 = LAYERS.h2 || Math.ceil(HH/4);
-const LAYER_IDS = ["courant", "carnassiers", "egouts", "bassins"].filter(id => LAYERS[id] && (id === "courant" || id === "carnassiers" || LAYERS[id].existe)).concat("reperes");   // a layer missing from META.layers has no button
+const LAYER_IDS = ["courant", "cisaillement", "carnassiers", "egouts", "bassins"].filter(id => LAYERS[id] && (id === "courant" || id === "carnassiers" || id === "cisaillement" || LAYERS[id].existe)).concat("reperes");   // a layer missing from META.layers has no button
 const CAP = { c2: 900, k2: 900, c3: 1500, k3: 1500 };      // ceilings: dashes and dots on the map, streaks and dots in 3D
+const CAPS = { m2: 900, m3: 1200 };                        // ceilings of the shear cloud, on the map and in 3D
 const TINT = { retour: [150, 60, 220], abri: [20, 150, 120], egouts: [165, 105, 20], bassins: [0, 135, 175] };
-const LAY = { on: {}, sit: Math.max(0, SITS.indexOf("normal")), ready: false, loading: null, failed: "", cur: null, zon: null, car: null,
-  tint: new Uint8ClampedArray(W2*H2*4), tinted: false, stamp: 0, zones: {retour: false, abri: false}, raf: 0, t2: 0 };
+const CUR = LAYERS.courant || {};
+const NAPS = CUR.nappes ? ["mi", "fond"].filter(n => CUR.nappes[n]) : [];       // water layers of the current; older data have one image, drawn near the bed
+const NAPI = { "": 0, mi: 1, fond: 2 }, NAPN = ["", "mi", "fond"];
+const ZONES = (CUR.zones_best || []).filter(z => z && z.cle), ZCODE = { stagnation: 40, deviation: 80, decollement: 120, vitesse_max: 160, cisaillement: 200, recuperation: 240 };
+const COL = { mi: [12, 38, 52], fond: [140, 78, 18], miRetour: [110, 40, 190], fondRetour: [170, 50, 150], cis: [255, 205, 0], zone: [232, 60, 168], carn: [224, 30, 24] };   // map colours (the 3D ones are in its shaders)
+const LAY = { on: {}, sit: Math.max(0, SITS.indexOf("normal")), ready: false, loading: null, failed: "", cur: null, zon: null, car: null, cis: null, nap: {}, napSel: NAPS.length ? "deux" : "",
+  tint: new Uint8ClampedArray(W2*H2*4), tinted: false, stamp: 0, zones: {retour: false, abri: false}, raf: 0, t2: 0,
+  zoneSel: null, zoneN: 0, zoneGone: false, zoneTint: new Uint8ClampedArray(W2*H2*4), zoneStamp: 0, zt: 0 };
 for(const id of LAYER_IDS) LAY.on[id] = false;                 // everything is off at first
-const PANEL_PARTS = [];                                        // optional blocks of the panel (the situation selector adds itself here)
+LAY.dessin = (() => { try{ return localStorage.getItem("riverbed.dessin") === "fleches" ? "fleches" : "traits"; }catch(_){ return "traits"; } })();      // since 14 h 06 (Clément): thin streaks by default, the arrows of the first try on demand, to compare; kept on this device
+function dessinSet(d){ LAY.dessin = d === "fleches" ? "fleches" : "traits"; try{ localStorage.setItem("riverbed.dessin", LAY.dessin); }catch(_){} P2.n = 0; F3.n = 0; layChanged(); }
+const PANEL_PARTS = [];                                        // optional blocks of the panels (the situation selector adds itself here)
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const tl = v => v == null ? "" : typeof v === "string" ? v : (v[lang] || v.fr || v.en || "");       // a text that comes with the data, in the current language
 const tle = (o, k) => (lang === "en" && o[k + "_en"]) || o[k] || "";
 const XU = x => ((x + halfX)/CX + 0.5)/4, ZV = z => ((z + halfZ)/CZ + 0.5)/4;                     // metres from the centre -> layer pixels
 const F = { x: 0, z: 0, b: 0, cls: 0, typ: 0 };
+const napsOn = () => NAPS.length ? (LAY.napSel === "deux" ? NAPS : [LAY.napSel]) : [""];        // the water layers drawn now
+const qOf = b => clamp((b - 1)/254, 0, 1);                     // relative strength, 0 still to 1 strongest (one scale for both layers and all situations); never shown as a figure
+const FOCUS_ZOOM = 3;                            // zoomed in this much (or close to the bed in 3D), the weak places show as much as the strong ones
+const zoneAlpha = t => reducedMotion ? 0.55 : 0.5 + 0.2*Math.sin(t*Math.PI*2/1.8);          // the chosen zone pulses gently, once every 1.8 s
 
 function layLoad(){                              // the layer images are fetched the first time a layer needs them
   if(LAY.ready || LAY.loading) return LAY.loading;
-  const files = []; if(LAYERS.courant) files.push(LAYERS.courant.png, LAYERS.courant.zones); if(LAYERS.carnassiers) files.push(LAYERS.carnassiers.png);
-  LAY.loading = Promise.all(files.map(f => loadImage(f).then(im => pixels(im, W2, 4*H2)))).then(px => {
-    let k = 0; if(LAYERS.courant){ LAY.cur = px[k++]; LAY.zon = px[k++]; } if(LAYERS.carnassiers) LAY.car = px[k++];
+  const want = [];
+  if(LAYERS.courant){ if(NAPS.length) for(const n of NAPS) want.push(["nap:" + n, CUR.nappes[n]]); else want.push(["nap:", CUR.png]); want.push(["zon", CUR.zones]); }
+  if(LAYERS.carnassiers) want.push(["car", LAYERS.carnassiers.png]);
+  if(LAYERS.cisaillement) want.push(["cis", LAYERS.cisaillement.png]);
+  LAY.loading = Promise.all(want.map(w => loadImage(w[1]).then(im => pixels(im, W2, 4*H2)))).then(px => {
+    want.forEach((w, k) => { if(w[0].startsWith("nap:")) LAY.nap[w[0].slice(4)] = px[k]; else LAY[w[0]] = px[k]; });
+    LAY.cur = LAY.nap[NAPS.length ? NAPS[0] : ""] || null;
     LAY.ready = true; LAY.loading = null; layChanged();
   }).catch(e => { LAY.loading = null; LAY.failed = e.message || "?"; layChanged(); });
   return LAY.loading;
 }
-function curAt(u, v, out){                       // current at one spot (layer pixels) in the chosen situation; 0 outside the water
+function curAt(u, v, out, nap){                  // current at one spot (layer pixels) of one water layer, in the chosen situation; 0 outside the water
   const I = u | 0, J = v | 0; if(u < 0 || v < 0 || I >= W2 || J >= H2) return 0;
-  const d = LAY.cur, row = LAY.sit*H2, o = 4*((row + J)*W2 + I); if(!d[o+2]) return 0;
+  const d = (nap && LAY.nap[nap]) || LAY.cur; if(!d) return 0;
+  const row = LAY.sit*H2, o = 4*((row + J)*W2 + I); if(!d[o+2]) return 0;
   const fu = u - 0.5, fv = v - 0.5, i0 = Math.floor(fu), j0 = Math.floor(fv), a = fu - i0, b = fv - j0; let sx = 0, sz = 0, sb = 0, sw = 0;
   for(let q = 0; q < 4; q++){ const i = i0 + (q & 1), j = j0 + (q >> 1); if(i < 0 || j < 0 || i >= W2 || j >= H2) continue;
     const p = 4*((row + j)*W2 + i); if(!d[p+2]) continue; const w = ((q & 1) ? a : 1 - a)*((q >> 1) ? b : 1 - b);
@@ -1570,7 +1634,9 @@ function layTint(){                              // soft tints: return currents 
   const t = LAY.tint; t.fill(0); let any = false; LAY.zones.retour = LAY.zones.abri = false;
   if(LAY.on.courant && LAY.ready && LAY.zon){ const z = LAY.zon, base = 4*LAY.sit*H2*W2;
     for(let p = 0; p < W2*H2; p++){ const g = z[base + 4*p + 1]; if(g < 64 || !z[base + 4*p]) continue; const kind = g > 191 ? "abri" : "retour", c = TINT[kind];
-      LAY.zones[kind] = true; t[4*p] = c[0]; t[4*p+1] = c[1]; t[4*p+2] = c[2]; t[4*p+3] = 96; any = true; } }
+      LAY.zones[kind] = true; t[4*p] = c[0]; t[4*p+1] = c[1]; t[4*p+2] = c[2]; t[4*p+3] = kind === "retour" ? 160 : 96; any = true; }
+    if(LAY.zones.retour) for(let p = 0; p < W2*H2; p++){ if(t[4*p+3]) continue; const i = p % W2, j = (p/W2) | 0;       // return currents are often thin bands: a one-pixel rim makes them readable at the opening zoom
+      for(const q of [i > 0 ? p - 1 : -1, i < W2 - 1 ? p + 1 : -1, j > 0 ? p - W2 : -1, j < H2 - 1 ? p + W2 : -1]) if(q >= 0 && t[4*q+3] === 160){ const c = TINT.retour; t[4*p] = c[0]; t[4*p+1] = c[1]; t[4*p+2] = c[2]; t[4*p+3] = 90; break; } } }
   for(const id of ["egouts", "bassins"]){ const L = LAYERS[id]; if(!LAY.on[id] || !L || L.publiable !== "oui") continue;      // a dataset without a clearly open licence is never drawn
     const c = TINT[id], R = 9;
     for(const pt of L.points || []){ const u = (pt.i + 0.5)/4, v = (pt.j + 0.5)/4;
@@ -1581,11 +1647,44 @@ function layTint(){                              // soft tints: return currents 
     for(const q of [i > 0 ? o - 4 : -1, i < W2 - 1 ? o + 4 : -1, j > 0 ? o - 4*W2 : -1, j < H2 - 1 ? o + 4*W2 : -1]) if(q >= 0 && t[q+3]){ t[o] = t[q]; t[o+1] = t[q+1]; t[o+2] = t[q+2]; break; } }
   LAY.tinted = any; LAY.stamp++;
 }
-const layDim = () => (LAY.on.courant || LAY.on.carnassiers || LAY.on.egouts || LAY.on.bassins) ? 0.6 : 0;      // the depth colours fade under a layer
+function layFocus(){                            // where to look first, 0 to 1 per layer pixel, for the chosen situation: the confluence zones, the predator cloud and the shear line, spread over about 20 m
+  const n = W2*H2, f = LAY.focus || (LAY.focus = new Float32Array(n)), t = new Float32Array(n), base = 4*LAY.sit*n; let any = false;
+  const mx = (d, c) => { let m = 0; if(d) for(let p = 0; p < n; p++) m = Math.max(m, d[base + 4*p + c]); return m || 1; };
+  const cm = mx(LAY.car, 0), sm = mx(LAY.cis, 0); LAY.carMax = cm; LAY.cisMax = sm;
+  for(let p = 0; p < n; p++){ let v = 0;
+    if(LAY.car) v = Math.max(v, Math.pow(LAY.car[base + 4*p]/cm, 0.7));
+    if(LAY.cis) v = Math.max(v, 0.35*LAY.cis[base + 4*p]/sm);
+    if(LAY.zon){ const zc = LAY.zon[base + 4*p + 2]; if(zc === 40 || zc === 80) v = 1; }      // stagnation and deflection zones: the point of the confluence itself
+    f[p] = v; if(v > 0) any = true; }
+  if(!any){ f.fill(1); LAY.focusSit = LAY.sit; return; }      // nothing marks the confluence in these data: no emphasis
+  for(let pass = 0; pass < 2; pass++){ const R = 10;          // two box blurs: a soft halo around what matters
+    for(let j = 0; j < H2; j++){ let acc = 0; for(let i = -R; i < W2 + R; i++){ if(i + R < W2) acc += f[j*W2 + i + R]; if(i - R - 1 >= 0) acc -= f[j*W2 + i - R - 1]; if(i >= 0 && i < W2) t[j*W2 + i] = acc/(2*R + 1); } }
+    for(let i = 0; i < W2; i++){ let acc = 0; for(let j = -R; j < H2 + R; j++){ if(j + R < H2) acc += t[(j + R)*W2 + i]; if(j - R - 1 >= 0) acc -= t[(j - R - 1)*W2 + i]; if(j >= 0 && j < H2) f[j*W2 + i] = acc/(2*R + 1); } } }
+  let m = 0; for(let p = 0; p < n; p++) m = Math.max(m, f[p]); for(let p = 0; p < n; p++) f[p] = Math.min(1, 1.6*f[p]/(m || 1));
+  LAY.focusSit = LAY.sit;
+}
+const zoomed = () => MAP.fit > 0 ? clamp((MAP.s/MAP.fit - 1)/(FOCUS_ZOOM - 1), 0, 1) : 0;      // 0 at the opening zoom of the map, 1 zoomed in FOCUS_ZOOM times
+const near3d = () => clamp((40 - S.eyes)/34, 0, 1);              // 0 from high up, 1 close to the bed
+function zoneMask(){                             // the confluence zone chosen in "Zones", for the chosen situation: a tint that pulses gently. Absent from the data: nothing is drawn, the sheet says so.
+  const t = LAY.zoneTint, c = COL.zone; t.fill(0); LAY.zoneN = 0; LAY.zoneGone = false;
+  const z = ZONES.find(q => q.cle === LAY.zoneSel);
+  if(z && LAY.ready && LAY.zon){ const code = ZCODE[z.cle], base = 4*LAY.sit*H2*W2;
+    if(!(z.trouvee && z.trouvee[SITS[LAY.sit]] === false) && code)
+      for(let p = 0; p < W2*H2; p++){ const b = LAY.zon[base + 4*p + 2]; t[4*p] = c[0]; t[4*p+1] = c[1]; t[4*p+2] = c[2]; if(b && Math.abs(b - code) < 20){ t[4*p+3] = 255; LAY.zoneN++; } }
+    LAY.zoneGone = !LAY.zoneN;
+    if(LAY.zoneN && LAY.zoneN < 80){ const core = Uint8Array.from({length: W2*H2}, (_, p) => t[4*p+3] === 255 ? 1 : 0);      // a very small zone (stagnation at the tip): a soft rim of 3 pixels so that it can be seen
+      for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ const p = j*W2 + i; if(core[p]) continue; let d = 9;
+        for(let b = -3; b <= 3; b++) for(let a = -3; a <= 3; a++){ const x = i + a, y = j + b; if(x >= 0 && y >= 0 && x < W2 && y < H2 && core[y*W2 + x]) d = Math.min(d, Math.hypot(a, b)); }
+        if(d <= 3.2) t[4*p+3] = Math.round(150*(1 - d/4)); } } }
+  LAY.zoneStamp++;
+}
+const layDim = () => (LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || LAY.on.egouts || LAY.on.bassins || LAY.zoneSel) ? 0.6 : 0;      // the depth colours fade under a layer
 function laySet(id, on){ if(!(id in LAY.on)) return; LAY.on[id] = !!on; layChanged(); }
+function zoneChoose(cle){ LAY.zoneSel = ZONES.some(z => z.cle === cle) ? cle : null; LAY.zt = 0; layChanged(); }
 function layChanged(){
-  if((LAY.on.courant || LAY.on.carnassiers) && !LAY.ready && !LAY.failed) layLoad();
-  layTint(); layPaint();
+  if((LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || LAY.zoneSel) && !LAY.ready && !LAY.failed) layLoad();
+  if(LAY.ready && (LAY.focusSit !== LAY.sit || !LAY.focus)) layFocus();
+  layTint(); zoneMask(); layPaint();
   if(MAP.ready){ mapChanged(); layMapDraw(); }
   lay2dKick();
 }
@@ -1596,16 +1695,29 @@ function outletText(id, short){
 function layPaint(){                             // switches, notes and keys, in the current language; the same on the map and in 3D
   const any = LAYER_IDS.some(id => LAY.on[id]);
   for(const b of document.querySelectorAll(".laypanel [role=switch]")){ const id = b.dataset.layer;
-    b.firstChild.textContent = txt("lyr")[id]; b.children[1].textContent = id === "courant" ? txt("trend") : id === "carnassiers" ? txt("hypo") : "";
+    b.firstChild.textContent = txt("lyr")[id]; b.children[1].textContent = id === "courant" || id === "cisaillement" ? txt("trend") : id === "carnassiers" ? txt("hypo") : "";
     b.setAttribute("aria-checked", LAY.on[id] ? "true" : "false"); }
+  for(const b of document.querySelectorAll(".laypanel [data-dessin]")){ const k = b.dataset.dessin === "fleches" ? 1 : 0; b.textContent = txt("dessins")[k]; b.setAttribute("aria-checked", b.dataset.dessin === LAY.dessin ? "true" : "false"); }
+  for(const b of document.querySelectorAll(".laypanel [data-nappe]")){ const k = ["mi", "fond", "deux"].indexOf(b.dataset.nappe); b.textContent = txt("naps")[k]; b.setAttribute("aria-checked", b.dataset.nappe === LAY.napSel ? "true" : "false"); }
   for(const id of ["mapLay", "bLay"]) $(id).classList.toggle("on", any);
   for(const part of PANEL_PARTS) part.paint();
+  const zs = ZONES.find(q => q.cle === LAY.zoneSel);
+  for(const id of ["mapZones", "bZones"]) $(id).classList.toggle("on", !!(zs && LAY.zoneN));
+  for(const P of document.querySelectorAll(".zonepanel")){
+    for(const b of P.querySelectorAll(".liste [data-zone]")){ const z = ZONES.find(q => q.cle === b.dataset.zone); b.firstChild.textContent = tl(z.nom); b.children[1].textContent = tl(z.explique); b.setAttribute("aria-checked", LAY.zoneSel === z.cle ? "true" : "false"); }
+    const none = P.querySelector(".none"); if(none){ none.firstChild.textContent = txt("zoneNone"); none.setAttribute("aria-checked", zs ? "false" : "true"); }
+    const st = P.querySelector(".etat"); if(st) st.textContent = !zs ? txt("zoneChoose") : !LAY.ready ? "" : LAY.zoneGone ? txt("zoneMissing")(tl(zs.nom), txt("sits")[LAY.sit]) : txt("zoneShown")(tl(zs.nom));
+    const src = P.querySelector(".src"); if(src) src.textContent = txt("zoneSrc"); }
   let notes = "", key = "";
   if(LAY.failed) notes += "<p>" + esc(txt("layFail")(LAY.failed)) + "</p>";
   if(LAY.on.courant){ const c = LAYERS.courant, cl = (c.classes && c.classes[lang]) || txt("cls"), ty = (c.types && c.types[lang]) || txt("types");
     notes += '<p data-note="courant"><b>' + esc(txt("lyr").courant) + " · " + esc(txt("trend")) + ".</b> " + esc(tl(c.info || c.methode)) + "</p>";
     key += '<div data-key="courant"><b>' + esc(txt("lyr").courant) + "</b> · <em>" + esc(txt("trend")) + '</em><span class="cl">' + cl.map((w, k) => '<u><i class="d' + (k + 1) + '"></i>' + esc(w) + "</u>").join("") + "</span>"
+      + (NAPS.length ? '<span class="np">' + napsOn().map(n => '<u><i class="' + (n === "mi" ? "mi" : "fo") + '"></i>' + esc(txt("napKey")[n === "mi" ? 0 : 1]) + "</u>").join("") + "</span>" : "")
       + (LAY.zones.retour || LAY.zones.abri ? '<span class="zn">' + ["retour", "abri"].filter(z => LAY.zones[z]).map(z => '<u><i style="background:rgb(' + TINT[z] + ')"></i>' + esc(ty[z]) + "</u>").join("") + "</span>" : "") + "</div>"; }
+  if(LAY.on.cisaillement){ const c = LAYERS.cisaillement;
+    notes += '<p data-note="cisaillement"><b>' + esc(txt("lyr").cisaillement) + " · " + esc(txt("trend")) + ".</b> " + esc(tl(c.note)) + "</p>";
+    key += '<div data-key="cisaillement"><b>' + esc(txt("lyr").cisaillement) + "</b> · <em>" + esc(txt("trend")) + '</em><span class="cs"><u class="more"><i></i>' + esc(txt("cisDense")) + '</u><u><i class="lent"></i>' + esc(txt("cisSlow")) + "</u></span></div>"; }
   if(LAY.on.carnassiers){ const c = LAYERS.carnassiers;
     notes += '<p data-note="carnassiers"><b>' + esc(txt("lyr").carnassiers) + " · " + esc(txt("hypo")) + ".</b> " + esc(tl(c.methode)) + "</p>";
     key += '<div data-key="carnassiers"><b>' + esc(txt("lyr").carnassiers) + "</b> · <em>" + esc(txt("hypo")) + '</em><span class="more"><i class="dots"></i>' + esc(txt("denser")) + "</span></div>"; }
@@ -1613,24 +1725,54 @@ function layPaint(){                             // switches, notes and keys, in
   for(const id of out) notes += '<p data-note="' + id + '"><b>' + esc(txt("lyr")[id]) + ".</b> " + esc(outletText(id)) + "</p>";
   for(const id of same ? ["egouts"] : out){ const full = outletText(id), less = outletText(id, true);
     key += '<div data-key="' + id + '"><b' + (same ? ' class="more">' + esc(txt("outletsBoth")) + '</b><b class="less">' + esc(txt("outletsShort")) : ">" + esc(txt("lyr")[id])) + "</b> " + (full === less ? "<span>" + esc(full) + "</span>" : '<span class="more">' + esc(full) + '</span> <span class="less">' + esc(less) + "</span>") + "</div>"; }
+  if(zs && LAY.zoneN) key += '<div data-key="zone"><b>' + esc(txt("zoneKey")) + '</b><span class="zk"><i></i>' + esc(tl(zs.nom)) + "</span></div>";
   notes += "<p>" + esc(txt("hold")) + "</p>";
   for(const n of document.querySelectorAll(".laypanel .notes")) n.innerHTML = notes;
   for(const id of ["mapKey", "diveKey"]){ const k = $(id); k.innerHTML = key; k.hidden = !key; }
   const head = $("mapHead"), was = head.classList.contains("keyed"); head.classList.toggle("keyed", !!key);
   if(MAP.ready && view === "map" && (was !== !!key || key !== LAY.keyHtml)){ const atFit = Math.abs(MAP.s - MAP.fit) < 1e-6; mapSize(); if(atFit) mapFit(); }      // on a phone the key changes the height of the title card: the map takes the room left
   LAY.keyHtml = key;
+  keyFit();
   const dive = $("dive"); dive.classList.toggle("keyed", !!key); dive.style.setProperty("--key", key ? Math.round($("diveKey").getBoundingClientRect().height) + "px" : "0px");
 }
-function layOpen(pid, open){ const P = $(pid), B = $(pid === "mapPanel" ? "mapLay" : "bLay"); P.hidden = !open; B.setAttribute("aria-expanded", open ? "true" : "false"); }
+function keyFit(){                               // on a short screen the 3D key tightens step by step (words of the swatches, then secondary lines, then the classes) rather than run over the stick
+  const k = $("diveKey"), em = document.querySelector("#stick em"); if(!k || !em) return;
+  for(let lv = 0; lv <= 3; lv++){ for(let f = 1; f <= 3; f++) k.classList.toggle("f" + f, lv >= f);
+    if(k.hidden || view !== "3d") break;
+    const r = k.getBoundingClientRect(), m = em.getBoundingClientRect(); if(!r.height || r.bottom <= m.top - 4 || r.left >= m.right || r.right <= m.left) break; }
+}
+const PANEL_BTN = { mapPanel: "mapLay", divePanel: "bLay", mapZonesP: "mapZones", diveZonesP: "bZones" }, PANEL_PAIR = { mapPanel: "mapZonesP", mapZonesP: "mapPanel", divePanel: "diveZonesP", diveZonesP: "divePanel" };
+function layOpen(pid, open){ const P = $(pid), B = $(PANEL_BTN[pid]); if(!P) return; if(open) layOpen(PANEL_PAIR[pid], false);      // one sheet at a time in each view
+  P.hidden = !open; if(B) B.setAttribute("aria-expanded", open ? "true" : "false"); }
+function napBuild(box){                          // which water layer of the current is drawn: mid-depth, bottom, or both
+  const g = document.createElement("div"); g.className = "nap"; g.setAttribute("role", "group"); g.dataset.ta = "nappe";
+  for(const n of ["mi", "fond", "deux"]){ const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.dataset.nappe = n; b.onclick = () => { LAY.napSel = n; layChanged(); }; g.appendChild(b); }
+  box.appendChild(g);
+}
 function layBuildPanels(){
   for(const [pid, bid] of [["mapPanel", "mapLay"], ["divePanel", "bLay"]]){
     const P = $(pid);
     P.innerHTML = '<header><h2 data-t="layers"></h2><button class="shut" type="button" data-ta="close">×</button></header><div class="parts"></div><div class="sw"></div><div class="notes"></div>';
     for(const part of PANEL_PARTS) part.build(P.querySelector(".parts"));
+    if(NAPS.length) napBuild(P.querySelector(".parts"));
     for(const id of LAYER_IDS){ const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "switch"); b.dataset.layer = id; b.innerHTML = "<b></b><small></small><i></i>";
-      b.onclick = () => laySet(id, !LAY.on[id]); P.querySelector(".sw").appendChild(b); }
+      b.onclick = () => laySet(id, !LAY.on[id]); P.querySelector(".sw").appendChild(b);
+      if(id === "courant"){ const g = document.createElement("div"); g.className = "dessin"; g.setAttribute("role", "group"); g.dataset.ta = "dessin";      // streaks or arrows, right under the current
+        for(const d of ["traits", "fleches"]){ const c = document.createElement("button"); c.type = "button"; c.setAttribute("role", "menuitemradio"); c.dataset.dessin = d; c.onclick = () => dessinSet(d); g.appendChild(c); }
+        P.querySelector(".sw").appendChild(g); } }
     P.querySelector(".shut").onclick = () => layOpen(pid, false);
     $(bid).onclick = () => layOpen(pid, P.hidden);
+  }
+  for(const [pid, bid] of [["mapZonesP", "mapZones"], ["diveZonesP", "bZones"]]){      // "Zones": the six zones of a confluence (Best, 1987), one to highlight
+    const P = $(pid), B = $(bid); B.hidden = !ZONES.length; if(!ZONES.length) continue;
+    P.innerHTML = '<header><h2 data-t="zonesH"></h2><button class="shut" type="button" data-ta="close">×</button></header><div class="parts"></div><div class="liste" role="group" data-ta="zonesH"></div>'
+      + '<button class="none" type="button" role="menuitemradio" data-zone="aucune"><b></b></button><p class="etat" role="status"></p><p class="src"></p>';
+    for(const part of PANEL_PARTS) part.build(P.querySelector(".parts"));
+    for(const z of ZONES){ const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.dataset.zone = z.cle; b.innerHTML = "<b></b><small></small>";
+      b.onclick = () => zoneChoose(z.cle); P.querySelector(".liste").appendChild(b); }
+    P.querySelector(".none").onclick = () => zoneChoose(null);
+    P.querySelector(".shut").onclick = () => layOpen(pid, false);
+    B.onclick = () => layOpen(pid, P.hidden);
   }
 }
 
@@ -1647,17 +1789,27 @@ PANEL_PARTS.push({
 /* <<< SITUATION SELECTOR */
 
 /* ---------- 13. Layers on the map: a drawing canvas over the survey ---------- */
-const P2 = { n: 0, m: 0, key: "", u: new Float32Array(CAP.c2), v: new Float32Array(CAP.c2), age: new Float32Array(CAP.c2), life: new Float32Array(CAP.c2), line: new Float32Array(CAP.c2*10) };
-const D2 = { n: 0, m: 0, total: 0, key: "", u: new Float32Array(CAP.k2), v: new Float32Array(CAP.k2), age: new Float32Array(CAP.k2), life: new Float32Array(CAP.k2), r: new Float32Array(CAP.k2),
+const P2 = { n: 0, m: 0, key: "", cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2), m2: 0, total: 0, u: new Float32Array(CAP.c2), v: new Float32Array(CAP.c2), age: new Float32Array(CAP.c2), life: new Float32Array(CAP.c2), nap: new Uint8Array(CAP.c2), line: new Float32Array(CAP.c2*12) };
+const D2 = { n: 0, m: 0, total: 0, key: "", u: new Float32Array(CAP.k2), v: new Float32Array(CAP.k2), age: new Float32Array(CAP.k2), life: new Float32Array(CAP.k2), r: new Float32Array(CAP.k2), rel: new Float32Array(CAP.k2),
   cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
-const FLOW2 = { speed: [0, 7, 17, 34], len: [0, 5, 10, 18], alpha: [0, 0.4, 0.64, 0.92], width: [0, 1.1, 1.45, 1.9] };   // screen pixels per second, pixels: both grow with the class
+const S2 = { n: 0, m: 0, total: 0, key: "", u: new Float32Array(CAPS.m2), v: new Float32Array(CAPS.m2), age: new Float32Array(CAPS.m2), life: new Float32Array(CAPS.m2), r: new Float32Array(CAPS.m2), slow: new Uint8Array(CAPS.m2), rel: new Float32Array(CAPS.m2),
+  cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
+const spd2 = (q, nap) => clamp(190*q, nap === 2 ? 5.2 : 6.5, 200), len2 = (q, cls) => 18 + 5*(clamp(cls, 1, 3) - 1) + 2*Math.pow(Math.min(q/0.7, 1), 0.8);      // speed proportional to the strength, on one scale for every situation (Clément, 12 h 51: a flood runs that much faster than low water), never under 6.5 px/s (5.2 near the bottom, which stays the slower layer) so that low water visibly moves; since 13 h 42 (Clément): thin dashes as on the page before, about 1.5 times longer and twice as thick, the same size on screen at any zoom
+const ALPHA2 = [0.8, 0.9, 1], WIDE2 = [2.5, 3, 3.5], TRAIL2 = [1, 0.62, 0.3], ALPHAA = [0.78, 0.86, 0.93, 1], lenA = q => 28 + 20*Math.pow(Math.min(q/0.7, 1), 0.8);      // the arrows of the first try (12 h 30): 28 to 48 px, a head, a light halo
+const DR2 = { traits: {gap: 14, per: 420, min: 80, life: [1.2, 2.0]}, fleches: {gap: 34, per: 2200, min: 12, life: [1.6, 2.8]} };
+const alpha2 = b => (LAY.dessin === "fleches" ? ALPHAA : ALPHA2)[b];      // opacity and width by class (calm, medium, pulling), as in the key; the trail fades towards the tail; dashes are born at least GAP2 screen pixels from one another
 const L2X = u => (4*u - 0.5 - MAP.cx)*MAP.s + MAP.vw/2, L2Y = v => (4*v - 0.5 - MAP.cy)*MAP.s + MAP.vh/2;               // layer pixels -> screen
 const X2L = sx => (MAP.cx + (sx - MAP.vw/2)/MAP.s + 0.5)/4, Y2L = sy => (MAP.cy + (sy - MAP.vh/2)/MAP.s + 0.5)/4;
+function dotSprite(core, rim){                   // a round dot with a darker rim, readable on the pale map
+  const d = document.createElement("canvas"); d.width = d.height = 32; const x = d.getContext("2d"), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, "rgba(" + core + ",1)"); g.addColorStop(0.55, "rgba(" + core + ",1)"); g.addColorStop(0.72, "rgba(" + rim + ",.9)"); g.addColorStop(0.9, "rgba(" + rim + ",.35)"); g.addColorStop(1, "rgba(" + rim + ",0)");
+  x.fillStyle = g; x.fillRect(0, 0, 32, 32); return d;
+}
 function layMapInit(cv){
   LAY.ctx = $("mapLayCv").getContext("2d", window.__TEST__ ? {willReadFrequently: true} : undefined);      // the tests read this canvas back; a visitor's browser never does
   LAY.tintCv = document.createElement("canvas"); LAY.tintCv.width = W2; LAY.tintCv.height = H2; LAY.tintCtx = LAY.tintCv.getContext("2d");
-  const d = LAY.dot = document.createElement("canvas"); d.width = d.height = 32; const x = d.getContext("2d"), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
-  g.addColorStop(0, "rgba(224,30,24,1)"); g.addColorStop(0.38, "rgba(224,30,24,.92)"); g.addColorStop(1, "rgba(224,30,24,0)"); x.fillStyle = g; x.fillRect(0, 0, 32, 32);
+  LAY.zoneCv = document.createElement("canvas"); LAY.zoneCv.width = W2; LAY.zoneCv.height = H2; LAY.zoneCtx = LAY.zoneCv.getContext("2d");
+  LAY.dot = dotSprite("232,32,24", "105,0,0"); LAY.cisDot = dotSprite("255,205,0", "70,48,0");
   let down = null;                               // long press and taps: listened to beside the gestures of the map
   cv.addEventListener("pointerdown", e => { if(down){ lpCancel(); down = null; return; } down = {x: e.clientX, y: e.clientY, t: performance.now()}; lpArm(e, "map"); });
   cv.addEventListener("pointermove", lpMove);
@@ -1671,44 +1823,72 @@ function layMapSize(){
   const c = $("mapLayCv"); if(!LAY.ctx) return; LAY.dpr2 = Math.min(window.devicePixelRatio || 1, 2);
   const w = Math.round(MAP.vw*LAY.dpr2), h = Math.round(MAP.vh*LAY.dpr2); if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
 }
-function p2Spawn(k, anyAge){                     // a dash is born in the water, inside what the map shows
-  P2.u[k] = -9; P2.life[k] = 0.25; P2.age[k] = 0;
-  for(let t = 0; t < 12; t++){ const u = X2L(Math.random()*MAP.vw), v = Y2L(Math.random()*MAP.vh);
-    if(curAt(u, v, F) > 0){ P2.u[k] = u; P2.v[k] = v; P2.life[k] = 1.6 + Math.random()*2.8; P2.age[k] = anyAge ? Math.random()*P2.life[k] : 0; return; } }
+function p2Spawn(k, anyAge){                     // a dash is born in the water, inside what the map shows, in one of the layers drawn, away from the others
+  const list = napsOn(), nap = list[k % list.length], D = DR2[LAY.dessin], g2 = (D.gap/(4*MAP.s))**2; P2.nap[k] = NAPI[nap]; P2.u[k] = -9; P2.life[k] = 0.25; P2.age[k] = 0; let wet = null;
+  for(let t = 0; t < 14; t++){ let u, v; if(P2.m2){ const p = pick({m: P2.m2, cum: P2.cum, idx: P2.idx}, P2.total); u = (p % W2) + Math.random(); v = ((p/W2) | 0) + Math.random(); } else { u = X2L(Math.random()*MAP.vw); v = Y2L(Math.random()*MAP.vh); }
+    if(curAt(u, v, F, nap) <= 0) continue; if(!wet) wet = [u, v];
+    let near = false; for(let q = 0; q < P2.n && !near; q++) if(q !== k && P2.u[q] > -9 && (P2.u[q] - u)**2 + (P2.v[q] - v)**2 < g2) near = true;
+    if(!near){ wet = [u, v]; wet.ok = true; break; } }
+  if(wet && (wet.ok || !P2.m2)){ P2.u[k] = wet[0]; P2.v[k] = wet[1]; P2.life[k] = (D.life[0] + Math.random()*D.life[1])*(LAY.focus ? 0.65 + 0.35*Math.max(zoomed(), LAY.focus[clamp(wet[1] | 0, 0, H2 - 1)*W2 + clamp(wet[0] | 0, 0, W2 - 1)]) : 1); P2.age[k] = anyAge ? Math.random()*P2.life[k] : 0; } else P2.life[k] = 0.4;      // no room left: the slot waits rather than pile arrows up
 }
-function d2Table(){                              // where predator dots may appear: the density of the chosen situation, inside what the map shows
-  const i0 = clamp(Math.floor(X2L(0)), 0, W2), i1 = clamp(Math.ceil(X2L(MAP.vw)), 0, W2), j0 = clamp(Math.floor(Y2L(0)), 0, H2), j1 = clamp(Math.ceil(Y2L(MAP.vh)), 0, H2), d = LAY.car, base = 4*LAY.sit*H2*W2;
-  let m = 0, sum = 0; for(let j = j0; j < j1; j++) for(let i = i0; i < i1; i++){ const r = d[base + 4*(j*W2 + i)]; if(!r) continue; sum += r; D2.cum[m] = sum; D2.idx[m] = j*W2 + i; m++; }
+const weigh = (rel, z, power) => Math.pow(rel, power)*smoothstep01((rel - 0.3*(1 - z)*0.6)/(0.3*(1 - z)*0.4 + 1e-3));    // strong places weigh much more; the weakest show only zoomed in
+const smoothstep01 = x => { x = clamp(x, 0, 1); return x*x*(3 - 2*x); };
+function d2Table(){                              // where predator dots may appear: the density of the chosen situation, inside what the map shows, strongly weighted
+  const i0 = clamp(Math.floor(X2L(0)), 0, W2), i1 = clamp(Math.ceil(X2L(MAP.vw)), 0, W2), j0 = clamp(Math.floor(Y2L(0)), 0, H2), j1 = clamp(Math.ceil(Y2L(MAP.vh)), 0, H2), d = LAY.car, base = 4*LAY.sit*H2*W2, z = zoomed(), cm = LAY.carMax || 255;
+  let m = 0, sum = 0; for(let j = j0; j < j1; j++) for(let i = i0; i < i1; i++){ const r = d[base + 4*(j*W2 + i)]; if(!r) continue; const w = weigh(r/cm, z, 2.2 - 1.2*z); if(w < 1e-4) continue; sum += w; D2.cum[m] = sum; D2.idx[m] = j*W2 + i; m++; }
   D2.m = m; D2.total = sum;
 }
+function s2Table(){                              // where shear dots may appear: denser where the waters rub harder
+  const i0 = clamp(Math.floor(X2L(0)), 0, W2), i1 = clamp(Math.ceil(X2L(MAP.vw)), 0, W2), j0 = clamp(Math.floor(Y2L(0)), 0, H2), j1 = clamp(Math.ceil(Y2L(MAP.vh)), 0, H2), d = LAY.cis, base = 4*LAY.sit*H2*W2;
+  const z = zoomed(), sm = LAY.cisMax || 255;
+  let m = 0, sum = 0; for(let j = j0; j < j1; j++) for(let i = i0; i < i1; i++){ const r = d[base + 4*(j*W2 + i)]; if(!r) continue; const w = weigh(r/sm, z, 2.4 - 1.0*z); if(w < 1e-4) continue; sum += w; S2.cum[m] = sum; S2.idx[m] = j*W2 + i; m++; }
+  S2.m = m; S2.total = sum;
+}
 function pick(T, total){ let a = 0, b = T.m - 1; const t = Math.random()*total; while(a < b){ const c = (a + b) >> 1; if(T.cum[c] < t) a = c + 1; else b = c; } return T.idx[a]; }   // one pixel, drawn in proportion to its density
-function d2Spawn(k, anyAge){ const p = pick(D2, D2.total); D2.u[k] = (p % W2) + Math.random(); D2.v[k] = ((p/W2) | 0) + Math.random();
-  D2.life[k] = 2.2 + Math.random()*2.8; D2.age[k] = anyAge ? Math.random()*D2.life[k] : 0; D2.r[k] = 1.5 + Math.random()*0.9; }
+function d2Spawn(k, anyAge){ const p = pick(D2, D2.total); D2.u[k] = (p % W2) + Math.random(); D2.v[k] = ((p/W2) | 0) + Math.random(); const rel = LAY.car[4*LAY.sit*H2*W2 + 4*p]/(LAY.carMax || 255);
+  D2.life[k] = 2.2 + Math.random()*2.8; D2.age[k] = anyAge ? Math.random()*D2.life[k] : 0; D2.rel[k] = rel; D2.r[k] = (2.0 + 3.0*Math.pow(rel, 0.7))*(0.9 + 0.2*Math.random()); }      // big where the density is strong, small elsewhere
+function s2Spawn(k, anyAge){ const p = pick(S2, S2.total); S2.u[k] = (p % W2) + Math.random(); S2.v[k] = ((p/W2) | 0) + Math.random();
+  const rel = LAY.cis[4*LAY.sit*H2*W2 + 4*p]/(LAY.cisMax || 255); S2.rel[k] = rel;
+  S2.slow[k] = LAY.cis[4*LAY.sit*H2*W2 + 4*p + 1] > 127 ? 1 : 0; S2.r[k] = (S2.slow[k] ? 4.6 : 3.0)*(0.62 + 0.38*rel)*(0.92 + 0.16*Math.random());
+  S2.life[k] = 1.8 + Math.random()*2.4; S2.age[k] = anyAge ? Math.random()*S2.life[k] : 0; }
 const d2Alpha = k => reducedMotion ? 0.85 : clamp(Math.min(D2.age[k]/0.5, (D2.life[k] - D2.age[k])/0.9), 0, 1);
-function lay2dEnsure(){                          // how many dashes and dots, for this view and this situation
-  const flow = !!(LAY.on.courant && LAY.ready && LAY.cur), pred = !!(LAY.on.carnassiers && LAY.ready && LAY.car), key = [MAP.cx, MAP.cy, MAP.s, MAP.vw, MAP.vh, LAY.sit].join();
-  if(!flow) P2.n = 0; else { const n = clamp(Math.round(MAP.vw*MAP.vh/900), 60, CAP.c2); if(reducedMotion && P2.key !== key) P2.n = 0;   // still picture: drawn again for the new view
-    for(let k = P2.n; k < n; k++) p2Spawn(k, true); P2.n = n; P2.key = key; }
+const s2Alpha = k => (S2.slow[k] ? 1 : 0.55)*(0.45 + 0.55*S2.rel[k])*(reducedMotion ? 0.9 : clamp(Math.min(S2.age[k]/0.4, (S2.life[k] - S2.age[k])/0.7), 0, 1));     // the slow side stands out: larger, opaque
+const dotZoom = () => clamp(Math.sqrt(4*MAP.s)/1.25, 1, 1.5);
+function wetShown(){                             // screen area of the water shown, in square pixels; and where arrows are born: near the confluence more often
+  const i0 = clamp(Math.floor(X2L(0)), 0, W2), i1 = clamp(Math.ceil(X2L(MAP.vw)), 0, W2), j0 = clamp(Math.floor(Y2L(0)), 0, H2), j1 = clamp(Math.ceil(Y2L(MAP.vh)), 0, H2), d = LAY.cur, base = 4*LAY.sit*H2*W2, z = zoomed();
+  let n = 0, m = 0, sum = 0; for(let j = j0; j < j1; j++) for(let i = i0; i < i1; i++){ const p = j*W2 + i; if(!d[base + 4*p + 2]) continue; n++;
+    sum += 0.02 + 0.98*Math.max(z, LAY.focus ? Math.pow(LAY.focus[p], 3) : 1); P2.cum[m] = sum; P2.idx[m] = p; m++; }
+  P2.m2 = m; P2.total = sum;
+  return (0.3*n + 0.7*sum)*16*MAP.s*MAP.s;          // fewer arrows away from the confluence: the count follows the same weights
+}
+function lay2dEnsure(){                          // how many dashes and dots, for this view and this situation: many thin dashes, about one for 20 x 20 screen pixels of water, weighted (more near the confluence); clouds that grow slower than the zoom (no solid patch)
+  const flow = !!(LAY.on.courant && LAY.ready && LAY.cur), pred = !!(LAY.on.carnassiers && LAY.ready && LAY.car), shear = !!(LAY.on.cisaillement && LAY.ready && LAY.cis), key = [MAP.cx, MAP.cy, MAP.s, MAP.vw, MAP.vh, LAY.sit].join();
+  if(!flow) P2.n = 0; else { if(P2.wk !== key){ P2.wk = key; P2.wet = wetShown(); } const D = DR2[LAY.dessin], n = clamp(Math.round(P2.wet/D.per), D.min, CAP.c2); if((reducedMotion && P2.key !== key) || P2.nk !== LAY.napSel) P2.n = 0;   // still picture: drawn again for the new view; another water layer: drawn again
+    for(let k = P2.n; k < n; k++) p2Spawn(k, true); P2.n = n; P2.key = key; P2.nk = LAY.napSel; }
   if(!pred) D2.n = 0; else { if(D2.key !== key){ d2Table(); if(reducedMotion || D2.sit !== LAY.sit) D2.n = 0; D2.key = key; D2.sit = LAY.sit; }      // a new situation redraws the cloud at once; a new view lets it renew by itself
-    const n = D2.total > 0 ? clamp(Math.round(D2.total/255*16*MAP.s*MAP.s*0.22), 24, CAP.k2) : 0; for(let k = D2.n; k < n; k++) d2Spawn(k, true); D2.n = n; }
+    const n = D2.total > 0 ? clamp(Math.round(D2.total*16*Math.pow(MAP.s, 1.5)*0.3), 20, CAP.k2) : 0; for(let k = D2.n; k < n; k++) d2Spawn(k, true); D2.n = n; }
+  if(!shear) S2.n = 0; else { if(S2.key !== key){ s2Table(); if(reducedMotion || S2.sit !== LAY.sit) S2.n = 0; S2.key = key; S2.sit = LAY.sit; }
+    const n = S2.total > 0 ? clamp(Math.round(S2.total*12*Math.pow(MAP.s, 1.5)*0.5), 30, CAPS.m2) : 0; for(let k = S2.n; k < n; k++) s2Spawn(k, true); S2.n = n; }
 }
 function lay2dStep(dt){                          // one step of the animation of the map layers, then the drawing
   if(!MAP.ready) return; lay2dEnsure();
   if(!reducedMotion && dt > 0){
     const k4 = 1/(4*MAP.s), u0 = X2L(0), u1 = X2L(MAP.vw), v0 = Y2L(0), v1 = Y2L(MAP.vh);
     for(let k = 0; k < P2.n; k++){ P2.age[k] += dt; const u = P2.u[k], v = P2.v[k];
-      if(P2.age[k] > P2.life[k] || u < u0 || u > u1 || v < v0 || v > v1 || curAt(u, v, F) <= 0){ p2Spawn(k, false); continue; }
-      const sp = FLOW2.speed[F.cls]*(0.65 + 0.7*F.b/255)*dt*k4; P2.u[k] = u + F.x*sp; P2.v[k] = v + F.z*sp; }
+      if(P2.age[k] > P2.life[k] || u < u0 || u > u1 || v < v0 || v > v1 || curAt(u, v, F, NAPN[P2.nap[k]]) <= 0){ p2Spawn(k, false); continue; }
+      const sp = spd2(qOf(F.b), P2.nap[k])*dt*k4; P2.u[k] = u + F.x*sp; P2.v[k] = v + F.z*sp; }        // the speed follows the strength of the current, on one scale for both water layers
     for(let k = 0; k < D2.n; k++){ D2.age[k] += dt; if(D2.age[k] > D2.life[k]) d2Spawn(k, false); }
+    for(let k = 0; k < S2.n; k++){ S2.age[k] += dt; if(S2.age[k] > S2.life[k]) s2Spawn(k, false); }
+    LAY.zt += dt;
   }
   layMapDraw();
 }
-function p2Lines(){                              // each dash: its head, then three steps back along the current
+function p2Lines(){                              // each dash: its head, then three steps back along the current of its water layer
   const L = P2.line, k4 = 1/(4*MAP.s); let m = 0;
-  for(let k = 0; k < P2.n; k++){ let u = P2.u[k], v = P2.v[k]; if(u < 0 || curAt(u, v, F) <= 0) continue;
-    const cls = F.cls, env = reducedMotion ? 1 : clamp(Math.min(P2.age[k]/0.35, (P2.life[k] - P2.age[k])/0.5), 0, 1), step = FLOW2.len[cls]*env/3*k4, o = 10*m;
-    L[o] = cls + (F.typ === 128 ? 4 : 0); L[o+1] = k; L[o+2] = L2X(u); L[o+3] = L2Y(v);
-    for(let s = 1; s <= 3; s++){ u -= F.x*step; v -= F.z*step; curAt(u, v, F); L[o+2+2*s] = L2X(u); L[o+3+2*s] = L2Y(v); }
+  for(let k = 0; k < P2.n; k++){ let u = P2.u[k], v = P2.v[k]; const nap = NAPN[P2.nap[k]]; if(u < 0 || curAt(u, v, F, nap) <= 0) continue;
+    const q = qOf(F.b), arrow = LAY.dessin === "fleches", env = reducedMotion ? 1 : arrow ? clamp(Math.min(P2.age[k]/0.15, (P2.life[k] - P2.age[k])/0.2), 0, 1) : 0.55 + 0.45*clamp(Math.min(P2.age[k]/0.12, (P2.life[k] - P2.age[k])/0.12), 0, 1), step = (arrow ? lenA(q) : len2(q, F.cls))*env/3*k4, o = 12*m;
+    L[o] = P2.nap[k]; L[o+1] = F.typ === 128 ? 1 : 0; L[o+2] = arrow ? Math.min(3, Math.floor(q*4)) : clamp(F.cls, 1, 3) - 1; L[o+3] = k; L[o+4] = L2X(u); L[o+5] = L2Y(v);
+    for(let s = 1; s <= 3; s++){ u -= F.x*step; v -= F.z*step; curAt(u, v, F, nap); L[o+4+2*s] = L2X(u); L[o+5+2*s] = L2Y(v); }
     m++; }
   P2.m = m;
 }
@@ -1718,15 +1898,35 @@ function layMapDraw(){
   lay2dEnsure();
   if(LAY.tinted){ if(LAY.tintStamp !== LAY.stamp){ LAY.tintCtx.putImageData(new ImageData(LAY.tint, W2, H2), 0, 0); LAY.tintStamp = LAY.stamp; }
     x.imageSmoothingEnabled = true; x.drawImage(LAY.tintCv, L2X(0), L2Y(0), 4*W2*MAP.s, 4*H2*MAP.s); }
-  if(P2.n){ p2Lines(); const L = P2.line; x.lineCap = "round";
-    for(let g = 1; g < 8; g++){ const cls = g & 3; if(!cls) continue; const col = g > 4 ? "110,40,190" : "12,38,52";
-      for(let s = 0; s < 3; s++){ x.beginPath(); let any = false;
-        for(let q = 0; q < P2.m; q++){ const o = 10*q; if(L[o] !== g) continue; x.moveTo(L[o+2+2*s], L[o+3+2*s]); x.lineTo(L[o+4+2*s], L[o+5+2*s]); any = true; }
-        if(any){ x.strokeStyle = "rgba(" + col + "," + (FLOW2.alpha[cls]*[1, 0.6, 0.28][s]).toFixed(3) + ")"; x.lineWidth = FLOW2.width[cls]; x.stroke(); } } } }
-  else P2.m = 0;
-  if(D2.n){ const z = clamp(Math.sqrt(4*MAP.s)/1.25, 1, 1.5);
-    for(let k = 0; k < D2.n; k++){ const a = d2Alpha(k); if(a <= 0.01) continue; const r = D2.r[k]*z*1.35; x.globalAlpha = a; x.drawImage(LAY.dot, L2X(D2.u[k]) - r, L2Y(D2.v[k]) - r, 2*r, 2*r); }
+  if(LAY.zoneN){ if(LAY.zoneCvStamp !== LAY.zoneStamp){ LAY.zoneCtx.putImageData(new ImageData(LAY.zoneTint, W2, H2), 0, 0); LAY.zoneCvStamp = LAY.zoneStamp; }
+    x.imageSmoothingEnabled = true; x.globalAlpha = zoneAlpha(LAY.zt); x.drawImage(LAY.zoneCv, L2X(0), L2Y(0), 4*W2*MAP.s, 4*H2*MAP.s); x.globalAlpha = 1; }
+  if(S2.n){ const z = dotZoom();
+    for(let k = 0; k < S2.n; k++){ const a = s2Alpha(k); if(a <= 0.01) continue; const r = S2.r[k]*z; x.globalAlpha = a; x.drawImage(LAY.cisDot, L2X(S2.u[k]) - r, L2Y(S2.v[k]) - r, 2*r, 2*r); }
     x.globalAlpha = 1; }
+  if(D2.n){ const z = dotZoom();
+    for(let k = 0; k < D2.n; k++){ const a = d2Alpha(k)*(0.3 + 0.7*Math.pow(D2.rel[k], 0.8)); if(a <= 0.01) continue; const r = D2.r[k]*z*1.35; x.globalAlpha = 0.92*a; x.drawImage(LAY.dot, L2X(D2.u[k]) - r, L2Y(D2.v[k]) - r, 2*r, 2*r); }
+    x.globalAlpha = 1; }
+  if(P2.n && LAY.dessin === "fleches"){ p2Lines(); const L = P2.line; x.lineCap = "round"; x.lineJoin = "round";          // the arrows of the first try, to compare
+    const groups = []; for(let nap = 0; nap < 3; nap++) for(let ty = 0; ty < 2; ty++) for(let bin = 0; bin < 4; bin++){ let any = false; for(let q = 0; q < P2.m && !any; q++){ const o = 12*q; any = L[o] === nap && L[o+1] === ty && L[o+2] === bin; } if(any) groups.push([nap, ty, bin]); }
+    const shape = (nap, ty, bin) => { const wide = (nap === 2 ? 3.4 : 3.9) + 0.45*bin + (ty ? 0.4 : 0); return {wide, hl: 10 + 1.4*bin, hw: 6.2 + 0.6*bin}; };
+    const paths = (nap, ty, bin, sh) => { const shaft = new Path2D(), head = new Path2D();
+      for(let q = 0; q < P2.m; q++){ const o = 12*q; if(L[o] !== nap || L[o+1] !== ty || L[o+2] !== bin) continue;
+        let dx = L[o+4] - L[o+6], dy = L[o+5] - L[o+7]; const n = Math.hypot(dx, dy); if(n < 0.5) continue; dx /= n; dy /= n;
+        const bx = L[o+4] - dx*sh.hl, by = L[o+5] - dy*sh.hl;          // the shaft stops where the head begins
+        shaft.moveTo(bx + dx*1.5, by + dy*1.5); shaft.lineTo(L[o+6], L[o+7]); shaft.lineTo(L[o+8], L[o+9]); shaft.lineTo(L[o+10], L[o+11]);
+        head.moveTo(L[o+4], L[o+5]); head.lineTo(bx - dy*sh.hw, by + dx*sh.hw); head.lineTo(bx + dy*sh.hw, by - dx*sh.hw); head.closePath(); }
+      return [shaft, head]; };
+    const drawn = groups.map(g => { const sh = shape(...g); return [g, sh, paths(...g, sh)]; });
+    x.strokeStyle = "rgba(255,255,255,.9)";        // first a light halo under every arrow: it reads on the blue and the red of the map
+    for(const [, sh, [shaft, head]] of drawn){ x.lineWidth = sh.wide + 3.6; x.stroke(shaft); x.lineWidth = 3.6; x.stroke(head); }
+    for(const [[nap, ty, bin], sh, [shaft, head]] of drawn){ const col = "rgba(" + (nap === 2 ? (ty ? COL.fondRetour : COL.fond) : (ty ? COL.miRetour : COL.mi)).join(",") + "," + ALPHAA[bin] + ")";
+      x.strokeStyle = col; x.lineWidth = sh.wide; x.stroke(shaft); x.fillStyle = col; x.fill(head); } }
+  else if(P2.n){ p2Lines(); const L = P2.line; x.lineCap = "round";          // thin dashes, dark on the pale map, no halo: the head is solid, the trail fades
+    for(let nap = 0; nap < 3; nap++) for(let ty = 0; ty < 2; ty++) for(let bin = 0; bin < 3; bin++){ const col = (nap === 2 ? (ty ? COL.fondRetour : COL.fond) : (ty ? COL.miRetour : COL.mi)).join(",");
+      for(let s = 0; s < 3; s++){ x.beginPath(); let any = false;
+        for(let q = 0; q < P2.m; q++){ const o = 12*q; if(L[o] !== nap || L[o+1] !== ty || L[o+2] !== bin) continue; x.moveTo(L[o+4+2*s], L[o+5+2*s]); x.lineTo(L[o+6+2*s], L[o+7+2*s]); any = true; }
+        if(any){ x.strokeStyle = "rgba(" + col + "," + (ALPHA2[bin]*TRAIL2[s]).toFixed(3) + ")"; x.lineWidth = WIDE2[bin]*(s ? 0.9 : 1); x.stroke(); } } } }
+  else P2.m = 0;
   const cross = (sx, sy, ink) => { for(const [col, wide] of [["rgba(255,255,255,.92)", 3.6], [ink, 1.3]]){ x.strokeStyle = col; x.lineWidth = wide; x.beginPath(); x.moveTo(sx - 9, sy); x.lineTo(sx + 9, sy); x.moveTo(sx, sy - 9); x.lineTo(sx, sy + 9); x.stroke(); } };
   x.lineCap = "butt";
   if(GPS.p && !GPS.wp) cross((GPS.p.i - MAP.cx)*MAP.s + MAP.vw/2, (GPS.p.j - MAP.cy)*MAP.s + MAP.vh/2, "#b45309");      // the spot just pointed at, while its sheet is open
@@ -1735,7 +1935,7 @@ function layMapDraw(){
       cross(sx, sy, "#191919");
       const name = wpName(w); x.strokeStyle = "rgba(255,255,255,.92)"; x.lineWidth = 3.2; x.strokeText(name, sx + 12, sy - 9); x.fillStyle = "#191919"; x.fillText(name, sx + 12, sy - 9); } }
 }
-const lay2dWanted = () => view === "map" && MAP.ready && LAY.ready && !reducedMotion && !document.hidden && !!(LAY.on.courant || LAY.on.carnassiers);
+const lay2dWanted = () => view === "map" && MAP.ready && LAY.ready && !reducedMotion && !document.hidden && !!(LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || (LAY.zoneSel && LAY.zoneN));
 function lay2dKick(){                            // the animation runs only while a moving layer is shown; it stops by itself when the layers go off
   if(window.__TEST__ || LAY.raf || !lay2dWanted()) return;
   LAY.raf = requestAnimationFrame(t => { LAY.raf = 0; if(!lay2dWanted()){ LAY.t2 = 0; return; } const dt = LAY.t2 ? Math.min(0.05, (t - LAY.t2)/1000) : 0; LAY.t2 = t; lay2dStep(dt); lay2dKick(); });
@@ -1756,63 +1956,130 @@ function layProbe(i, j){                         // what the layers say at one c
   return h;
 }
 
-/* ---------- 14. Layers in 3D: separate objects laid over the bed (a tint sheet, streaks, dots); the bed and its shader are not touched ---------- */
+/* ---------- 14. Layers in 3D: separate objects laid over the bed (tint sheets, arrows, dots); the bed and its shader are not touched ---------- */
+const MASK_GL = `uniform vec4 uMask[16]; uniform float uMaskN;
+bool underUi(){ for(int i = 0; i < 16; i++){ if(float(i) >= uMaskN) break; vec4 r = uMask[i]; if(gl_FragCoord.x >= r.x && gl_FragCoord.x <= r.z && gl_FragCoord.y >= r.y && gl_FragCoord.y <= r.w) return true; } return false; }
+`;                                               // since 13 h 42 (Clément): nothing of the layers shows through the glass of the buttons and frames
+const UM = { uMask: {value: Array.from({length: 16}, () => new THREE.Vector4(-1, -1, -1, -1))}, uMaskN: {value: 0} };
+const UI_SEL = "#hud, #diveKey, #mini, #tools, #stick, #lift, #bLay, #bZones, #diveRead, #divePanel, #diveZonesP, #caption, #gps, #credit";
+function uiMask(size){                           // the screen boxes of the buttons and frames, in pixels of the drawing (origin at the bottom left)
+  const cv = renderer.domElement.getBoundingClientRect(), kx = size.x/Math.max(1, cv.width), ky = size.y/Math.max(1, cv.height); let n = 0;
+  for(const e of document.querySelectorAll(UI_SEL)){ if(n >= 16) break; const r = e.getBoundingClientRect(); if(r.width < 4 || r.height < 4) continue;
+    UM.uMask.value[n++].set((r.left - cv.left)*kx, (cv.bottom - r.bottom)*ky, (r.right - cv.left)*kx, (cv.bottom - r.top)*ky); }
+  UM.uMaskN.value = n;
+}
 const LAYTINT_VS = `uniform float uExag; varying vec3 vPos;
 void main(){ vec3 p = position; p.y *= p.y < 0.0 ? uExag : 1.0; vPos = p; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.0); }`;
-const LAYTINT_FS = `uniform sampler2D uTint; uniform vec4 uBox; uniform vec3 uCam; uniform float uUnder; uniform float uDens; varying vec3 vPos;
-void main(){ vec4 t = texture2D(uTint, (vPos.xz - uBox.xy)*uBox.zw); float a = t.a*0.6;
+const LAYTINT_FS = MASK_GL + `uniform sampler2D uTint; uniform vec4 uBox; uniform vec3 uCam; uniform float uUnder; uniform float uDens; varying vec3 vPos;
+void main(){ if(underUi()) discard; vec4 t = texture2D(uTint, (vPos.xz - uBox.xy)*uBox.zw); float a = t.a*0.6;
   if(uUnder > 0.5) a *= exp(-uDens*length(vPos - uCam));
   if(a < 0.004) discard; gl_FragColor = vec4(t.rgb*1.2, a); }`;
+const ZONE_FS = MASK_GL + `uniform sampler2D uTint; uniform vec4 uBox; uniform vec3 uCam; uniform float uUnder; uniform float uDens; uniform float uPulse; varying vec3 vPos;
+void main(){ if(underUi()) discard; vec4 t = texture2D(uTint, (vPos.xz - uBox.xy)*uBox.zw); float a = t.a*uPulse;
+  if(uUnder > 0.5) a *= exp(-uDens*length(vPos - uCam)*0.6);
+  if(a < 0.004) discard; gl_FragColor = vec4(t.rgb*1.15, a); }`;
 const FLOW_VS = `attribute vec3 aB; attribute vec3 aUV; attribute float aTy;
-uniform vec2 uRes; uniform float uWide; uniform vec2 uLim;
+uniform vec2 uRes; uniform vec2 uLim; uniform float uMax;
 varying float vT; varying float vS; varying float vA; varying float vTy; varying float vD;
-void main(){
-  vec4 a = projectionMatrix*viewMatrix*vec4(position, 1.0), b = projectionMatrix*viewMatrix*vec4(aB, 1.0);   // head and tail of the streak
-  vec4 c = mix(b, a, aUV.x);
-  vT = aUV.x; vS = aUV.y; vA = aUV.z; vTy = aTy; vD = c.w;
+void main(){                                     // since 13 h 42 (Clément): a thin streak in the water, from its head back along the current, as on the page before; shorter far away, never longer than uMax pixels near the eye
+  vec4 a = projectionMatrix*viewMatrix*vec4(position, 1.0), b = projectionMatrix*viewMatrix*vec4(aB, 1.0);
+  vT = aUV.x; vS = aUV.y; vA = aUV.z; vTy = aTy;
   if(a.w < 0.08 || b.w < 0.08){ gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-  vec2 d = (a.xy/a.w - b.xy/b.w)*uRes; float l = length(d); d = l > 1e-4 ? d/l : vec2(1.0, 0.0);
-  float px = clamp(uWide/c.w, uLim.x, uLim.y);                 // its width on screen: readable from far, not fat from near
+  vec2 sa = a.xy/a.w*uRes; float l = length(sa - b.xy/b.w*uRes);
+  if(l > uMax) b = a + (b - a)*(uMax/l);
+  vec4 c = mix(b, a, aUV.x); vD = c.w;
+  vec2 d = sa - b.xy/b.w*uRes; float dl = length(d); d = dl > 1e-4 ? d/dl : vec2(1.0, 0.0);
+  float px = mix(uLim.y, uLim.x, smoothstep(6.0, 60.0, c.w));      // half its width on screen: thin, a little finer far away
   c.xy += vec2(-d.y, d.x)*aUV.y*px/uRes*c.w;
   gl_Position = c;
 }`;
-const FLOW_FS = `uniform float uUnder; uniform float uDens; varying float vT; varying float vS; varying float vA; varying float vTy; varying float vD;
-void main(){ float a = vA*smoothstep(0.0, 0.8, vT)*(1.0 - smoothstep(0.9, 1.0, vT))*(1.0 - 0.85*vS*vS);      // bright near the head, fading towards the tail: the sense of the flow reads even on a still picture
-  if(uUnder > 0.5) a *= exp(-uDens*vD*0.8); else a *= 0.75;
-  gl_FragColor = vec4(mix(vec3(0.84, 0.97, 1.0), vec3(0.86, 0.62, 1.0), vTy), a); }`;
-const DOT3_VS = `attribute vec2 aLife; uniform float uNow; uniform float uSize; uniform vec2 uLim; uniform float uStill; varying float vA; varying float vD;
-void main(){ float age = uNow - aLife.x; vA = mix(clamp(min(age/0.6, (aLife.y - age)/1.0), 0.0, 1.0), 0.85, uStill);
-  vec4 mv = viewMatrix*vec4(position, 1.0); vD = -mv.z; gl_PointSize = clamp(uSize/max(-mv.z, 0.2), uLim.x, uLim.y); gl_Position = projectionMatrix*mv; }`;
-const DOT3_FS = `uniform float uUnder; uniform float uDens; varying float vA; varying float vD;
-void main(){ float a = vA*smoothstep(0.5, 0.2, length(gl_PointCoord - 0.5)); if(uUnder > 0.5) a *= exp(-uDens*vD*0.7); gl_FragColor = vec4(1.0, 0.17, 0.12, a); }`;
-const L3 = { ready: false, t: 0, tintStamp: -1, wpStamp: -1, tintGroup: null, tintTex: null, flow: null, dots: null, marks: null, v2: null };
-const F3 = { n: 0, x: new Float32Array(CAP.c3), z: new Float32Array(CAP.c3), y: new Float32Array(CAP.c3), age: new Float32Array(CAP.c3), life: new Float32Array(CAP.c3), lift: new Float32Array(CAP.c3),
-  cls: new Uint8Array(CAP.c3), typ: new Uint8Array(CAP.c3) };
+const FLOW_FS = MASK_GL + `uniform float uUnder; uniform float uDens; varying float vT; varying float vS; varying float vA; varying float vTy; varying float vD;
+void main(){ if(underUi()) discard;
+  float a = vA*smoothstep(0.0, 0.7, vT)*(1.0 - smoothstep(0.94, 1.0, vT))*(1.0 - smoothstep(0.6, 1.0, abs(vS)));      // solid at the head, the trail fades towards the tail: the sense of the flow reads even on a still picture
+  if(uUnder > 0.5) a *= mix(1.0, exp(-uDens*vD*0.8), 0.6);                 // dimmer far away under water, never gone
+  if(a < 0.004) discard;
+  float back = mod(vTy + 0.01, 2.0) > 0.5 ? 1.0 : 0.0;          // aTy: 0 mid-depth, 1 mid-depth return current, 2 bottom, 3 bottom return current
+  vec3 c = vTy > 1.5 ? mix(vec3(1.0, 0.76, 0.36), vec3(1.0, 0.52, 0.86), back) : mix(vec3(0.88, 0.99, 1.0), vec3(0.86, 0.62, 1.0), back);      // light in the green water: pale (mid-depth), amber (bottom), violet (return current)
+  gl_FragColor = vec4(c, a); }`;
+const ARROW_VS = `attribute vec3 aB; attribute vec3 aUV; attribute float aTy; attribute float aLen;
+uniform vec2 uRes; uniform float uHalf; uniform float uPx;
+varying float vT; varying float vS; varying float vA; varying float vTy; varying float vD;
+void main(){                                     // since 12 h 30: each arrow is aLen pixels long and 2 uHalf wide on screen, near and far
+  vec4 a = projectionMatrix*viewMatrix*vec4(position, 1.0), b = projectionMatrix*viewMatrix*vec4(aB, 1.0);   // head and a point behind it, along the current
+  vT = aUV.x; vS = aUV.y; vA = aUV.z; vTy = aTy; vD = a.w;
+  if(a.w < 0.08 || b.w < 0.08){ gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vec2 sa = a.xy/a.w*uRes; float l = length(sa - b.xy/b.w*uRes);
+  float across = length(position - aB)*uPx/a.w, f = across > 1e-5 ? clamp(l/across, 0.0, 1.0) : 0.0;     // 1 across the view, 0 pointing at the eye
+  vA *= smoothstep(0.05, 0.2, f);
+  vec4 t = a + (b - a)*(l > 1e-3 ? min(aLen/l, 12.0) : 1.0); if(t.w < 0.08) t = b;      // the tail is pushed along the arrow, in the scene: its depth stays right, the bed does not hide it
+  vec4 c = mix(t, a, aUV.x);
+  vec2 d = sa - t.xy/t.w*uRes; float dl = length(d); d = dl > 1e-4 ? d/dl : vec2(1.0, 0.0);
+  c.xy += vec2(-d.y, d.x)*aUV.y*uHalf/uRes*c.w;
+  gl_Position = c;
+}`;
+const ARROW_FS = MASK_GL + `uniform float uUnder; uniform float uDens; varying float vT; varying float vS; varying float vA; varying float vTy; varying float vD;
+void main(){ if(underUi()) discard; float w = vT > 0.62 ? (1.0 - vT)/0.38 : 0.42, s = abs(vS);      // an arrow: a shaft, then a head that tapers to the tip
+  float a = vA*(1.0 - smoothstep(w - 0.05, w + 0.04, s))*smoothstep(0.0, 0.18, vT);
+  if(uUnder > 0.5) a *= mix(1.0, exp(-uDens*vD*0.8), 0.6);                 // dimmer far away under water, never gone
+  if(a < 0.004) discard;
+  float back = mod(vTy + 0.01, 2.0) > 0.5 ? 1.0 : 0.0;          // aTy: 0 mid-depth, 1 mid-depth return current, 2 bottom, 3 bottom return current
+  vec3 c = vTy > 1.5 ? mix(vec3(1.0, 0.74, 0.33), vec3(1.0, 0.5, 0.85), back) : mix(vec3(0.9, 0.99, 1.0), vec3(0.85, 0.6, 1.0), back);
+  c = mix(vec3(0.02, 0.06, 0.08), c, 1.0 - smoothstep(w - 0.2, w - 0.12, s));      // a dark rim: it reads on the green water and on the light bed
+  gl_FragColor = vec4(c, a); }`;
+const DOT3_VS = `attribute vec2 aLife; attribute float aRel; uniform float uNow; uniform float uSize; uniform vec2 uLim; uniform float uStill; varying float vA; varying float vD;
+void main(){ float age = uNow - aLife.x, k = 0.5 + 0.5*aRel; vA = mix(clamp(min(age/0.6, (aLife.y - age)/1.0), 0.0, 1.0), 0.85, uStill)*(0.35 + 0.65*aRel);      // big and opaque where the density is strong
+  vec4 mv = viewMatrix*vec4(position, 1.0); vD = -mv.z; gl_PointSize = clamp(uSize*k/max(-mv.z, 0.2), uLim.x*k, uLim.y); gl_Position = projectionMatrix*mv; }`;
+const DOT3_FS = MASK_GL + `uniform float uUnder; uniform float uDens; varying float vA; varying float vD;
+void main(){ if(underUi()) discard; float r = length(gl_PointCoord - 0.5), a = vA*smoothstep(0.5, 0.4, r); if(uUnder > 0.5) a *= exp(-uDens*vD*0.25); if(a < 0.01) discard;      // seen from far through the water
+  gl_FragColor = vec4(mix(vec3(0.42, 0.0, 0.0), vec3(1.0, 0.2, 0.12), smoothstep(0.43, 0.3, r)), a); }`;
+const CIS3_VS = `attribute vec2 aLife; attribute float aSlow; attribute float aRel; uniform float uNow; uniform float uSize; uniform vec2 uLim; uniform float uStill; varying float vA; varying float vD; varying float vSlow;
+void main(){ float age = uNow - aLife.x, k = 0.6 + 0.4*aRel; vA = mix(clamp(min(age/0.5, (aLife.y - age)/0.8), 0.0, 1.0), 0.9, uStill)*(0.4 + 0.6*aRel); vSlow = aSlow;
+  vec4 mv = viewMatrix*vec4(position, 1.0); vD = -mv.z; gl_PointSize = clamp(uSize*k/max(-mv.z, 0.2), uLim.x*k, uLim.y)*(aSlow > 0.5 ? 1.0 : 0.65); gl_Position = projectionMatrix*mv; }`;
+const CIS3_FS = MASK_GL + `uniform float uUnder; uniform float uDens; varying float vA; varying float vD; varying float vSlow;
+void main(){ if(underUi()) discard; float r = length(gl_PointCoord - 0.5), a = vA*smoothstep(0.5, 0.38, r)*(vSlow > 0.5 ? 1.0 : 0.55); if(uUnder > 0.5) a *= exp(-uDens*vD*0.35); if(a < 0.01) discard;
+  gl_FragColor = vec4(mix(vec3(0.42, 0.3, 0.0), vec3(1.0, 0.84, 0.12), smoothstep(0.45, 0.3, r)), a); }`;
+const L3 = { ready: false, t: 0, tintStamp: -1, zoneStamp: -1, wpStamp: -1, tintGroup: null, tintTex: null, zoneGroup: null, zoneTex: null, flow: null, dots: null, cis: null, marks: null, v2: null };
+const F3 = { n: 0, key: "", x: new Float32Array(CAP.c3), z: new Float32Array(CAP.c3), y: new Float32Array(CAP.c3), age: new Float32Array(CAP.c3), life: new Float32Array(CAP.c3), lift: new Float32Array(CAP.c3),
+  cls: new Uint8Array(CAP.c3), typ: new Uint8Array(CAP.c3), nap: new Uint8Array(CAP.c3), lp: new Float32Array(CAP.c3), sx: new Float32Array(CAP.c3), sy: new Float32Array(CAP.c3) };
+const GAP3 = 10, GAPA = 36;
 const D3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAP.k3), life: new Float32Array(CAP.k3), cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
-const FLOW3 = { speed: [0, 0.35, 0.9, 1.9], len: [0, 0.7, 1.4, 2.6], alpha: [0, 0.4, 0.6, 0.85] };          // metres per second and metres of the drawing, not of the river: no figure is shown
+const C3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAPS.m3), life: new Float32Array(CAPS.m3), slow: new Uint8Array(CAPS.m3), cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
+const spd3 = q => Math.max(0.3, 9*q), len3 = q => 1.1 + 2.8*Math.pow(Math.min(q, 1), 0.9);        // metres per second and metres of the drawing, not of the river: no figure is shown
+function bedSheet(tex, frag, extra, order, name){      // the same triangles as the bed, drawn a second time with a tint only: no vertex is added or moved
+  const mat = new THREE.ShaderMaterial({uniforms: Object.assign({}, UM, {uTint: {value: tex}, uBox: {value: new THREE.Vector4(-halfX - 0.5*CX, -halfZ - 0.5*CZ, 1/(4*W2*CX), 1/(4*H2*CZ))}, uExag: U.uExag, uCam: U.uCam, uUnder: U.uUnder, uDens: U.uDens}, extra),
+    vertexShader: LAYTINT_VS, fragmentShader: frag, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+  const g = new THREE.Group(); g.name = name;
+  for(const m of bedGroup.children){ const t = new THREE.Mesh(m.geometry, mat); t.renderOrder = order; g.add(t); }
+  return g;
+}
+function pointsOf(n, attrs, vs, fs, extra, order, name){
+  const g = new THREE.BufferGeometry(); for(const [a, size] of attrs){ const b = new THREE.BufferAttribute(new Float32Array(n*size), size); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, b); }
+  g.setDrawRange(0, 0);
+  const p = new THREE.Points(g, new THREE.ShaderMaterial({uniforms: Object.assign({}, UM, {uNow: {value: 0}, uSize: {value: 1}, uLim: {value: new THREE.Vector2(2.5, 18)}, uStill: {value: reducedMotion ? 1 : 0}, uUnder: U.uUnder, uDens: U.uDens}, extra),
+    vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false}));
+  p.name = name; p.renderOrder = order; return p;
+}
 function layBuild3d(){
-  L3.v2 = new THREE.Vector2();
+  L3.v2 = new THREE.Vector2(); L3.v3 = new THREE.Vector3();
   const tex = L3.tintTex = new THREE.DataTexture(new Uint8Array(LAY.tint.buffer), W2, H2, THREE.RGBAFormat); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
-  const tintMat = new THREE.ShaderMaterial({uniforms: {uTint: {value: tex}, uBox: {value: new THREE.Vector4(-halfX - 0.5*CX, -halfZ - 0.5*CZ, 1/(4*W2*CX), 1/(4*H2*CZ))}, uExag: U.uExag, uCam: U.uCam, uUnder: U.uUnder, uDens: U.uDens},
-    vertexShader: LAYTINT_VS, fragmentShader: LAYTINT_FS, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
-  L3.tintGroup = new THREE.Group(); L3.tintGroup.name = "teinte";            // the same triangles as the bed, drawn a second time with the tint only: no vertex is added or moved
-  for(const m of bedGroup.children){ const t = new THREE.Mesh(m.geometry, tintMat); t.renderOrder = 0.5; L3.tintGroup.add(t); }
+  L3.tintGroup = bedSheet(tex, LAYTINT_FS, {}, 0.5, "teinte");
+  const zt = L3.zoneTex = new THREE.DataTexture(new Uint8Array(LAY.zoneTint.buffer), W2, H2, THREE.RGBAFormat); zt.magFilter = zt.minFilter = THREE.LinearFilter; zt.needsUpdate = true;
+  L3.zoneGroup = bedSheet(zt, ZONE_FS, {uPulse: {value: 0.5}}, 0.55, "zone");
   const n = CAP.c3, uv = new Float32Array(n*12), idx = new Uint16Array(n*6);
   for(let k = 0; k < n; k++){ for(let c = 0; c < 4; c++){ uv[12*k + 3*c] = c >> 1; uv[12*k + 3*c + 1] = (c & 1) ? 1 : -1; } idx.set([4*k, 4*k+1, 4*k+2, 4*k+2, 4*k+1, 4*k+3], 6*k); }
   const fg = new THREE.BufferGeometry();
-  for(const [name, arr, size] of [["position", new Float32Array(n*12), 3], ["aB", new Float32Array(n*12), 3], ["aUV", uv, 3], ["aTy", new Float32Array(n*4), 1]]){ const a = new THREE.BufferAttribute(arr, size); a.setUsage(THREE.DynamicDrawUsage); fg.setAttribute(name, a); }
+  for(const [name, arr, size] of [["position", new Float32Array(n*12), 3], ["aB", new Float32Array(n*12), 3], ["aUV", uv, 3], ["aTy", new Float32Array(n*4), 1], ["aLen", new Float32Array(n*4), 1]]){ const a = new THREE.BufferAttribute(arr, size); a.setUsage(THREE.DynamicDrawUsage); fg.setAttribute(name, a); }
   fg.setIndex(new THREE.BufferAttribute(idx, 1)); fg.setDrawRange(0, 0);
-  L3.flow = new THREE.Mesh(fg, new THREE.ShaderMaterial({uniforms: {uRes: {value: new THREE.Vector2(1, 1)}, uWide: {value: 1}, uLim: {value: new THREE.Vector2(1.3, 7)}, uUnder: U.uUnder, uDens: U.uDens},
+  L3.flow = new THREE.Mesh(fg, new THREE.ShaderMaterial({uniforms: Object.assign({}, UM, {uRes: {value: new THREE.Vector2(1, 1)}, uLim: {value: new THREE.Vector2(1, 2)}, uMax: {value: 60}, uUnder: U.uUnder, uDens: U.uDens}),
     vertexShader: FLOW_VS, fragmentShader: FLOW_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide}));
-  L3.flow.name = "courant"; L3.flow.renderOrder = 0.6;
-  const dg = new THREE.BufferGeometry(); for(const [name, size] of [["position", 3], ["aLife", 2]]){ const a = new THREE.BufferAttribute(new Float32Array(CAP.k3*size), size); a.setUsage(THREE.DynamicDrawUsage); dg.setAttribute(name, a); }
-  dg.setDrawRange(0, 0);
-  L3.dots = new THREE.Points(dg, new THREE.ShaderMaterial({uniforms: {uNow: {value: 0}, uSize: {value: 1}, uLim: {value: new THREE.Vector2(2.5, 18)}, uStill: {value: reducedMotion ? 1 : 0}, uUnder: U.uUnder, uDens: U.uDens},
-    vertexShader: DOT3_VS, fragmentShader: DOT3_FS, transparent: true, depthWrite: false}));
-  L3.dots.name = "carnassiers"; L3.dots.renderOrder = 0.7;
+  L3.matT = L3.flow.material; L3.matA = new THREE.ShaderMaterial({uniforms: Object.assign({}, UM, {uRes: {value: new THREE.Vector2(1, 1)}, uHalf: {value: 7}, uPx: {value: 1}, uUnder: U.uUnder, uDens: U.uDens}),
+    vertexShader: ARROW_VS, fragmentShader: ARROW_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide});      // the arrows of the first try, on demand
+  L3.flow.name = "courant"; L3.flow.renderOrder = 1.55;          // drawn after the water surface, like the dots: read from above as well as under water (hidden by the bed in front of them)
+  L3.dots = pointsOf(CAP.k3, [["position", 3], ["aLife", 2], ["aRel", 1]], DOT3_VS, DOT3_FS, {}, 1.5, "carnassiers");          // drawn after the water: the clouds read through it
+  L3.cis = pointsOf(CAPS.m3, [["position", 3], ["aLife", 2], ["aSlow", 1], ["aRel", 1]], CIS3_VS, CIS3_FS, {}, 1.6, "cisaillement");
   L3.marks = new THREE.Group(); L3.marks.name = "reperes";
   L3.pin = crossSprite("", "#ffb347"); L3.pin.name = "point";               // the spot just pointed at, while its sheet is open
-  for(const o of [L3.tintGroup, L3.flow, L3.dots, L3.marks, L3.pin]){ o.visible = false; o.frustumCulled = false; scene.add(o); }
+  for(const o of [L3.tintGroup, L3.zoneGroup, L3.flow, L3.dots, L3.cis, L3.marks, L3.pin]){ o.visible = false; o.frustumCulled = false; scene.add(o); }
   L3.ready = true;
 }
 function l3Region(){                             // the layers are drawn around what the camera looks at: wider from high up
@@ -1820,63 +2087,89 @@ function l3Region(){                             // the layers are drawn around 
   return { R, x: clamp(S.x - Math.sin(S.yaw)*f, -halfX, halfX), z: clamp(S.z - Math.cos(S.yaw)*f, -halfZ, halfZ), scale: clamp(R/60, 1, 3.2) };
 }
 const wetAt = (x, z) => Math.abs(x) < halfX && Math.abs(z) < halfZ && inWater(x, z) && height(x, z) < -0.1;
-function f3Spawn(k, g, anyAge){                  // a streak is born in the water, near the bed, around the camera
-  F3.x[k] = 1e9; F3.life[k] = 0.3; F3.age[k] = 0;
+function f3Y(k, x, z){ const h = exagY(height(x, z)); return F3.nap[k] === 1 ? h*F3.lift[k] : h + F3.lift[k]; }       // mid-depth: halfway up the water column as drawn; bottom (and older data): just above the bed
+function f3Spawn(k, g, anyAge){                  // an arrow is born in the water, around the camera, in one of the layers drawn, at least GAP3 pixels from the others on screen
+  const list = napsOn(), nap = list[k % list.length]; F3.nap[k] = NAPI[nap]; F3.x[k] = 1e9; F3.life[k] = 0.4; F3.age[k] = 0; F3.sx[k] = -1e4;
   for(let t = 0; t < 10; t++){ const a = Math.random()*6.2832, r = g.R*Math.sqrt(Math.random()), x = g.x + r*Math.cos(a), z = g.z + r*Math.sin(a);
-    if(!wetAt(x, z) || curAt(XU(x), ZV(z), F) <= 0) continue;
-    F3.x[k] = x; F3.z[k] = z; F3.life[k] = 2 + Math.random()*3; F3.age[k] = anyAge ? Math.random()*F3.life[k] : 0; F3.lift[k] = 0.22 + Math.random()*0.45; return; }
+    if(!wetAt(x, z) || curAt(XU(x), ZV(z), F, nap) <= 0) continue;
+    if(LAY.focus && t < 9){ const I = clamp(XU(x) | 0, 0, W2 - 1), J = clamp(ZV(z) | 0, 0, H2 - 1); if(Math.random() > 0.15 + 0.85*Math.max(near3d(), LAY.focus[J*W2 + I])) continue; }      // from high up, the confluence first
+    const lift = nap === "mi" ? 0.42 + Math.random()*0.16 : 0.22 + Math.random()*0.45, h = exagY(height(x, z)), v = L3.v3.set(x, nap === "mi" ? h*lift : h + lift, z).project(camera);
+    const sx = (v.x + 1)*innerWidth/2, sy = (1 - v.y)*innerHeight/2; let near = false;
+    const gap = LAY.dessin === "fleches" ? GAPA : GAP3; if(v.z < 1) for(let q = 0; q < F3.n && !near; q++) if(q !== k && Math.abs(F3.sx[q] - sx) < gap && Math.abs(F3.sy[q] - sy) < gap) near = true;
+    if(near) continue;
+    F3.x[k] = x; F3.z[k] = z; F3.life[k] = 2 + Math.random()*3; F3.age[k] = anyAge ? Math.random()*F3.life[k] : 0; F3.lift[k] = lift; F3.sx[k] = sx; F3.sy[k] = sy; return; }
 }
-function f3Write(g){                             // head and tail of each streak, a little above the bed as it is drawn
-  const geo = L3.flow.geometry, A = geo.attributes.position.array, B = geo.attributes.aB.array, UV = geo.attributes.aUV.array, TY = geo.attributes.aTy.array;
-  for(let k = 0; k < F3.n; k++){ const x = F3.x[k], z = F3.z[k]; let al = 0, tx = x, tz = z, hy = 0, ty = 0, typ = 0; F3.cls[k] = 0;
-    if(x < 1e8 && wetAt(x, z) && curAt(XU(x), ZV(z), F) > 0){
-      const env = reducedMotion ? 1 : clamp(Math.min(F3.age[k]/0.4, (F3.life[k] - F3.age[k])/0.6), 0, 1), len = FLOW3.len[F.cls]*g.scale*env;
+function f3Write(g, ratio){                      // head and tail of each streak, in the water at the height of its layer: its length is in the scene, shorter far away
+  const geo = L3.flow.geometry, A = geo.attributes.position.array, B = geo.attributes.aB.array, UV = geo.attributes.aUV.array, TY = geo.attributes.aTy.array, LN = geo.attributes.aLen.array, arrow = LAY.dessin === "fleches";
+  for(let k = 0; k < F3.n; k++){ const x = F3.x[k], z = F3.z[k], nap = NAPN[F3.nap[k]]; let al = 0, tx = x, tz = z, hy = 0, ty = 0, typ = 0, lp = 0; F3.cls[k] = 0;
+    if(x < 1e8 && wetAt(x, z) && curAt(XU(x), ZV(z), F, nap) > 0){
+      const q = qOf(F.b), env = reducedMotion ? 1 : clamp(Math.min(F3.age[k]/0.4, (F3.life[k] - F3.age[k])/0.6), 0, 1), far = Math.max(1, Math.pow(Math.hypot(x - S.x, z - S.z, exagY(height(x, z))*0.5 - S.y)/6, 0.62)), len = arrow ? (0.6 + 2.2*Math.pow(Math.min(q, 1), 0.9))*g.scale*env : len3(q)*far*env;      // longer in the scene far away, so that they still read from high up; on screen at most 30 pixels
       tx = x - F.x*len; tz = z - F.z*len; if(!wetAt(tx, tz)){ tx = x - F.x*len*0.3; tz = z - F.z*len*0.3; if(!wetAt(tx, tz)){ tx = x; tz = z; } }
-      hy = exagY(height(x, z)) + F3.lift[k]; ty = exagY(height(tx, tz)) + F3.lift[k]; al = FLOW3.alpha[F.cls]; typ = F.typ === 128 ? 1 : 0; F3.cls[k] = F.cls; F3.typ[k] = F.typ; F3.y[k] = hy; }
-    for(let c = 0; c < 4; c++){ const o = 12*k + 3*c; A[o] = x < 1e8 ? x : 0; A[o+1] = hy; A[o+2] = z; B[o] = tx < 1e8 ? tx : 0; B[o+1] = ty; B[o+2] = tz; UV[o+2] = al; TY[4*k + c] = typ; } }
-  for(const a of ["position", "aB", "aUV", "aTy"]) geo.attributes[a].needsUpdate = true;
+      hy = f3Y(k, x, z); ty = f3Y(k, tx, tz); typ = (F.typ === 128 ? 1 : 0) + (nap === "fond" ? 2 : 0); F3.cls[k] = F.cls; F3.typ[k] = F.typ; F3.y[k] = hy;
+      al = (0.8 + 0.2*Math.pow(Math.min(q, 1), 0.6))*clamp(1.8 - Math.hypot(x - g.x, z - g.z)/(0.6*g.R), 0, 1);      // they fade far from the spot looked at: no pile-up on the horizon
+      if(arrow){ lp = (40 + 24*Math.pow(Math.min(q/0.7, 1), 0.8))*env*ratio; F3.lp[k] = lp/ratio; } else F3.lp[k] = len; }
+    for(let c = 0; c < 4; c++){ const o = 12*k + 3*c; A[o] = x < 1e8 ? x : 0; A[o+1] = hy; A[o+2] = z; B[o] = tx < 1e8 ? tx : 0; B[o+1] = ty; B[o+2] = tz; UV[o+2] = al; TY[4*k + c] = typ; LN[4*k + c] = lp; } }
+  for(const a of ["position", "aB", "aUV", "aTy", "aLen"]) geo.attributes[a].needsUpdate = true;
   geo.setDrawRange(0, 6*F3.n);
 }
-function d3Table(g){                             // where predator dots may appear around the camera
-  const d = LAY.car, base = 4*LAY.sit*H2*W2, cu = XU(g.x), cv = ZV(g.z), r = g.R/(4*CX), i0 = clamp(Math.floor(cu - r), 0, W2), i1 = clamp(Math.ceil(cu + r), 0, W2), j0 = clamp(Math.floor(cv - r), 0, H2), j1 = clamp(Math.ceil(cv + r), 0, H2);
-  let m = 0, sum = 0; for(let j = j0; j < j1; j++) for(let i = i0; i < i1; i++){ const q = d[base + 4*(j*W2 + i)]; if(!q || Math.hypot(i + 0.5 - cu, j + 0.5 - cv) > r) continue; sum += q; D3.cum[m] = sum; D3.idx[m] = j*W2 + i; m++; }
-  D3.m = m; D3.total = sum; D3.cx = g.x; D3.cz = g.z; D3.R = g.R; D3.sit = LAY.sit;
+function regionTable(T, d, g, power, mx){        // where dots may appear around the camera, strongly weighted by a density (red channel); the weak places only close to the bed
+  const z = near3d(), base = 4*LAY.sit*H2*W2, cu = XU(g.x), cv = ZV(g.z), r = g.R/(4*CX), i0 = clamp(Math.floor(cu - r), 0, W2), i1 = clamp(Math.ceil(cu + r), 0, W2), j0 = clamp(Math.floor(cv - r), 0, H2), j1 = clamp(Math.ceil(cv + r), 0, H2);
+  let m = 0, sum = 0; for(let j = j0; j < j1; j++) for(let i = i0; i < i1; i++){ const q = d[base + 4*(j*W2 + i)]; if(!q || Math.hypot(i + 0.5 - cu, j + 0.5 - cv) > r) continue; const w = weigh(q/(mx || 255), z, power - 1.0*z); if(w < 1e-4) continue; sum += w; T.cum[m] = sum; T.idx[m] = j*W2 + i; m++; }
+  T.m = m; T.total = sum; T.cx = g.x; T.cz = g.z; T.R = g.R; T.sit = LAY.sit;
 }
 function d3Spawn(k, now, anyAge){
   const P = L3.dots.geometry.attributes.position.array, LF = L3.dots.geometry.attributes.aLife.array; let x = 0, z = 0, ok = false;
-  for(let t = 0; t < 5 && !ok; t++){ const p = pick(D3, D3.total); x = (4*((p % W2) + Math.random()) - 0.5)*CX - halfX; z = (4*(((p/W2) | 0) + Math.random()) - 0.5)*CZ - halfZ; ok = wetAt(x, z); }
+  let p = 0; for(let t = 0; t < 5 && !ok; t++){ p = pick(D3, D3.total); x = (4*((p % W2) + Math.random()) - 0.5)*CX - halfX; z = (4*(((p/W2) | 0) + Math.random()) - 0.5)*CZ - halfZ; ok = wetAt(x, z); }
   D3.life[k] = ok ? 2.5 + Math.random()*3 : 0.4; D3.born[k] = now - (anyAge ? Math.random()*D3.life[k] : 0);
   P[3*k] = x; P[3*k+1] = ok ? exagY(height(x, z)) + 0.2 + Math.random()*0.5 : -9999; P[3*k+2] = z; LF[2*k] = D3.born[k]; LF[2*k+1] = D3.life[k];
+  L3.dots.geometry.attributes.aRel.array[k] = LAY.car[4*LAY.sit*H2*W2 + 4*p]/(LAY.carMax || 255);
+}
+function c3Spawn(k, now, anyAge){                // a shear dot: on the band where the waters rub, close to the bed (since 13 h 42, Clément: not scattered through the water)
+  const geo = L3.cis.geometry, P = geo.attributes.position.array, LF = geo.attributes.aLife.array, SL = geo.attributes.aSlow.array; let x = 0, z = 0, ok = false, p = 0;
+  for(let t = 0; t < 5 && !ok; t++){ p = pick(C3, C3.total); x = (4*((p % W2) + Math.random()) - 0.5)*CX - halfX; z = (4*(((p/W2) | 0) + Math.random()) - 0.5)*CZ - halfZ; ok = wetAt(x, z); }
+  C3.slow[k] = LAY.cis[4*LAY.sit*H2*W2 + 4*p + 1] > 127 ? 1 : 0; C3.life[k] = ok ? 2 + Math.random()*2.5 : 0.4; C3.born[k] = now - (anyAge ? Math.random()*C3.life[k] : 0);
+  P[3*k] = x; P[3*k+1] = ok ? Math.min(exagY(height(x, z)) + 0.12 + Math.random()*0.4, 0.2*exagY(height(x, z))) : -9999; P[3*k+2] = z; LF[2*k] = C3.born[k]; LF[2*k+1] = C3.life[k]; SL[k] = C3.slow[k]; geo.attributes.aRel.array[k] = LAY.cis[4*LAY.sit*H2*W2 + 4*p]/(LAY.cisMax || 255);
 }
 const d3Alpha = (k, now) => reducedMotion ? 0.85 : clamp(Math.min((now - D3.born[k])/0.6, (D3.life[k] - (now - D3.born[k]))/1.0), 0, 1);
+function cloud3d(obj, T, spawn, on, data, power, perUnit, cap, now, size, lim){      // shows, renews and hides a cloud of dots around the camera
+  obj.visible = on; if(!on){ T.n = 0; T.sit = -1; return; }
+  const g = l3Region(), geo = obj.geometry; let all = false;
+  if(T.sit !== LAY.sit || Math.hypot(g.x - T.cx, g.z - T.cz) > 0.2*T.R || g.R > T.R*1.15 || g.R < T.R*0.87){ regionTable(T, data, g, power, data === LAY.car ? LAY.carMax : LAY.cisMax); all = true; }
+  const n = T.total > 0 ? clamp(Math.round(T.total*perUnit), 30, cap) : 0; let changed = all || n !== T.n;
+  for(let k = 0; k < n; k++) if(all || k >= T.n) spawn(k, now, true); else if(!reducedMotion && now - T.born[k] > T.life[k]){ spawn(k, now, false); changed = true; }
+  T.n = n; if(changed) for(const a in geo.attributes) geo.attributes[a].needsUpdate = true; geo.setDrawRange(0, n);
+  const u = obj.material.uniforms; u.uNow.value = now; u.uSize.value = size; u.uLim.value.set(lim[0], lim[1]);
+}
+function blocksWith(group, arr){                 // only the blocks of the bed that carry a tint are drawn a second time
+  for(const t of group.children){ const b = t.geometry.boundingBox, i0 = clamp(Math.floor(XU(b.min.x)) - 1, 0, W2 - 1), i1 = clamp(Math.ceil(XU(b.max.x)) + 1, 0, W2 - 1), j0 = clamp(Math.floor(ZV(b.min.z)) - 1, 0, H2 - 1), j1 = clamp(Math.ceil(ZV(b.max.z)) + 1, 0, H2 - 1);
+    let any = false; for(let j = j0; j <= j1 && !any; j++) for(let i = i0; i <= i1; i++) if(arr[4*(j*W2 + i) + 3]){ any = true; break; }
+    t.visible = any; }
+}
 function lay3dFrame(){                           // called before each picture of the 3D view: shows, moves and hides the layer objects
   if(!L3.ready) return;
   const dt = reducedMotion ? 0 : clamp(S.time - L3.t, 0, 10), now = reducedMotion ? 0 : S.time; L3.t = S.time;
-  const flow = !!(LAY.on.courant && LAY.ready && LAY.cur), pred = !!(LAY.on.carnassiers && LAY.ready && LAY.car), g = l3Region();
+  camera.position.set(S.x, S.y, S.z); camera.rotation.set(S.pitch, S.yaw, 0, "YXZ"); camera.updateMatrixWorld();      // up to date for the spacing of new arrows on screen
+  const flow = !!(LAY.on.courant && LAY.ready && LAY.cur), pred = !!(LAY.on.carnassiers && LAY.ready && LAY.car), shear = !!(LAY.on.cisaillement && LAY.ready && LAY.cis), g = l3Region();
   const size = renderer.getDrawingBufferSize(L3.v2), ratio = size.y/Math.max(1, window.innerHeight), scaleY = camera.projectionMatrix.elements[5]*size.y/2;   // pixels per metre at one metre
   L3.tintGroup.visible = !!LAY.tinted;
-  if(LAY.tinted && L3.tintStamp !== LAY.stamp){ L3.tintTex.needsUpdate = true; L3.tintStamp = LAY.stamp;
-    for(const t of L3.tintGroup.children){ const b = t.geometry.boundingBox, i0 = clamp(Math.floor(XU(b.min.x)) - 1, 0, W2 - 1), i1 = clamp(Math.ceil(XU(b.max.x)) + 1, 0, W2 - 1), j0 = clamp(Math.floor(ZV(b.min.z)) - 1, 0, H2 - 1), j1 = clamp(Math.ceil(ZV(b.max.z)) + 1, 0, H2 - 1);
-      let any = false; for(let j = j0; j <= j1 && !any; j++) for(let i = i0; i <= i1; i++) if(LAY.tint[4*(j*W2 + i) + 3]){ any = true; break; }
-      t.visible = any; } }                       // only the blocks of the bed that carry a tint are drawn a second time
+  if(LAY.tinted && L3.tintStamp !== LAY.stamp){ L3.tintTex.needsUpdate = true; L3.tintStamp = LAY.stamp; blocksWith(L3.tintGroup, LAY.tint); }
+  L3.zoneGroup.visible = !!(LAY.zoneSel && LAY.zoneN);
+  if(L3.zoneGroup.visible){ if(L3.zoneStamp !== LAY.zoneStamp){ L3.zoneTex.needsUpdate = true; L3.zoneStamp = LAY.zoneStamp; blocksWith(L3.zoneGroup, LAY.zoneTint); }
+    if(L3.zoneGroup.children.length) L3.zoneGroup.children[0].material.uniforms.uPulse.value = 0.15 + zoneAlpha(S.time); }
   L3.flow.visible = flow;
   if(!flow) F3.n = 0; else {
-    const n = clamp(Math.round(240 + g.R*3.2), 150, CAP.c3); for(let k = F3.n; k < n; k++) f3Spawn(k, g, true); F3.n = n;      // a few hundred near the bed, more from high up, never above the ceiling
+    if(F3.key !== LAY.napSel){ F3.n = 0; F3.key = LAY.napSel; }          // another water layer: drawn again
+    if(L3.dk !== LAY.dessin){ F3.n = 0; L3.dk = LAY.dessin; L3.flow.material = LAY.dessin === "fleches" ? L3.matA : L3.matT; }
+    const n = LAY.dessin === "fleches" ? clamp(Math.round(innerWidth*innerHeight/3400*(napsOn().length > 1 ? 1.3 : 1)), 80, 360) : clamp(Math.round(innerWidth*innerHeight/900*(napsOn().length > 1 ? 1.3 : 1)), 150, CAP.c3); for(let k = F3.n; k < n; k++) f3Spawn(k, g, true); F3.n = n;      // many thin streaks, as on the page before
     for(let left = dt; left > 1e-6; left -= 0.05){ const h = Math.min(left, 0.05);
       for(let k = 0; k < F3.n; k++){ F3.age[k] += h; const x = F3.x[k], z = F3.z[k];
-        if(F3.age[k] > F3.life[k] || x > 1e8 || Math.hypot(x - g.x, z - g.z) > g.R*1.2 || !wetAt(x, z) || curAt(XU(x), ZV(z), F) <= 0){ f3Spawn(k, g, false); continue; }
-        const sp = FLOW3.speed[F.cls]*(0.65 + 0.7*F.b/255)*g.scale*h; F3.x[k] = x + F.x*sp; F3.z[k] = z + F.z*sp; } }
-    f3Write(g); const u = L3.flow.material.uniforms; u.uRes.value.set(size.x/2, size.y/2); u.uWide.value = 0.04*g.scale*scaleY; u.uLim.value.set(1.1*ratio, 3.6*ratio);
+        if(F3.age[k] > F3.life[k] || x > 1e8 || Math.hypot(x - g.x, z - g.z) > g.R*1.2 || !wetAt(x, z) || curAt(XU(x), ZV(z), F, NAPN[F3.nap[k]]) <= 0){ f3Spawn(k, g, false); continue; }
+        const sp = spd3(qOf(F.b))*g.scale*h; F3.x[k] = x + F.x*sp; F3.z[k] = z + F.z*sp; } }        // faster where the current is stronger; the bottom, on the same scale, moves slower
+    f3Write(g, ratio); const u = L3.flow.material.uniforms; u.uRes.value.set(size.x/2, size.y/2); if(LAY.dessin === "fleches"){ u.uHalf.value = 9*ratio; u.uPx.value = scaleY; } else { u.uLim.value.set(1.15*ratio, 1.75*ratio); u.uMax.value = 30*ratio; }      // 2.3 to 3.5 CSS pixels wide, at most 30 long
   }
-  L3.dots.visible = pred;
-  if(!pred){ D3.n = 0; D3.sit = -1; } else {
-    const geo = L3.dots.geometry; let all = false;
-    if(D3.sit !== LAY.sit || Math.hypot(g.x - D3.cx, g.z - D3.cz) > 0.2*D3.R || g.R > D3.R*1.15 || g.R < D3.R*0.87){ d3Table(g); all = true; }
-    const n = D3.total > 0 ? clamp(Math.round(D3.total/255*5), 30, CAP.k3) : 0; let changed = all || n !== D3.n;
-    for(let k = 0; k < n; k++) if(all || k >= D3.n) d3Spawn(k, now, true); else if(!reducedMotion && now - D3.born[k] > D3.life[k]){ d3Spawn(k, now, false); changed = true; }
-    D3.n = n; if(changed){ geo.attributes.position.needsUpdate = true; geo.attributes.aLife.needsUpdate = true; } geo.setDrawRange(0, n);
-    const u = L3.dots.material.uniforms; u.uNow.value = now; u.uSize.value = 0.2*scaleY; u.uLim.value.set(2.2*ratio, 9*ratio);
-  }
+  cloud3d(L3.dots, D3, d3Spawn, pred, LAY.car, 2.2, 4.5, CAP.k3, now, 0.4*scaleY, [9*ratio, 24*ratio]);       // in the strong places, dots never smaller than 9 CSS pixels
+  cloud3d(L3.cis, C3, c3Spawn, shear, LAY.cis, 2.4, 3.5, CAPS.m3, now, 0.3*scaleY, [7.5*ratio, 18*ratio]);
+  L3.ratio = ratio; uiMask(size);
   L3.marks.visible = !!(LAY.on.reperes && WP.list.length);
   const k = 2*Math.tan(camera.fov*Math.PI/360)/Math.max(1, window.innerHeight);
   if(L3.marks.visible){ if(L3.wpStamp !== WP.stamp + lang) wpSync3d(); for(const sp of L3.marks.children) sp.scale.set(192*k, 32*k, 1); }
@@ -1894,7 +2187,7 @@ function wpSync3d(){
   for(const w of WP.list){ const sp = crossSprite(wpName(w), "#ffffff"), p = wpWorld(w); sp.position.set(p.x, p.y, p.z); L3.marks.add(sp); }
   L3.wpStamp = WP.stamp + lang;
 }
-const lay3dWanted = () => view === "3d" && S.ready && LAY.ready && !reducedMotion && !!(LAY.on.courant || LAY.on.carnassiers);
+const lay3dWanted = () => view === "3d" && S.ready && LAY.ready && !reducedMotion && !!(LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || (LAY.zoneSel && LAY.zoneN));
 function project3d(x, y, z){                     // where a point of the scene falls on the screen (null behind the camera)
   const r = $("gl").getBoundingClientRect(), v = new THREE.Vector3(x, y, z);
   camera.position.set(S.x, S.y, S.z); camera.rotation.set(S.pitch, S.yaw, 0, "YXZ"); camera.updateMatrixWorld(); v.project(camera);
@@ -2007,7 +2300,11 @@ function layInfo(){                              // "Sources & limits": what eac
   $("infoFlowRow").hidden = !c; $("infoPredRow").hidden = !k; $("infoOutRow").hidden = !(LAYERS.egouts || LAYERS.bassins); $("infoGps").textContent = txt("infoGps");
   flow.textContent = ""; pred.textContent = ""; out.textContent = "";
   if(c){ if(c.info) add(flow, tl(c.info)); add(flow, tl(c.methode)); add(flow, c.niveau_dit ? tl(c.niveau_dit) : txt("lvl")(c.niveau));
+    if(NAPS.length) add(flow, txt("napInfo"));
+    if(c.turbulence){ if(c.turbulence.modele) add(flow, tl(c.turbulence.modele)); if(c.turbulence.pourquoi) add(flow, tl(c.turbulence.pourquoi)); }
     if(c.contre_courants && c.contre_courants.note) add(flow, tl(c.contre_courants.note));          // a limit the computation states itself (no return current found in this frame…)
+    if(LAYERS.cisaillement && LAYERS.cisaillement.note) add(flow, tl(LAYERS.cisaillement.note));
+    if(c.source_scientifique) add(flow, tl(c.source_scientifique));
     add(flow, tl(c.pour_aller_plus_loin));
     const ul = document.createElement("ul"); ul.className = "sits"; c.situations.forEach((s, n) => { const li = document.createElement("li"), b = add(li, txt("sits")[n], "b"), box = document.createElement("span"); li.appendChild(box);
       if(s.regle) add(box, tl(s.regle)); for(const r of ["sambre", "meuse"]) if(s[r]){ const line = document.createElement("span"); line.className = "riv"; add(line, tle(s[r], "station")); add(line, tle(s[r], "seuil")); box.appendChild(line); }      // one line per river: the station, then the measured threshold
@@ -2030,28 +2327,39 @@ function layStart(){
   wpLoad(); if(WP.list.length) LAY.on.reperes = true;           // a waypoint kept earlier is shown again
   layBuildPanels(); gpsBind();
   document.addEventListener("pointerdown", () => { LP.tour = TOUR.on; }, true);        // read before the tour hands the controls back
-  addEventListener("keydown", e => { if(e.key === "Escape"){ gpsClose(); layOpen("mapPanel", false); layOpen("divePanel", false); } });
+  addEventListener("keydown", e => { if(e.key === "Escape"){ gpsClose(); for(const id of ["mapPanel", "divePanel", "mapZonesP", "diveZonesP"]) layOpen(id, false); } });
+  addEventListener("resize", keyFit); if(document.fonts && document.fonts.ready) document.fonts.ready.then(keyFit);
   document.addEventListener("visibilitychange", lay2dKick);
   $("tools").addEventListener("scroll", toolsCut, {passive: true}); addEventListener("resize", toolsCut); if(document.fonts && document.fonts.ready) document.fonts.ready.then(toolsCut);
   REPAINT.push(layPaint, gpsPaint, () => { if(MAP.ready) layMapDraw(); });
   layTint();
   if(window.__TEST__) window.__lay__ = { LAY, TEXT, set: laySet, sit: k => { LAY.sit = k; layChanged(); }, pret: () => !LAY.loading,
-    etat: () => ({ on: Object.assign({}, LAY.on), sit: SITS[LAY.sit], anim2d: lay2dWanted(), anim3d: lay3dWanted(), reduit: reducedMotion, n2: {courant: P2.n, carnassiers: D2.n}, n3: {courant: F3.n, carnassiers: D3.n}, plafond: CAP, pale: layDim() }),
+    etat: () => ({ on: Object.assign({}, LAY.on), sit: SITS[LAY.sit], dessin: LAY.dessin, dessin3d: L3.flow ? (L3.flow.material === L3.matA ? "fleches" : "traits") : null, anim2d: lay2dWanted(), anim3d: lay3dWanted(), reduit: reducedMotion, n2: {courant: P2.n, carnassiers: D2.n}, n3: {courant: F3.n, carnassiers: D3.n}, plafond: CAP, pale: layDim() }),
     signature: () => { if(!LAY.ready) return null; const o = {}, base = 4*LAY.sit*H2*W2; let b = 0, r = 0;
       for(let p = 0; p < W2*H2; p++){ if(LAY.cur) b += LAY.cur[base + 4*p + 2]; if(LAY.car) r += LAY.car[base + 4*p]; } if(LAY.cur) o.courant = b; if(LAY.car) o.carnassiers = r; return o; },
-    pas2d: dt => lay2dStep(dt),
-    traits2d: () => { p2Lines(); const L = P2.line, out = []; for(let q = 0; q < P2.m; q++){ const o = 10*q, k = L[o+1], cls = L[o] & 3; let len = 0; for(let s = 0; s < 3; s++) len += Math.hypot(L[o+4+2*s] - L[o+2+2*s], L[o+5+2*s] - L[o+3+2*s]);
-        let dx = L[o+2] - L[o+8], dy = L[o+3] - L[o+9]; const n = Math.hypot(dx, dy); if(n > 1e-3){ dx /= n; dy /= n; } else { curAt(P2.u[k], P2.v[k], F); dx = F.x; dy = F.z; }
-        out.push([P2.u[k], P2.v[k], dx, dy, cls, L[o] > 4 ? 128 : 0, len, FLOW2.alpha[cls]]); } return out; },
-    points2d: () => { const out = []; for(let k = 0; k < D2.n; k++) out.push([D2.u[k], D2.v[k], d2Alpha(k)]); return out; },
-    traits3d: () => { const out = []; for(let k = 0; k < F3.n; k++) if(F3.cls[k]) out.push([F3.x[k], F3.y[k], F3.z[k], F3.cls[k], F3.typ[k]]); return out; },
+    pas2d: dt => lay2dStep(dt), dessin: dessinSet,
+    traits2d: () => { p2Lines(); const L = P2.line, out = []; for(let q = 0; q < P2.m; q++){ const o = 12*q, k = L[o+3], nap = NAPN[L[o]]; let len = 0; for(let s = 0; s < 3; s++) len += Math.hypot(L[o+6+2*s] - L[o+4+2*s], L[o+7+2*s] - L[o+5+2*s]);
+        curAt(P2.u[k], P2.v[k], F, nap); let dx = L[o+4] - L[o+10], dy = L[o+5] - L[o+11]; const n = Math.hypot(dx, dy); if(n > 1e-3){ dx /= n; dy /= n; } else { dx = F.x; dy = F.z; }
+        out.push([P2.u[k], P2.v[k], dx, dy, F.cls, L[o+1] ? 128 : 0, len, alpha2(L[o+2]), nap, F.b, k, P2.age[k]]); } return out; },      // since 17/12/2026: water layer, strength, number and age of each arrow
+    vitesses2d: dt => { const n = P2.n, u0 = P2.u.slice(0, n), v0 = P2.v.slice(0, n), a0 = P2.age.slice(0, n), b0 = [], c0 = [];
+      for(let k = 0; k < n; k++){ b0.push(curAt(u0[k], v0[k], F, NAPN[P2.nap[k]])); c0.push(F.cls); }
+      lay2dStep(dt); const out = []; for(let k = 0; k < Math.min(n, P2.n); k++) if(Math.abs(P2.age[k] - a0[k] - dt) < 1e-4 && b0[k] > 0) out.push([u0[k], v0[k], P2.u[k], P2.v[k], b0[k], NAPN[P2.nap[k]], c0[k]]); return out; },
+    nappe: n => { LAY.napSel = n; layChanged(); }, densite: () => D2.total,
+    longueurs3d: () => Array.from(F3.lp.slice(0, F3.n)).filter((v, k) => F3.cls[k]),
+    tailles3d: () => { const r = L3.ratio || 1, f = o => o ? [o.material.uniforms.uLim.value.x/r, o.material.uniforms.uLim.value.y/r] : null; return {carnassiers: f(L3.dots), cisaillement: f(L3.cis)}; },
+    points2d: () => { const out = [], z = dotZoom(); for(let k = 0; k < D2.n; k++) out.push([D2.u[k], D2.v[k], d2Alpha(k), D2.r[k]*z*1.35, D2.rel[k]]); return out; },      // alpha in time; the density factor is index 4
+    cis2d: () => { const out = [], z = dotZoom(); for(let k = 0; k < S2.n; k++) out.push([S2.u[k], S2.v[k], s2Alpha(k), S2.slow[k], S2.r[k]*z]); return out; },
+    cis3d: () => { const out = [], P = L3.cis ? L3.cis.geometry.attributes.position.array : []; for(let k = 0; k < C3.n; k++) if(P[3*k+1] > -9000) out.push([P[3*k], P[3*k+1], P[3*k+2], C3.slow[k]]); return out; },
+    zones: () => ZONES.map(z => ({cle: z.cle, nom: tl(z.nom), trouvee: z.trouvee})), choisirZone: zoneChoose,
+    zone: () => LAY.zoneSel ? {cle: LAY.zoneSel, pixels: LAY.zoneN, absente: LAY.zoneGone, alpha: zoneAlpha(LAY.zt)} : null,
+    traits3d: () => { const out = []; for(let k = 0; k < F3.n; k++) if(F3.cls[k]) out.push([F3.x[k], F3.y[k], F3.z[k], F3.cls[k], F3.typ[k], NAPN[F3.nap[k]], k, F3.age[k]]); return out; },
     points3d: () => { const out = [], P = L3.dots ? L3.dots.geometry.attributes.position.array : [], now = reducedMotion ? 0 : S.time; for(let k = 0; k < D3.n; k++) if(P[3*k+1] > -9000) out.push([P[3*k], P[3*k+1], P[3*k+2], d3Alpha(k, now)]); return out; },
-    teinte: (I, J) => I < 0 || J < 0 || I >= W2 || J >= H2 ? [0, 0, 0, 0] : Array.from(LAY.tint.subarray(4*(J*W2 + I), 4*(J*W2 + I) + 4)), couleurs: () => TINT,
+    teinte: (I, J) => I < 0 || J < 0 || I >= W2 || J >= H2 ? [0, 0, 0, 0] : Array.from(LAY.tint.subarray(4*(J*W2 + I), 4*(J*W2 + I) + 4)), couleurs: () => Object.assign({}, TINT, {mi: COL.mi, fond: COL.fond, cisaillement: COL.cis, zone: COL.zone, carnassiers: COL.carn}),
     encre: () => { const c = $("mapLayCv"); if(!LAY.ctx || !c.width || !c.height) return 0; const d = LAY.ctx.getImageData(0, 0, c.width, c.height).data; let n = 0; for(let p = 3; p < d.length; p += 4) if(d[p] > 8) n++; return n; },
     pixel: (sx, sy) => LAY.ctx ? Array.from(LAY.ctx.getImageData(Math.round(sx*LAY.dpr2), Math.round(sy*LAY.dpr2), 1, 1).data) : [0, 0, 0, 0],
     ecran: (i, j) => { const r = $("mapGl").getBoundingClientRect(); return [(i - MAP.cx)*MAP.s + MAP.vw/2 + r.left, (j - MAP.cy)*MAP.s + MAP.vh/2 + r.top]; },
     projette: project3d, pointeCarte: pointMap, pointe3d: point3d, versGps: toGps, appui: () => LP.last, reperes: () => WP.list.map(w => Object.assign({}, w, {name: wpName(w)})),
-    objets3d: types => [[L3.tintGroup, "Mesh"], [L3.flow, "Mesh"], [L3.dots, "Points"], [L3.marks, "Sprite"]].filter(o => o[0] && o[0].visible).map(o => types ? o[0].name + ":" + o[1] : o[0].name) };
+    objets3d: types => [[L3.tintGroup, "Mesh"], [L3.zoneGroup, "Mesh"], [L3.flow, "Mesh"], [L3.dots, "Points"], [L3.cis, "Points"], [L3.marks, "Sprite"]].filter(o => o[0] && o[0].visible).map(o => types ? o[0].name + ":" + o[1] : o[0].name) };
 }
 
 /* ---------- 11. 3D: start ---------- */

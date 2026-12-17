@@ -7,7 +7,8 @@ Usage : python3 -I scene_spot.py DOSSIER_TIF LON LAT DEMI_LARGEUR_M DEMI_HAUTEUR
          --lieu-fr "Namur, Belgique" --arrets-fr "nom 1|nom 2|nom 3"] [--etiquettes]
         [--couches DOSSIER [DOSSIER ...]] [--page-seule] [--gabarit FICHIER.html]
 
---couches : dossiers où chercher courant.json (+ courant.png, courant_zones.png), carnassiers.json (+ carnassiers.png) et
+--couches : dossiers où chercher courant.json (+ courant.png, courant_zones.png ; contrat V2 : courant_mi.png, courant_fond.png,
+            cisaillement.png), carnassiers.json (+ carnassiers.png) et
 arrivees.json. Ce que la page affiche est fusionné dans META.layers, les images sont copiées dans DOSSIER_SORTIE.
 Une couche sans fichier n'a pas d'entrée dans META.layers, donc pas de bouton dans la page.
 --page-seule : ne réécrit que index.html et les couches, à partir du META gardé dans le cache par une construction
@@ -401,6 +402,20 @@ def fusionner_couches(dossiers, sortie, w, h):
         note = (c.get("contre_courants") or {}).get("note")
         if isinstance(note, dict):  # la limite dite par le calcul (aucun contre-courant trouvé…) ; ses comptes de pixels restent dans l'outil
             couches["courant"]["contre_courants"] = {"note": {k: note[k] for k in ("fr", "en") if note.get(k)}}
+        # Contrat V2 (17/12/2026) : deux nappes (mi-hauteur, fond), zones de Best, modèle de turbulence, ligne de cisaillement.
+        # Tout est facultatif : les anciennes données (une seule image de courant) passent sans changement.
+        deux = lambda d: {k: d[k] for k in ("fr", "en") if isinstance(d, dict) and d.get(k)}
+        if c.get("nappes"):
+            couches["courant"]["nappes"] = {n: image("courant_%s.png" % n) for n in c["nappes"]}
+        if c.get("zones_best"):
+            couches["courant"]["zones_best"] = [{"id": z["id"], "cle": z["cle"], "nom": deux(z["nom"]), "explique": deux(z["explique"]),
+                                                 "trouvee": {s: bool(z.get("trouvee", {}).get(s)) for s in SITUATIONS}} for z in c["zones_best"]]
+        if isinstance(c.get("turbulence"), dict):
+            couches["courant"]["turbulence"] = {k: deux(c["turbulence"][k]) for k in ("modele", "pourquoi") if k in c["turbulence"]}
+        if isinstance(c.get("source_scientifique"), dict):
+            couches["courant"]["source_scientifique"] = deux(c["source_scientifique"])
+        if trouve("cisaillement.png"):
+            couches["cisaillement"] = {"png": image("cisaillement.png"), **({"note": deux(c["cisaillement"]["note"])} if (c.get("cisaillement") or {}).get("note") else {})}
     f = trouve("carnassiers.json")
     if f:
         c = json.load(open(f, encoding="utf-8"))

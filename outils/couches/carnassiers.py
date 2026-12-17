@@ -322,8 +322,40 @@ def lire_courant(dossier, forme2):
     return images[0], images[1], meta
 
 
-def champs_du_courant(img_courant, img_zones, n, fond):
-    """Champs de la situation numéro n, lus dans les deux images de la couche Courant."""
+CODES_CONFLUENCE = (40, 120, 200, 240)   # stagnation, décollement, cisaillement, récupération (courant_zones.png, B)
+
+
+def zone_confluence(zb, pas_m, elargir_m=8.0, rayon_pointe_m=40.0):
+    """Zone hydrodynamique de la confluence, lue dans le canal B de courant_zones.png (zones de Best, 1987) :
+    stagnation, décollement, cisaillement et récupération, élargis de 8 m, plus 40 m autour de la stagnation (la
+    pointe). La vitesse maximale (milieu du chenal) et la déviation (entrée des rivières) n'en font pas partie."""
+    from scipy import ndimage
+
+    zb = np.asarray(zb)
+    m = np.isin(zb, CODES_CONFLUENCE)
+    if m.any():
+        m = ndimage.binary_dilation(m, structure=np.ones((3, 3), bool), iterations=max(int(round(elargir_m / pas_m)), 1))
+    stag = zb == 40
+    if stag.any():
+        m |= ndimage.distance_transform_edt(~stag) * pas_m <= rayon_pointe_m
+    return m
+
+
+def lire_cisaillement(dossier, forme2):
+    """cisaillement.png (contrat V2) s'il existe : R = force relative, G = 255 côté lent."""
+    from PIL import Image
+
+    chemin = os.path.join(dossier, "cisaillement.png")
+    if not os.path.exists(chemin):
+        return None
+    a = np.asarray(Image.open(chemin).convert("RGB"))
+    if a.shape != (4 * forme2[0], forme2[1], 3):
+        sys.exit(f"cisaillement.png : taille {a.shape[1]} x {a.shape[0]}, attendu {forme2[1]} x {4 * forme2[0]}")
+    return a
+
+
+def champs_du_courant(img_courant, img_zones, n, fond, img_cis=None):
+    """Champs de la situation numéro n, lus dans les images de la couche Courant (et cisaillement.png s'il existe)."""
     from scipy import ndimage
 
     eau2, pas_m = fond["eau"], fond["pas_m"]
@@ -341,7 +373,24 @@ def champs_du_courant(img_courant, img_zones, n, fond):
     bas = ndimage.minimum_filter(np.where(eau_c, inten, np.inf), size=k)
     lisiere = np.where(eau_c, (haut - bas) / ref, np.nan)
     veine = eau_c & (type_ == TYPES["principal"]) & (classe >= CLASSES["moyen"])
-    return {
+    zb = pz[..., 2]
+    if img_cis is not None:
+        pc2 = img_cis[n * H2:(n + 1) * H2]
+        force = np.where(eau_c, pc2[..., 0].astype(float) / 255.0, np.nan)
+        lent = eau_c & (pc2[..., 0] > 0) & (pc2[..., 1] == 255)
+        bande = eau_c & (pc2[..., 0] > 0)
+    else:
+        force = np.where(eau_c, 0.0, np.nan)
+        lent = bande = np.zeros_like(eau_c)
+    v2 = {
+        "cisaillement": force, "cote_lent": np.where(eau_c, lent.astype(float), np.nan),
+        "dist_cisaillement": _distance(bande, pas_m),
+        "dist_cote_rapide": _distance(bande & ~lent, pas_m),
+        "zone_confluence": np.where(eau_c, zone_confluence(zb, pas_m).astype(float), np.nan),
+        "best_decollement": np.where(eau_c, (zb == 120).astype(float), np.nan),
+        "best_stagnation": np.where(eau_c, (zb == 40).astype(float), np.nan),
+    }
+    return {**v2,
         "intensite": inten, "classe": classe, "type": type_, "lisiere": lisiere,
         "dist_courant": _distance(eau_c & (classe >= CLASSES["moyen"]), pas_m),
         "dist_calme": _distance(eau_c & (classe == CLASSES["calme"]), pas_m),
@@ -409,7 +458,7 @@ def zone_de_regle(regle, champs, eau2, pas_m, surface_min_m2):
     return m
 
 
-def calculer(fond, img_courant, img_zones, regles):
+def calculer(fond, img_courant, img_zones, regles, img_cis=None):
     """Densité, règle dominante et nombre de règles, pour les quatre situations.
 
     Densité = somme des poids des règles actives au pixel, rapportée à `densite_pleine` (réglage fixe : retirer une
@@ -420,13 +469,14 @@ def calculer(fond, img_courant, img_zones, regles):
     H2, W2 = eau2.shape
     P = regles.get("parametres", {})
     pleine = float(P.get("densite_pleine", 6))
+    seuil = float(P.get("densite_min", 0))   # en dessous, rien n'est dessiné (une règle de berge seule reste discrète)
     mini = float(P.get("surface_min_m2", 0))
     image = np.zeros((4 * H2, W2, 3), dtype=np.uint8)
     masques = {r["id"]: np.zeros((4, H2, W2), dtype=bool) for r in regles["regles"] if r.get("situations")}
     fixes = {k: v for k, v in fond.items() if isinstance(v, np.ndarray) and v.shape == eau2.shape}
     for n, situation in enumerate(SITUATIONS):
         champs = dict(fixes)
-        champs.update(champs_du_courant(img_courant, img_zones, n, fond))
+        champs.update(champs_du_courant(img_courant, img_zones, n, fond, img_cis=img_cis))
         somme = np.zeros((H2, W2))
         nombre = np.zeros((H2, W2), dtype=int)
         meilleur = np.zeros((H2, W2))
@@ -443,7 +493,7 @@ def calculer(fond, img_courant, img_zones, regles):
             dominante[prend] = r["id"]
             meilleur[prend] = poids
         s = slice(n * H2, (n + 1) * H2)
-        actif = nombre > 0
+        actif = (nombre > 0) & (somme >= seuil)
         image[s, :, 0] = np.where(actif, np.clip(np.rint(255.0 * somme / pleine), 1, 255), 0)
         image[s, :, 1] = np.where(actif, dominante, 0)
         image[s, :, 2] = np.where(actif, np.minimum(nombre, 255), 0)
@@ -631,6 +681,7 @@ def main():
         sous_titre = "COURANT D'ESSAI INVENTÉ : image à ne pas publier"
     else:
         c, z, mc = lire_courant(a.courant, (H2, W2))
+        cis = lire_cisaillement(a.courant, (H2, W2))
         infos["courant"] = {"niveau": mc.get("niveau", "inconnu"), "dossier": a.courant,
                             "definitif": os.path.exists(os.path.join(a.courant, "PRET"))}
         sous_titre = f"courant : niveau {infos['courant']['niveau']}" + ("" if infos["courant"]["definitif"] else " (provisoire)")
@@ -638,7 +689,7 @@ def main():
     infos["validation"] = validation
     if compte:
         infos["retex"] = compte
-    res = calculer(fond, c, z, regles)
+    res = calculer(fond, c, z, regles, img_cis=None if a.courant_essai else cis)
     meta = ecrire(res, regles, a.sortie, apercus=not a.sans_apercu, infos=infos, sous_titre=sous_titre)
     for s in meta["controle"]["par_situation"]:
         print(f"{s['id']:12s} eau couverte {100 * s['part_eau_couverte']:5.1f} % ; deux règles ou plus "

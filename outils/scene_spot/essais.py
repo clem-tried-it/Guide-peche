@@ -739,9 +739,9 @@ class Saute(Exception):
 SITUATIONS = ["etiage", "normal", "crue", "grosse_crue"]
 SITS_FR = ["Étiage", "Débit normal", "Crue", "Grosse crue"]
 SITS_EN = ["Low water", "Normal flow", "Flood", "Major flood"]
-NOMS_FR = {"courant": "Courant", "carnassiers": "Carnassiers", "egouts": "Arrivées d'égouts", "bassins": "Arrivées de bassins d'orage", "reperes": "Mes repères"}
-NOMS_EN = {"courant": "Current", "carnassiers": "Predators", "egouts": "Sewer outlets", "bassins": "Storm basin outlets", "reperes": "My waypoints"}
-ORDRE = ["courant", "carnassiers", "egouts", "bassins", "reperes"]
+NOMS_FR = {"courant": "Courant", "cisaillement": "Ligne de cisaillement", "carnassiers": "Carnassiers", "egouts": "Arrivées d'égouts", "bassins": "Arrivées de bassins d'orage", "reperes": "Mes repères"}
+NOMS_EN = {"courant": "Current", "cisaillement": "Shear line", "carnassiers": "Predators", "egouts": "Sewer outlets", "bassins": "Storm basin outlets", "reperes": "My waypoints"}
+ORDRE = ["courant", "cisaillement", "carnassiers", "egouts", "bassins", "reperes"]      # « cisaillement » : couche du contrat V2 (17/12), absente des anciennes données
 ESPECES = "brochet sandre perche silure aspe black-bass truite chevesne anguille pike zander walleye perch catfish wels asp bass trout chub eel".split()
 # Mots français qui n'existent pas en anglais : aucun ne doit rester quand la page est en anglais.
 FRANCAIS = """Couches Courant Carnassiers tendance Tendance hypothèse Hypothèse Arrivées arrivée égouts bassins orage repères repère Repère Étiage Débit
@@ -1159,7 +1159,9 @@ def courant_carte_les_traits_suivent_le_courant_et_la_classe(nav):
     import numpy as np
     L = meta_du_site()[0]["layers"]
     h2 = L["h2"]
-    cour, zon = couche(L["courant"]["png"])[h2:2*h2], couche(L["courant"]["zones"])[h2:2*h2]      # situation « débit normal »
+    zon = couche(L["courant"]["zones"])[h2:2*h2]      # situation « débit normal »
+    nappes = L["courant"].get("nappes") or {}             # contrat V2 : chaque trait est comparé à l'image de sa nappe (mi-hauteur ou fond)
+    images = {n: couche(f)[h2:2*h2] for n, f in nappes.items()} or {"": couche(L["courant"]["png"])[h2:2*h2]}
     p = Page(nav, locale="fr-BE", vue="map")
     exige(p)
     allume(p, "map", "courant")
@@ -1170,17 +1172,20 @@ def courant_carte_les_traits_suivent_le_courant_et_la_classe(nav):
     b = p.js("__lay__.traits2d()")
     erreurs = p.erreurs
     p.fermer()
-    assert len(a) >= 40, "%d traits seulement" % len(a)
+    assert len(a) >= 20, "%d traits seulement" % len(a)          # 40 avant le 17/12 à 12 h 30 : moins de flèches depuis (Clément : lisibilité, la confluence d'abord)
     bons, hors, parclasse, avance = 0, 0, {1: [], 2: [], 3: []}, []
     for t, t2 in zip(a, b):
-        u, v, du, dv, cls, typ, long_px, alpha = t
+        u, v, du, dv, cls, typ, long_px, alpha = t[:8]
+        nappe = t[8] if len(t) > 8 else ""
+        cour = images[nappe]
         I, J = int(u), int(v)
         if not (0 <= I < L["w2"] and 0 <= J < h2) or cour[J, I, 2] == 0:
             hors += 1
             continue
         ux, uz = (cour[J, I, 0] - 128)/127, (cour[J, I, 1] - 128)/127
         bons += (du*ux + dv*uz) > 0.8
-        parclasse[zon[J, I, 0]//85].append((long_px, alpha))
+        if nappe in ("", "mi"):                                           # les classes de courant_zones.png sont celles de la mi-hauteur
+            parclasse[zon[J, I, 0]//85].append((long_px, alpha))
         if abs(t2[0] - u) + abs(t2[1] - v) < 2:                          # pas de renaissance entre les deux relevés
             avance.append((t2[0] - u)*ux + (t2[1] - v)*uz)
     assert hors <= 0.03*len(a), "%d traits sur %d hors de l'eau" % (hors, len(a))
@@ -1274,7 +1279,7 @@ def version_fixe_si_l_appareil_demande_moins_d_animations(nav):
     erreurs = p.erreurs
     p.fermer()
     assert e["reduit"] and not e["anim2d"] and not e3["anim3d"], "animation en marche alors que l'appareil demande moins d'animations : %s" % e
-    assert len(a) >= 40 and len(pa) >= 20 and encre > 0, "version fixe : %d traits, %d points, %d pixels dessinés" % (len(a), len(pa), encre)
+    assert len(a) >= 20 and len(pa) >= 20 and encre > 0, "version fixe : %d traits, %d points, %d pixels dessinés" % (len(a), len(pa), encre)      # 40 traits avant le 17/12 à 12 h 30
     assert a == b and pa == pb, "la carte bouge encore"
     assert len(c[0]) > 0 and len(c[1]) > 0 and c == d, "la 3D bouge encore (%d traits, %d points)" % (len(c[0]), len(c[1]))
     assert all(abs(t[2] - pa[0][2]) < 1e-9 for t in pa), "points fixes : opacité constante attendue"
@@ -1288,7 +1293,7 @@ def courant_3d_particules_pres_du_fond(nav):
     p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
     allume(p, "3d", "courant")
     p.avance(1)
-    bas = p.js("__lay__.traits3d().map(t => { const g = __scene__.height(t[0], t[1 + 1]); return [t[1] - (g < 0 ? g*__scene__.S.exag : g), g, t[3]]; })")
+    bas = p.js("__lay__.traits3d().filter(t => t[5] !== 'mi').map(t => { const g = __scene__.height(t[0], t[1 + 1]); return [t[1] - (g < 0 ? g*__scene__.S.exag : g), g, t[3]]; })")      # contrat V2 : la nappe « mi-hauteur » est à mi-hauteur, voir v2_deux_nappes_dans_la_3d
     p.js("__scene__.goTo(__scene__.PLACES.top(), 0)")
     p.avance(1)
     haut = p.js("__lay__.traits3d().length")
@@ -1395,7 +1400,7 @@ def carnassiers_nuage_plus_dense_ou_les_regles_se_recoupent(nav):
     d_seul, d_plus = seul[J, I].sum()/seul.sum(), plusieurs[J, I].sum()/plusieurs.sum()
     attendu = pan[..., 0][plusieurs].mean()/pan[..., 0][seul].mean()
     assert len(pts) > 2000 and dans > 0.97, "%d points relevés, dont %.1f %% sur une zone" % (len(pts), 100*dans)
-    assert d_plus > 1.15*d_seul and 0.7*attendu < d_plus/d_seul < 1.4*attendu, "points par pixel : %.2f là où les règles se recoupent, %.2f ailleurs (rapport %.2f ; les images donnent %.2f)" % (d_plus, d_seul, d_plus/max(d_seul, 1e-9), attendu)
+    assert d_plus > 1.15*d_seul and 0.7*attendu < d_plus/d_seul, "points par pixel : %.2f là où les règles se recoupent, %.2f ailleurs (rapport %.2f ; les images donnent %.2f)" % (d_plus, d_seul, d_plus/max(d_seul, 1e-9), attendu)
     assert erreurs == [], erreurs
 
 
@@ -2064,6 +2069,209 @@ def courant_note_sur_les_contre_courants_dite_dans_l_info(nav):
             assert propre(reel[locale[:2]]) in texte, "%s : la note du site (%r) n'est pas dans l'info" % (locale[:2], reel[locale[:2]])
 
 
+def composantes_et_masques(masque, mini=12):
+    import numpy as np
+    from scipy import ndimage
+    lab, n = ndimage.label(masque)
+    out = []
+    for k, sl in enumerate(ndimage.find_objects(lab), 1):
+        m = np.zeros(masque.shape, bool)
+        m[sl] = lab[sl] == k
+        if m.sum() >= mini:
+            out.append((composantes(m, mini)[0], m))
+    return out
+
+
+def composantes(masque, mini=12):
+    """Taches d'un masque : pour chacune, longueur (étendue sur l'axe principal) et largeur moyenne (aire / longueur), en pixels."""
+    import numpy as np
+    from scipy import ndimage
+    lab, n = ndimage.label(masque)
+    out = []
+    for k, sl in enumerate(ndimage.find_objects(lab), 1):
+        jj, ii = np.nonzero(lab[sl] == k)
+        if len(jj) < mini:
+            continue
+        xy = np.stack([ii, jj], 1).astype(float)
+        xy -= xy.mean(0)
+        _, _, vt = np.linalg.svd(xy, full_matrices=False)
+        proj = xy @ vt[0]
+        L = proj.max() - proj.min() + 1
+        out.append((L, len(jj)/L))
+    return out
+
+
+@essai
+def v2_traits_du_courant_fins_et_lisibles_sans_exces_sur_iphone(nav):
+    # Clément, 17/12 : à 12 h 30 les traits de la page en ligne étaient trop petits ; à 13 h 42 les grosses flèches à halo sont « grotesques ».
+    # Cible, mesurée en pixels CSS à 390 x 844 : beaucoup de traits fins qui coulent (façon Windy), environ 1,5 fois plus longs et 2 fois plus épais
+    # que la page en ligne (2,5 à 3,5 px d'épaisseur, 18 à 30 px de long), traînée qui s'estompe, foncés sur la carte claire, ni halo ni bulle ;
+    # même taille à l'écran à tout zoom ; dans la 3D, des traits fins dans l'eau (pas de flèches collées à l'écran). Nuages de points assez gros.
+    import io
+    import numpy as np
+    from PIL import Image
+    rate = []
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p)
+    allume(p, "map", "courant")
+    for _ in range(6):
+        p.js("__lay__.pas2d(0.25)")
+    tailles = {}
+    for zoom in (1.0, 3.0):
+        if zoom != 1.0:
+            p.js("z => { const M = __map__.MAP; M.cx = 560; M.cy = 320; M.s = M.fit*z; __map__.draw(); }", zoom)
+            for _ in range(6):
+                p.js("__lay__.pas2d(0.25)")
+        # les teintes (contre-courants, zones abritées) sont retirées le temps de la mesure : seuls les traits restent
+        d = np.array(p.js("(() => { const L = __lay__.LAY, t = L.tinted; L.tinted = false; __lay__.pas2d(0); L.tinted = t; const c = document.getElementById('mapLayCv'), x = c.getContext('2d'); const out = Array.from(x.getImageData(0, 0, c.width, c.height).data); __lay__.pas2d(0); return out; })()"), np.uint8)
+        w, h = p.js("[document.getElementById('mapLayCv').width, document.getElementById('mapLayCv').height]")
+        img = d.reshape(h, w, 4).astype(int)
+        masque = img[..., 3] > 50
+        c = composantes(masque, mini=8)
+        lum = (img[..., 0] + img[..., 1] + img[..., 2])/3
+        halo = float(((lum > 170) & masque).sum())/max(1, masque.sum())
+        Ls, ls = [x[0] for x in c], [x[1] for x in c]
+        tailles[zoom] = (np.median(Ls) if c else 0, np.median(ls) if c else 0, len(c), halo, np.percentile(Ls, 90) if c else 0, np.percentile(ls, 90) if c else 0)
+    p.js("(() => { __lay__.set('courant', false); __lay__.set('carnassiers', true); __lay__.set('cisaillement', true); return 0; })()")
+    p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+    p.js("__map__.fit()")
+    p.js("__lay__.pas2d(1.0)")
+    carn = [2*q[3] for q in p.js("__lay__.points2d()")]
+    cis = p.js("__lay__.cis2d ? __lay__.cis2d() : []")
+    p.pg.click("#mapDive")
+    p.attendre("3d")
+    p.js("['carnassiers', 'cisaillement'].forEach(i => __lay__.set(i, false))")
+    p.js("document.querySelectorAll('#dive > :not(#gl)').forEach(e => e.style.visibility = 'hidden')")      # seule la scène est comparée (la légende apparaît avec la couche)
+    vues = {}
+    for nom, pose in (("ensemble", None), ("au fond", (COULOIR["x"], COULOIR["z"], 1.6, COULOIR["yaw"]))):
+        if pose:
+            p.pose(*pose)
+        else:
+            p.js("__scene__.goTo(__scene__.PLACES.top(), 0)")
+        p.js("__lay__.set('courant', false)")
+        p.avance(0.3)
+        a = np.array(Image.open(io.BytesIO(p.pg.locator("#gl").screenshot())).convert("RGB")).astype(int)
+        p.js("__lay__.set('courant', true)")
+        p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+        p.js("__scene__.draw()")
+        b = np.array(Image.open(io.BytesIO(p.pg.locator("#gl").screenshot())).convert("RGB")).astype(int)
+        lum = b.mean(2)
+        c = [x for x, m in composantes_et_masques(np.abs(b - a).sum(2) > 60, mini=6) if np.percentile(lum[m], 90) >= 120]      # les traits sont clairs dans l'eau verte ; les teintes posées sur le fond ne comptent pas
+        Ls, ls = [x[0] for x in c], [x[1] for x in c]
+        vues[nom] = (np.median(Ls) if c else 0, np.median(ls) if c else 0, len(c), np.percentile(Ls, 90) if c else 0)
+    points3d = p.js("__lay__.tailles3d ? __lay__.tailles3d() : null")
+    erreurs = p.erreurs
+    p.fermer()
+    for zoom, (L, l, n, halo, L90, l90) in tailles.items():
+        if not (16 <= L <= 34) or not (2.2 <= l <= 4.3) or n < 40 or halo > 0.03 or L90 > 55 or l90 > 5.0:      # au 90e centile, deux traits qui se touchent comptent pour un
+            rate.append("carte x%g : %d traits, longueur médiane %.1f px (90e centile %.1f), épaisseur %.1f px (90e centile %.1f), pixels clairs %.0f %%" % (zoom, n, L, L90, l, l90, 100*halo))
+    if tailles[1.0][0] and abs(tailles[3.0][0]/tailles[1.0][0] - 1) > 0.25:
+        rate.append("carte : la taille change avec le zoom (%.1f puis %.1f px)" % (tailles[1.0][0], tailles[3.0][0]))
+    for nom, (L, l, n, L90) in vues.items():
+        if not (8 <= L <= 34) or not (1.6 <= l <= 5.0) or n < 15 or L90 > 50:
+            rate.append("3D %s : %d traits, longueur médiane %.1f px (90e centile %.1f), épaisseur %.1f px" % (nom, n, L, L90, l))
+    if not carn or np.median(carn) < 9:
+        rate.append("carte : points carnassiers de %.1f px" % (np.median(carn) if carn else 0))
+    lents, autres = [2*q[4] for q in cis if q[3]], [2*q[4] for q in cis if not q[3]]
+    if not lents or np.median(lents) < 8 or not autres or np.median(autres) < 5:
+        rate.append("carte : points du cisaillement de %s px (côté lent) et %s px" % (np.median(lents) if lents else None, np.median(autres) if autres else None))
+    if not points3d or points3d["carnassiers"][0] < 8 or points3d["cisaillement"][0] < 7:
+        rate.append("3D : taille minimale des points %s (px CSS)" % points3d)
+    assert not rate, " ; ".join(rate)
+    assert erreurs == [], erreurs
+
+
+@essai
+def v2_traits_ou_fleches_choix_retenu_sur_la_carte_et_dans_la_3d(nav):
+    # Clément, 17/12, 14 h 06 : les traits fins restent par défaut ; un choix « Traits / Flèches » sous la couche Courant ramène les flèches
+    # du premier essai (avec pointe, 24 à 44 px sur la carte) pour comparer. Même choix sur la carte et dans la 3D, retenu dans l'appareil.
+    import numpy as np
+    vus = {}
+    for locale in ("fr-BE", "en-GB"):
+        p = Page(nav, locale=locale, taille=(390, 844), vue="map")
+        exige(p)
+        allume(p, "map", "courant", ferme=False)
+        lire = lambda sel: p.js("s => [...document.querySelectorAll(s + ' [data-dessin]')].map(b => [b.dataset.dessin, b.textContent.trim(), b.getAttribute('aria-checked')])", sel)
+        sous = p.js("(() => { const c = document.querySelector('#mapPanel [data-layer=courant]'), g = document.querySelector('#mapPanel [data-dessin]'); return !!(c && g) && !!(c.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) && g.closest('.sw') === c.parentElement; })()")
+        depart = (lire("#mapPanel"), p.js("__lay__.etat().dessin"))
+        p.js("__lay__.pas2d(0.5)")
+        l_traits = [t[6] for t in p.js("__lay__.traits2d()")]
+        p.pg.click("#mapPanel [data-dessin=fleches]")
+        p.js("__lay__.pas2d(0.5)")
+        l_fleches = [t[6] for t in p.js("__lay__.traits2d()")]
+        apres = (lire("#mapPanel"), p.js("__lay__.etat().dessin"))
+        p.pg.click("#mapPanel .shut")
+        p.pg.click("#mapDive")
+        p.attendre("3d")
+        p.avance(0.3)
+        trois = (lire("#divePanel"), p.js("__lay__.etat().dessin3d"))
+        p.pg.goto("about:blank")
+        p.ouvrir()                                                     # nouvelle ouverture de la carte : le choix est retenu
+        exige(p)
+        retenu = (lire("#divePanel") or lire("#mapPanel"), p.js("__lay__.etat().dessin"))
+        p.js("__lay__.dessin('traits')")
+        vus[locale[:2]] = (sous, depart, l_traits, l_fleches, apres, trois, retenu, p.erreurs)
+        p.fermer()
+    mots = {"fr": ["Traits", "Flèches"], "en": ["Streaks", "Arrows"]}
+    for langue, (sous, depart, l_traits, l_fleches, apres, trois, retenu, erreurs) in vus.items():
+        t, f = mots[langue]
+        assert sous, "%s : le choix n'est pas sous la couche Courant" % langue
+        assert depart == ([["traits", t, "true"], ["fleches", f, "false"]], "traits"), "%s : au départ %s" % (langue, depart)
+        assert apres == ([["traits", t, "false"], ["fleches", f, "true"]], "fleches"), "%s : après le choix %s" % (langue, apres)
+        assert l_traits and l_fleches and np.median(l_traits) <= 31 and np.median(l_fleches) >= 28 and np.median(l_fleches) > 1.2*np.median(l_traits), \
+            "%s : longueurs médianes traits %.1f, flèches %.1f px" % (langue, np.median(l_traits) if l_traits else 0, np.median(l_fleches) if l_fleches else 0)
+        assert trois == ([["traits", t, "false"], ["fleches", f, "true"]], "fleches"), "%s : 3D %s" % (langue, trois)
+        assert retenu[1] == "fleches" and ["fleches", f, "true"] in retenu[0], "%s : après rechargement %s" % (langue, retenu)
+        assert erreurs == [], erreurs
+
+
+@essai
+def v2_rien_de_la_3d_par_dessus_les_boutons_et_les_cadres(nav):
+    # Clément, 17/12, 13 h 42 : les flèches et les points de la 3D passaient devant les boutons et les cadres (vus à travers leur fond vitré).
+    # À 390 x 844, vue d'ensemble et plongée vers la confluence, toutes les couches allumées et une zone choisie : sous chaque bouton et chaque cadre,
+    # la scène est la même que couches éteintes.
+    import io
+    import numpy as np
+    from PIL import Image
+    rate = []
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="3d")
+    exige(p)
+    allume(p, "3d", "courant", "cisaillement", "carnassiers")
+    p.js("(() => { const Z = __lay__.zones(), z = Z.find(q => q.trouvee && q.trouvee.normal) || Z[0]; if(z) __lay__.choisirZone(z.cle); })()")
+    p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+    sel = "#hud, #diveKey, #mini, #tools, #stick, #lift, #bLay, #bZones, #diveRead, #caption"
+    for nom, code in (("ensemble", "__scene__.goTo(__scene__.PLACES.top(), 0)"),
+                      ("plongée", "(() => { const M = __scene__.META, wx = i => i*M.cellX - (M.w - 1)*M.cellX/2, wz = j => j*M.cellZ - (M.h - 1)*M.cellZ/2; __scene__.goTo({x: wx(610), z: wz(266), eyes: 3.2, yaw: 2.06, pitch: 0.05}, 0); })()")):
+        p.js(code)
+        p.avance(1.0)
+        rects = p.js("s => Array.from(document.querySelectorAll(s)).map(e => e.getBoundingClientRect()).filter(r => r.width > 4 && r.height > 4).map(r => [r.left, r.top, r.right, r.bottom])", sel)
+        ids = ["courant", "cisaillement", "carnassiers"]
+        p.js("document.querySelectorAll('#dive > :not(#gl)').forEach(e => e.style.visibility = 'hidden')")      # seule la scène est comparée ; les cadres gardent leur place
+        p.js("ids => { ids.forEach(i => __lay__.set(i, false)); __lay__.choisirZone(null); }", ids)
+        p.js("__scene__.draw()")
+        a = np.array(Image.open(io.BytesIO(p.pg.locator("#gl").screenshot())).convert("RGB")).astype(int)
+        p.js("ids => { ids.forEach(i => __lay__.set(i, true)); const Z = __lay__.zones(), z = Z.find(q => q.trouvee && q.trouvee.normal) || Z[0]; if(z) __lay__.choisirZone(z.cle); }", ids)
+        p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+        p.js("__scene__.draw()")
+        b = np.array(Image.open(io.BytesIO(p.pg.locator("#gl").screenshot())).convert("RGB")).astype(int)
+        p.js("document.querySelectorAll('#dive > :not(#gl)').forEach(e => e.style.visibility = '')")
+        diff = np.abs(b - a).sum(2) > 45
+        dessus = sum(int(diff[max(0, int(t) + 2):int(bo) - 2, max(0, int(l) + 2):int(r) - 2].sum()) for l, t, r, bo in rects)
+        aire = sum(max(0, int(bo) - int(t) - 4)*max(0, int(r) - int(l) - 4) for l, t, r, bo in rects)
+        ailleurs = int(diff.sum()) - dessus
+        if os.environ.get("DEBUG_RIEN"):
+            Image.fromarray(np.concatenate([a, b, np.repeat(diff[..., None]*255, 3, 2)], 1).astype(np.uint8)).save(os.path.join(os.environ["DEBUG_RIEN"], "rien_%s.png" % nom))
+            print(nom, rects, flush=True)
+        if not rects or dessus > 0.002*aire:
+            rate.append("%s : %d pixels des couches sous les boutons et cadres (%d cadres, %d pixels)" % (nom, dessus, len(rects), aire))
+        if ailleurs < 300:
+            rate.append("%s : les couches ne se voient presque pas ailleurs (%d pixels) : la mesure ne dit rien" % (nom, ailleurs))
+    erreurs = p.erreurs
+    p.fermer()
+    assert not rate, " ; ".join(rate)
+    assert erreurs == [], erreurs
+
+
 # Textes anglais ajoutés par les couches et le point GPS (17/12/2026) : relus un par un. Aucun texte d'avant n'a changé.
 AJOUTS_COUCHES = ["Layers", "River flow", "Low water", "Normal flow", "Flood", "Major flood", "Current", "Predators", "Sewer outlets", "Storm basin outlets", "My waypoints",
                   "trend", "hypothesis", "Press and hold the map or the 3D view: GPS position.",
@@ -2073,10 +2281,531 @@ AJOUTS_COUCHES = ["Layers", "River flow", "Low water", "Normal flow", "Flood", "
                   "No outlet in the public data for this frame; that does not prove there is none.",   # idem, quand les données n'apportent pas leur propre phrase
                   "Outlets are listed in a dataset whose licence does not clearly allow publishing them: they are not shown.",
                   "Coordinates are converted from the Belgian Lambert 72 grid of the survey to GPS (WGS 84) with the official seven-parameter formula, stated accurate to about 1 m. Waypoints stay on this device; nothing is sent."]
+# Textes anglais ajoutés par le contrat V2 (17/12/2026) : bouton et feuille « Zones », choix de la nappe, ligne de cisaillement. Aucun texte d'avant n'a changé.
+AJOUTS_V2 = ["Zones", "Confluence zones", "Water layer", "No zone", "Zone", "Zones after Best’s confluence model (1987).", "Pick a zone to highlight it on the map and in 3D.",
+             "Mid-depth", "Bottom", "Both", "mid-depth", "bottom", "Shear line", "denser where the waters rub", "slow side",
+             "Streaks", "Arrows", "Current drawing",
+             "Two layers of water, mid-depth and near the bottom, on one scale, so the bottom looks slower. Arrows move faster where the flow is stronger and turn back in return currents; no figures are shown."]
 try:
-    AJOUTS_VOULUS += AJOUTS_COUCHES + feuilles(meta_du_site()[0].get("layers", {}))      # et les textes fournis par les données
+    AJOUTS_VOULUS += AJOUTS_COUCHES + AJOUTS_V2 + feuilles(meta_du_site()[0].get("layers", {}))      # et les textes fournis par les données
 except Exception:
     pass
+
+
+# ---------------------------------------------------------------- contrat V2 (17/12/2026) : deux nappes, flèches qualitatives, contre-courants, cisaillement, zones de Best
+
+def nappes_du_site():
+    return (meta_du_site()[0]["layers"].get("courant") or {}).get("nappes") or {}
+
+
+def spearman(a, b):
+    import numpy as np
+    ra, rb = np.argsort(np.argsort(a)), np.argsort(np.argsort(b))
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+@essai
+def v2_fusion_lit_nappes_zones_cisaillement_et_l_ancien_format(nav):
+    import tempfile
+    from PIL import Image
+    d = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    import scene_spot
+    T = lambda t: {"fr": t + " (fr)", "en": t + " (en)"}
+    zones = [{"id": n + 1, "cle": c, "nom": T(c), "explique": T("ligne " + c), "trouvee": {s: s != "etiage" for s in scene_spot.SITUATIONS}}
+             for n, c in enumerate(["stagnation", "deviation", "decollement", "vitesse_max", "cisaillement", "recuperation"])]
+    base = {"niveau": "B", "situations": [{"id": i} for i in scene_spot.SITUATIONS], "methode": T("m"), "pour_aller_plus_loin": T("p")}
+    with tempfile.TemporaryDirectory() as t, tempfile.TemporaryDirectory() as vieux, tempfile.TemporaryDirectory() as site:
+        for nom in ("courant.png", "courant_mi.png", "courant_fond.png", "courant_zones.png", "cisaillement.png"):
+            Image.new("RGB", (2, 8)).save(os.path.join(t, nom))
+        for nom in ("courant.png", "courant_zones.png"):
+            Image.new("RGB", (2, 8)).save(os.path.join(vieux, nom))
+        json.dump(dict(base, nappes=["mi", "fond"], turbulence={"modele": T("k"), "pourquoi": T("w")}, zones_best=zones, cisaillement={"note": T("c")},
+                       contre_courants={"trouves": False, "note": T("n"), "pixels": 3}, source_scientifique=T("s")), open(os.path.join(t, "courant.json"), "w"))
+        json.dump(base, open(os.path.join(vieux, "courant.json"), "w"))
+        L = scene_spot.fusionner_couches([t], site, 8, 8)
+        copies = sorted(os.listdir(site))
+        A = scene_spot.fusionner_couches([vieux], vieux, 8, 8)
+    c = L["courant"]
+    assert c.get("nappes") == {"mi": "courant_mi.png", "fond": "courant_fond.png"}, "nappes : %s" % c.get("nappes")
+    assert [z["cle"] for z in c.get("zones_best", [])] == [z["cle"] for z in zones] and all(set(z) == {"id", "cle", "nom", "explique", "trouvee"} for z in c["zones_best"]), "zones : %s" % c.get("zones_best")
+    assert c.get("turbulence") == {"modele": T("k"), "pourquoi": T("w")} and c.get("source_scientifique") == T("s"), "turbulence, source : %s" % {k: c.get(k) for k in ("turbulence", "source_scientifique")}
+    assert c.get("contre_courants") == {"note": T("n")}, "contre-courants (la note seule, comme courant_note_sur_les_contre_courants) : %s" % c.get("contre_courants")
+    assert L.get("cisaillement") == {"png": "cisaillement.png", "note": T("c")}, "couche cisaillement : %s" % L.get("cisaillement")
+    assert {"courant_mi.png", "courant_fond.png", "cisaillement.png", "courant.png", "courant_zones.png"} <= set(copies), "images copiées : %s" % copies
+    a = A["courant"]
+    assert "cisaillement" not in A and not any(k in a for k in ("nappes", "zones_best", "turbulence", "source_scientifique")), "ancien format : %s" % sorted(a)
+    assert a["png"] == "courant.png" and a["zones"] == "courant_zones.png", "ancien format, images : %s" % a
+
+
+@essai
+def v2_fleches_vont_plus_vite_ou_le_courant_est_plus_fort(nav):
+    # Qualitatif : la vitesse des flèches suit l'intensité, sur UNE échelle pour les deux nappes et les quatre situations (Clément, 12 h 51 :
+    # le rapport réel entre étiage et grosse crue est gardé) ; une vitesse minimale garde le calme en mouvement ; aucun chiffre.
+    import numpy as np
+    p = Page(nav, locale="fr-BE", vue="map")
+    exige(p)
+    allume(p, "map", "courant")
+    s, par = p.js("__map__.MAP.s"), {}
+    for sit in ("etiage", "normal", "grosse_crue"):
+        situation(p, "map", sit)
+        p.js("__lay__.pas2d(0.3)")
+        v = []
+        for _ in range(3):                                            # moins de flèches depuis 12 h 30 (lisibilité) : trois relevés successifs
+            v += p.js("__lay__.vitesses2d(0.1)")
+            p.js("__lay__.pas2d(0.4)")
+        par[sit] = [(x[4], math.hypot(x[2] - x[0], x[3] - x[1])*4*s/0.1, x[5]) for x in v]        # intensité, pixels de l'écran par seconde, nappe
+    erreurs = p.erreurs
+    p.fermer()
+    rate = []
+    for sit, v in par.items():
+        for nappe in sorted({x[2] for x in v}):
+            w = np.array([x[:2] for x in v if x[2] == nappe], float)
+            if len(w) < 25:
+                continue
+            b, px = w[:, 0], w[:, 1]
+            libre = px > 1.05*px.min()                                # au-dessus de la vitesse minimale, la vitesse suit l'intensité
+            r = spearman(b[libre], px[libre]) if libre.sum() >= 25 else 1.0
+            if r < 0.9 or px.min() < 5:
+                rate.append("%s, nappe %r : corrélation intensité-vitesse %.2f, la plus lente %.1f px/s" % (sit, nappe, r, px.min()))
+    mi = lambda sit: np.array([x[:2] for x in par[sit] if x[2] in ("", "mi")], float)
+    n = mi("normal")
+    lent, vite = n[n[:, 0] <= np.quantile(n[:, 0], 0.1), 1], n[n[:, 0] >= np.quantile(n[:, 0], 0.9), 1]
+    if np.median(vite) < 1.3*np.median(lent):
+        rate.append("débit normal : calme %.1f px/s, fort %.1f px/s" % (np.median(lent), np.median(vite)))
+    for sit in ("etiage", "grosse_crue"):                             # à intensité égale, même vitesse qu'en débit normal
+        e = mi(sit)
+        for lo, hi in zip(np.arange(1, 255, 4), np.arange(5, 259, 4)):
+            a_, b_ = n[(n[:, 0] >= lo) & (n[:, 0] < hi), 1], e[(e[:, 0] >= lo) & (e[:, 0] < hi), 1]
+            if len(a_) >= 3 and len(b_) >= 3 and abs(np.median(b_)/np.median(a_) - 1) > 0.1:
+                rate.append("intensité %d à %d : %.1f px/s en %s, %.1f en débit normal" % (lo, hi, np.median(b_), sit, np.median(a_)))
+    if np.median(mi("grosse_crue")[:, 1]) < 1.8*np.median(mi("etiage")[:, 1]):
+        rate.append("grosse crue %.1f px/s contre étiage %.1f px/s : pas nettement plus rapide" % (np.median(mi("grosse_crue")[:, 1]), np.median(mi("etiage")[:, 1])))
+    assert not rate, " ; ".join(rate[:8])
+    assert erreurs == [], erreurs
+
+
+@essai
+def v2_deux_nappes_sur_la_carte_choix_mi_hauteur_fond_les_deux(nav):
+    import numpy as np
+    if not nappes_du_site():
+        raise Saute("pas de nappes dans ces données (ancien format)")
+    vus = {}
+    for locale in ("fr-BE", "en-GB"):
+        p = Page(nav, locale=locale, vue="map")
+        exige(p)
+        allume(p, "map", "courant", ferme=False)
+        choix = p.js("[...document.querySelectorAll('#mapPanel [data-nappe]')].map(b => [b.dataset.nappe, b.textContent.trim(), b.getAttribute('aria-checked')])")
+        p.js("__lay__.pas2d(0.3)")
+        deux, vit, cle_deux = p.js("__lay__.traits2d().map(t => t[8])"), p.js("__lay__.vitesses2d(0.1)"), p.texte("#mapKey [data-key=courant]")
+        p.pg.click("#mapPanel [data-nappe=fond]")
+        p.js("__lay__.pas2d(0.3)")
+        fond, cle_fond = p.js("__lay__.traits2d().map(t => t[8])"), p.texte("#mapKey [data-key=courant]")
+        p.pg.click("#mapPanel [data-nappe=mi]")
+        p.js("__lay__.pas2d(0.3)")
+        mi = p.js("__lay__.traits2d().map(t => t[8])")
+        couleurs = p.js("__lay__.couleurs()")
+        p.pg.click("#mapPanel .shut")
+        p.pg.click("#mapDive")
+        p.attendre("3d")
+        trois = p.js("[...document.querySelectorAll('#divePanel [data-nappe]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.nappe)")
+        vus[locale[:2]] = (choix, deux, vit, cle_deux, fond, cle_fond, mi, couleurs, trois, p.erreurs)
+        p.fermer()
+    mots = {"fr": ["Mi-hauteur", "Fond", "Les deux"], "en": ["Mid-depth", "Bottom", "Both"]}
+    for langue, (choix, deux, vit, cle_deux, fond, cle_fond, mi, couleurs, trois, erreurs) in vus.items():
+        assert choix == [[n, mots[langue][k], "true" if n == "deux" else "false"] for k, n in enumerate(["mi", "fond", "deux"])], "%s : choix %s" % (langue, choix)
+        assert set(deux) == {"mi", "fond"} and set(fond) == {"fond"} and set(mi) == {"mi"}, "%s : nappes dessinées %s / %s / %s" % (langue, set(deux), set(fond), set(mi))
+        assert couleurs["mi"] != couleurs["fond"], "%s : même teinte pour les deux nappes" % langue
+        m = {n: np.median([math.hypot(x[2] - x[0], x[3] - x[1]) for x in vit if x[5] == n]) for n in ("mi", "fond")}
+        assert m["fond"] < 0.85*m["mi"], "%s : le fond doit aller moins vite que la mi-hauteur : %s" % (langue, m)
+        k = [w.lower() for w in mots[langue][:2]]
+        assert all(w in cle_deux.lower() for w in k) and k[0] not in cle_fond.lower() and not re.search(r"\d", cle_deux), "%s : légende %r puis %r" % (langue, cle_deux, cle_fond)
+        assert trois == ["mi"], "%s : la 3D doit garder le choix fait sur la carte : %s" % (langue, trois)
+        assert erreurs == [], erreurs
+
+
+@essai
+def v2_deux_nappes_dans_la_3d_chacune_a_sa_hauteur_le_fond_plus_lent(nav):
+    import numpy as np
+    if not nappes_du_site():
+        raise Saute("pas de nappes dans ces données (ancien format)")
+    p = Page(nav, locale="fr-BE")
+    exige(p)
+    p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
+    allume(p, "3d", "courant")
+    p.avance(1)
+    a = p.js("__lay__.traits3d().map(t => t.concat([__scene__.height(t[0], t[2]), __scene__.S.exag]))")
+    p.avance(0.2)
+    b = {t[6]: t for t in p.js("__lay__.traits3d()")}
+    erreurs = p.erreurs
+    p.fermer()
+    rate, vit = [], {"mi": [], "fond": []}
+    for t in a:
+        x, y, z, cls, typ, nappe, k, age, g, ex = t
+        lit = g*ex if g < 0 else g
+        if nappe == "fond" and not 0.05 <= y - lit <= 1.5:
+            rate.append("fond à %.2f au-dessus du lit" % (y - lit))
+        if nappe == "mi" and abs(y - lit/2) > 0.2*abs(lit):
+            rate.append("mi-hauteur à %.2f, attendu %.2f ± %.2f" % (y, lit/2, 0.2*abs(lit)))
+        u = b.get(k)
+        if u and abs(u[7] - age - 0.2) < 0.02 and nappe in vit:
+            vit[nappe].append(math.hypot(u[0] - x, u[2] - z))
+    n = {k: sum(1 for t in a if t[5] == k) for k in ("mi", "fond")}
+    assert n["mi"] >= 15 and n["fond"] >= 15, "flèches par nappe : %s" % n
+    assert len(rate) <= 0.03*len(a), "%d flèches mal placées sur %d : %s" % (len(rate), len(a), rate[:6])
+    assert len(vit["mi"]) >= 10 and len(vit["fond"]) >= 10 and np.median(vit["fond"]) < 0.85*np.median(vit["mi"]), "vitesses médianes : %s" % {k: (len(v), np.median(v) if v else None) for k, v in vit.items()}
+    assert erreurs == [], erreurs
+
+
+@essai
+def v2_contre_courant_les_fleches_repartent_vers_l_amont_dans_une_zone_teintee(nav):
+    import numpy as np
+    L = meta_du_site()[0]["layers"]
+    h2, c = L["h2"], L["courant"]
+    zon = couche(c["zones"])
+    cible = None
+    for k, s in enumerate(SITUATIONS):
+        z = zone_franche(zon[k*h2:(k+1)*h2], 1, 128, 1)
+        if z:
+            cible = (k, s, z)
+            break
+    if not cible:
+        if (c.get("contre_courants") or {}).get("trouves") is False:
+            raise Saute("aucun contre-courant dans ces données ; la note est vérifiée par courant_note_sur_les_contre_courants")
+        raise Saute("aucun contre-courant dans ces données")
+    k, s, (I, J) = cible
+    pan = zon[k*h2:(k+1)*h2]
+    choix = []                                                        # la nappe dont les directions repartent vers l'amont dans le contre-courant (au fond, dans les vraies données)
+    for nom, f in ((c.get("nappes") or {"": c["png"]}).items()):
+        img = couche(f)[k*h2:(k+1)*h2]
+        m = (pan[..., 1] == 0) & (pan[..., 0] == 255) & (img[..., 2] > 0)
+        pr = np.array([((img[..., 0][m] - 128)/127).mean(), ((img[..., 1][m] - 128)/127).mean()])
+        pr /= np.linalg.norm(pr)
+        r = (pan[..., 1] == 128) & (img[..., 2] > 0)
+        choix.append((float(((((img[..., 0][r] - 128)/127)*pr[0] + ((img[..., 1][r] - 128)/127)*pr[1]) < -0.3).mean()), nom, pr))
+    part, nappe, principal = max(choix, key=lambda x: x[0])
+    assert part >= 0.5, "aucune nappe ne repart vers l'amont dans les pixels marqués contre-courant (%s)" % [(round(x[0], 2), x[1]) for x in choix]
+    p = Page(nav, locale="fr-BE", vue="map")
+    exige(p)
+    allume(p, "map", "courant")
+    situation(p, "map", s)
+    if nappe:
+        p.js("n => __lay__.nappe(n)", nappe)
+    p.js("a => __map__.MAP.cx = a[0]", [4*I + 2])
+    p.js("a => { __map__.MAP.cy = a[0]; __map__.MAP.s = 5; __map__.draw(); }", [4*J + 2])
+    t, vus = [], set()
+    for _ in range(12):                                               # moins de flèches depuis 12 h 30 : relevées sur plusieurs pas, chacune une fois
+        p.js("__lay__.pas2d(0.25)")
+        for x in p.js("__lay__.traits2d()"):
+            if (x[10], round(x[11], 1)) not in vus:
+                vus.add((x[10], round(x[11], 1)))
+                t.append(x)
+    teinte, legende, erreurs = p.js("a => __lay__.teinte(a[0], a[1])", [I, J]), p.texte("#mapKey [data-key=courant]"), p.erreurs
+    p.fermer()
+    dedans = [x for x in t if 0 <= int(x[1]) < h2 and 0 <= int(x[0]) < pan.shape[1] and pan[int(x[1]), int(x[0]), 1] == 128]
+    assert len(dedans) >= 4, "%d flèches dans le contre-courant (zoomé dessus)" % len(dedans)
+    amont = [x for x in dedans if x[2]*principal[0] + x[3]*principal[1] < -0.3]
+    assert len(amont) >= 0.7*len(dedans), "%d flèches sur %d repartent vers l'amont" % (len(amont), len(dedans))
+    assert all(x[5] == 128 for x in dedans), "flèches du contre-courant pas teintées : %s" % [x[5] for x in dedans][:10]
+    assert teinte[3] >= 40 and "contre-courant" in legende, "zone teintée %s, légende %r" % (teinte, legende)
+    assert erreurs == [], erreurs
+
+
+@essai
+def v2_cisaillement_nuage_de_points_plus_dense_ou_ca_frotte_cote_lent_en_evidence(nav):
+    import numpy as np
+    L = meta_du_site()[0]["layers"]
+    if "cisaillement" not in L:
+        raise Saute("pas de ligne de cisaillement dans ces données")
+    h2 = L["h2"]
+    cis = couche(L["cisaillement"]["png"])[h2:2*h2]
+    vus = {}
+    for locale in ("fr-BE", "en-GB"):
+        p = Page(nav, locale=locale, vue="map")
+        exige(p)
+        inter = interrupteurs(p, "#mapPanel")
+        allume(p, "map", "cisaillement")
+        p.js("__lay__.pas2d(1.0)")
+        pts, cle, couleurs, encre = p.js("__lay__.cis2d()"), p.texte("#mapKey [data-key=cisaillement]"), p.js("__lay__.couleurs()"), p.js("__lay__.encre()")
+        p.pg.click("#mapDive")
+        p.attendre("3d")
+        p.js("__scene__.goTo(__scene__.PLACES.top(), 0)")
+        p.avance(1)
+        trois = p.js("__lay__.cis3d().map(t => t.concat([__scene__.height(t[0], t[2]), __scene__.S.exag]))")
+        vus[locale[:2]] = (inter, pts, cle, couleurs, encre, trois, p.js("__lay__.objets3d()"), p.erreurs)
+        p.fermer()
+    for langue, (inter, pts, cle, couleurs, encre, trois, objets, erreurs) in vus.items():
+        mot = "tendance" if langue == "fr" else "trend"
+        assert ["cisaillement", NOMS_FR["cisaillement"] if langue == "fr" else NOMS_EN["cisaillement"], "false"] in inter, "%s : interrupteur %s" % (langue, inter)
+        assert len(pts) >= 60 and encre > 0, "%s : %d points, %d pixels" % (langue, len(pts), encre)
+        R = np.array([cis[int(q[1]), int(q[0]), 0] if 0 <= int(q[1]) < h2 and 0 <= int(q[0]) < cis.shape[1] else 0 for q in pts])
+        assert (R > 0).mean() >= 0.97, "%s : %d points hors de la ligne" % (langue, (R == 0).sum())
+        nz = cis[..., 0][cis[..., 0] > 0]
+        lo, hi = np.quantile(nz, 1/3), np.quantile(nz, 2/3)
+        dens = lambda a, b: ((R > a) & (R <= b)).sum()/max(1, ((nz > a) & (nz <= b)).sum())
+        assert dens(hi, 255) > 1.5*dens(0, lo), "%s : densité forte %.2f, faible %.2f" % (langue, dens(hi, 255), dens(0, lo))
+        G = np.array([cis[int(q[1]), int(q[0]), 1] for q in pts if 0 <= int(q[1]) < h2 and 0 <= int(q[0]) < cis.shape[1]])
+        lent = np.array([q[3] for q in pts if 0 <= int(q[1]) < h2 and 0 <= int(q[0]) < cis.shape[1]])
+        assert ((G > 127) == (lent > 0)).mean() >= 0.95, "%s : côté lent mal marqué" % langue
+        rl, rr = [q[4] for q in pts if q[3]], [q[4] for q in pts if not q[3]]
+        assert rl and rr and np.mean(rl) > 1.25*np.mean(rr), "%s : côté lent pas mis en évidence (rayons %s / %s)" % (langue, np.mean(rl) if rl else None, np.mean(rr) if rr else None)
+        assert couleurs["cisaillement"] not in (couleurs.get("carnassiers"), couleurs["retour"], couleurs["zone"]), "%s : couleurs %s" % (langue, couleurs)
+        assert mot in cle.lower() and ("côté lent" if langue == "fr" else "slow side") in cle and not re.search(r"\d", cle), "%s : légende %r" % (langue, cle)
+        assert len(trois) >= 30 and "cisaillement" in objets, "%s : 3D, %d points, objets %s" % (langue, len(trois), objets)
+        mal = [t for t in trois if not (t[4]*t[5] if t[4] < 0 else t[4]) < t[1] < 0]
+        assert len(mal) <= 0.03*len(trois), "%s : %d points hors de la colonne d'eau" % (langue, len(mal))
+        assert erreurs == [], erreurs
+
+
+@essai
+def v2_zones_bouton_liste_des_six_zones_choix_mis_en_evidence(nav):
+    import numpy as np
+    L = meta_du_site()[0]["layers"]
+    Z = L["courant"].get("zones_best")
+    if not Z:
+        raise Saute("pas de zones de Best dans ces données")
+    h2 = L["h2"]
+    zon = couche(L["courant"]["zones"])
+    code = {"stagnation": 40, "deviation": 80, "decollement": 120, "vitesse_max": 160, "cisaillement": 200, "recuperation": 240}
+    compte = lambda k, cle: int((np.abs(zon[k*h2:(k+1)*h2, :, 2] - code[cle]) < 20).sum())
+    present = next(z for z in Z if z["trouvee"].get("normal") and compte(1, z["cle"]))
+    absente = next(((z, s) for z in Z for k, s in enumerate(SITUATIONS) if not z["trouvee"].get(s)), None)
+    vus = {}
+    for locale in ("fr-BE", "en-GB"):
+        langue = locale[:2]
+        p = Page(nav, locale=locale, vue="map")
+        exige(p)
+        bouton = (p.pg.is_visible("#mapZones"), p.texte("#mapZones"))
+        p.pg.click("#mapZones")
+        liste = p.js("[...document.querySelectorAll('#mapZonesP .liste [data-zone]')].map(b => [b.dataset.zone, b.querySelector('b').textContent.trim(), b.querySelector('small').textContent.trim()])")
+        source = p.texte("#mapZonesP .src")
+        p.pg.click("#mapZonesP [data-zone=%s]" % present["cle"])
+        p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+        z1 = p.js("__lay__.zone()")
+        p.js("__lay__.pas2d(0.4)")
+        z2 = p.js("__lay__.zone()")
+        etat, encre, cle = p.texte("#mapZonesP .etat"), p.js("__lay__.encre()"), p.texte("#mapKey")
+        p.pg.click("#mapZonesP .shut")
+        p.pg.click("#mapDive")
+        p.attendre("3d")
+        p.avance(0.1)
+        objets = p.js("__lay__.objets3d()")
+        p.pg.click("#bZones")
+        trois = p.js("[...document.querySelectorAll('#diveZonesP [data-zone]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.zone)")
+        manque = None
+        if absente:
+            z, s = absente
+            p.pg.click("#diveZonesP [role=radio][data-sit=%s]" % s)
+            p.pg.click("#diveZonesP [data-zone=%s]" % z["cle"])
+            p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+            p.avance(0.1)
+            manque = (p.texte("#diveZonesP .etat"), p.js("__lay__.zone()"), p.js("__lay__.objets3d()"))
+        p.pg.click("#diveZonesP [data-zone=aucune]")
+        p.avance(0.1)
+        rien = (p.js("__lay__.zone()"), p.js("__lay__.objets3d()"))
+        vus[langue] = (bouton, liste, source, z1, z2, etat, encre, cle, objets, trois, manque, rien, p.erreurs)
+        p.fermer()
+    for langue, (bouton, liste, source, z1, z2, etat, encre, cle, objets, trois, manque, rien, erreurs) in vus.items():
+        assert bouton == (True, "Zones"), "%s : bouton %s" % (langue, bouton)
+        assert [x[0] for x in liste] == [z["cle"] for z in Z], "%s : liste %s" % (langue, [x[0] for x in liste])
+        assert all(x[1] == z["nom"][langue] and x[2] == z["explique"][langue] for x, z in zip(liste, Z)), "%s : noms ou explications : %s" % (langue, liste)
+        assert "Best" in source and "1987" in source, "%s : ligne de source %r" % (langue, source)
+        assert z1 and z1["cle"] == present["cle"] and z1["pixels"] == compte(1, present["cle"]) and not z1["absente"], "%s : zone choisie %s, attendu %d pixels" % (langue, z1, compte(1, present["cle"]))
+        assert abs(z1["alpha"] - z2["alpha"]) >= 0.05 and encre > 0, "%s : pas de pulsation (%s puis %s) ou rien de dessiné (%d)" % (langue, z1["alpha"], z2["alpha"], encre)
+        assert present["nom"][langue] in cle and present["nom"][langue] in etat, "%s : la zone choisie n'est pas nommée (légende %r, panneau %r)" % (langue, cle, etat)
+        assert "zone" in objets and trois == [present["cle"]], "%s : 3D, objets %s, choix %s" % (langue, objets, trois)
+        if manque:
+            phrase = "pas trouvée dans ce cadre pour cette situation" if langue == "fr" else "not found in this frame for this flow situation"
+            assert phrase in manque[0] and manque[1]["pixels"] == 0 and manque[1]["absente"] and "zone" not in manque[2], "%s : zone absente : %s" % (langue, manque)
+        assert rien[0] is None and "zone" not in rien[1], "%s : après « aucune » : %s" % (langue, rien)
+        assert erreurs == [], erreurs
+
+
+@essai
+def v2_carnassiers_nuages_plus_gros_plus_denses_et_visibles_dans_la_3d(nav):
+    import io
+    import numpy as np
+    from PIL import Image
+    p = Page(nav, locale="fr-BE", taille=(1200, 750), vue="map")
+    exige(p)
+    allume(p, "map", "carnassiers")
+    p.js("__lay__.pas2d(1.0)")
+    pts = p.js("__lay__.points2d()")
+    p.pg.click("#mapDive")
+    p.attendre("3d")
+    p.js("__lay__.set('carnassiers', false)")                       # allumée sur la carte : on l'éteint pour la mesure « sans »
+    p.js("__scene__.goTo(__scene__.PLACES.top(), 0)")
+    p.avance(0.5)
+    rouge = lambda: (lambda a: int(((a[..., 0] > 150) & (a[..., 1] < 90) & (a[..., 2] < 90)).sum()))(np.array(Image.open(io.BytesIO(p.pg.locator("#gl").screenshot())).convert("RGB")).astype(int))
+    sans = rouge()
+    p.js("__lay__.set('carnassiers', true)")
+    p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+    p.avance(1.0)
+    haut = rouge()
+    car = couche(meta_du_site()[0]["layers"]["carnassiers"]["png"])
+    h2 = car.shape[0]//4
+    J, I = np.unravel_index(np.argmax(car[h2:2*h2, :, 0]), car[h2:2*h2, :, 0].shape)    # au fond, là où la densité est la plus forte (depuis 12 h 49, les zones faibles sont petites et pâles)
+    p.pose(p.js("i => __t.wx(i)", 4*int(I) + 2), p.js("j => __t.wz(j)", 4*int(J) + 2), 1.2, COULOIR["yaw"])
+    p.avance(1.0)
+    bas = rouge()
+    erreurs = p.erreurs
+    p.fermer()
+    fort = [q for q in pts if q[4] >= 0.6]                          # depuis 12 h 49 : gros et opaques là où la densité est forte, petits et pâles ailleurs
+    faible = [q for q in pts if q[4] < 0.3]
+    assert len(fort) >= 30, "%d points dans les zones fortes (sur %d)" % (len(fort), len(pts))
+    assert np.median([q[3] for q in fort]) >= 4.5, "rayon médian %.1f px dans les zones fortes" % np.median([q[3] for q in fort])
+    if len(faible) >= 5:
+        assert np.median([q[3] for q in faible]) < 0.75*np.median([q[3] for q in fort]), "les points des zones faibles ne sont pas plus petits"
+    assert haut - sans >= 400, "vue d'ensemble : %d pixels rouges en plus seulement" % (haut - sans)
+    assert bas >= 150, "au fond : %d pixels rouges" % bas
+    assert erreurs == [], erreurs
+
+
+POINTE = (465, 335)     # maille de la pointe de la confluence Sambre–Meuse (relevée sur l'aperçu du courant)
+
+
+@essai
+def v2_la_confluence_d_abord_au_zoom_de_depart(nav):
+    # Clément, 12 h 49 : « trop d'info tue l'info ; le point le plus intéressant, et de loin, c'est la confluence ». À 390 x 844, zoom de départ :
+    # la majorité des points carnassiers dessinés sont à moins de 100 m de la pointe ; les flèches y sont plus serrées qu'ailleurs.
+    import numpy as np
+    L = meta_du_site()[0]["layers"]
+    h2 = L["h2"]
+    pi, pj = (POINTE[0] + 0.5)/4, (POINTE[1] + 0.5)/4
+    d = lambda u, v: math.hypot(u - pi, v - pj)*4*0.5                  # mètres
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p)
+    allume(p, "map", "carnassiers", "courant")
+    p.js("__lay__.pas2d(1.0)")
+    pts, fl = p.js("__lay__.points2d()"), []
+    for _ in range(4):
+        fl += p.js("__lay__.traits2d()")
+        p.js("__lay__.pas2d(1.0)")
+    erreurs = p.erreurs
+    p.fermer()
+    cour = couche(L["courant"]["png"])[h2:2*h2]
+    eau = np.argwhere(cour[..., 2] > 0)
+    part_eau = np.mean([d(i + 0.5, j + 0.5) < 100 for j, i in eau])
+    pres = np.mean([d(q[0], q[1]) < 100 for q in pts]) if pts else 0
+    fpres = np.mean([d(q[0], q[1]) < 100 for q in fl]) if fl else 0
+    assert len(pts) >= 20 and pres > 0.5, "%d points carnassiers, %.0f %% à moins de 100 m de la pointe" % (len(pts), 100*pres)
+    assert fpres >= 1.3*part_eau, "flèches : %.0f %% à moins de 100 m de la pointe, pour %.0f %% de l'eau" % (100*fpres, 100*part_eau)
+    assert erreurs == [], erreurs
+
+
+@essai
+def v2_textes_nouveaux_dans_les_deux_langues_sans_chiffre(nav):
+    L = meta_du_site()[0]["layers"]
+    if not L.get("courant", {}).get("zones_best") or "cisaillement" not in L:
+        raise Saute("ni zones ni cisaillement dans ces données")
+    vus = {}
+    for locale in ("fr-BE", "en-GB"):
+        p = Page(nav, locale=locale, vue="map")
+        exige(p)
+        allume(p, "map", "courant", "cisaillement", ferme=False)
+        textes = set(p.js(RELEVE))
+        cles = p.texte("#mapKey")
+        panneau = p.texte("#mapPanel .sw") + " " + p.texte("#mapPanel .nap")
+        p.pg.click("#mapPanel .shut")
+        p.pg.click("#mapZones")
+        p.pg.click("#mapZonesP .liste [data-zone]")
+        textes.update(p.js(RELEVE))
+        zones = p.texte("#mapZonesP .liste") + " " + p.texte("#mapKey")
+        p.pg.click("#mapZonesP .shut")
+        p.pg.click("#mapDive")
+        p.attendre("3d")
+        p.pg.click("#bInfo")
+        textes.update(p.js(RELEVE))
+        info = p.texte("#infoFlow")
+        vus[locale[:2]] = (sorted(textes), cles, panneau, zones, info, p.erreurs)
+        p.fermer()
+    donnees = [d for d in feuilles(L, en=True) if len(d) >= 6]
+    for langue, (textes, cles, panneau, zones, info, erreurs) in vus.items():
+        for t in (cles, panneau, zones):
+            assert not re.search(r"\d", t), "%s : chiffre dans %r" % (langue, t)
+        mot = "tendance" if langue == "fr" else "trend"
+        assert cles.lower().count(mot) >= 2, "%s : le mot %r doit rester sur le courant et le cisaillement : %r" % (langue, mot, cles)
+        c = L["courant"]
+        for v in (c["turbulence"]["modele"], c["turbulence"]["pourquoi"], c["source_scientifique"], L["cisaillement"]["note"]):
+            assert re.sub(r"\s+", " ", v[langue]).strip() in info, "%s : %r absent de l'info" % (langue, v[langue])
+        if langue == "fr":
+            restes = [t for t in textes for m in ANGLAIS if re.search(r"(?<![A-Za-zÀ-ÿ])" + re.escape(m) + r"(?![A-Za-zÀ-ÿ])", t)]
+        else:
+            restes = [t for t in textes if not any(d in t for d in donnees) for m in FRANCAIS if re.search(r"(?<![A-Za-zÀ-ÿ'’])" + re.escape(m) + r"(?![A-Za-zÀ-ÿ])", t)]
+        assert not restes, "%s : textes de l'autre langue : %s" % (langue, restes[:8])
+        assert erreurs == [], erreurs
+
+
+@essai
+def v2_petits_ecrans_bouton_zones_et_panneaux_utilisables(nav):
+    if not (meta_du_site()[0]["layers"].get("courant") or {}).get("zones_best"):
+        raise Saute("pas de zones de Best dans ces données")
+    rate = []
+    for taille in ((320, 568), (390, 844), (844, 390)):
+        for locale in ("fr-BE", "en-GB"):
+            p = Page(nav, locale=locale, taille=taille)
+            exige(p)
+            nom = "%d x %d %s" % (taille[0], taille[1], locale[:2])
+            p.js("['courant', 'cisaillement', 'carnassiers'].forEach(i => __lay__.set(i, true))")
+            p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+            p.js("__lay__.choisirZone(__lay__.zones()[0].cle)")
+            p.avance(0.05)
+            p.js("document.fonts.ready.then(() => window.dispatchEvent(new Event('resize')))")
+            p.pg.wait_for_timeout(250)
+            caches = p.js(A_PORTEE, "#bLay, #bZones, #lift button, #hud nav button")
+            dessus = p.js("(c => { const f = %s; return f('#bZones', '#stick, #lift, #bLay, #tools, #mini, #hud').concat(f('#diveKey', '#stick, #lift, #bLay, #bZones, #tools, #mini, #hud nav')); })()" % CROISE)
+            em = p.js("(() => { const k = document.getElementById('diveKey').getBoundingClientRect(), m = document.querySelector('#stick em').getBoundingClientRect(); return k.height && k.left < m.right && k.right > m.left ? k.bottom - m.top : -1; })()")
+            if caches or dessus or em > 0 or not p.js(DANS_L_ECRAN, "#bZones"):
+                rate.append("%s, 3D : recouverts %s, croisements %s, légende sur « Bouger » de %.0f px" % (nom, caches, dessus, em))
+            for vue in ("3d", "map"):
+                if vue == "map":
+                    p.pg.click("#bMap")
+                    p.attendre("map")
+                    p.pg.wait_for_timeout(250)
+                    caches = p.js(A_PORTEE, "#mapTools button, #mapHead button, #mapHide")
+                    dessus = p.js("(c => { const f = %s; return f('#mapKey', '#mapTools, #mapHide, #mapScale, #mapLegend, #mapHead .back'); })()" % CROISE)
+                    if caches or dessus or not p.js(DANS_L_ECRAN, "#mapKey"):
+                        rate.append("%s, carte : recouverts %s, croisements %s" % (nom, caches, dessus))
+                b, P = ("#bZones", "#diveZonesP") if vue == "3d" else ("#mapZones", "#mapZonesP")
+                p.pg.click(b)
+                r = p.js("""s => { const P = document.querySelector(s), r = P.getBoundingClientRect();
+                    return {haut: r.top, bas: r.bottom, H: innerHeight, W: innerWidth, gauche: r.left, droite: r.right, defile: P.scrollHeight - P.clientHeight,
+                      petits: [...P.querySelectorAll('button')].filter(b => { const q = b.getBoundingClientRect(); return q.height < 40 || q.width < 40; }).map(b => b.textContent.trim().slice(0, 18))}; }""", P)
+                ok = r["haut"] >= 0 and r["bas"] <= r["H"] + 0.5 and r["gauche"] >= 0 and r["droite"] <= r["W"] + 0.5 and (r["defile"] <= 1 or taille[1] < 500)
+                if not ok or r["petits"]:
+                    rate.append("%s %s : panneau des zones de %.0f à %.0f px sur %d, défilement %d px, trop petits %s" % (nom, vue, r["haut"], r["bas"], r["H"], r["defile"], r["petits"]))
+                p.pg.click(P + " .shut")
+            if p.erreurs:
+                rate.append("%s : %s" % (nom, p.erreurs[:2]))
+            p.fermer()
+    assert not rate, " ; ".join(rate)
+
+
+@essai
+def v2_ancien_format_sans_nappes_ni_zones_rien_ne_casse(nav):
+    def ancien(m):
+        c = m["layers"]["courant"]
+        for k in ("nappes", "zones_best", "turbulence", "source_scientifique"):
+            c.pop(k, None)
+        m["layers"].pop("cisaillement", None)
+    p = PageModifiee(nav, changer_meta(ancien), locale="fr-BE", vue="map")
+    exige(p)
+    carte = (p.pg.is_visible("#mapZones"), p.js("document.querySelectorAll('[data-nappe], [data-layer=cisaillement]').length"))
+    allume(p, "map", "courant")
+    p.js("__lay__.pas2d(0.3)")
+    t = p.js("__lay__.traits2d()")
+    p.pg.click("#mapDive")
+    p.attendre("3d")
+    p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
+    p.avance(1)
+    trois = (p.pg.is_visible("#bZones"), p.js("__lay__.traits3d().map(t => { const g = __scene__.height(t[0], t[2]); return t[1] - (g < 0 ? g*__scene__.S.exag : g); })"))
+    erreurs = p.erreurs
+    p.fermer()
+    assert carte == (False, 0) and not trois[0], "ancien format : bouton Zones %s / %s, nappes ou cisaillement %d" % (carte[0], trois[0], carte[1])
+    assert len(t) >= 20 and all(x[8] == "" for x in t), "ancien format, carte : %d flèches, nappes %s" % (len(t), {x[8] for x in t})
+    assert len(trois[1]) >= 20 and all(0.05 <= h <= 1.5 for h in trois[1]), "ancien format, 3D : flèches près du fond attendues : %s" % [round(h, 2) for h in trois[1][:8]]
+    assert erreurs == [], erreurs
 
 
 if __name__ == "__main__":

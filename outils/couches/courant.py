@@ -130,27 +130,31 @@ def grille_2m(alt, bloc=BLOC):
     return z
 
 
-def lire_domaine(dossier, lon, lat, dx, dy, prolongement=600.0, niveau=78.71):
-    """Lit le cadre (mêmes mailles que carte_ecarts.py) et ses alentours, puis construit le domaine de calcul."""
+def lire_domaine(dossier, lon, lat, dx, dy, prolongement=600.0, niveau=78.71, bloc=BLOC):
+    """Lit le cadre (mêmes mailles que carte_ecarts.py) et ses alentours, puis construit le domaine de calcul.
+
+    bloc : mailles du relevé (50 cm) par maille de calcul ; 4 = 2 m (grille des couches), 3 = 1,5 m, 2 = 1 m.
+    """
     import rasterio
     from rasterio.windows import Window
     sys.path.insert(0, os.path.join(ICI, ".."))
     import carte_ecarts
     f = carte_ecarts.lire_fenetre(dossier, lon, lat, dx, dy)
     h, w = f["alt"].shape
-    marge = int(math.ceil((prolongement + 40.0) / f["res"] / BLOC)) * BLOC
-    H2, W2 = math.ceil(h / BLOC), math.ceil(w / BLOC)
+    marge = int(math.ceil((prolongement + 40.0) / f["res"] / bloc)) * bloc
+    H2, W2 = math.ceil(h / bloc), math.ceil(w / bloc)
     with rasterio.open(f["fichier"]) as src:
-        a = src.read(1, window=Window(f["col0"] - marge, f["lig0"] - marge, W2 * BLOC + 2 * marge, H2 * BLOC + 2 * marge),
+        a = src.read(1, window=Window(f["col0"] - marge, f["lig0"] - marge, W2 * bloc + 2 * marge, H2 * bloc + 2 * marge),
                      boundless=True, masked=True, fill_value=src.nodata)
         a = np.ma.masked_invalid(a.astype("float64"))
         if src.nodata is not None:
             a = np.ma.masked_equal(a, src.nodata)
         a = np.ma.masked_less(a, -1000).filled(np.nan)
     # hors du cadre exact (bord droit ou bas quand w ou h n'est pas multiple de 4), on garde ce que dit le relevé
-    z = grille_2m(a)
-    dom = construire_domaine(z, (marge // BLOC, marge // BLOC, H2, W2), BLOC * f["pas_x"], BLOC * f["pas_y"],
+    z = grille_2m(a, bloc)
+    dom = construire_domaine(z, (marge // bloc, marge // bloc, H2, W2), bloc * f["pas_x"], bloc * f["pas_y"],
                              prolongement, niveau)
+    dom["bloc"], dom["marge_releve"] = bloc, marge
     dom["calage"] = {"x0": f["x0"], "y0": f["y0"], "pas_x": f["pas_x"], "pas_y": f["pas_y"], "w": w, "h": h,
                      "col0": f["col0"], "lig0": f["lig0"], "fichier": os.path.basename(f["fichier"]),
                      "centre": [lon, lat], "demi": [dx, dy]}

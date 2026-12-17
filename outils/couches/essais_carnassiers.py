@@ -153,10 +153,12 @@ def test_retirer_une_regle_retire_ses_zones(scene, regles):
         H2 = masque_k.shape[1]
         m = masque_k.reshape(4 * H2, -1)
         assert not (img2[..., 1] == k).any(), f"règle {k} : encore dominante après son retrait"
+        # Adapté le 17/12 (hiérarchie de Clément, seuil de dessin « densite_min ») : dans les zones de la règle
+        # retirée, un pixel peut désormais disparaître (sa densité passe sous le seuil) au lieu de perdre une règle.
         seule = m & (img[..., 2] == 1)
-        assert seule.any() or (img[..., 2][m] > 1).all()
         assert not img2[seule].any(), f"règle {k} : ses zones propres restent après son retrait"
-        assert (img2[..., 2][m] == img[..., 2][m] - 1).all(), f"règle {k} : le compte des règles ne baisse pas"
+        assert ((img2[..., 2][m] == img[..., 2][m] - 1) | (img2[..., 2][m] == 0)).all(), \
+            f"règle {k} : le compte des règles ne baisse pas"
         assert (img2[~m] == img[~m]).all(), f"règle {k} : son retrait change des zones qui ne sont pas à elle"
     assert essayees >= 9
 
@@ -266,3 +268,94 @@ def test_outil_reglable_autre_cadre(regles):
     res_ = ca.calculer(fond, c, z, regles)
     assert res_["image"].shape == (4 * 33, 55, 3)
     assert fond["pointe"] is None and not np.isfinite(fond["dist_aval_pointe"]).any()
+
+
+# ---------- contrat V2 (17/12) : cisaillement, zones de Best, hiérarchie confluence > berges ----------
+
+SOURCE_CLEMENT = "Clément, observation de terrain, 17/12/2026"
+SOURCE_CRUES = "Clément, observation de terrain en grosses crues, 17/12/2026"
+HYDRO = "/home/claude/livraison/hydro"
+SORTIE = "/home/claude/livraison/carnassiers"
+
+
+def _par_id(regles):
+    return {r["id"]: r for r in regles["regles"]}
+
+
+def test_regle_17_cote_lent_du_cisaillement(regles):
+    r = _par_id(regles).get(17)
+    assert r is not None
+    assert r["situations"] == ca.SITUATIONS and SOURCE_CLEMENT in json.dumps(r["source"], ensure_ascii=False)
+    assert "cote_lent" in json.dumps(r["critere"]) and r.get("famille") == "confluence"
+    assert "dist_cote_rapide" in json.dumps(r["critere"])       # « collé au bord du courant »
+
+
+def test_regle_18_remous_de_la_confluence_en_crue(regles):
+    r = _par_id(regles).get(18)
+    assert r is not None and sorted(r["situations"]) == ["crue", "grosse_crue"]
+    assert SOURCE_CRUES in json.dumps(r["source"], ensure_ascii=False)
+    for s in ("crue", "grosse_crue"):
+        autres = [ca._poids(x, s) for x in regles["regles"] if x["id"] != 18 and s in x["situations"]]
+        assert ca._poids(r, s) > max(autres), s
+
+
+def test_regles_1_et_2_lisent_le_cisaillement_et_la_confluence(regles):
+    p = _par_id(regles)
+    assert "cisaillement" in json.dumps(p[1]["critere"])
+    assert "zone_confluence" in json.dumps(p[2]["critere"]) or "best_decollement" in json.dumps(p[2]["critere"])
+
+
+def test_hierarchie_confluence_plus_forte_que_berges(regles):
+    assert SOURCE_CLEMENT in json.dumps(regles.get("hierarchie", {}), ensure_ascii=False)
+    for r in actives(regles):
+        assert r.get("famille") in ("confluence", "berge"), r["id"]
+        for s in r["situations"]:
+            if r["famille"] == "berge":
+                assert ca._poids(r, s) <= 1, (r["id"], s)
+            else:
+                assert ca._poids(r, s) >= 3, (r["id"], s)
+
+
+def test_champs_du_courant_lit_cisaillement_et_zones(scene):
+    fond = scene["fond"]
+    H2, W2 = fond["eau"].shape
+    c, z = ca.courant_essai(fond)
+    ci = np.zeros_like(c)
+    ci[2 * H2 + 30, 5:15, 0] = 200
+    ci[2 * H2 + 30, 5:10, 1] = 255
+    z = z.copy()
+    z[2 * H2 + 30, 5:15, 2] = 200
+    ch = ca.champs_du_courant(c, z, 2, fond, img_cis=ci)
+    assert ch["dist_cote_rapide"][30, 9] == 2.0 and ch["dist_cote_rapide"][30, 5] == 10.0
+    for k in ("cisaillement", "cote_lent", "zone_confluence", "best_decollement", "dist_cisaillement"):
+        assert k in ch, k
+    assert ch["cote_lent"][30, 5:10].min() == 1 and ch["cote_lent"][30, 10:15].max() == 0
+    assert ch["zone_confluence"][30, 5:15].min() == 1
+
+
+def _parts_reelles():
+    from PIL import Image
+    from scipy import ndimage
+    c = np.asarray(Image.open(os.path.join(SORTIE, "carnassiers.png")))
+    z = np.asarray(Image.open(os.path.join(HYDRO, "courant_zones.png")))
+    m = np.asarray(Image.open(os.path.join(HYDRO, "courant_mi.png")))
+    H2 = c.shape[0] // 4
+    out = []
+    for n in range(4):
+        sl = slice(n * H2, (n + 1) * H2)
+        eau = m[sl, :, 2] > 0
+        conf = ca.zone_confluence(z[sl, :, 2], 2.0) & eau
+        R = c[sl, :, 0].astype(float)
+        out.append({"part": R[conf].sum() / max(R.sum(), 1), "couverture": ((R > 0) & eau).sum() / eau.sum(),
+                    "max_conf": R[conf].max(), "max_hors": R[eau & ~conf].max() if (eau & ~conf).any() else 0})
+    return out
+
+
+@pytest.mark.skipif(not os.path.exists(os.path.join(HYDRO, "PRET")), reason="sorties Hydraulique absentes")
+def test_sortie_reelle_la_confluence_d_abord():
+    """Clément, 17/12 : la confluence doit sauter aux yeux ; berges discrètes (couverture d'avant : 12 à 18 %)."""
+    avant = {"etiage": 0.178, "normal": 0.120, "crue": 0.160, "grosse_crue": 0.119}   # mesuré le 17/12 avant recalcul
+    for s, p in zip(ca.SITUATIONS, _parts_reelles()):
+        assert p["part"] >= 0.60, (s, p)
+        assert p["couverture"] <= 0.11 and p["couverture"] <= 0.9 * avant[s], (s, p)
+        assert p["max_conf"] > p["max_hors"], (s, p)
