@@ -1,0 +1,1040 @@
+{
+ "version": 1,
+ "date": "2026-12-17",
+ "objet": "Règles de la couche « Carnassiers » : une ligne par règle. Sans ligne ici, pas de zone sur la carte. Retirer une ligne retire ses zones (essai : essais_carnassiers.py).",
+ "aide": {
+  "situations": "etiage, normal, crue, grosse_crue (contrat du 16/12/2026). Une règle écrite pour une phase absente de cette version (la décrue) garde « situations » vide et la note dans « situations_notees » : elle est écrite ici mais ne trace rien.",
+  "correspondance_phases": {
+   "etiage": [
+    "étiage stable"
+   ],
+   "normal": [
+    "débit stable dans la normale"
+   ],
+   "crue": [
+    "début de montée",
+    "montée prolongée",
+    "hautes eaux"
+   ],
+   "grosse_crue": [
+    "pic / eau forte",
+    "très grosse crue"
+   ],
+   "decrue (absente)": [
+    "début de décrue",
+    "fin de décrue"
+   ],
+   "limite": "Choix de l'outil, pas des docs : les docs raisonnent par phase (le débit monte, culmine, baisse), la carte par niveau de débit. Une montée peut commencer à n'importe quel niveau."
+  },
+  "critere": "Condition simple : {champ, min, max} sur un champ chiffré, {champ, dans: [noms]} sur « classe » (calme, moyen, tire) ou « type » (principal, contre_courant, abritee). Combinaisons : {tous: [...]}, {un_de: [...]}, {sauf: {...}}. Après le critère : elargir_m (la zone s'étend d'autant, dans l'eau), surface_min_m2 (les zones plus petites tombent).",
+  "champs_du_fond": {
+   "profondeur": "m sous le niveau d'eau retenu (78,71 m DNG)",
+   "ecart": "m, fond moins fond habituel du cadre (négatif = plus creux)",
+   "pente": "%, pente du fond lissé à 1 m",
+   "courbure": "% par m, changement de pente du fond lissé à 2 m (positif = pied de pente ou creux, négatif = haut de cassure ou bosse)",
+   "rupture": "% par m, valeur absolue de la courbure",
+   "rugosite": "m, plus grand écart à la médiane locale sur 10 m (définition des reliefs isolés de carte_ecarts.py)",
+   "creux": "m, fond voisin (médiane sur 20 m autour) moins fond (positif = creux local)",
+   "dist_berge": "m jusqu'à la berge la plus proche",
+   "dist_pile": "m jusqu'à une pile (trou du relevé entouré d'eau) ; infini s'il n'y en a pas",
+   "sous_pont": "part du pixel sous un tablier de pont (emprises PICC) ; 0 sans donnée",
+   "dist_aval_pointe": "m jusqu'à la pointe de la confluence, côté aval seulement ; infini ailleurs ou sans confluence",
+   "dist_arrivee": "m jusqu'à une arrivée d'égout publiable (arrivees.json) ; infini s'il n'y en a pas",
+   "dist_pont": "m jusqu'à l'emprise d'un tablier de pont ; infini sans donnée"
+  },
+  "champs_du_courant": {
+   "intensite": "0 à 1, échelle commune aux quatre situations (canal B de courant.png)",
+   "classe": "calme, moyen, tire (canal R de courant_zones.png)",
+   "type": "principal, contre_courant, abritee (canal G de courant_zones.png)",
+   "lisiere": "contraste d'intensité à 4 m à la ronde, rapporté au courant fort de la situation (0 = uniforme)",
+   "dist_courant": "m jusqu'au premier pixel qui n'est pas calme",
+   "dist_calme": "m jusqu'au premier pixel calme",
+   "dist_tire": "m jusqu'au premier pixel où ça tire",
+   "dist_veine": "m jusqu'au courant vif : premier pixel de type principal classé moyen ou tire",
+   "dist_abri": "m jusqu'au premier pixel de type contre_courant ou abritee"
+  },
+  "poids": "Confiance dans la règle, pas abondance de poissons : 3 = plusieurs passages écrits dont une observation de terrain de Clément ; 2 = plusieurs passages généraux ; 1 = un seul passage, ou écrit pour d'autres eaux, ou critère approché. Un nombre, ou un nombre par situation.",
+  "seuils": "Les seuils chiffrés des critères sont des choix de l'outil (sauf mention), pas des chiffres des docs. Ils ne sont jamais affichés.",
+  "a_verifier": "true = au moins un passage de la source vient d'un doc que cet agent n'a pas pu ouvrir dans sa version actuelle (brouillons jamais lus ; Dossier Débits lu dans une copie du 08/11/2026). « a_verifier_passages » donne la phrase exacte prêtée à chaque doc, à contrôler dans le projet. Les règles sans ce drapeau reposent sur des textes lus directement le 16/12/2026 (skill, Dossier pêche, bible).",
+  "parametres": "densite_pleine : somme des poids pour laquelle la densité est au maximum (fixe : retirer une règle ne change rien ailleurs). surface_min_m2 : taille sous laquelle une zone tombe (une règle peut donner la sienne). rayons_pointe_m et part_eau_pointe_min : la pointe de la confluence est le point de berge qui voit le plus d'eau dans ce rayon, s'il en voit au moins cette part et si l'eau sort du cadre par trois bouts au moins.",
+  "reglage": "Seuils réglés le 17/12/2026 sur les aperçus de la confluence Sambre–Meuse avec le courant de niveau A. Repère : entre un dixième et un cinquième de l'eau couverte par situation ; au-delà d'un quart, la couche ne dit plus rien. À revoir quand le courant change de niveau (commencer par le seuil « lisiere »)."
+ },
+ "parametres": {
+  "densite_pleine": 6,
+  "surface_min_m2": 24,
+  "rayons_pointe_m": [
+   30
+  ],
+  "part_eau_pointe_min": 0.68
+ },
+ "docs": {
+  "dossier_debits": {
+   "nom": "Dossier Debits Sambre Meuse.md",
+   "lu": "copie Google Drive du 08/11/2026 (sections 1 et 6 ter) ; la version actuelle du projet n'a pas pu être ouverte (outil Projects absent)"
+  },
+  "skill": {
+   "nom": "skill guide de pêche (conditions-peche)",
+   "lu": "en entier le 16/12/2026 : règle de pêche, exception silure, postes selon la phase, alertes"
+  },
+  "dossier_peche": {
+   "nom": "Dossier pêche (Google Doc)",
+   "lu": "en entier le 16/12/2026 : fiches spots, observations de terrain, journal de 5 sorties"
+  },
+  "bible": {
+   "nom": "la bible, « Guide pêche aux leurres » (Claude Docs)",
+   "lu": "onglet « Index bulletin » en entier (129 lignes) ; guide : recherches « confluence », « plages », « déversoir d'orage », « cuvette », « égout », « bassin d'orage »"
+  },
+  "instruction": {
+   "nom": "Instruction Fable - couches et rendu confluence.md",
+   "lu": "étape 4, liste des trous, points d'examen 5, 6, 13, 14"
+  },
+  "brouillons": {
+   "nom": "A reecrire - Sandre / Silure / Perche / Brochet aspe predateurs crue decrue.md",
+   "lu": "NON LUS : l'outil Projects n'était pas disponible pour cet agent. Ce que l'instruction leur attribue est repris comme tel, sans relecture."
+  },
+  "fosses_spw": {
+   "nom": "Fosses de la Meuse - classement SPW.md",
+   "lu": "NON LU (même raison)"
+  }
+ },
+ "regles": [
+  {
+   "id": 1,
+   "cle": "lisiere",
+   "titre": {
+    "fr": "Lisière entre le courant et le calme",
+    "en": "Seam between the current and slack water"
+   },
+   "source": {
+    "docs": [
+     "dossier_peche",
+     "bible",
+     "skill",
+     "instruction"
+    ],
+    "passage": "Dossier pêche, fiches espèces, observation de terrain : en montée comme en descente, mêmes postes, dont les lignes où deux courants se rencontrent. Bible, note prioritaire sous le tableau du sandre (même texte). Skill, exception silure : zones calmes au bord du courant fort. Instruction, étape 4 : lisière entre courant et calme (attribuée aux quatre brouillons, non relus).",
+    "affichage": {
+     "fr": "Dossier pêche, observation de terrain ; guide aux leurres",
+     "en": "Fishing file, field note; lure guide"
+    },
+    "solidite": "solide",
+    "pourquoi": "Observation de Clément, reprise dans trois docs. Aucune sortie à cette confluence."
+   },
+   "situations": [
+    "crue",
+    "grosse_crue"
+   ],
+   "situations_notees": [
+    "decrue"
+   ],
+   "critere": {
+    "un_de": [
+     {
+      "tous": [
+       {
+        "champ": "type",
+        "dans": [
+         "contre_courant",
+         "abritee"
+        ]
+       },
+       {
+        "champ": "dist_veine",
+        "max": 6
+       }
+      ]
+     },
+     {
+      "tous": [
+       {
+        "champ": "lisiere",
+        "min": 0.4
+       },
+       {
+        "champ": "dist_berge",
+        "min": 12
+       },
+       {
+        "champ": "classe",
+        "dans": [
+         "calme",
+         "moyen"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "critere_texte": "Bord d'un abri ou d'un contre-courant à moins de 6 m du courant vif ; ou fort contraste de courant à 4 m à la ronde, côté calme ou moyen, à plus de 12 m de la berge (pour ne pas prendre le simple frein de la berge pour une lisière).",
+   "poids": 3,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "« lisière entre courant et calme (les quatre brouillons) »",
+     "verifie": true,
+     "trouve_dans": "Silure, 3 et 3.1 (ligne de cisaillement entre la veine rapide et l'eau calme) ; Brochet, 2 (« charnière courant / calme », poste numéro un) ; Sandre, 6.1 (montée rapide : lisière courant/calme). Perche : seulement « entrées de calmes » et « zones de transition ». Donc trois brouillons sur quatre le disent en toutes lettres."
+    }
+   ],
+   "surface_min_m2": 60,
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 2,
+   "cle": "contre_courant",
+   "titre": {
+    "fr": "Contre-courant",
+    "en": "Back eddy"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "skill",
+     "dossier_peche",
+     "bible"
+    ],
+    "passage": "Dossier Débits 6 ter, postes selon la phase : début de montée, contre-courants. Skill : alerte crue, le poisson se regroupe en bordure, dans les contre-courants et les zones calmes. Dossier pêche : observation de terrain (mêmes postes en montée et en descente) et sortie du 18/11/2026 (contre-courants et zones calmes seulement, plusieurs poissons, autre confluence). Bible, index : retours en début de montée, au pic et en début de décrue.",
+    "affichage": {
+     "fr": "Dossier Débits, postes selon la phase ; Dossier pêche",
+     "en": "Flow file, spots by phase; fishing file"
+    },
+    "solidite": "solide",
+    "pourquoi": "Quatre docs et une sortie réussie, mais sur un autre spot."
+   },
+   "situations": [
+    "crue",
+    "grosse_crue"
+   ],
+   "situations_notees": [
+    "decrue"
+   ],
+   "critere": {
+    "champ": "type",
+    "dans": [
+     "contre_courant"
+    ]
+   },
+   "critere_texte": "Zone que la couche Courant classe en contre-courant.",
+   "poids": 3,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Début de montée | Bordures, contre-courants, aval des obstacles, darses et ports, confluences »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    },
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "« crue : bordures et contre-courants ; grosse crue : extrême bordure et zones abritées (brouillons ; exception silure du skill) »",
+     "verifie": true,
+     "trouve_dans": "Sandre, 2 (concentration dans les amortis et contre-courants ; prospecter bordures, calmes, lignes de cisaillement) ; Silure, 3 (amorti et contre-courant, bordure immédiate) ; Perche, 4, phase 2 (entassés le long des bordures)."
+    }
+   ],
+   "si_vide": {
+    "fr": "Contre-courants : la couche Courant n'en trace aucun dans ce cadre.",
+    "en": "Back eddies: the flow layer draws none in this area."
+   },
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 3,
+   "cle": "abri",
+   "titre": {
+    "fr": "Calme à l'abri d'un obstacle",
+    "en": "Slack water behind an obstacle"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "skill",
+     "bible"
+    ],
+    "passage": "Dossier Débits 6 ter : début de montée, aval des obstacles ; pic ou eau forte, darses, ports, bras morts. Skill : zones calmes d'abord. Bible, index : derrière murets, arbres, piles (début de montée) ; niveaux très hauts, zones à l'abri du courant.",
+    "affichage": {
+     "fr": "Dossier Débits, postes selon la phase ; guide aux leurres",
+     "en": "Flow file, spots by phase; lure guide"
+    },
+    "solidite": "moyenne",
+    "pourquoi": "Passages généraux concordants ; l'abri lui-même vient d'une règle géométrique de la couche Courant."
+   },
+   "situations": [
+    "crue",
+    "grosse_crue"
+   ],
+   "critere": {
+    "champ": "type",
+    "dans": [
+     "abritee"
+    ]
+   },
+   "critere_texte": "Zone que la couche Courant classe abritée ou morte.",
+   "poids": {
+    "crue": 2,
+    "grosse_crue": 3
+   },
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Début de montée | Bordures, contre-courants, aval des obstacles, darses et ports, confluences »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    },
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Pic / eau forte | Darses, ports, bras morts, ou repli sur les lacs de l'Eau d'Heure »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    },
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "« calme derrière un obstacle, pile de pont, pointe à l'aval de la confluence (brouillons ; Dossier 6 ter) »",
+     "verifie": true,
+     "trouve_dans": "Silure, 3.2 (piles de pont, enrochements : poche d'eau calme à l'aval ; avals et culs d'île) ; Perche, 3 (piles de pont : cône de calme en aval ; pointe aval d'île : rencontre de deux veines). Les brouillons parlent d'une pointe aval d'île, pas d'une pointe de confluence : rapprochement fait par analogie."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 4,
+   "cle": "pointe",
+   "titre": {
+    "fr": "Pointe à l'aval de la confluence",
+    "en": "Just below the confluence point"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "dossier_peche",
+     "bible"
+    ],
+    "passage": "Dossier Débits 6 ter : début de montée, confluences. Dossier pêche, fiche de la confluence Sambre / Eau d'Heure : ligne de rencontre des courants et contre-courant dans l'angle aval. Bible : la seule confluence du secteur est un poste « pas comme ailleurs » (toutes phases) ; aux confluences, bordures, contre-courants, amortis, pointe offrant plusieurs profondeurs.",
+    "affichage": {
+     "fr": "Dossier pêche, fiche d'une autre confluence ; guide aux leurres",
+     "en": "Fishing file, notes on another confluence; lure guide"
+    },
+    "solidite": "moyenne",
+    "pourquoi": "Écrit et observé, mais à la confluence Sambre / Eau d'Heure, pas ici."
+   },
+   "situations": [
+    "etiage",
+    "normal",
+    "crue",
+    "grosse_crue"
+   ],
+   "critere": {
+    "tous": [
+     {
+      "champ": "dist_aval_pointe",
+      "max": 40
+     },
+     {
+      "champ": "classe",
+      "dans": [
+       "calme",
+       "moyen"
+      ]
+     }
+    ]
+   },
+   "critere_texte": "À moins de 40 m de la pointe, côté aval, hors du courant qui tire.",
+   "poids": {
+    "etiage": 1,
+    "normal": 1,
+    "crue": 3,
+    "grosse_crue": 2
+   },
+   "si_vide": {
+    "fr": "Confluence : aucune pointe trouvée dans ce cadre.",
+    "en": "Confluence: no point found in this area."
+   },
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Début de montée | Bordures, contre-courants, aval des obstacles, darses et ports, confluences »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    },
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "« calme derrière un obstacle, pile de pont, pointe à l'aval de la confluence (brouillons ; Dossier 6 ter) »",
+     "verifie": true,
+     "trouve_dans": "Silure, 3.2 (piles de pont, enrochements : poche d'eau calme à l'aval ; avals et culs d'île) ; Perche, 3 (piles de pont : cône de calme en aval ; pointe aval d'île : rencontre de deux veines). Les brouillons parlent d'une pointe aval d'île, pas d'une pointe de confluence : rapprochement fait par analogie."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 5,
+   "cle": "bordure_crue",
+   "titre": {
+    "fr": "Bordure calme en crue",
+    "en": "Slack margin in a flood"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "skill",
+     "bible"
+    ],
+    "passage": "Dossier Débits, section 1 : quand le débit bouge fort, le poisson se regroupe en bordure et dans les zones calmes ; 6 ter : début de montée, bordures. Skill : hypothèse de Clément, à valider par les retex. Bible, index : collés aux bordures, à quelques mètres du bord (début de montée).",
+    "affichage": {
+     "fr": "Dossier Débits, but et postes selon la phase ; guide aux leurres",
+     "en": "Flow file, aim and spots by phase; lure guide"
+    },
+    "solidite": "moyenne",
+    "pourquoi": "Hypothèse centrale de Clément, que ses docs disent encore à valider."
+   },
+   "situations": [
+    "crue"
+   ],
+   "situations_notees": [
+    "decrue"
+   ],
+   "critere": {
+    "tous": [
+     {
+      "champ": "dist_berge",
+      "max": 6
+     },
+     {
+      "champ": "classe",
+      "dans": [
+       "calme"
+      ]
+     }
+    ]
+   },
+   "critere_texte": "À moins de 6 m de la berge (la bible dit 2 à 5 m, 10 au plus) et classé calme.",
+   "poids": 2,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "section 1 : « c'est à ces moments que le poisson se regroupe en bordure et dans les zones calmes » ; « Brochet et perche se mettent au calme (bordures, contre-courants) »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet (mise à jour du 23/11/2026), section 1 « But » : phrase identique ; « Brochet et perche se mettent au calme (bordures, contre-courants) »."
+    },
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Début de montée | Bordures, contre-courants, aval des obstacles, darses et ports, confluences »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    },
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "« crue : bordures et contre-courants »",
+     "verifie": true,
+     "trouve_dans": "Sandre, 2 (concentration dans les amortis et contre-courants ; prospecter bordures, calmes, lignes de cisaillement) ; Silure, 3 (amorti et contre-courant, bordure immédiate) ; Perche, 4, phase 2 (entassés le long des bordures)."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 6,
+   "cle": "extreme_bordure",
+   "titre": {
+    "fr": "Extrême bordure en grosse crue",
+    "en": "Tight to the bank in a big flood"
+   },
+   "source": {
+    "docs": [
+     "dossier_peche",
+     "bible",
+     "skill"
+    ],
+    "passage": "Dossier pêche, fiches espèces, observation de terrain : en très grosse crue, un poisson pris dans les gros remous, à 3 m du bord. Bible, index : montée prolongée, contre les murs, à 3 m du bord ; pic par redoux, partout en bordure.",
+    "affichage": {
+     "fr": "Dossier pêche, observation de terrain ; guide aux leurres",
+     "en": "Fishing file, field note; lure guide"
+    },
+    "solidite": "moyenne",
+    "pourquoi": "Une seule prise de Clément, sur un autre spot ; la bible va dans le même sens."
+   },
+   "situations": [
+    "grosse_crue"
+   ],
+   "critere": {
+    "champ": "dist_berge",
+    "max": 4
+   },
+   "critere_texte": "À moins de 4 m de la berge (les docs disent 3 m ; un pixel fait 2 m).",
+   "poids": 2,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "« grosse crue : extrême bordure et zones abritées (brouillons ; exception silure du skill) »",
+     "verifie": true,
+     "trouve_dans": "Sandre, 6.1 (pic de crue : extrême bordure, bois noyés, entrées de darses) ; Silure, 3.3 (débits extrêmes : darses, ports, embouchures d'affluents comme ultimes refuges)."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 7,
+   "cle": "cassure",
+   "titre": {
+    "fr": "Cassure du fond",
+    "en": "Drop-off"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "skill",
+     "bible"
+    ],
+    "passage": "Dossier Débits 6 ter : étiage stable, cassures. Bible, index : eaux basses, les blancs dans le chenal, le prédateur sur le cassant ; débit normal, cassures, fosses, veines profondes.",
+    "affichage": {
+     "fr": "Dossier Débits, postes selon la phase ; guide aux leurres",
+     "en": "Flow file, spots by phase; lure guide"
+    },
+    "solidite": "moyenne",
+    "pourquoi": "Deux docs concordants ; le seuil de pente est un choix de l'outil."
+   },
+   "situations": [
+    "etiage",
+    "normal"
+   ],
+   "critere": {
+    "tous": [
+     {
+      "champ": "pente",
+      "min": 10
+     },
+     {
+      "champ": "dist_berge",
+      "min": 8
+     }
+    ]
+   },
+   "critere_texte": "Pente du fond d'au moins 10 %, à plus de 8 m de la berge (le talus de la berge est laissé aux règles 8 et 9).",
+   "poids": 2,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Étiage stable | Cassures, bords de chenal, piles de pont, perrés profonds, zones ombragées »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 8,
+   "cle": "bord_chenal",
+   "titre": {
+    "fr": "Bord du chenal",
+    "en": "Channel edge"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "skill"
+    ],
+    "passage": "Dossier Débits 6 ter : étiage stable, bords de chenal (repris tel quel dans le skill).",
+    "affichage": {
+     "fr": "Dossier Débits, postes selon la phase",
+     "en": "Flow file, spots by phase"
+    },
+    "solidite": "fragile",
+    "pourquoi": "Trois mots dans un tableau ; « bord du chenal » est traduit par le pied du talus, choix de l'outil."
+   },
+   "situations": [
+    "etiage"
+   ],
+   "critere": {
+    "tous": [
+     {
+      "champ": "courbure",
+      "min": 6
+     },
+     {
+      "champ": "dist_berge",
+      "min": 4
+     },
+     {
+      "champ": "dist_berge",
+      "max": 25
+     }
+    ]
+   },
+   "critere_texte": "Pied de pente marqué (le fond plat commence à remonter), entre 4 et 25 m de la berge.",
+   "poids": 1,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Étiage stable | Cassures, bords de chenal, piles de pont, perrés profonds, zones ombragées »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 9,
+   "cle": "berge_profonde",
+   "titre": {
+    "fr": "Berge avec du fond à son pied",
+    "en": "Deep water right against the bank"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "skill"
+    ],
+    "passage": "Dossier Débits 6 ter : étiage stable, perrés profonds (repris tel quel dans le skill).",
+    "affichage": {
+     "fr": "Dossier Débits, postes selon la phase",
+     "en": "Flow file, spots by phase"
+    },
+    "solidite": "fragile",
+    "pourquoi": "La nature des berges (perré, mur, terre) n'est pas dans les données : seule la profondeur au pied est mesurée."
+   },
+   "situations": [
+    "etiage"
+   ],
+   "critere": {
+    "tous": [
+     {
+      "champ": "dist_berge",
+      "max": 6
+     },
+     {
+      "champ": "profondeur",
+      "min": 4
+     }
+    ]
+   },
+   "critere_texte": "Au moins 4 m d'eau à moins de 6 m de la berge.",
+   "poids": 1,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Étiage stable | Cassures, bords de chenal, piles de pont, perrés profonds, zones ombragées »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 10,
+   "cle": "pont",
+   "titre": {
+    "fr": "Pont : ombre et piles",
+    "en": "Bridge: shade and piers"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "skill",
+     "dossier_peche",
+     "bible"
+    ],
+    "passage": "Dossier Débits 6 ter : étiage stable, piles de pont, zones ombragées. Dossier pêche, sortie du 01/11/2026 à Thuin : pont (ombre, piles), poissons regroupés (une sortie, autre spot, fin de décrue). Bible, index : ombre des ponts par eau chaude ; piles et structures hors crue ; le seul pont du secteur.",
+    "affichage": {
+     "fr": "Dossier Débits, postes selon la phase ; Dossier pêche",
+     "en": "Flow file, spots by phase; fishing file"
+    },
+    "solidite": "moyenne",
+    "pourquoi": "Trois docs et une sortie réussie sous un autre pont. Ici aucune pile dans les données : seule l'emprise des tabliers est tracée."
+   },
+   "situations": [
+    "etiage",
+    "normal"
+   ],
+   "critere": {
+    "un_de": [
+     {
+      "champ": "sous_pont",
+      "min": 0.5
+     },
+     {
+      "champ": "dist_pile",
+      "max": 8
+     }
+    ]
+   },
+   "critere_texte": "Sous un tablier (emprises PICC), ou à moins de 8 m d'une pile (trou du relevé entouré d'eau).",
+   "poids": 2,
+   "si_vide": {
+    "fr": "Ponts : aucun dans les données de ce cadre.",
+    "en": "Bridges: none in the data for this area."
+   },
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Étiage stable | Cassures, bords de chenal, piles de pont, perrés profonds, zones ombragées »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    },
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "« calme derrière un obstacle, pile de pont, pointe à l'aval de la confluence »",
+     "verifie": true,
+     "trouve_dans": "Silure, 3.2 (piles de pont, enrochements : poche d'eau calme à l'aval ; avals et culs d'île) ; Perche, 3 (piles de pont : cône de calme en aval ; pointe aval d'île : rencontre de deux veines). Les brouillons parlent d'une pointe aval d'île, pas d'une pointe de confluence : rapprochement fait par analogie."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 11,
+   "cle": "creux",
+   "titre": {
+    "fr": "Creux du fond et ses abords",
+    "en": "Hole in the bed and its edges"
+   },
+   "source": {
+    "docs": [
+     "bible"
+    ],
+    "passage": "Bible, index, débit normal en eau froide : près des fosses, décalés autour, dedans si l'eau est froide ; calés dans les fosses et sur les plateaux ; trous, eaux mortes et ralentissements en rivière l'hiver. Les profondeurs citées sont celles d'autres eaux.",
+    "affichage": {
+     "fr": "Guide aux leurres, index, lignes d'eau froide",
+     "en": "Lure guide, index, cold-water lines"
+    },
+    "solidite": "fragile",
+    "pourquoi": "Un seul doc, écrit pour d'autres rivières et pour l'hiver ; la carte ne connaît ni la saison ni la température."
+   },
+   "situations": [
+    "etiage",
+    "normal"
+   ],
+   "critere": {
+    "champ": "creux",
+    "min": 0.4
+   },
+   "critere_texte": "Fond au moins 40 cm plus bas que le fond voisin (20 m autour), abords compris sur 4 m.",
+   "elargir_m": 4,
+   "surface_min_m2": 60,
+   "poids": 1,
+   "a_verifier": false
+  },
+  {
+   "id": 12,
+   "cle": "haut_fond",
+   "titre": {
+    "fr": "Haut-fond calme près du bord",
+    "en": "Calm shallows near the bank"
+   },
+   "source": {
+    "docs": [
+     "bible",
+     "instruction"
+    ],
+    "passage": "Bible, index, débit normal ou étiage en hiver : très peu profond, très près du bord, eau calme hors du courant, plateaux et plages. Bible, guide, en crue : plages et hauts-fonds, écoulements plats à l'intérieur des méandres. Instruction : « plages » citées une seule fois dans les brouillons (non relus).",
+    "affichage": {
+     "fr": "Guide aux leurres, index et chapitre des crues",
+     "en": "Lure guide, index and flood chapter"
+    },
+    "solidite": "fragile",
+    "pourquoi": "Un seul doc ; dépend de la saison et de la lumière. Dans ce cadre, aucune plage : les berges sont raides."
+   },
+   "situations": [
+    "etiage",
+    "normal",
+    "crue"
+   ],
+   "critere": {
+    "tous": [
+     {
+      "champ": "profondeur",
+      "max": 2.5
+     },
+     {
+      "champ": "pente",
+      "max": 10
+     },
+     {
+      "champ": "classe",
+      "dans": [
+       "calme"
+      ]
+     }
+    ]
+   },
+   "critere_texte": "Moins de 2,5 m d'eau, pente de moins de 10 %, classé calme.",
+   "si_vide": {
+    "fr": "Plages et hauts-fonds : aucun dans ce cadre, les berges sont raides.",
+    "en": "Beaches and shallows: none in this area, the banks are steep."
+   },
+   "poids": 1,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "liste des trous, point 6 : « Plages : citées une seule fois (sandre, montée rapide) »",
+     "verifie": true,
+     "trouve_dans": "Sandre, 6.1 (montée rapide : lisière courant/calme, plages, pointes d'îles). Seule mention trouvée."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  },
+  {
+   "id": 13,
+   "cle": "relief_milieu",
+   "titre": {
+    "fr": "Relief isolé au milieu",
+    "en": "Lone feature in mid-river"
+   },
+   "source": {
+    "docs": [
+     "bible"
+    ],
+    "passage": "Bible, index, étiage : eau basse, belle, sans courant, poissons au milieu, sur des pierres inaccessibles du bord.",
+    "affichage": {
+     "fr": "Guide aux leurres, index, ligne d'étiage",
+     "en": "Lure guide, index, low-water line"
+    },
+    "solidite": "fragile",
+    "pourquoi": "Une seule ligne, sans retex. Le relevé montre un relief, pas sa nature (pierre, épave, déchet). Éteinte par prudence le 17/12/2026 : Clément a demandé le 13/12 de ne plus marquer les reliefs ; pour l'allumer, remettre \"etiage\" dans « situations »."
+   },
+   "situations": [],
+   "critere": {
+    "tous": [
+     {
+      "champ": "rugosite",
+      "min": 0.4
+     },
+     {
+      "champ": "dist_berge",
+      "min": 15
+     }
+    ]
+   },
+   "critere_texte": "Relief de plus de 40 cm sur le fond voisin (écart à la médiane locale sur 10 m, comme les reliefs isolés de carte_ecarts.py), à plus de 15 m de la berge, abords compris sur 2 m.",
+   "elargir_m": 2,
+   "poids": 1,
+   "a_verifier": false,
+   "situations_notees": [
+    "etiage"
+   ],
+   "raison_inactive": {
+    "fr": "Écrite mais éteinte : elle poserait une petite tache sur chaque relief isolé, ce qui revient à les marquer.",
+    "en": "Written but switched off: it would put a small patch on every lone feature, which amounts to marking them."
+   }
+  },
+  {
+   "id": 14,
+   "cle": "arrivee",
+   "titre": {
+    "fr": "Arrivée d'eau pendant la montée",
+    "en": "Water inlet on a rising river"
+   },
+   "source": {
+    "docs": [
+     "bible"
+    ],
+    "passage": "Bible, index et guide : petits coups d'eau d'été, sortie d'un déversoir d'orage ou d'un ruisseau qui « crache », en début de montée ; le mélange d'eau claire et d'eau trouble est un poste majeur. Rien sur les bassins d'orage.",
+    "affichage": {
+     "fr": "Guide aux leurres, coups d'eau d'été",
+     "en": "Lure guide, summer spates"
+    },
+    "solidite": "fragile",
+    "pourquoi": "Un seul doc, pour l'été. Le repérage disait « aucun doc n'en parle » : c'est vrai des brouillons d'après l'instruction, pas de la bible."
+   },
+   "situations": [
+    "crue"
+   ],
+   "critere": {
+    "champ": "dist_arrivee",
+    "max": 15
+   },
+   "critere_texte": "À moins de 15 m d'un déversoir ou d'un exutoire, seulement si la donnée est publiable.",
+   "si_vide": {
+    "fr": "Arrivées d'égouts : aucune dans les données publiques de ce cadre ; cela ne prouve pas qu'il n'y en a pas.",
+    "en": "Sewer outlets: none in the public data for this area; that does not prove there is none."
+   },
+   "poids": 1,
+   "a_verifier": false
+  },
+  {
+   "id": 15,
+   "cle": "cassure_abritee",
+   "titre": {
+    "fr": "Cassure à l'abri du courant",
+    "en": "Sheltered drop-off"
+   },
+   "source": {
+    "docs": [
+     "bible",
+     "dossier_peche"
+    ],
+    "passage": "Bible, index, montée prolongée et pic : ils quittent les bordures pour les cassants sans courant, derrière une digue, un embâcle, une arrivée de tributaire. Dossier pêche, sorties des 18 et 23/11/2026 : poissons sur la cassure, juste à la sortie de la veine de l'affluent (autre confluence ; une réussite, un capot).",
+    "affichage": {
+     "fr": "Guide aux leurres, index ; Dossier pêche, journal",
+     "en": "Lure guide, index; fishing file, log"
+    },
+    "solidite": "moyenne",
+    "pourquoi": "Un passage général et une sortie réussie ailleurs, suivie d'un capot au même poste."
+   },
+   "situations": [
+    "crue",
+    "grosse_crue"
+   ],
+   "critere": {
+    "tous": [
+     {
+      "champ": "pente",
+      "min": 10
+     },
+     {
+      "champ": "dist_berge",
+      "min": 8
+     },
+     {
+      "champ": "classe",
+      "dans": [
+       "calme"
+      ]
+     }
+    ]
+   },
+   "critere_texte": "Pente du fond d'au moins 10 %, à plus de 8 m de la berge, classé calme.",
+   "poids": 2,
+   "a_verifier": false
+  },
+  {
+   "id": 16,
+   "cle": "decrue",
+   "titre": {
+    "fr": "Sortie des zones calmes à la décrue",
+    "en": "Leaving slack water as the river drops"
+   },
+   "source": {
+    "docs": [
+     "dossier_debits",
+     "skill",
+     "bible",
+     "instruction"
+    ],
+    "passage": "Dossier Débits 6 ter : début de décrue, bordures, puis sorties des zones calmes vers le courant. Bible, index : mêmes bordures et retours, sorties de darse ; en fin de décrue, ils se rapprochent des fosses. Instruction, étape 4 : ruptures de pente, sorties des zones calmes (attribué aux brouillons, non relus).",
+    "affichage": {
+     "fr": "Dossier Débits, postes selon la phase ; guide aux leurres",
+     "en": "Flow file, spots by phase; lure guide"
+    },
+    "solidite": "moyenne",
+    "pourquoi": "Écrite, mais cette version n'a pas de situation « décrue »."
+   },
+   "situations": [],
+   "situations_notees": [
+    "decrue"
+   ],
+   "raison_inactive": {
+    "fr": "Cette version n'a pas de situation « décrue ».",
+    "en": "This version has no 'falling river' setting."
+   },
+   "critere": {
+    "tous": [
+     {
+      "champ": "classe",
+      "dans": [
+       "calme"
+      ]
+     },
+     {
+      "champ": "dist_courant",
+      "max": 6
+     }
+    ]
+   },
+   "critere_texte": "Bord des zones calmes, à moins de 6 m du courant.",
+   "poids": 2,
+   "a_verifier": false,
+   "a_verifier_passages": [
+    {
+     "doc": "Dossier Debits Sambre Meuse.md, version actuelle du projet (lu : copie Google Drive du 08/11/2026)",
+     "phrase_pretee": "6 ter, tableau « Postes selon la phase » : « Début de décrue | Bordures, puis sorties des zones calmes vers le courant »",
+     "verifie": true,
+     "trouve_dans": "Dossier Debits Sambre Meuse.md, version actuelle du projet, 6 ter, tableau « Postes selon la phase » : quatre lignes identiques à la copie du 08/11."
+    },
+    {
+     "doc": "brouillons « A reecrire … crue decrue » (jamais lus par cet agent ; phrase reprise de l'Instruction Fable, étape 4)",
+     "phrase_pretee": "« décrue : ruptures de pente, sorties des zones calmes (brouillons) — à n'utiliser que si une situation décrue existe »",
+     "verifie": true,
+     "trouve_dans": "Sandre, 1, phase 3 (ruptures de pente, sorties d'amortis) et 6.1 (décrue lente : sorties d'amortis, ruptures de pente)."
+    }
+   ],
+   "verifie_le": "2026-12-17"
+  }
+ ],
+ "trous": {
+  "fr": [
+   "Égouts et bassins d'orage : aucune règle dans les brouillons. Le guide aux leurres parle seulement des sorties de déversoir d'orage pendant les coups d'eau d'été ; rien sur les bassins d'orage.",
+   "Étiage et débit normal : presque rien dans les brouillons. Ces règles viennent du Dossier Débits et du guide aux leurres, souvent écrites pour des lacs ou pour une saison précise.",
+   "Autour du pic de crue : aucune règle écrite ; le Dossier Débits dit « rien de dit pour l'instant ».",
+   "Décrue : des règles sont écrites, mais cette version n'a pas de situation « décrue » ; elles sont notées, pas tracées.",
+   "Les profondeurs citées viennent d'autres rivières, plus profondes qu'ici : les creux sont repérés par comparaison avec le fond voisin.",
+   "Plusieurs règles demandent la turbidité, la température de l'eau, la saison ou la lumière : la carte n'en connaît aucune.",
+   "« Plages » : citées une seule fois dans les brouillons, pour une montée rapide.",
+   "Herbiers, bois noyés, péniches, nature des berges, ombre des arbres : cités dans les textes, absents des données.",
+   "Les textes parlent de phases (le débit monte, culmine, baisse) ; la carte ne connaît que des niveaux de débit."
+  ],
+  "en": [
+   "Sewer outlets and stormwater basins: no rule in the draft notes. The lure guide only mentions storm-overflow outlets during summer spates; nothing on stormwater basins.",
+   "Low water and normal flow: almost nothing in the drafts. These rules come from the flow file and the lure guide, often written for lakes or for one season.",
+   "Around the flood peak: no written rule; the flow file says \"nothing stated yet\".",
+   "Falling river: rules are written, but this version has no 'falling' setting; they are recorded, not drawn.",
+   "The depths quoted come from other, deeper rivers: holes here are found by comparing with the bed around them.",
+   "Several rules need water clarity, water temperature, season or light: the map knows none of them.",
+   "\"Beaches\" are mentioned once in the drafts, for a fast rise.",
+   "Weed beds, sunken wood, barges, bank type, tree shade: mentioned in the notes, missing from the data.",
+   "The notes speak of phases (rising, peaking, falling); the map only knows flow levels."
+  ]
+ },
+ "messages": {
+  "sans_pile": {
+   "fr": "Piles de pont : aucune dans les données de ce cadre ; seule l'ombre des tabliers est tracée.",
+   "en": "Bridge piers: none in the data for this area; only the shade under the decks is drawn."
+  },
+  "sans_pont": {
+   "fr": "Ponts : aucun dans les données de ce cadre.",
+   "en": "Bridges: none in the data for this area."
+  },
+  "sans_pointe": {
+   "fr": "Confluence : aucune pointe trouvée dans ce cadre.",
+   "en": "Confluence: no point found in this area."
+  },
+  "regle_vide": {
+   "fr": "Rien dans ce cadre pour la règle « {titre} ».",
+   "en": "Nothing in this area for the rule \"{titre}\"."
+  },
+  "courant_essai": {
+   "fr": "Courant d'essai : cette image ne doit pas être publiée.",
+   "en": "Test flow: this image must not be published."
+  },
+  "validation_inconnue": {
+   "fr": "Les sorties de pêche enregistrées ne sont pas encore comparées à cette couche.",
+   "en": "Logged fishing trips are not yet compared with this layer."
+  },
+  "validation_aucune": {
+   "fr": "Aucune sortie de pêche enregistrée à cet endroit : rien n'est validé sur place.",
+   "en": "No logged fishing trip at this spot: nothing is validated on the water."
+  },
+  "validation_existe": {
+   "fr": "Des sorties sont enregistrées à cet endroit ; cette couche ne les prend pas encore en compte.",
+   "en": "Trips are logged at this spot; this layer does not use them yet."
+  }
+ },
+ "methode": {
+  "fr": "Hypothèse : zones où une règle écrite dans les documents du projet rejoint la forme du fond et la tendance du courant ; le nuage est plus dense là où plusieurs règles se recoupent. Ce n'est pas une observation de poissons.",
+  "en": "Hypothesis: areas where a rule written in the project notes matches the shape of the bed and the flow tendency; the cloud is denser where several rules overlap. Not a fish sighting."
+ },
+ "trous_a_verifier": {
+  "note": "Trous repris de l'Instruction Fable (liste « Trous relevés dans les brouillons »), non recontrôlés dans les brouillons : points 1, 2, 5 (profondeurs), 6 (turbidité : « la règle de Dumoutier demande la turbidité »), 7 (plages). Point 3 lu dans la copie du Dossier Débits du 08/11 : « Phase « autour du pic » : rien de dit pour l'instant. À compléter avec les retex. »"
+ },
+ "verification_passages": {
+  "date": "2026-12-17",
+  "par": "Claude principal",
+  "methode": "Recherche dans les docs du projet (project_search), lecture des passages rendus : Dossier Debits (6 ter) et les quatre brouillons « A reecrire … crue decrue ».",
+  "resultat": "20 passages confirmés sur 20, dans la version actuelle des docs du projet.",
+  "trous": "Confirmés dans les brouillons : fosses de 6 à 12 m (Silure, 2), fonte des neiges (Silure, 2.2 ; Sandre, 6.1), « boires » (Brochet, 2), règle de Dumoutier sur la turbidité (Silure, 3.4), plages citées une fois (Sandre, 6.1)."
+ }
+}

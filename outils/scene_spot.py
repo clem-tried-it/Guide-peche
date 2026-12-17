@@ -5,6 +5,13 @@ Usage : python3 -I scene_spot.py DOSSIER_TIF LON LAT DEMI_LARGEUR_M DEMI_HAUTEUR
         [--lieu "Namur, Belgium"] [--arrets "nom 1|nom 2|nom 3"] [--cache DOSSIER] [--apercu-3d IMAGE.jpg] [--sans-reseau]
         [--titre-fr "Confluence Sambre–Meuse" --titre-carte-fr "Sambre – Meuse à Namur : écarts de profondeur"
          --lieu-fr "Namur, Belgique" --arrets-fr "nom 1|nom 2|nom 3"] [--etiquettes]
+        [--couches DOSSIER [DOSSIER ...]] [--page-seule] [--gabarit FICHIER.html]
+
+--couches : dossiers où chercher courant.json (+ courant.png, courant_zones.png), carnassiers.json (+ carnassiers.png) et
+arrivees.json. Ce que la page affiche est fusionné dans META.layers, les images sont copiées dans DOSSIER_SORTIE.
+Une couche sans fichier n'a pas d'entrée dans META.layers, donc pas de bouton dans la page.
+--page-seule : ne réécrit que index.html et les couches, à partir du META gardé dans le cache par une construction
+précédente (le relevé n'est pas relu ; bed.png, light.png, photo.jpg… doivent déjà être dans DOSSIER_SORTIE).
 
 La page est en deux langues : les textes anglais et français sont dans le gabarit, les noms propres au spot (titres,
 lieu, arrêts du Tour) viennent des arguments. Sans les arguments « -fr », la page française reprend les noms anglais.
@@ -289,6 +296,111 @@ def trajet_du_tour(g, an, niveau):
             "stops": [{k: a[k] for k in a if k in ("type", "v", "n", "s", "d")} | {"i": round(a["i"], 1), "j": round(a["j"], 1)} for a in arrets]}
 
 
+SITUATIONS = ["etiage", "normal", "crue", "grosse_crue"]  # ordre des 4 panneaux empilés dans chaque image de couche
+
+
+def fusionner_arrivees(arrivees):
+    """Arrivées d'égouts et de bassins d'orage, telles que la page les reçoit.
+
+    Une donnée dont la licence n'est pas clairement ouverte (« publiable » différent de « oui ») n'envoie aucun point à la
+    page : seul leur nombre est gardé (« retenus »), pour que la page ne dise pas « aucune arrivée » à tort.
+    Fonction à part : c'est ici qu'une option « page privée / page partagée » trouvera sa place.
+    """
+    sortie = {}
+    for cle in ("egouts", "bassins"):
+        d = arrivees.get(cle)
+        if not d:
+            continue
+        ouverte = d.get("publiable") == "oui"
+        points = d.get("points") or []
+        sortie[cle] = {"existe": bool(d.get("existe")), "publiable": d.get("publiable", "incertain"), "licence": d.get("licence", ""),
+                       "source": d.get("source", ""), "date": d.get("date", ""),
+                       "points": [{"i": p["i"], "j": p["j"], "type": p.get("type", ""), "nom": p.get("nom", "")} for p in points] if ouverte else [],
+                       "retenus": 0 if ouverte else len(points)}
+        if isinstance(d.get("note"), dict):
+            sortie[cle]["note"] = {k: d["note"][k] for k in ("fr", "en") if d["note"].get(k)}
+    return sortie
+
+
+def fusionner_couches(dossiers, sortie, w, h):
+    """META.layers : ce que la page lit des couches (courant, carnassiers, arrivées), et copie des images dans le site.
+
+    Grille des couches : un pixel = 4 x 4 mailles ; chaque image empile 4 panneaux (une situation par panneau), en RGB
+    sans canal alpha. Seules les clés destinées à l'écran sont gardées ; le reste (contrôles, validations) reste dans les
+    fichiers des outils.
+    """
+    from PIL import Image
+
+    w2, h2 = math.ceil(w / 4), math.ceil(h / 4)
+    for d in dossiers:
+        if not os.path.isdir(d):
+            sys.exit("couches : dossier absent : " + d)
+
+    def trouve(nom):
+        return next((os.path.join(d, nom) for d in dossiers if os.path.isfile(os.path.join(d, nom))), None)
+
+    def image(nom):
+        f = trouve(nom)
+        if not f:
+            sys.exit("couches : image absente : " + nom)
+        im = Image.open(f)
+        if im.mode != "RGB" or im.size != (w2, 4 * h2):
+            sys.exit(f"couches : {f} est en {im.mode} {im.size}, attendu RGB {(w2, 4 * h2)} (4 panneaux de {w2} x {h2})")
+        if os.path.abspath(f) != os.path.abspath(os.path.join(sortie, nom)):
+            shutil.copyfile(f, os.path.join(sortie, nom))
+        return nom
+
+    def garde(d, cles):
+        return {k: d[k] for k in cles if k in d}
+
+    couches = {"w2": w2, "h2": h2, "situations": SITUATIONS}
+    f = trouve("courant.json")
+    if f:
+        c = json.load(open(f, encoding="utf-8"))
+        if [s.get("id") for s in c.get("situations", [])] != SITUATIONS:
+            sys.exit("couches : courant.json doit décrire les 4 situations, dans l'ordre " + ", ".join(SITUATIONS))
+        riviere = ("station", "station_en", "seuil", "seuil_en")
+        couches["courant"] = {"png": image("courant.png"), "zones": image("courant_zones.png"),
+                              **garde(c, ("niveau", "methode", "pour_aller_plus_loin", "mot", "info", "niveau_dit", "classes", "types")),
+                              "situations": [{"id": s["id"], **garde(s, ("regle",)), **{r: garde(s[r], riviere) for r in ("sambre", "meuse") if r in s}} for s in c["situations"]],
+                              "niveau_eau": garde(c.get("niveau_eau", {}), ("valeur_m_dng", "note"))}
+    f = trouve("carnassiers.json")
+    if f:
+        c = json.load(open(f, encoding="utf-8"))
+        couches["carnassiers"] = {"png": image("carnassiers.png"), **garde(c, ("methode", "trous", "mot")),
+                                  "regles": [garde(r, ("id", "titre", "source", "source_en", "situations")) for r in c.get("regles", [])]}
+    f = trouve("arrivees.json")
+    if f:
+        couches.update(fusionner_arrivees(json.load(open(f, encoding="utf-8"))))
+    return couches
+
+
+def ecrire_page(meta, a, cache):
+    """Bloc META + gabarit -> index.html. Les couches (--couches) entrent dans META.layers ; META est gardé dans le cache."""
+    fr = {"title": a.titre_fr, "mapTitle": a.titre_carte_fr, "place": a.lieu_fr,
+          "stops": [n.strip() for n in a.arrets_fr.split("|")] if a.arrets_fr else None}
+    fr = {k: v for k, v in fr.items() if v}
+    if fr:  # noms français du spot : la page les affiche quand elle est en français
+        meta["fr"] = fr
+    if a.couches:
+        meta["layers"] = fusionner_couches(a.couches, a.sortie, meta["w"], meta["h"])
+    gabarit = open(a.gabarit or os.path.join(ICI, "scene_spot", "gabarit.html"), encoding="utf-8").read()
+    assert "/*META*/" in gabarit
+    page = gabarit.replace("/*META*/", json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
+    page = page.replace("%%TITLE%%", a.titre)
+    open(os.path.join(a.sortie, "index.html"), "w", encoding="utf-8").write(page)
+    json.dump(meta, open(os.path.join(cache, "meta.json"), "w"), ensure_ascii=False, indent=1)
+
+    total = 0
+    for f in sorted(os.listdir(a.sortie)):
+        p = os.path.join(a.sortie, f)
+        if os.path.isfile(p):
+            total += os.path.getsize(p)
+            print(f"  {f:18s} {os.path.getsize(p)/1e6:6.2f} Mo")
+    print(f"  total              {total/1e6:6.2f} Mo | repères: {len(meta['markers'])} | somme de contrôle: {meta['sum']}"
+          + (" | couches: " + ", ".join(k for k in meta["layers"] if k not in ("w2", "h2", "situations")) if meta.get("layers") else ""))
+
+
 def main():
     from PIL import Image
     from scipy import ndimage
@@ -308,11 +420,29 @@ def main():
     ap.add_argument("--titre-carte-fr", default="", help="titre de la carte zoomable en français")
     ap.add_argument("--lieu-fr", default="", help="où se trouve le spot, en français (ex. « Namur, Belgique »)")
     ap.add_argument("--arrets-fr", default="", help="noms français des arrêts du Tour, séparés par |, dans le même ordre que --arrets")
+    ap.add_argument("--couches", nargs="+", default=[], metavar="DOSSIER", help="dossiers des couches (courant, carnassiers, arrivées) à fusionner dans META.layers")
+    ap.add_argument("--page-seule", action="store_true", help="ne réécrit que index.html et les couches, à partir du META gardé dans le cache")
+    ap.add_argument("--gabarit", default="", help="autre gabarit que scene_spot/gabarit.html (page en cours de travail)")
     a = ap.parse_args()
     os.makedirs(a.sortie, exist_ok=True)
     cache = a.cache or os.path.join(a.sortie, "_cache")
     os.makedirs(cache, exist_ok=True)
     Image.MAX_IMAGE_PIXELS = None
+
+    if a.page_seule:  # le relief, la lumière et la photo ne changent pas : seuls les noms, les couches et la page sont réécrits
+        f = os.path.join(cache, "meta.json")
+        if not os.path.isfile(f):
+            sys.exit("--page-seule : pas de META dans le cache (" + f + ") ; construire une première fois sans cette option")
+        meta = json.load(open(f, encoding="utf-8"))
+        for cle in ("layers", "fr"):
+            meta.pop(cle, None)
+        meta.update({"title": a.titre, "mapTitle": a.titre_carte, "place": a.lieu})
+        if meta.get("tour") and a.arrets:
+            for arret, nom in zip(meta["tour"]["stops"], a.arrets.split("|")):
+                if nom.strip():
+                    arret["name"] = nom.strip()
+        ecrire_page(meta, a, cache)
+        return
 
     g = ce.lire_fenetre(a.dossier, a.lon, a.lat, a.dx, a.dy)
     an = ce.analyser(g["alt"], g["eau"], g["res"])
@@ -402,25 +532,7 @@ def main():
                   "width": photo["larg_m"], "height": photo["haut_tot_m"], "date": photo["date"]},
         "around": {"w": int(autour.shape[1]), "h": int(autour.shape[0]), "left": ex, "top": ey},
     }
-    fr = {"title": a.titre_fr, "mapTitle": a.titre_carte_fr, "place": a.lieu_fr,
-          "stops": [n.strip() for n in a.arrets_fr.split("|")] if a.arrets_fr else None}
-    fr = {k: v for k, v in fr.items() if v}
-    if fr:  # noms français du spot : la page les affiche quand elle est en français
-        meta["fr"] = fr
-    gabarit = open(os.path.join(ICI, "scene_spot", "gabarit.html"), encoding="utf-8").read()
-    assert "/*META*/" in gabarit
-    page = gabarit.replace("/*META*/", json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
-    page = page.replace("%%TITLE%%", a.titre)
-    open(os.path.join(a.sortie, "index.html"), "w", encoding="utf-8").write(page)
-    json.dump(meta, open(os.path.join(cache, "meta.json"), "w"), ensure_ascii=False, indent=1)
-
-    total = 0
-    for f in sorted(os.listdir(a.sortie)):
-        p = os.path.join(a.sortie, f)
-        if os.path.isfile(p):
-            total += os.path.getsize(p)
-            print(f"  {f:14s} {os.path.getsize(p)/1e6:6.2f} Mo")
-    print(f"  total          {total/1e6:6.2f} Mo | repères: {len(reperes)} | somme de contrôle: {somme}")
+    ecrire_page(meta, a, cache)
 
 
 if __name__ == "__main__":

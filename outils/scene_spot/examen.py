@@ -52,6 +52,14 @@ with sync_playwright() as p:
       s.tourStart(); let n=0, sous=false; const caps=new Set(); while(s.TOUR.on && n<3000){ s.skip(0.25); n++; if(s.S.y<0) sous=true; const c=document.getElementById('caption'); if(c.className.includes('show')) caps.add(c.children[0].innerText+' | '+c.children[1].innerText); }
       o.duree_s=s.TOUR.t; o.plongee=sous; o.fini=!s.TOUR.on; o.main_rendue_yeux=s.S.eyes; o.textes=[...caps]; s.S.eyes+=1; s.step(0.05); o.commande_apres=s.S.y; return o;})()""")
     R['18_sources']=pg.evaluate("document.getElementById('info').innerText")
+    # couches (17/12/2026) : boutons, situations, tout éteint au départ, plafonds des particules ; sommets recomptés couches allumées
+    R['couches']=pg.evaluate("""(()=>{const l=window.__lay__; if(!l) return null; const e=l.etat(), q=s=>[...document.querySelectorAll(s)];
+      return {boutons_3d:q('#divePanel [role=switch]').map(b=>b.dataset.layer), boutons_carte:q('#mapPanel [role=switch]').map(b=>b.dataset.layer), situations:q('#divePanel [role=radio]').map(b=>b.dataset.sit),
+        situation_au_depart:e.sit, allumees_au_depart:Object.keys(e.on).filter(k=>e.on[k]), objets_3d_au_depart:l.objets3d(), plafonds:e.plafond};})()""")
+    if R['couches']:
+        pg.evaluate("['courant','carnassiers','egouts','bassins'].forEach(i=>window.__lay__.set(i,true))"); pg.wait_for_function('window.__lay__.pret()',timeout=60000)
+        R['couches']['allumees']=pg.evaluate("""(()=>{const s=window.__scene__, l=window.__lay__; s.skip(1); const a=s.audit(), e=l.etat(); l.LAY && ['courant','carnassiers','egouts','bassins'].forEach(i=>l.set(i,false)); s.skip(0.1);
+          return {objets_3d:a.objects.filter(o=>o==='other').length, particules_3d:e.n3, ecart_max_sommets:a.worst, sommets:a.verts, reperes_marques:a.markerParts};})()""")
     # 10. carte : lignes éteintes au départ
     pg.goto('http://page.test/index.html#map',wait_until='load'); pg.wait_for_function('window.__map__ && window.__map__.MAP.ready',timeout=120000)
     R['10_lignes']=pg.evaluate("""(()=>{const m=window.__map__, b=document.getElementById('mapLines'), o={depart:m.MAP.lines, texte_depart:b.innerText}; b.click(); o.apres:0; return o;})()""".replace('o.apres:0;','o.apres=m.MAP.lines; o.texte_apres=b.innerText;'))

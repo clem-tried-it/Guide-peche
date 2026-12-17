@@ -73,7 +73,7 @@ with sync_playwright() as p:
         if sh.get("js"):
             r = page.evaluate(sh["js"])
             if r is not None:
-                print(sh["name"], "->", json.dumps(r)[:1500])
+                print(sh.get("name", "(sans nom)"), "->", json.dumps(r)[:1500])
         if sh.get("wait"):
             page.wait_for_timeout(int(sh["wait"] * 1000))
         if sh.get("name") and not sh.get("noshot"):

@@ -130,19 +130,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 </style>
 <section id="map" class="view" hidden>
   <canvas id="mapGl" aria-label="Zoomable map of depth differences on the riverbed" data-ta="mapAria"></canvas>
+  <canvas id="mapLayCv" aria-hidden="true"></canvas>
   <svg id="mapOver" aria-hidden="true"></svg>
   <div id="mapWait" data-t="mapWait">Loading the survey…</div>
   <div id="mapHead" class="paper">
     <button class="back" id="mapHome" type="button" aria-label="Back to the home screen" data-ta="backHome"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1 id="mapTitle"></h1>
     <p><span data-t="mapSub">Difference from the usual riverbed level in this area (0 = usual level).</span></p>
+    <div id="mapKey" class="laykey paper" hidden></div>
   </div>
   <div id="mapTools">
     <button id="mapLines" type="button" aria-pressed="false">Contour lines: <b>off</b></button>
     <div class="zoom"><button id="mapOut" type="button" aria-label="Zoom out" data-ta="zoomOut">−</button><button id="mapIn" type="button" aria-label="Zoom in" data-ta="zoomIn">+</button></div>
     <button id="mapFit" type="button" data-t="mapFit">Whole map</button>
     <button id="mapDive" class="dive" type="button" data-t="mapDive">See it in 3D</button>
-    <button id="mapLang" type="button"></button>
+    <div class="pair"><button id="mapLay" type="button" aria-expanded="false" aria-controls="mapPanel" data-t="layers">Layers</button><button id="mapLang" type="button"></button></div>
   </div>
   <button id="mapHide" type="button" aria-label="Hide all" aria-pressed="false"><svg width="24" height="6" viewBox="0 0 24 6" aria-hidden="true"><circle cx="3" cy="3" r="2.6" fill="currentColor"/><circle cx="12" cy="3" r="2.6" fill="currentColor"/><circle cx="21" cy="3" r="2.6" fill="currentColor"/></svg></button>
   <div id="mapScale" class="paper"><i></i><span></span><b>N ↑</b></div>
@@ -153,6 +155,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     <small><span class="long" id="mapUsual"></span><span data-t="mapSrc">Source: Service public de Wallonie (SPW), bathymetry</span><span class="long" data-t="mapSrcLong"> of navigable waterways, 50 cm grid</span>, CC BY 4.0.</small>
   </div>
   <div id="mapRead" class="paper" hidden></div>
+  <section id="mapPanel" class="laypanel paper" hidden aria-label="Layers" data-ta="layers"></section>
 </section>
 
 <style>
@@ -252,6 +255,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
       <div><dt data-t="hudEyesT">Your eyes</dt><dd id="hudEyes">—</dd></div>
     </dl>
     <div id="exagNote"></div>
+    <div id="diveKey" class="laykey glass" hidden></div>
   </section>
   <aside id="side">
     <div id="mini" class="glass" role="button" tabindex="0" aria-label="Mini-map: tap a spot to go there" data-ta="miniAria">
@@ -274,6 +278,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     <button id="bUp" type="button" aria-label="Go up" data-ta="goUp"><span data-tn="up"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 12 11 3l9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Up</span></button>
     <button id="bDown" type="button" aria-label="Go down" data-ta="goDown"><span data-tn="down"><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M2 2l9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Down</span></button>
   </div>
+  <button id="bLay" type="button" aria-expanded="false" aria-controls="divePanel" data-t="layers">Layers</button>
+  <div id="diveRead" class="glass" role="status" hidden></div>
+  <section id="divePanel" class="laypanel glass" hidden aria-label="Layers" data-ta="layers"></section>
   <div id="caption" class="glass" role="status"><b></b><span></span><em data-t="tourHint">Tour · touch anywhere to take over</em></div>
   <div id="credit" data-t="credit">Data: Service public de Wallonie (SPW) – bathymetry and orthophotos 2026, CC BY 4.0</div>
   <div id="wait" data-t="wait">Loading the riverbed…</div>
@@ -301,9 +308,120 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
       <div><dt data-t="infoWaterT">Water level: estimated</dt><dd id="infoWater"></dd></div>
       <div><dt data-t="infoBanksT">Banks: aerial photo laid flat</dt><dd id="infoBanks"></dd></div>
       <div><dt data-t="infoLookT">Look: reconstructed</dt><dd id="infoLook"></dd></div>
+      <div id="infoFlowRow" hidden><dt data-t="infoFlowT">Current: computed trend</dt><dd id="infoFlow"></dd></div>
+      <div id="infoPredRow" hidden><dt data-t="infoPredT">Predators: hypothesis</dt><dd id="infoPred"></dd></div>
+      <div id="infoOutRow" hidden><dt data-t="infoOutT">Sewer and storm basin outlets: public data</dt><dd id="infoOut"></dd></div>
+      <div><dt data-t="infoGpsT">GPS position: computed</dt><dd id="infoGps"></dd></div>
     </dl>
     <div class="row"><button id="bCloseInfo" class="solid" type="button" data-t="close">Close</button></div>
   </section>
+</section>
+
+<style>
+/* Layers: the "Layers" button, its panel (a bottom sheet on phones), the keys, the read-out of a touched zone, the GPS sheet */
+.glass{--edge:var(--line);--word:var(--amber)} .paper{--edge:var(--rule);--word:#a85a00}
+#mapLayCv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#mapTools .pair{display:flex;gap:6px}
+#side{max-height:calc(100% - 272px)}          /* the "Layers" button sits on top of the "…" and arrows column: the settings stop a little higher */
+#bLay{position:absolute;right:16px;bottom:214px;width:84px;height:38px;padding:0 4px;border-radius:14px;background:rgba(6,24,28,.62);border:1px solid var(--line);cursor:pointer;touch-action:manipulation;
+  font:600 12px/1 var(--head);letter-spacing:.06em;text-transform:uppercase}
+#bLay.on{border-color:var(--amber);color:var(--amber)}
+.laypanel{position:absolute;z-index:5;right:200px;bottom:26px;width:min(420px,calc(100% - 366px));max-height:calc(100% - 52px);overflow:auto;padding:10px 12px 12px;border-radius:14px}
+#map .laypanel{right:12px;bottom:164px;width:min(400px,calc(100% - 24px));max-height:calc(100% - 176px)}
+#dive .laypanel{background:rgba(6,24,28,.86)}
+.laypanel[hidden],.laykey[hidden],#diveRead[hidden],#gps[hidden],#gps [hidden]{display:none!important}
+.laypanel header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.laypanel h2{margin:0;font:600 15px/1 var(--head);letter-spacing:.09em;text-transform:uppercase}
+.laypanel .shut,#gps .shut{flex:none;width:40px;height:40px;margin:-4px -4px -4px 0;border-radius:50%;border:1px solid var(--edge);background:transparent;font:500 22px/1 var(--text);cursor:pointer;display:grid;place-items:center;padding:0;touch-action:manipulation}
+.laypanel .sit{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 9px}
+.laypanel .sit button{min-height:42px;padding:2px 3px;border-radius:10px;border:1px solid var(--edge);background:transparent;font:600 13.5px/1.1 var(--head);letter-spacing:.02em;cursor:pointer;touch-action:manipulation}
+.laypanel .sit button[aria-checked="true"]{background:var(--amber);border-color:var(--amber);color:#1d1405}
+.laypanel .sw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.laypanel .sw button{position:relative;min-height:46px;padding:5px 46px 5px 10px;border-radius:12px;border:1px solid var(--edge);background:transparent;text-align:left;cursor:pointer;touch-action:manipulation;display:grid;align-content:center;gap:2px}
+.laypanel .sw b{font:600 14.5px/1.1 var(--head);letter-spacing:.02em}
+.laypanel .sw small{font:600 11px/1.1 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--word)}
+.laypanel .sw small:empty{display:none}
+.laypanel .sw i{position:absolute;right:9px;top:50%;width:30px;height:18px;margin-top:-9px;border-radius:9px;background:rgba(127,127,127,.38);transition:background .2s}
+.laypanel .sw i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .2s}
+.laypanel .sw button[aria-checked="true"]{border-color:var(--amber)}
+.laypanel .sw button[aria-checked="true"] i{background:var(--amber)}
+.laypanel .sw button[aria-checked="true"] i::after{transform:translateX(12px)}
+.laypanel .notes{margin:9px 0 0;font:400 12.5px/1.35 var(--text)}
+.laypanel .notes p{margin:0 0 5px}
+.laypanel .notes p:last-child{margin:0;opacity:.78}
+.laypanel .notes b{font-weight:600}
+.laykey{position:absolute;left:0;top:calc(100% + 8px);width:max-content;max-width:min(280px,100%);padding:6px 9px 7px;font:400 12px/1.3 var(--text);pointer-events:none;display:grid;gap:5px;text-align:left}
+#hud .laykey{left:-1px}
+.laykey b{font:600 12.5px/1.2 var(--head);letter-spacing:.05em;text-transform:uppercase}
+.laykey em{font-style:normal;font-weight:600;color:var(--word)}
+.laykey span{display:block}
+.laykey u{text-decoration:none}
+.laykey .cl > u,.laykey .zn > u{display:inline-block;white-space:nowrap;margin-right:9px}
+.laykey .less{display:none}
+.laykey b.more,.laykey b.less{font:600 12.5px/1.2 var(--head)}
+.laykey .cl i{display:inline-block;vertical-align:middle;height:0;border-top:2px solid currentColor;border-radius:2px;margin:0 4px 0 0}
+.laykey .cl i.d1{width:7px;opacity:.5;border-top-width:1.5px} .laykey .cl i.d2{width:13px;opacity:.75} .laykey .cl i.d3{width:21px;border-top-width:2.5px}
+.laykey .zn i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 0;opacity:.8}
+.laykey .dots{display:inline-block;width:23px;height:10px;vertical-align:-1px;margin-right:5px;
+  background:radial-gradient(circle at 3px 3px,#e0261e 1.7px,transparent 2.1px),radial-gradient(circle at 10px 7px,#e0261e 1.7px,transparent 2.1px),radial-gradient(circle at 16px 3px,#e0261e 1.7px,transparent 2.1px),radial-gradient(circle at 20px 7px,#e0261e 1.7px,transparent 2.1px)}
+#mapRead .rule,#mapRead .flow{display:block;white-space:normal;max-width:min(330px,calc(100vw - 44px));font-weight:400}
+#diveRead{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 330px));padding:9px 14px 10px;text-align:center;pointer-events:none;font:500 14px/1.3 var(--text);text-wrap:balance}
+#gps{position:fixed;z-index:20;left:50%;bottom:26px;transform:translateX(-50%);width:min(430px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;padding:12px 14px 13px;border-radius:14px;background:rgba(6,24,28,.92);color:var(--foam)}
+#gps.high{bottom:auto;top:26px}                /* the sheet opens away from the finger, so that the spot pointed at stays in view */
+#gps,#gps *{-webkit-user-select:text;user-select:text}
+#gps .shut{float:right;margin:-4px -4px 4px 10px;color:inherit}
+#gps h2{margin:0 0 4px;font:600 13px/1.1 var(--head);letter-spacing:.09em;text-transform:uppercase;color:var(--mist)}
+#gpsCoord{margin:0 0 7px;font:600 21px/1.15 var(--head);font-variant-numeric:tabular-nums}
+#gps input{width:100%;min-height:38px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:rgba(233,244,240,.08);color:inherit;font:500 14px/1.2 var(--text)}
+#gpsNameRow{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:9px;margin:7px 0 0;font:600 12px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--mist)}
+#gps .row{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 0}
+#gps .row button,#gps .row a{flex:1 1 auto;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:600 15px/1 var(--head);letter-spacing:.03em;cursor:pointer;
+  display:grid;place-items:center;text-decoration:none;white-space:nowrap;touch-action:manipulation}
+#gps #gpsKeep{background:var(--amber);border-color:var(--amber);color:#1d1405}
+#gpsMsg{margin:8px 0 0;min-height:1.3em;font:400 12.5px/1.3 var(--text);color:var(--mist)}
+#dive.bare #bLay,#dive.bare .laypanel,#dive.bare #diveRead,#map.bare .laypanel{display:none}
+#info ul{margin:6px 0 4px}
+#info ul.gaps li{display:list-item;list-style:disc;margin-left:17px}
+#info ul.sits li{grid-template-columns:96px 1fr}
+#info .riv{display:block}
+#info dd span{overflow-wrap:anywhere}
+@media (min-width:1020px) and (min-height:700px){ #map:not([hidden]) ~ #gps.high{top:90px} }   /* wide screen, map: the sheet opens below the title card, not across its edge */
+@media (max-width:640px){
+  .laypanel,#map .laypanel{left:8px;right:8px;bottom:8px;width:auto;max-height:calc(100% - 16px)}
+  .laykey{font-size:11.5px;line-height:1.22;padding:4px 8px 5px;gap:2px}
+  .laykey .more{display:none} .laykey .less{display:inline}
+  .laykey .cl > u{margin-right:5px} .laykey .cl i{margin-right:3px} .laykey .zn > u{display:inline;white-space:normal}
+  #mapKey{position:static;grid-column:1/-1;width:auto;max-width:none;margin:6px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:block}   /* on a phone the key of the map sits inside the title card, in place of its subtitle */
+  #mapKey > div{margin:1px 0 0} #mapKey span{display:inline} #mapKey .more{display:none} #mapKey .cl,#mapKey .zn{margin-left:7px}
+  #mapKey .zn > u{display:inline-block;white-space:nowrap}       /* in the title card there is room: a tinted-zone label goes to the next line whole, never cut from its swatch */
+  #mapHead.keyed p{display:none}
+  #diveRead{bottom:262px;max-width:calc(100% - 24px)}
+  #caption{bottom:214px}
+  #gps{bottom:8px} #gps.high{top:8px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .laypanel{left:auto;right:200px;bottom:8px;width:min(430px,calc(100% - 366px));max-height:calc(100% - 16px)}
+  #map .laypanel{left:auto;right:66px;bottom:8px;width:min(400px,calc(100% - 78px));max-height:calc(100% - 16px)}
+  .laypanel .sw{grid-template-columns:repeat(3,1fr)}
+  #hud .laykey{left:154px;top:calc(100vh - 37px);top:calc(100dvh - 37px);transform:translateY(-100%);max-width:min(330px,calc(100vw - 420px));font-size:11.5px;line-height:1.22;gap:3px}
+  .laykey .more{display:none} .laykey .less{display:inline}
+  #side{max-height:none}
+  #dive.keyed #caption{bottom:calc(34px + var(--key,0px))}
+  #diveRead{bottom:auto;top:144px;max-width:calc(100% - 330px)}
+  #caption{bottom:26px}
+  #mapKey{max-width:100%}
+  #gps,#gps.high{left:auto;right:8px;top:auto;bottom:8px;transform:none;width:min(380px,calc(50% - 16px))} #gps.left{right:auto;left:8px}
+}
+</style>
+<section id="gps" class="glass" hidden aria-labelledby="gpsTitle">
+  <button class="shut" id="gpsShut" type="button" aria-label="Close" data-ta="close">×</button>
+  <h2 id="gpsTitle" data-t="gpsTitle">GPS position</h2>
+  <p id="gpsCoord"></p>
+  <input id="gpsText" type="text" readonly aria-label="Coordinates to select" data-ta="gpsText">
+  <label id="gpsNameRow" hidden><span data-t="wpName">Name</span><input id="gpsName" type="text" maxlength="24" autocomplete="off"></label>
+  <div class="row"><button id="gpsCopy" type="button" data-t="copy">Copy</button><button id="gpsKeep" type="button" data-t="keep">Keep as waypoint</button><button id="gpsDrop" type="button" data-t="drop" hidden>Delete waypoint</button></div>
+  <div class="row"><a id="gpsWaze" target="_blank" rel="noopener noreferrer">Waze</a><a id="gpsGoogle" target="_blank" rel="noopener noreferrer">Google Maps</a><a id="gpsApple" target="_blank" rel="noopener noreferrer" data-t="apple">Apple Maps</a></div>
+  <p id="gpsMsg" role="status"></p>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -366,7 +484,21 @@ const TEXT = {
     deepest: "The deepest hollow in the frame", hollow: "Another hollow in the bed", hollowText: (v, d) => v + " m below the usual bed level · " + d + " m under the surface",
     yourTurn: "Your turn", tourOver: "The tour is over: you have the controls.",
     noLib: "The 3D library could not be loaded. Check the connection, then reload the page.", noGl: "This browser cannot display 3D (WebGL unavailable).",
-    noBed: f => "The riverbed could not be loaded (" + f + "). Reload the page."
+    noBed: f => "The riverbed could not be loaded (" + f + "). Reload the page.",
+    layers: "Layers", situation: "River flow", sits: ["Low water", "Normal flow", "Flood", "Major flood"],
+    lyr: {courant: "Current", carnassiers: "Predators", egouts: "Sewer outlets", bassins: "Storm basin outlets", reperes: "My waypoints"},
+    trend: "trend", hypo: "hypothesis", cls: ["calm", "medium", "strong pull"], types: {retour: "return current", abri: "sheltered or dead water"},
+    denser: "denser where several rules overlap", outletsBoth: "Sewer and storm basin outlets", outletsShort: "Outlets:",
+    noOutlet: "No outlet in the public data for this frame; that does not prove there is none.", noOutletShort: "none in the public data",
+    withheld: "Outlets are listed in a dataset whose licence does not clearly allow publishing them: they are not shown.", outletTint: "soft tint: an outlet at that spot",
+    hold: "Press and hold the map or the 3D view: GPS position.", layFail: f => "The layers could not be loaded (" + f + ").",
+    ruleLine: (t, s) => "Hypothesis · " + t + " — " + s, flowLine: (c, z) => "Trend · " + c + (z ? ", " + z : ""),
+    gpsTitle: "GPS position", gpsText: "Coordinates to select", copy: "Copy", copied: "Copied", copyKo: "Copy is blocked here: select the text above.",
+    keep: "Keep as waypoint", drop: "Delete waypoint", kept: "Kept on this device only.", keptSession: "Kept until this page is closed: this browser blocks storage.",
+    apple: "Apple Maps", linkKo: "If nothing opened, copy this address:", wp: n => "Waypoint " + n, wpName: "Name",
+    infoFlowT: "Current: computed trend", lvl: n => "Computation level: " + n + ".", infoPredT: "Predators: hypothesis", gaps: "What the sources do not say:",
+    infoOutT: "Sewer and storm basin outlets: public data", src: "Source:", lic: "Licence:", infoGpsT: "GPS position: computed",
+    infoGps: "Coordinates are converted from the Belgian Lambert 72 grid of the survey to GPS (WGS 84) with the official seven-parameter formula, stated accurate to about 1 m. Waypoints stay on this device; nothing is sent."
   },
   fr: {
     switchTo: "Passer en français", language: "Langue", dateLocale: "fr-BE",
@@ -412,7 +544,21 @@ const TEXT = {
     deepest: "Le creux le plus profond du cadre", hollow: "Un autre creux du fond", hollowText: (v, d) => v + " m sous le fond habituel · " + d + " m sous la surface",
     yourTurn: "À vous", tourOver: "La visite est finie : vous avez les commandes.",
     noLib: "La bibliothèque 3D n'a pas pu être chargée. Vérifiez la connexion, puis rechargez la page.", noGl: "Ce navigateur ne peut pas afficher la 3D (WebGL indisponible).",
-    noBed: f => "Le fond n'a pas pu être chargé (" + f + "). Rechargez la page."
+    noBed: f => "Le fond n'a pas pu être chargé (" + f + "). Rechargez la page.",
+    layers: "Couches", situation: "Situation de débit", sits: ["Étiage", "Débit normal", "Crue", "Grosse crue"],
+    lyr: {courant: "Courant", carnassiers: "Carnassiers", egouts: "Arrivées d'égouts", bassins: "Arrivées de bassins d'orage", reperes: "Mes repères"},
+    trend: "tendance", hypo: "hypothèse", cls: ["calme", "moyen", "ça tire"], types: {retour: "contre-courant", abri: "zone abritée ou morte"},
+    denser: "plus dense là où plusieurs règles se recoupent", outletsBoth: "Arrivées d'égouts et de bassins d'orage", outletsShort: "Arrivées :",
+    noOutlet: "Aucune arrivée dans les données publiques pour ce cadre ; cela ne prouve pas qu'il n'y en a pas.", noOutletShort: "aucune dans les données publiques",
+    withheld: "Des arrivées figurent dans une donnée dont la licence ne permet pas clairement de les publier : elles ne sont pas affichées.", outletTint: "tache douce : une arrivée à cet endroit",
+    hold: "Appui long sur la carte ou la 3D : point GPS.", layFail: f => "Les couches n'ont pas pu être chargées (" + f + ").",
+    ruleLine: (t, s) => "Hypothèse · " + t + " — " + s, flowLine: (c, z) => "Tendance · " + c + (z ? ", " + z : ""),
+    gpsTitle: "Point GPS", gpsText: "Coordonnées à sélectionner", copy: "Copier", copied: "Copié", copyKo: "Copie bloquée ici : sélectionnez le texte ci-dessus.",
+    keep: "Garder comme repère", drop: "Supprimer le repère", kept: "Gardé dans cet appareil seulement.", keptSession: "Gardé jusqu'à la fermeture de la page : ce navigateur bloque l'enregistrement.",
+    apple: "Plans", linkKo: "Si rien ne s'est ouvert, copiez cette adresse :", wp: n => "Repère " + n, wpName: "Nom",
+    infoFlowT: "Courant : tendance calculée", lvl: n => "Niveau de calcul : " + n + ".", infoPredT: "Carnassiers : hypothèse", gaps: "Ce que les sources ne disent pas :",
+    infoOutT: "Arrivées d'égouts et de bassins d'orage : données publiques", src: "Source :", lic: "Licence :", infoGpsT: "Point GPS : calculé",
+    infoGps: "Les coordonnées sont converties de la grille Lambert belge 72 du relevé vers le GPS (WGS 84) par la formule officielle à sept paramètres, donnée à 1 m près environ. Les repères restent dans cet appareil ; rien n'est envoyé."
   }
 };
 const txt = k => TEXT[lang][k];
@@ -466,6 +612,7 @@ function show(name){
   for(const k in VIEWS_EL) VIEWS_EL[k].hidden = k !== name;
   if(name === "map") mapOpen();
   if(name === "3d") diveOpen();
+  layView();
 }
 function go(name){ try{ location.hash = name === "home" ? "" : name; }catch(e){} show(name); }
 addEventListener("hashchange", () => show(location.hash.slice(1) || "home"));
@@ -492,7 +639,7 @@ const MAP_FS = `#extension GL_OES_standard_derivatives : enable
 precision highp float;
 uniform sampler2D uBed, uLayer, uRamp;
 uniform vec2 uSize, uCenter, uView;
-uniform float uScale, uUsual, uBound, uLines, uPx;
+uniform float uScale, uUsual, uBound, uLines, uPx, uDim;
 float bed(vec2 ij, out float m){                 // one survey cell: height (m, 0 = water surface) and "surveyed" flag
   vec4 t = texture2D(uBed, (ij + 0.5)/uSize);
   m = step(0.5, t.b);
@@ -512,6 +659,7 @@ void main(){
   float alpha = clamp(0.5 + (layer.b - 0.5)/max(fwidth(layer.b)*1.3, 1e-4), 0.0, 1.0)*inside*step(1e-4, ws);
   vec3 col = texture2D(uRamp, vec2((0.5 + (clamp(e/uBound, -1.0, 1.0)*0.5 + 0.5)*6.0)/7.0, 0.5)).rgb;
   col *= 0.55 + 0.45*layer.r;
+  col = mix(col, mix(vec3(dot(col, vec3(0.30, 0.59, 0.11))), vec3(1.0), 0.55), uDim);       // under a layer the depth colours fade, so that the layer reads on top
   if(uLines > 0.5){                              // one contour line every 0.5 m of difference
     float k = e/0.5, w = max(fwidth(k), 1e-5);
     float d = abs(fract(k - 0.5) - 0.5)/w;
@@ -554,7 +702,7 @@ function mapInit(d){
   texture(1, W, HH, new Uint8Array(d.light.buffer, d.light.byteOffset + 3*n4, n4), gl.LINEAR);
   const ramp = new Uint8Array(28); META.colors.forEach((c, k) => { const v = parseInt(c.slice(1), 16); ramp[4*k] = v >> 16; ramp[4*k+1] = (v >> 8) & 255; ramp[4*k+2] = v & 255; ramp[4*k+3] = 255; });
   texture(2, 7, 1, ramp, gl.LINEAR);
-  const U = {}; for(const k of ["uBed","uLayer","uRamp","uSize","uCenter","uView","uScale","uUsual","uBound","uLines","uPx"]) U[k] = gl.getUniformLocation(prog, k);
+  const U = {}; for(const k of ["uBed","uLayer","uRamp","uSize","uCenter","uView","uScale","uUsual","uBound","uLines","uPx","uDim"]) U[k] = gl.getUniformLocation(prog, k);
   gl.uniform1i(U.uBed, 0); gl.uniform1i(U.uLayer, 1); gl.uniform1i(U.uRamp, 2);
   gl.uniform2f(U.uSize, W, HH); gl.uniform1f(U.uUsual, META.usual - META.water); gl.uniform1f(U.uBound, META.bound);
   MAP.gl = gl; MAP.U = U;
@@ -575,12 +723,13 @@ function mapInit(d){
     const box = make("rect", {fill:"#fff", stroke:"#c2c2c2", "stroke-width":1, rx:5, height:26});
     const text = make("text", {"dominant-baseline":"central"}); text.textContent = num(l.v, 1) + " m"; return {line, box, text, w:0}; });
   MAP.cross = make("path", {fill:"none", stroke:"#191919", "stroke-width":1.4, d:"M-9 0H-3M3 0H9M0-9V-3M0 3V9", visibility:"hidden"});
-  mapBind(cv);
+  mapBind(cv); layMapInit(cv);
 }
 function mapSize(){
   const cv = $("mapGl"), r = cv.getBoundingClientRect(); if(!r.width || !r.height) return;
   MAP.vw = r.width; MAP.vh = r.height; MAP.dpr = Math.min(window.devicePixelRatio || 1, 3);
   const w = Math.round(r.width*MAP.dpr), h = Math.round(r.height*MAP.dpr); if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  layMapSize();
   const low = MAP.bare || (r.width > r.height && r.height <= 520);       // short landscape screens, or everything hidden: the map runs under the panels
   const head = $("mapHead").getBoundingClientRect(), leg = $("mapLegend").getBoundingClientRect();
   MAP.pad = low ? {t:8, b:8} : {t: head.bottom - r.top + 8, b: r.bottom - leg.top + 8};
@@ -604,7 +753,7 @@ function mapDraw(){
   MAP.dirty = false; const gl = MAP.gl, U = MAP.U, cv = $("mapGl"); if(!gl) return;
   gl.viewport(0, 0, cv.width, cv.height);
   gl.uniform2f(U.uCenter, MAP.cx, MAP.cy); gl.uniform2f(U.uView, cv.width, cv.height);
-  gl.uniform1f(U.uScale, MAP.s*MAP.dpr); gl.uniform1f(U.uLines, MAP.lines ? 1 : 0); gl.uniform1f(U.uPx, MAP.dpr);
+  gl.uniform1f(U.uScale, MAP.s*MAP.dpr); gl.uniform1f(U.uLines, MAP.lines ? 1 : 0); gl.uniform1f(U.uPx, MAP.dpr); gl.uniform1f(U.uDim, layDim());
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   const X = i => (i - MAP.cx)*MAP.s + MAP.vw/2, Y = j => (j - MAP.cy)*MAP.s + MAP.vh/2;
   const r = Math.max(7.5, 3.2*MAP.s);          // rings never shrink below 7.5 px and grow with the zoom to stay around the feature
@@ -617,12 +766,13 @@ function mapDraw(){
   let L = 1; for(const v of [1, 2, 5, 10, 20, 50, 100, 200]) if(v/CX*MAP.s <= 120) L = v;
   const sc = $("mapScale"); sc.firstElementChild.style.width = (L/CX*MAP.s).toFixed(1) + "px"; sc.children[1].textContent = L + " m";
   if(MAP.probe) mapProbe(X(MAP.probe.i), Y(MAP.probe.j), true);
+  layMapDraw();
 }
 function mapProbe(sx, sy, keep){                 // what the survey says at one spot
   const i = Math.round(MAP.cx + (sx - MAP.vw/2)/MAP.s), j = Math.round(MAP.cy + (sy - MAP.vh/2)/MAP.s), el = $("mapRead");
   if(i < 0 || j < 0 || i >= W || j >= HH || !MAP.data.M[j*W+i]){ el.hidden = true; MAP.cross.setAttribute("visibility", "hidden"); MAP.probe = null; return; }
   const rel = MAP.data.H[j*W+i];
-  el.innerHTML = txt("probe")("<b>" + signed(rel + META.water - META.usual, 2) + " m</b>", num(-rel, 1));
+  el.innerHTML = txt("probe")("<b>" + signed(rel + META.water - META.usual, 2) + " m</b>", num(-rel, 1)) + layProbe(i, j);
   el.hidden = false; MAP.probe = keep ? MAP.probe : {i, j};
   const b = el.getBoundingClientRect(), px = (i - MAP.cx)*MAP.s + MAP.vw/2, py = (j - MAP.cy)*MAP.s + MAP.vh/2;
   el.style.transform = "translate(" + clamp(px + 14, 8, MAP.vw - b.width - 8).toFixed(0) + "px," + clamp(py - b.height - 14, 8, MAP.vh - b.height - 8).toFixed(0) + "px)";
@@ -635,13 +785,14 @@ function mapBind(cv){
   cv.addEventListener("pointerdown", e => { try{ cv.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId, at(e)); travel = 0; pinch = pts.size === 2 ? two() : null; cv.classList.add("drag"); e.preventDefault(); });
   cv.addEventListener("pointermove", e => {
     const p = pts.get(e.pointerId), q = at(e);
+    if(LP.fired) return;                         // a long press has just given a GPS position: the finger no longer moves the map
     if(!p){ if(e.pointerType === "mouse") mapProbe(q.x, q.y); return; }
     if(pts.size === 1){ MAP.cx -= (q.x - p.x)/MAP.s; MAP.cy -= (q.y - p.y)/MAP.s; travel += Math.abs(q.x - p.x) + Math.abs(q.y - p.y); p.x = q.x; p.y = q.y; mapChanged(); }
     else if(pts.size === 2 && pinch){ p.x = q.x; p.y = q.y; const n = two(); mapZoom(pinch.x, pinch.y, n.d/pinch.d);
       MAP.cx -= (n.x - pinch.x)/MAP.s; MAP.cy -= (n.y - pinch.y)/MAP.s; pinch = n; travel += 9; mapChanged(); }
   });
   const end = e => { const p = pts.get(e.pointerId); if(!p) return; pts.delete(e.pointerId); pinch = null; if(!pts.size) cv.classList.remove("drag");
-    if(e.type === "pointerup" && travel < 7 && !pts.size){ const now = performance.now();
+    if(e.type === "pointerup" && travel < 7 && !pts.size && !LP.fired){ const now = performance.now();
       if(now - lastTap < 320){ mapZoom(p.x, p.y, 2); lastTap = 0; } else { lastTap = now; mapProbe(p.x, p.y); } } };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
   cv.addEventListener("pointerleave", e => { if(e.pointerType === "mouse" && !pts.size){ $("mapRead").hidden = true; MAP.cross.setAttribute("visibility", "hidden"); MAP.probe = null; } });
@@ -1008,6 +1159,7 @@ function buildScene(d){
 
   markGroup = new THREE.Group(); markGroup.renderOrder = 2; scene.add(markGroup);
   if(S.marks) placeMarkers();                     // no markers in this edition (owner's choice, 13 Dec 2026)
+  layBuild3d();
 }
 function loadTextures(){                         // aerial photo and outline of the surveyed water around the frame
   const loader = new THREE.TextureLoader();
@@ -1237,6 +1389,7 @@ function draw(){
   U.uLamp.value = S.lamp ? 1 : 0; U.uBedY.value = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ)));
   skyMesh.visible = !under; landMesh.visible = !under; dust.visible = under;
   if(under) renderer.setClearColor(fogColor.setRGB(U.uFog.value.x, U.uFog.value.y, U.uFog.value.z)); else renderer.setClearColor(fogColor.setRGB(U.uBodyFog.value.x*0.8, U.uBodyFog.value.y*0.8, U.uBodyFog.value.z*0.8));
+  lay3dFrame();
   renderer.render(scene, camera);
 }
 function hud(){
@@ -1259,7 +1412,7 @@ function bind(){
   $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#bTour, #bWater, #bLang, #bHide")) tourStop(false); }, true);   // any touch hands the controls back, except on the settings that only change what is shown
   let lastTap = null;
   cv.addEventListener("pointerdown", e => { if(look) return; look = {id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, t0:performance.now(), moved:false}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
-  cv.addEventListener("pointermove", e => { if(!look || e.pointerId !== look.id) return;
+  cv.addEventListener("pointermove", e => { if(!look || e.pointerId !== look.id || LP.fired) return;
     if(!look.moved){ if(Math.hypot(e.clientX - look.x0, e.clientY - look.y0) < 8) return; look.moved = true; look.x = e.clientX; look.y = e.clientY; }   // a tap does not move the view
     const k = 0.0042; S.yaw -= (e.clientX - look.x)*k*(S.invertX ? -1 : 1); S.pitch = clamp(S.pitch - (e.clientY - look.y)*k*(S.invert ? -1 : 1), -1.5, 1.5);
     look.x = e.clientX; look.y = e.clientY; glide = null; });
@@ -1319,6 +1472,522 @@ function bind(){
     if(i < 0 || j < 0 || i >= W || j >= HH) return; const x = clamp(wx(i), -halfX + 6, halfX - 6), z = clamp(wz(j), -halfZ + 6, halfZ - 6);
     $("intro").hidden = true; goTo({x, z, eyes: Math.max(S.eyes, inWater(x, z) ? 0.4 : 1.7), yaw: S.yaw, pitch: S.pitch}, 1.2); e.preventDefault(); });
   addEventListener("resize", () => { if(view === "3d" && S.ready){ frame(); sizeMini(); } });
+  layBind3d(cv);
+}
+
+/* ---------- 12. Layers: trend of the current, predator hypothesis, outlets, waypoints. Data: META.layers and small images (one pixel = 4 x 4 survey cells, one panel per flow situation) ---------- */
+const LAYERS = META.layers || {};
+const SITS = LAYERS.situations || ["etiage", "normal", "crue", "grosse_crue"];
+const W2 = LAYERS.w2 || Math.ceil(W/4), H2 = LAYERS.h2 || Math.ceil(HH/4);
+const LAYER_IDS = ["courant", "carnassiers", "egouts", "bassins"].filter(id => LAYERS[id] && (id === "courant" || id === "carnassiers" || LAYERS[id].existe)).concat("reperes");   // a layer missing from META.layers has no button
+const CAP = { c2: 900, k2: 900, c3: 1500, k3: 1500 };      // ceilings: dashes and dots on the map, streaks and dots in 3D
+const TINT = { retour: [150, 60, 220], abri: [20, 150, 120], egouts: [165, 105, 20], bassins: [0, 135, 175] };
+const LAY = { on: {}, sit: Math.max(0, SITS.indexOf("normal")), ready: false, loading: null, failed: "", cur: null, zon: null, car: null,
+  tint: new Uint8ClampedArray(W2*H2*4), tinted: false, stamp: 0, zones: {retour: false, abri: false}, raf: 0, t2: 0 };
+for(const id of LAYER_IDS) LAY.on[id] = false;                 // everything is off at first
+const PANEL_PARTS = [];                                        // optional blocks of the panel (the situation selector adds itself here)
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const tl = v => v == null ? "" : typeof v === "string" ? v : (v[lang] || v.fr || v.en || "");       // a text that comes with the data, in the current language
+const tle = (o, k) => (lang === "en" && o[k + "_en"]) || o[k] || "";
+const XU = x => ((x + halfX)/CX + 0.5)/4, ZV = z => ((z + halfZ)/CZ + 0.5)/4;                     // metres from the centre -> layer pixels
+const F = { x: 0, z: 0, b: 0, cls: 0, typ: 0 };
+
+function layLoad(){                              // the layer images are fetched the first time a layer needs them
+  if(LAY.ready || LAY.loading) return LAY.loading;
+  const files = []; if(LAYERS.courant) files.push(LAYERS.courant.png, LAYERS.courant.zones); if(LAYERS.carnassiers) files.push(LAYERS.carnassiers.png);
+  LAY.loading = Promise.all(files.map(f => loadImage(f).then(im => pixels(im, W2, 4*H2)))).then(px => {
+    let k = 0; if(LAYERS.courant){ LAY.cur = px[k++]; LAY.zon = px[k++]; } if(LAYERS.carnassiers) LAY.car = px[k++];
+    LAY.ready = true; LAY.loading = null; layChanged();
+  }).catch(e => { LAY.loading = null; LAY.failed = e.message || "?"; layChanged(); });
+  return LAY.loading;
+}
+function curAt(u, v, out){                       // current at one spot (layer pixels) in the chosen situation; 0 outside the water
+  const I = u | 0, J = v | 0; if(u < 0 || v < 0 || I >= W2 || J >= H2) return 0;
+  const d = LAY.cur, row = LAY.sit*H2, o = 4*((row + J)*W2 + I); if(!d[o+2]) return 0;
+  const fu = u - 0.5, fv = v - 0.5, i0 = Math.floor(fu), j0 = Math.floor(fv), a = fu - i0, b = fv - j0; let sx = 0, sz = 0, sb = 0, sw = 0;
+  for(let q = 0; q < 4; q++){ const i = i0 + (q & 1), j = j0 + (q >> 1); if(i < 0 || j < 0 || i >= W2 || j >= H2) continue;
+    const p = 4*((row + j)*W2 + i); if(!d[p+2]) continue; const w = ((q & 1) ? a : 1 - a)*((q >> 1) ? b : 1 - b);
+    sx += w*(d[p] - 128); sz += w*(d[p+1] - 128); sb += w*d[p+2]; sw += w; }
+  if(sw < 1e-6) return 0;
+  const n = Math.hypot(sx, sz); out.x = n > 1e-6 ? sx/n : 0; out.z = n > 1e-6 ? sz/n : 0; out.b = sb/sw;
+  out.cls = clamp(Math.round(LAY.zon[o]/85), 1, 3); out.typ = LAY.zon[o+1] > 191 ? 255 : LAY.zon[o+1] > 63 ? 128 : 0;
+  return out.b;
+}
+function layTint(){                              // soft tints: return currents and sheltered water of the current layer, outlets. No outline, no marker.
+  const t = LAY.tint; t.fill(0); let any = false; LAY.zones.retour = LAY.zones.abri = false;
+  if(LAY.on.courant && LAY.ready && LAY.zon){ const z = LAY.zon, base = 4*LAY.sit*H2*W2;
+    for(let p = 0; p < W2*H2; p++){ const g = z[base + 4*p + 1]; if(g < 64 || !z[base + 4*p]) continue; const kind = g > 191 ? "abri" : "retour", c = TINT[kind];
+      LAY.zones[kind] = true; t[4*p] = c[0]; t[4*p+1] = c[1]; t[4*p+2] = c[2]; t[4*p+3] = 96; any = true; } }
+  for(const id of ["egouts", "bassins"]){ const L = LAYERS[id]; if(!LAY.on[id] || !L || L.publiable !== "oui") continue;      // a dataset without a clearly open licence is never drawn
+    const c = TINT[id], R = 9;
+    for(const pt of L.points || []){ const u = (pt.i + 0.5)/4, v = (pt.j + 0.5)/4;
+      for(let j = Math.max(0, Math.floor(v - R)); j <= Math.min(H2 - 1, Math.ceil(v + R)); j++) for(let i = Math.max(0, Math.floor(u - R)); i <= Math.min(W2 - 1, Math.ceil(u + R)); i++){
+        const r = Math.hypot(i + 0.5 - u, j + 0.5 - v)/R; if(r >= 1) continue; const a = 150*(1 - r)*(1 - r), o = 4*(j*W2 + i), a0 = t[o+3]*(1 - a/255), s = a + a0; if(s < 0.5) continue;
+        t[o] = (c[0]*a + t[o]*a0)/s; t[o+1] = (c[1]*a + t[o+1]*a0)/s; t[o+2] = (c[2]*a + t[o+2]*a0)/s; t[o+3] = s; any = true; } } }
+  if(any) for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ const o = 4*(j*W2 + i); if(t[o+3]) continue;      // the colour runs one pixel past each tint, so that its edge does not darken when it is stretched
+    for(const q of [i > 0 ? o - 4 : -1, i < W2 - 1 ? o + 4 : -1, j > 0 ? o - 4*W2 : -1, j < H2 - 1 ? o + 4*W2 : -1]) if(q >= 0 && t[q+3]){ t[o] = t[q]; t[o+1] = t[q+1]; t[o+2] = t[q+2]; break; } }
+  LAY.tinted = any; LAY.stamp++;
+}
+const layDim = () => (LAY.on.courant || LAY.on.carnassiers || LAY.on.egouts || LAY.on.bassins) ? 0.6 : 0;      // the depth colours fade under a layer
+function laySet(id, on){ if(!(id in LAY.on)) return; LAY.on[id] = !!on; layChanged(); }
+function layChanged(){
+  if((LAY.on.courant || LAY.on.carnassiers) && !LAY.ready && !LAY.failed) layLoad();
+  layTint(); layPaint();
+  if(MAP.ready){ mapChanged(); layMapDraw(); }
+  lay2dKick();
+}
+function outletText(id, short){
+  const L = LAYERS[id]; if(L.retenus) return txt("withheld"); if(L.publiable === "oui" && (L.points || []).length) return txt("outletTint");
+  return short ? txt("noOutletShort") : (L.note && L.note[lang]) || txt("noOutlet");
+}
+function layPaint(){                             // switches, notes and keys, in the current language; the same on the map and in 3D
+  const any = LAYER_IDS.some(id => LAY.on[id]);
+  for(const b of document.querySelectorAll(".laypanel [role=switch]")){ const id = b.dataset.layer;
+    b.firstChild.textContent = txt("lyr")[id]; b.children[1].textContent = id === "courant" ? txt("trend") : id === "carnassiers" ? txt("hypo") : "";
+    b.setAttribute("aria-checked", LAY.on[id] ? "true" : "false"); }
+  for(const id of ["mapLay", "bLay"]) $(id).classList.toggle("on", any);
+  for(const part of PANEL_PARTS) part.paint();
+  let notes = "", key = "";
+  if(LAY.failed) notes += "<p>" + esc(txt("layFail")(LAY.failed)) + "</p>";
+  if(LAY.on.courant){ const c = LAYERS.courant, cl = (c.classes && c.classes[lang]) || txt("cls"), ty = (c.types && c.types[lang]) || txt("types");
+    notes += '<p data-note="courant"><b>' + esc(txt("lyr").courant) + " · " + esc(txt("trend")) + ".</b> " + esc(tl(c.info || c.methode)) + "</p>";
+    key += '<div data-key="courant"><b>' + esc(txt("lyr").courant) + "</b> · <em>" + esc(txt("trend")) + '</em><span class="cl">' + cl.map((w, k) => '<u><i class="d' + (k + 1) + '"></i>' + (k === 1 ? '<u class="more">' + esc(w) + "</u>" : esc(w)) + "</u>").join("") + "</span>"
+      + (LAY.zones.retour || LAY.zones.abri ? '<span class="zn">' + ["retour", "abri"].filter(z => LAY.zones[z]).map(z => '<u><i style="background:rgb(' + TINT[z] + ')"></i>' + esc(ty[z]) + "</u>").join("") + "</span>" : "") + "</div>"; }
+  if(LAY.on.carnassiers){ const c = LAYERS.carnassiers;
+    notes += '<p data-note="carnassiers"><b>' + esc(txt("lyr").carnassiers) + " · " + esc(txt("hypo")) + ".</b> " + esc(tl(c.methode)) + "</p>";
+    key += '<div data-key="carnassiers"><b>' + esc(txt("lyr").carnassiers) + "</b> · <em>" + esc(txt("hypo")) + '</em><span class="more"><i class="dots"></i>' + esc(txt("denser")) + "</span></div>"; }
+  const out = ["egouts", "bassins"].filter(id => LAY.on[id] && LAYERS[id]), same = out.length === 2 && outletText("egouts") === outletText("bassins");
+  for(const id of out) notes += '<p data-note="' + id + '"><b>' + esc(txt("lyr")[id]) + ".</b> " + esc(outletText(id)) + "</p>";
+  for(const id of same ? ["egouts"] : out){ const full = outletText(id), less = outletText(id, true);
+    key += '<div data-key="' + id + '"><b' + (same ? ' class="more">' + esc(txt("outletsBoth")) + '</b><b class="less">' + esc(txt("outletsShort")) : ">" + esc(txt("lyr")[id])) + "</b> " + (full === less ? "<span>" + esc(full) + "</span>" : '<span class="more">' + esc(full) + '</span> <span class="less">' + esc(less) + "</span>") + "</div>"; }
+  notes += "<p>" + esc(txt("hold")) + "</p>";
+  for(const n of document.querySelectorAll(".laypanel .notes")) n.innerHTML = notes;
+  for(const id of ["mapKey", "diveKey"]){ const k = $(id); k.innerHTML = key; k.hidden = !key; }
+  const head = $("mapHead"), was = head.classList.contains("keyed"); head.classList.toggle("keyed", !!key);
+  if(MAP.ready && view === "map" && (was !== !!key || key !== LAY.keyHtml)){ const atFit = Math.abs(MAP.s - MAP.fit) < 1e-6; mapSize(); if(atFit) mapFit(); }      // on a phone the key changes the height of the title card: the map takes the room left
+  LAY.keyHtml = key;
+  const dive = $("dive"); dive.classList.toggle("keyed", !!key); dive.style.setProperty("--key", key ? Math.round($("diveKey").getBoundingClientRect().height) + "px" : "0px");
+}
+function layOpen(pid, open){ const P = $(pid), B = $(pid === "mapPanel" ? "mapLay" : "bLay"); P.hidden = !open; B.setAttribute("aria-expanded", open ? "true" : "false"); }
+function layBuildPanels(){
+  for(const [pid, bid] of [["mapPanel", "mapLay"], ["divePanel", "bLay"]]){
+    const P = $(pid);
+    P.innerHTML = '<header><h2 data-t="layers"></h2><button class="shut" type="button" data-ta="close">×</button></header><div class="parts"></div><div class="sw"></div><div class="notes"></div>';
+    for(const part of PANEL_PARTS) part.build(P.querySelector(".parts"));
+    for(const id of LAYER_IDS){ const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "switch"); b.dataset.layer = id; b.innerHTML = "<b></b><small></small><i></i>";
+      b.onclick = () => laySet(id, !LAY.on[id]); P.querySelector(".sw").appendChild(b); }
+    P.querySelector(".shut").onclick = () => layOpen(pid, false);
+    $(bid).onclick = () => layOpen(pid, P.hidden);
+  }
+}
+
+/* >>> SITUATION SELECTOR — isolated on purpose. Delete everything from this mark to the closing one and the selector is gone: the layers then stay on "normal". */
+PANEL_PARTS.push({
+  build(box){
+    if(!LAYERS.courant && !LAYERS.carnassiers) return;             // nothing depends on the flow situation
+    const g = document.createElement("div"); g.className = "sit"; g.setAttribute("role", "radiogroup"); g.dataset.ta = "situation";
+    SITS.forEach((id, k) => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.dataset.sit = id; b.onclick = () => { LAY.sit = k; layChanged(); }; g.appendChild(b); });
+    box.appendChild(g);
+  },
+  paint(){ for(const b of document.querySelectorAll(".laypanel [role=radio]")){ const k = SITS.indexOf(b.dataset.sit); b.textContent = txt("sits")[k]; b.setAttribute("aria-checked", k === LAY.sit ? "true" : "false"); } }
+});
+/* <<< SITUATION SELECTOR */
+
+/* ---------- 13. Layers on the map: a drawing canvas over the survey ---------- */
+const P2 = { n: 0, m: 0, key: "", u: new Float32Array(CAP.c2), v: new Float32Array(CAP.c2), age: new Float32Array(CAP.c2), life: new Float32Array(CAP.c2), line: new Float32Array(CAP.c2*10) };
+const D2 = { n: 0, m: 0, total: 0, key: "", u: new Float32Array(CAP.k2), v: new Float32Array(CAP.k2), age: new Float32Array(CAP.k2), life: new Float32Array(CAP.k2), r: new Float32Array(CAP.k2),
+  cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
+const FLOW2 = { speed: [0, 7, 17, 34], len: [0, 5, 10, 18], alpha: [0, 0.4, 0.64, 0.92], width: [0, 1.1, 1.45, 1.9] };   // screen pixels per second, pixels: both grow with the class
+const L2X = u => (4*u - 0.5 - MAP.cx)*MAP.s + MAP.vw/2, L2Y = v => (4*v - 0.5 - MAP.cy)*MAP.s + MAP.vh/2;               // layer pixels -> screen
+const X2L = sx => (MAP.cx + (sx - MAP.vw/2)/MAP.s + 0.5)/4, Y2L = sy => (MAP.cy + (sy - MAP.vh/2)/MAP.s + 0.5)/4;
+function layMapInit(cv){
+  LAY.ctx = $("mapLayCv").getContext("2d", window.__TEST__ ? {willReadFrequently: true} : undefined);      // the tests read this canvas back; a visitor's browser never does
+  LAY.tintCv = document.createElement("canvas"); LAY.tintCv.width = W2; LAY.tintCv.height = H2; LAY.tintCtx = LAY.tintCv.getContext("2d");
+  const d = LAY.dot = document.createElement("canvas"); d.width = d.height = 32; const x = d.getContext("2d"), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, "rgba(224,30,24,1)"); g.addColorStop(0.38, "rgba(224,30,24,.92)"); g.addColorStop(1, "rgba(224,30,24,0)"); x.fillStyle = g; x.fillRect(0, 0, 32, 32);
+  let down = null;                               // long press and taps: listened to beside the gestures of the map
+  cv.addEventListener("pointerdown", e => { if(down){ lpCancel(); down = null; return; } down = {x: e.clientX, y: e.clientY, t: performance.now()}; lpArm(e, "map"); });
+  cv.addEventListener("pointermove", lpMove);
+  const end = e => { lpCancel(); const d0 = down; down = null;
+    if(!d0 || e.type !== "pointerup" || LP.fired || performance.now() - d0.t > 350 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) >= 8) return;
+    const w = wpAt(e.clientX, e.clientY, (i, j) => { const r = cv.getBoundingClientRect(); return [(i - MAP.cx)*MAP.s + MAP.vw/2 + r.left, (j - MAP.cy)*MAP.s + MAP.vh/2 + r.top]; }); if(w) gpsOpen(null, w, e.clientX, e.clientY); };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  layMapSize();
+}
+function layMapSize(){
+  const c = $("mapLayCv"); if(!LAY.ctx) return; LAY.dpr2 = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(MAP.vw*LAY.dpr2), h = Math.round(MAP.vh*LAY.dpr2); if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+}
+function p2Spawn(k, anyAge){                     // a dash is born in the water, inside what the map shows
+  P2.u[k] = -9; P2.life[k] = 0.25; P2.age[k] = 0;
+  for(let t = 0; t < 12; t++){ const u = X2L(Math.random()*MAP.vw), v = Y2L(Math.random()*MAP.vh);
+    if(curAt(u, v, F) > 0){ P2.u[k] = u; P2.v[k] = v; P2.life[k] = 1.6 + Math.random()*2.8; P2.age[k] = anyAge ? Math.random()*P2.life[k] : 0; return; } }
+}
+function d2Table(){                              // where predator dots may appear: the density of the chosen situation, inside what the map shows
+  const i0 = clamp(Math.floor(X2L(0)), 0, W2), i1 = clamp(Math.ceil(X2L(MAP.vw)), 0, W2), j0 = clamp(Math.floor(Y2L(0)), 0, H2), j1 = clamp(Math.ceil(Y2L(MAP.vh)), 0, H2), d = LAY.car, base = 4*LAY.sit*H2*W2;
+  let m = 0, sum = 0; for(let j = j0; j < j1; j++) for(let i = i0; i < i1; i++){ const r = d[base + 4*(j*W2 + i)]; if(!r) continue; sum += r; D2.cum[m] = sum; D2.idx[m] = j*W2 + i; m++; }
+  D2.m = m; D2.total = sum;
+}
+function pick(T, total){ let a = 0, b = T.m - 1; const t = Math.random()*total; while(a < b){ const c = (a + b) >> 1; if(T.cum[c] < t) a = c + 1; else b = c; } return T.idx[a]; }   // one pixel, drawn in proportion to its density
+function d2Spawn(k, anyAge){ const p = pick(D2, D2.total); D2.u[k] = (p % W2) + Math.random(); D2.v[k] = ((p/W2) | 0) + Math.random();
+  D2.life[k] = 2.2 + Math.random()*2.8; D2.age[k] = anyAge ? Math.random()*D2.life[k] : 0; D2.r[k] = 1.5 + Math.random()*0.9; }
+const d2Alpha = k => reducedMotion ? 0.85 : clamp(Math.min(D2.age[k]/0.5, (D2.life[k] - D2.age[k])/0.9), 0, 1);
+function lay2dEnsure(){                          // how many dashes and dots, for this view and this situation
+  const flow = !!(LAY.on.courant && LAY.ready && LAY.cur), pred = !!(LAY.on.carnassiers && LAY.ready && LAY.car), key = [MAP.cx, MAP.cy, MAP.s, MAP.vw, MAP.vh, LAY.sit].join();
+  if(!flow) P2.n = 0; else { const n = clamp(Math.round(MAP.vw*MAP.vh/900), 60, CAP.c2); if(reducedMotion && P2.key !== key) P2.n = 0;   // still picture: drawn again for the new view
+    for(let k = P2.n; k < n; k++) p2Spawn(k, true); P2.n = n; P2.key = key; }
+  if(!pred) D2.n = 0; else { if(D2.key !== key){ d2Table(); if(reducedMotion || D2.sit !== LAY.sit) D2.n = 0; D2.key = key; D2.sit = LAY.sit; }      // a new situation redraws the cloud at once; a new view lets it renew by itself
+    const n = D2.total > 0 ? clamp(Math.round(D2.total/255*16*MAP.s*MAP.s*0.22), 24, CAP.k2) : 0; for(let k = D2.n; k < n; k++) d2Spawn(k, true); D2.n = n; }
+}
+function lay2dStep(dt){                          // one step of the animation of the map layers, then the drawing
+  if(!MAP.ready) return; lay2dEnsure();
+  if(!reducedMotion && dt > 0){
+    const k4 = 1/(4*MAP.s), u0 = X2L(0), u1 = X2L(MAP.vw), v0 = Y2L(0), v1 = Y2L(MAP.vh);
+    for(let k = 0; k < P2.n; k++){ P2.age[k] += dt; const u = P2.u[k], v = P2.v[k];
+      if(P2.age[k] > P2.life[k] || u < u0 || u > u1 || v < v0 || v > v1 || curAt(u, v, F) <= 0){ p2Spawn(k, false); continue; }
+      const sp = FLOW2.speed[F.cls]*(0.65 + 0.7*F.b/255)*dt*k4; P2.u[k] = u + F.x*sp; P2.v[k] = v + F.z*sp; }
+    for(let k = 0; k < D2.n; k++){ D2.age[k] += dt; if(D2.age[k] > D2.life[k]) d2Spawn(k, false); }
+  }
+  layMapDraw();
+}
+function p2Lines(){                              // each dash: its head, then three steps back along the current
+  const L = P2.line, k4 = 1/(4*MAP.s); let m = 0;
+  for(let k = 0; k < P2.n; k++){ let u = P2.u[k], v = P2.v[k]; if(u < 0 || curAt(u, v, F) <= 0) continue;
+    const cls = F.cls, env = reducedMotion ? 1 : clamp(Math.min(P2.age[k]/0.35, (P2.life[k] - P2.age[k])/0.5), 0, 1), step = FLOW2.len[cls]*env/3*k4, o = 10*m;
+    L[o] = cls + (F.typ === 128 ? 4 : 0); L[o+1] = k; L[o+2] = L2X(u); L[o+3] = L2Y(v);
+    for(let s = 1; s <= 3; s++){ u -= F.x*step; v -= F.z*step; curAt(u, v, F); L[o+2+2*s] = L2X(u); L[o+3+2*s] = L2Y(v); }
+    m++; }
+  P2.m = m;
+}
+function layMapDraw(){
+  const x = LAY.ctx; if(!x || !MAP.ready) return;
+  x.setTransform(LAY.dpr2, 0, 0, LAY.dpr2, 0, 0); x.clearRect(0, 0, MAP.vw, MAP.vh);
+  lay2dEnsure();
+  if(LAY.tinted){ if(LAY.tintStamp !== LAY.stamp){ LAY.tintCtx.putImageData(new ImageData(LAY.tint, W2, H2), 0, 0); LAY.tintStamp = LAY.stamp; }
+    x.imageSmoothingEnabled = true; x.drawImage(LAY.tintCv, L2X(0), L2Y(0), 4*W2*MAP.s, 4*H2*MAP.s); }
+  if(P2.n){ p2Lines(); const L = P2.line; x.lineCap = "round";
+    for(let g = 1; g < 8; g++){ const cls = g & 3; if(!cls) continue; const col = g > 4 ? "110,40,190" : "12,38,52";
+      for(let s = 0; s < 3; s++){ x.beginPath(); let any = false;
+        for(let q = 0; q < P2.m; q++){ const o = 10*q; if(L[o] !== g) continue; x.moveTo(L[o+2+2*s], L[o+3+2*s]); x.lineTo(L[o+4+2*s], L[o+5+2*s]); any = true; }
+        if(any){ x.strokeStyle = "rgba(" + col + "," + (FLOW2.alpha[cls]*[1, 0.6, 0.28][s]).toFixed(3) + ")"; x.lineWidth = FLOW2.width[cls]; x.stroke(); } } } }
+  else P2.m = 0;
+  if(D2.n){ const z = clamp(Math.sqrt(4*MAP.s)/1.25, 1, 1.5);
+    for(let k = 0; k < D2.n; k++){ const a = d2Alpha(k); if(a <= 0.01) continue; const r = D2.r[k]*z*1.35; x.globalAlpha = a; x.drawImage(LAY.dot, L2X(D2.u[k]) - r, L2Y(D2.v[k]) - r, 2*r, 2*r); }
+    x.globalAlpha = 1; }
+  const cross = (sx, sy, ink) => { for(const [col, wide] of [["rgba(255,255,255,.92)", 3.6], [ink, 1.3]]){ x.strokeStyle = col; x.lineWidth = wide; x.beginPath(); x.moveTo(sx - 9, sy); x.lineTo(sx + 9, sy); x.moveTo(sx, sy - 9); x.lineTo(sx, sy + 9); x.stroke(); } };
+  x.lineCap = "butt";
+  if(GPS.p && !GPS.wp) cross((GPS.p.i - MAP.cx)*MAP.s + MAP.vw/2, (GPS.p.j - MAP.cy)*MAP.s + MAP.vh/2, "#b45309");      // the spot just pointed at, while its sheet is open
+  if(LAY.on.reperes && WP.list.length){ x.font = "600 12.5px Barlow, 'Helvetica Neue', Arial, sans-serif"; x.textBaseline = "middle"; x.lineJoin = "round";
+    for(const w of WP.list){ const sx = (w.i - MAP.cx)*MAP.s + MAP.vw/2, sy = (w.j - MAP.cy)*MAP.s + MAP.vh/2; if(sx < -60 || sy < -20 || sx > MAP.vw + 20 || sy > MAP.vh + 20) continue;
+      cross(sx, sy, "#191919");
+      const name = wpName(w); x.strokeStyle = "rgba(255,255,255,.92)"; x.lineWidth = 3.2; x.strokeText(name, sx + 12, sy - 9); x.fillStyle = "#191919"; x.fillText(name, sx + 12, sy - 9); } }
+}
+const lay2dWanted = () => view === "map" && MAP.ready && LAY.ready && !reducedMotion && !document.hidden && !!(LAY.on.courant || LAY.on.carnassiers);
+function lay2dKick(){                            // the animation runs only while a moving layer is shown; it stops by itself when the layers go off
+  if(window.__TEST__ || LAY.raf || !lay2dWanted()) return;
+  LAY.raf = requestAnimationFrame(t => { LAY.raf = 0; if(!lay2dWanted()){ LAY.t2 = 0; return; } const dt = LAY.t2 ? Math.min(0.05, (t - LAY.t2)/1000) : 0; LAY.t2 = t; lay2dStep(dt); lay2dKick(); });
+}
+function nearRule(u, v, r){                      // the rule of the nearest zone of the predator layer, within r layer pixels
+  if(!LAY.on.carnassiers || !LAY.ready || !LAY.car) return null;
+  const d = LAY.car, base = 4*LAY.sit*H2*W2; let best = 1e9, id = 0;
+  for(let j = Math.max(0, Math.floor(v - r)); j <= Math.min(H2 - 1, Math.floor(v + r)); j++) for(let i = Math.max(0, Math.floor(u - r)); i <= Math.min(W2 - 1, Math.floor(u + r)); i++){
+    const o = base + 4*(j*W2 + i); if(!d[o]) continue; const q = Math.hypot(i + 0.5 - u, j + 0.5 - v); if(q < best && q <= r + 0.71){ best = q; id = d[o+1]; } }
+  return id ? (LAYERS.carnassiers.regles || []).find(g => g.id === id) || null : null;
+}
+const ruleText = g => txt("ruleLine")(tl(g.titre), tle(g, "source"));
+function layProbe(i, j){                         // what the layers say at one cell of the map: added under the depth read-out
+  let h = ""; const u = (i + 0.5)/4, v = (j + 0.5)/4;
+  if(LAY.on.courant && LAY.ready && LAY.cur && curAt(u, v, F) > 0){ const c = LAYERS.courant, cl = (c.classes && c.classes[lang]) || txt("cls"), ty = (c.types && c.types[lang]) || txt("types");
+    h += '<span class="flow">' + esc(txt("flowLine")(cl[F.cls - 1], F.typ === 128 ? ty.retour : F.typ === 255 ? ty.abri : "")) + "</span>"; }
+  const g = nearRule(u, v, clamp(Math.ceil(12/(4*MAP.s)), 1, 6)); if(g) h += '<span class="rule">' + esc(ruleText(g)) + "</span>";
+  return h;
+}
+
+/* ---------- 14. Layers in 3D: separate objects laid over the bed (a tint sheet, streaks, dots); the bed and its shader are not touched ---------- */
+const LAYTINT_VS = `uniform float uExag; varying vec3 vPos;
+void main(){ vec3 p = position; p.y *= p.y < 0.0 ? uExag : 1.0; vPos = p; gl_Position = projectionMatrix*viewMatrix*vec4(p, 1.0); }`;
+const LAYTINT_FS = `uniform sampler2D uTint; uniform vec4 uBox; uniform vec3 uCam; uniform float uUnder; uniform float uDens; varying vec3 vPos;
+void main(){ vec4 t = texture2D(uTint, (vPos.xz - uBox.xy)*uBox.zw); float a = t.a*0.6;
+  if(uUnder > 0.5) a *= exp(-uDens*length(vPos - uCam));
+  if(a < 0.004) discard; gl_FragColor = vec4(t.rgb*1.2, a); }`;
+const FLOW_VS = `attribute vec3 aB; attribute vec3 aUV; attribute float aTy;
+uniform vec2 uRes; uniform float uWide; uniform vec2 uLim;
+varying float vT; varying float vS; varying float vA; varying float vTy; varying float vD;
+void main(){
+  vec4 a = projectionMatrix*viewMatrix*vec4(position, 1.0), b = projectionMatrix*viewMatrix*vec4(aB, 1.0);   // head and tail of the streak
+  vec4 c = mix(b, a, aUV.x);
+  vT = aUV.x; vS = aUV.y; vA = aUV.z; vTy = aTy; vD = c.w;
+  if(a.w < 0.08 || b.w < 0.08){ gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  vec2 d = (a.xy/a.w - b.xy/b.w)*uRes; float l = length(d); d = l > 1e-4 ? d/l : vec2(1.0, 0.0);
+  float px = clamp(uWide/c.w, uLim.x, uLim.y);                 // its width on screen: readable from far, not fat from near
+  c.xy += vec2(-d.y, d.x)*aUV.y*px/uRes*c.w;
+  gl_Position = c;
+}`;
+const FLOW_FS = `uniform float uUnder; uniform float uDens; varying float vT; varying float vS; varying float vA; varying float vTy; varying float vD;
+void main(){ float a = vA*smoothstep(0.0, 0.8, vT)*(1.0 - smoothstep(0.9, 1.0, vT))*(1.0 - 0.85*vS*vS);      // bright near the head, fading towards the tail: the sense of the flow reads even on a still picture
+  if(uUnder > 0.5) a *= exp(-uDens*vD*0.8); else a *= 0.75;
+  gl_FragColor = vec4(mix(vec3(0.84, 0.97, 1.0), vec3(0.86, 0.62, 1.0), vTy), a); }`;
+const DOT3_VS = `attribute vec2 aLife; uniform float uNow; uniform float uSize; uniform vec2 uLim; uniform float uStill; varying float vA; varying float vD;
+void main(){ float age = uNow - aLife.x; vA = mix(clamp(min(age/0.6, (aLife.y - age)/1.0), 0.0, 1.0), 0.85, uStill);
+  vec4 mv = viewMatrix*vec4(position, 1.0); vD = -mv.z; gl_PointSize = clamp(uSize/max(-mv.z, 0.2), uLim.x, uLim.y); gl_Position = projectionMatrix*mv; }`;
+const DOT3_FS = `uniform float uUnder; uniform float uDens; varying float vA; varying float vD;
+void main(){ float a = vA*smoothstep(0.5, 0.2, length(gl_PointCoord - 0.5)); if(uUnder > 0.5) a *= exp(-uDens*vD*0.7); gl_FragColor = vec4(1.0, 0.17, 0.12, a); }`;
+const L3 = { ready: false, t: 0, tintStamp: -1, wpStamp: -1, tintGroup: null, tintTex: null, flow: null, dots: null, marks: null, v2: null };
+const F3 = { n: 0, x: new Float32Array(CAP.c3), z: new Float32Array(CAP.c3), y: new Float32Array(CAP.c3), age: new Float32Array(CAP.c3), life: new Float32Array(CAP.c3), lift: new Float32Array(CAP.c3),
+  cls: new Uint8Array(CAP.c3), typ: new Uint8Array(CAP.c3) };
+const D3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAP.k3), life: new Float32Array(CAP.k3), cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
+const FLOW3 = { speed: [0, 0.35, 0.9, 1.9], len: [0, 0.7, 1.4, 2.6], alpha: [0, 0.4, 0.6, 0.85] };          // metres per second and metres of the drawing, not of the river: no figure is shown
+function layBuild3d(){
+  L3.v2 = new THREE.Vector2();
+  const tex = L3.tintTex = new THREE.DataTexture(new Uint8Array(LAY.tint.buffer), W2, H2, THREE.RGBAFormat); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.needsUpdate = true;
+  const tintMat = new THREE.ShaderMaterial({uniforms: {uTint: {value: tex}, uBox: {value: new THREE.Vector4(-halfX - 0.5*CX, -halfZ - 0.5*CZ, 1/(4*W2*CX), 1/(4*H2*CZ))}, uExag: U.uExag, uCam: U.uCam, uUnder: U.uUnder, uDens: U.uDens},
+    vertexShader: LAYTINT_VS, fragmentShader: LAYTINT_FS, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+  L3.tintGroup = new THREE.Group(); L3.tintGroup.name = "teinte";            // the same triangles as the bed, drawn a second time with the tint only: no vertex is added or moved
+  for(const m of bedGroup.children){ const t = new THREE.Mesh(m.geometry, tintMat); t.renderOrder = 0.5; L3.tintGroup.add(t); }
+  const n = CAP.c3, uv = new Float32Array(n*12), idx = new Uint16Array(n*6);
+  for(let k = 0; k < n; k++){ for(let c = 0; c < 4; c++){ uv[12*k + 3*c] = c >> 1; uv[12*k + 3*c + 1] = (c & 1) ? 1 : -1; } idx.set([4*k, 4*k+1, 4*k+2, 4*k+2, 4*k+1, 4*k+3], 6*k); }
+  const fg = new THREE.BufferGeometry();
+  for(const [name, arr, size] of [["position", new Float32Array(n*12), 3], ["aB", new Float32Array(n*12), 3], ["aUV", uv, 3], ["aTy", new Float32Array(n*4), 1]]){ const a = new THREE.BufferAttribute(arr, size); a.setUsage(THREE.DynamicDrawUsage); fg.setAttribute(name, a); }
+  fg.setIndex(new THREE.BufferAttribute(idx, 1)); fg.setDrawRange(0, 0);
+  L3.flow = new THREE.Mesh(fg, new THREE.ShaderMaterial({uniforms: {uRes: {value: new THREE.Vector2(1, 1)}, uWide: {value: 1}, uLim: {value: new THREE.Vector2(1.3, 7)}, uUnder: U.uUnder, uDens: U.uDens},
+    vertexShader: FLOW_VS, fragmentShader: FLOW_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide}));
+  L3.flow.name = "courant"; L3.flow.renderOrder = 0.6;
+  const dg = new THREE.BufferGeometry(); for(const [name, size] of [["position", 3], ["aLife", 2]]){ const a = new THREE.BufferAttribute(new Float32Array(CAP.k3*size), size); a.setUsage(THREE.DynamicDrawUsage); dg.setAttribute(name, a); }
+  dg.setDrawRange(0, 0);
+  L3.dots = new THREE.Points(dg, new THREE.ShaderMaterial({uniforms: {uNow: {value: 0}, uSize: {value: 1}, uLim: {value: new THREE.Vector2(2.5, 18)}, uStill: {value: reducedMotion ? 1 : 0}, uUnder: U.uUnder, uDens: U.uDens},
+    vertexShader: DOT3_VS, fragmentShader: DOT3_FS, transparent: true, depthWrite: false}));
+  L3.dots.name = "carnassiers"; L3.dots.renderOrder = 0.7;
+  L3.marks = new THREE.Group(); L3.marks.name = "reperes";
+  L3.pin = crossSprite("", "#ffb347"); L3.pin.name = "point";               // the spot just pointed at, while its sheet is open
+  for(const o of [L3.tintGroup, L3.flow, L3.dots, L3.marks, L3.pin]){ o.visible = false; o.frustumCulled = false; scene.add(o); }
+  L3.ready = true;
+}
+function l3Region(){                             // the layers are drawn around what the camera looks at: wider from high up
+  const R = clamp(S.eyes*1.6 + 18, 22, 420), f = R*0.45*Math.cos(S.pitch);
+  return { R, x: clamp(S.x - Math.sin(S.yaw)*f, -halfX, halfX), z: clamp(S.z - Math.cos(S.yaw)*f, -halfZ, halfZ), scale: clamp(R/60, 1, 3.2) };
+}
+const wetAt = (x, z) => Math.abs(x) < halfX && Math.abs(z) < halfZ && inWater(x, z) && height(x, z) < -0.1;
+function f3Spawn(k, g, anyAge){                  // a streak is born in the water, near the bed, around the camera
+  F3.x[k] = 1e9; F3.life[k] = 0.3; F3.age[k] = 0;
+  for(let t = 0; t < 10; t++){ const a = Math.random()*6.2832, r = g.R*Math.sqrt(Math.random()), x = g.x + r*Math.cos(a), z = g.z + r*Math.sin(a);
+    if(!wetAt(x, z) || curAt(XU(x), ZV(z), F) <= 0) continue;
+    F3.x[k] = x; F3.z[k] = z; F3.life[k] = 2 + Math.random()*3; F3.age[k] = anyAge ? Math.random()*F3.life[k] : 0; F3.lift[k] = 0.22 + Math.random()*0.45; return; }
+}
+function f3Write(g){                             // head and tail of each streak, a little above the bed as it is drawn
+  const geo = L3.flow.geometry, A = geo.attributes.position.array, B = geo.attributes.aB.array, UV = geo.attributes.aUV.array, TY = geo.attributes.aTy.array;
+  for(let k = 0; k < F3.n; k++){ const x = F3.x[k], z = F3.z[k]; let al = 0, tx = x, tz = z, hy = 0, ty = 0, typ = 0; F3.cls[k] = 0;
+    if(x < 1e8 && wetAt(x, z) && curAt(XU(x), ZV(z), F) > 0){
+      const env = reducedMotion ? 1 : clamp(Math.min(F3.age[k]/0.4, (F3.life[k] - F3.age[k])/0.6), 0, 1), len = FLOW3.len[F.cls]*g.scale*env;
+      tx = x - F.x*len; tz = z - F.z*len; if(!wetAt(tx, tz)){ tx = x - F.x*len*0.3; tz = z - F.z*len*0.3; if(!wetAt(tx, tz)){ tx = x; tz = z; } }
+      hy = exagY(height(x, z)) + F3.lift[k]; ty = exagY(height(tx, tz)) + F3.lift[k]; al = FLOW3.alpha[F.cls]; typ = F.typ === 128 ? 1 : 0; F3.cls[k] = F.cls; F3.typ[k] = F.typ; F3.y[k] = hy; }
+    for(let c = 0; c < 4; c++){ const o = 12*k + 3*c; A[o] = x < 1e8 ? x : 0; A[o+1] = hy; A[o+2] = z; B[o] = tx < 1e8 ? tx : 0; B[o+1] = ty; B[o+2] = tz; UV[o+2] = al; TY[4*k + c] = typ; } }
+  for(const a of ["position", "aB", "aUV", "aTy"]) geo.attributes[a].needsUpdate = true;
+  geo.setDrawRange(0, 6*F3.n);
+}
+function d3Table(g){                             // where predator dots may appear around the camera
+  const d = LAY.car, base = 4*LAY.sit*H2*W2, cu = XU(g.x), cv = ZV(g.z), r = g.R/(4*CX), i0 = clamp(Math.floor(cu - r), 0, W2), i1 = clamp(Math.ceil(cu + r), 0, W2), j0 = clamp(Math.floor(cv - r), 0, H2), j1 = clamp(Math.ceil(cv + r), 0, H2);
+  let m = 0, sum = 0; for(let j = j0; j < j1; j++) for(let i = i0; i < i1; i++){ const q = d[base + 4*(j*W2 + i)]; if(!q || Math.hypot(i + 0.5 - cu, j + 0.5 - cv) > r) continue; sum += q; D3.cum[m] = sum; D3.idx[m] = j*W2 + i; m++; }
+  D3.m = m; D3.total = sum; D3.cx = g.x; D3.cz = g.z; D3.R = g.R; D3.sit = LAY.sit;
+}
+function d3Spawn(k, now, anyAge){
+  const P = L3.dots.geometry.attributes.position.array, LF = L3.dots.geometry.attributes.aLife.array; let x = 0, z = 0, ok = false;
+  for(let t = 0; t < 5 && !ok; t++){ const p = pick(D3, D3.total); x = (4*((p % W2) + Math.random()) - 0.5)*CX - halfX; z = (4*(((p/W2) | 0) + Math.random()) - 0.5)*CZ - halfZ; ok = wetAt(x, z); }
+  D3.life[k] = ok ? 2.5 + Math.random()*3 : 0.4; D3.born[k] = now - (anyAge ? Math.random()*D3.life[k] : 0);
+  P[3*k] = x; P[3*k+1] = ok ? exagY(height(x, z)) + 0.2 + Math.random()*0.5 : -9999; P[3*k+2] = z; LF[2*k] = D3.born[k]; LF[2*k+1] = D3.life[k];
+}
+const d3Alpha = (k, now) => reducedMotion ? 0.85 : clamp(Math.min((now - D3.born[k])/0.6, (D3.life[k] - (now - D3.born[k]))/1.0), 0, 1);
+function lay3dFrame(){                           // called before each picture of the 3D view: shows, moves and hides the layer objects
+  if(!L3.ready) return;
+  const dt = reducedMotion ? 0 : clamp(S.time - L3.t, 0, 10), now = reducedMotion ? 0 : S.time; L3.t = S.time;
+  const flow = !!(LAY.on.courant && LAY.ready && LAY.cur), pred = !!(LAY.on.carnassiers && LAY.ready && LAY.car), g = l3Region();
+  const size = renderer.getDrawingBufferSize(L3.v2), ratio = size.y/Math.max(1, window.innerHeight), scaleY = camera.projectionMatrix.elements[5]*size.y/2;   // pixels per metre at one metre
+  L3.tintGroup.visible = !!LAY.tinted;
+  if(LAY.tinted && L3.tintStamp !== LAY.stamp){ L3.tintTex.needsUpdate = true; L3.tintStamp = LAY.stamp;
+    for(const t of L3.tintGroup.children){ const b = t.geometry.boundingBox, i0 = clamp(Math.floor(XU(b.min.x)) - 1, 0, W2 - 1), i1 = clamp(Math.ceil(XU(b.max.x)) + 1, 0, W2 - 1), j0 = clamp(Math.floor(ZV(b.min.z)) - 1, 0, H2 - 1), j1 = clamp(Math.ceil(ZV(b.max.z)) + 1, 0, H2 - 1);
+      let any = false; for(let j = j0; j <= j1 && !any; j++) for(let i = i0; i <= i1; i++) if(LAY.tint[4*(j*W2 + i) + 3]){ any = true; break; }
+      t.visible = any; } }                       // only the blocks of the bed that carry a tint are drawn a second time
+  L3.flow.visible = flow;
+  if(!flow) F3.n = 0; else {
+    const n = clamp(Math.round(240 + g.R*3.2), 150, CAP.c3); for(let k = F3.n; k < n; k++) f3Spawn(k, g, true); F3.n = n;      // a few hundred near the bed, more from high up, never above the ceiling
+    for(let left = dt; left > 1e-6; left -= 0.05){ const h = Math.min(left, 0.05);
+      for(let k = 0; k < F3.n; k++){ F3.age[k] += h; const x = F3.x[k], z = F3.z[k];
+        if(F3.age[k] > F3.life[k] || x > 1e8 || Math.hypot(x - g.x, z - g.z) > g.R*1.2 || !wetAt(x, z) || curAt(XU(x), ZV(z), F) <= 0){ f3Spawn(k, g, false); continue; }
+        const sp = FLOW3.speed[F.cls]*(0.65 + 0.7*F.b/255)*g.scale*h; F3.x[k] = x + F.x*sp; F3.z[k] = z + F.z*sp; } }
+    f3Write(g); const u = L3.flow.material.uniforms; u.uRes.value.set(size.x/2, size.y/2); u.uWide.value = 0.04*g.scale*scaleY; u.uLim.value.set(1.1*ratio, 3.6*ratio);
+  }
+  L3.dots.visible = pred;
+  if(!pred){ D3.n = 0; D3.sit = -1; } else {
+    const geo = L3.dots.geometry; let all = false;
+    if(D3.sit !== LAY.sit || Math.hypot(g.x - D3.cx, g.z - D3.cz) > 0.2*D3.R || g.R > D3.R*1.15 || g.R < D3.R*0.87){ d3Table(g); all = true; }
+    const n = D3.total > 0 ? clamp(Math.round(D3.total/255*5), 30, CAP.k3) : 0; let changed = all || n !== D3.n;
+    for(let k = 0; k < n; k++) if(all || k >= D3.n) d3Spawn(k, now, true); else if(!reducedMotion && now - D3.born[k] > D3.life[k]){ d3Spawn(k, now, false); changed = true; }
+    D3.n = n; if(changed){ geo.attributes.position.needsUpdate = true; geo.attributes.aLife.needsUpdate = true; } geo.setDrawRange(0, n);
+    const u = L3.dots.material.uniforms; u.uNow.value = now; u.uSize.value = 0.2*scaleY; u.uLim.value.set(2.2*ratio, 9*ratio);
+  }
+  L3.marks.visible = !!(LAY.on.reperes && WP.list.length);
+  const k = 2*Math.tan(camera.fov*Math.PI/360)/Math.max(1, window.innerHeight);
+  if(L3.marks.visible){ if(L3.wpStamp !== WP.stamp + lang) wpSync3d(); for(const sp of L3.marks.children) sp.scale.set(192*k, 32*k, 1); }
+  L3.pin.visible = !!(GPS.p && !GPS.wp); if(L3.pin.visible){ const p = wpWorld(GPS.p); L3.pin.position.set(p.x, p.y, p.z); L3.pin.scale.set(192*k, 32*k, 1); }
+}
+function crossSprite(name, ink){                 // a thin cross and, for a waypoint, its name; the same size on screen at any distance
+  const c = document.createElement("canvas"); c.width = 384; c.height = 64; const x = c.getContext("2d");
+  for(const [col, wide] of [["rgba(6,24,28,.85)", 7], [ink, 2.6]]){ x.strokeStyle = col; x.lineWidth = wide; x.beginPath(); x.moveTo(12, 32); x.lineTo(52, 32); x.moveTo(32, 12); x.lineTo(32, 52); x.stroke(); }
+  if(name){ x.font = "600 27px 'Barlow Condensed','Arial Narrow',sans-serif"; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 7; x.strokeStyle = "rgba(6,24,28,.85)"; x.strokeText(name, 62, 33); x.fillStyle = ink; x.fillText(name, 62, 33); }
+  const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false})); sp.center.set(32/384, 0.5); sp.renderOrder = 5; return sp;
+}
+function wpSync3d(){
+  for(const sp of L3.marks.children.slice()){ L3.marks.remove(sp); sp.material.map.dispose(); sp.material.dispose(); }
+  for(const w of WP.list){ const sp = crossSprite(wpName(w), "#ffffff"), p = wpWorld(w); sp.position.set(p.x, p.y, p.z); L3.marks.add(sp); }
+  L3.wpStamp = WP.stamp + lang;
+}
+const lay3dWanted = () => view === "3d" && S.ready && LAY.ready && !reducedMotion && !!(LAY.on.courant || LAY.on.carnassiers);
+function project3d(x, y, z){                     // where a point of the scene falls on the screen (null behind the camera)
+  const r = $("gl").getBoundingClientRect(), v = new THREE.Vector3(x, y, z);
+  camera.position.set(S.x, S.y, S.z); camera.rotation.set(S.pitch, S.yaw, 0, "YXZ"); camera.updateMatrixWorld(); v.project(camera);
+  return v.z > 1 || v.z < -1 ? null : [r.left + (v.x + 1)/2*r.width, r.top + (1 - v.y)/2*r.height];
+}
+function layTap3d(cx, cy){                       // a tap on the scene: a waypoint under the finger, else the rule of the predator zone touched
+  const w = wpAt(cx, cy, (i, j, wp) => { const p = wpWorld(wp); return project3d(p.x, p.y, p.z) || [-999, -999]; }); if(w){ gpsOpen(null, w, cx, cy); return; }
+  const el = $("diveRead"), p = LAY.on.carnassiers ? point3d(cx, cy) : null; let g = null;
+  if(p){ const far = Math.hypot(p.x - S.x, p.y - S.y, p.z - S.z), m = Math.max(2.5, far*14*2*Math.tan(camera.fov*Math.PI/360)/Math.max(1, window.innerHeight)); g = nearRule(XU(p.x), ZV(p.z), clamp(m/(4*CX), 1, 8)); }
+  clearTimeout(LAY.readT); el.hidden = !g; if(g){ el.textContent = ruleText(g); LAY.readT = setTimeout(() => { el.hidden = true; }, 7000); }
+}
+function layBind3d(cv){
+  let down = null;
+  cv.addEventListener("pointerdown", e => { if(down){ lpCancel(); down = null; return; } down = {x: e.clientX, y: e.clientY, t: performance.now()}; lpArm(e, "3d"); });
+  cv.addEventListener("pointermove", lpMove);
+  const end = e => { lpCancel(); const d0 = down; down = null;
+    if(!d0 || e.type !== "pointerup" || LP.fired || LP.tour || performance.now() - d0.t > 350 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) >= 8) return; layTap3d(e.clientX, e.clientY); };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  const st = $("stick"); st.addEventListener("pointerdown", () => { LP.stick = true; lpCancel(); });
+  for(const n of ["pointerup", "pointercancel"]) st.addEventListener(n, () => { LP.stick = false; });
+}
+
+/* ---------- 15. GPS position by a long press, waypoints kept on the device ---------- */
+function toGps(e, n){                            // Belgian Lambert 72 (EPSG:31370) -> WGS 84: inverse Lambert conic on the Hayford ellipsoid, then the 7-parameter shift "BD72 to WGS 84 (3)"
+  const a = 6378388, f = 1/297, e2 = 2*f - f*f, ec = Math.sqrt(e2), rad = Math.PI/180, p1 = 51.16666723333333*rad, p2 = 49.8333339*rad, l0 = 4.367486666666666*rad;
+  const m = p => Math.cos(p)/Math.sqrt(1 - e2*Math.sin(p)*Math.sin(p)), t = p => Math.tan(Math.PI/4 - p/2)/Math.pow((1 - ec*Math.sin(p))/(1 + ec*Math.sin(p)), ec/2);
+  const nn = (Math.log(m(p1)) - Math.log(m(p2)))/(Math.log(t(p1)) - Math.log(t(p2))), FF = m(p1)/(nn*Math.pow(t(p1), nn));
+  const dx = e - 150000.013, dy = 5400088.438 - n, tt = Math.pow(Math.hypot(dx, dy)/(a*FF), 1/nn), lam = Math.atan2(dx, dy)/nn + l0;
+  let phi = Math.PI/2 - 2*Math.atan(tt); for(let k = 0; k < 8; k++) phi = Math.PI/2 - 2*Math.atan(tt*Math.pow((1 - ec*Math.sin(phi))/(1 + ec*Math.sin(phi)), ec/2));
+  const v = a/Math.sqrt(1 - e2*Math.sin(phi)*Math.sin(phi)), X = v*Math.cos(phi)*Math.cos(lam), Y = v*Math.cos(phi)*Math.sin(lam), Z = v*(1 - e2)*Math.sin(phi);
+  const s = 1 - 1.2747e-6, sec = rad/3600, rx = 0.3366*sec, ry = -0.457*sec, rz = 1.8422*sec;
+  const X2 = -106.8686 + s*(X - rz*Y + ry*Z), Y2 = 52.2978 + s*(rz*X + Y - rx*Z), Z2 = -103.7239 + s*(-ry*X + rx*Y + Z);
+  const a2 = 6378137, f2 = 1/298.257223563, e22 = 2*f2 - f2*f2, p = Math.hypot(X2, Y2); let lat = Math.atan2(Z2, p*(1 - e22));
+  for(let k = 0; k < 8; k++){ const v2 = a2/Math.sqrt(1 - e22*Math.sin(lat)*Math.sin(lat)); lat = Math.atan2(Z2 + e22*v2*Math.sin(lat), p); }
+  return [lat/rad, Math.atan2(Y2, X2)/rad];
+}
+function pointCell(i, j){ const e = META.grid.x0 + (i + 0.5)*CX, n = META.grid.y0 - (j + 0.5)*CZ, g = toGps(e, n); return {lat: g[0], lon: g[1], e, n, i, j}; }   // a spot of the grid (cells, fractions allowed) and its GPS position
+function pointMap(cx, cy){ const r = $("mapGl").getBoundingClientRect(); return pointCell(MAP.cx + (cx - r.left - MAP.vw/2)/MAP.s, MAP.cy + (cy - r.top - MAP.vh/2)/MAP.s); }
+function point3d(cx, cy){                        // the spot of the relief under the finger: a ray cast from the eye against the bed as it is drawn
+  if(!S.ready) return null;
+  const r = $("gl").getBoundingClientRect(), v = new THREE.Vector3((cx - r.left)/r.width*2 - 1, 1 - (cy - r.top)/r.height*2, 0.5);
+  camera.position.set(S.x, S.y, S.z); camera.rotation.set(S.pitch, S.yaw, 0, "YXZ"); camera.updateMatrixWorld();
+  v.unproject(camera).sub(camera.position).normalize();
+  const inside = t => Math.abs(S.x + v.x*t) <= halfX && Math.abs(S.z + v.z*t) <= halfZ, under = t => S.y + v.y*t <= exagY(height(S.x + v.x*t, S.z + v.z*t));
+  let prev = 0, was = inside(0);
+  for(let t = 0.3; t < 2600; t += Math.max(0.2, t*0.004)){
+    const now = inside(t); if(!now){ if(was) return null; prev = t; continue; }        // the ray left the surveyed frame: nothing to point at
+    if(under(t)){ let a = was ? prev : t - Math.max(0.2, t*0.004), b = t; for(let k = 0; k < 18; k++){ const m = (a + b)/2; if(inside(m) && under(m)) b = m; else a = m; }
+      const x = S.x + v.x*b, z = S.z + v.z*b; return Object.assign(pointCell((x + halfX)/CX, (z + halfZ)/CZ), {x, y: S.y + v.y*b, z}); }
+    prev = t; was = true;
+  }
+  return null;
+}
+const LP = { timer: 0, x: 0, y: 0, id: null, t0: 0, fired: false, stick: false, tour: false, last: null };
+function lpArm(e, where){                        // 0.6 s without moving more than 10 px
+  lpCancel(); LP.fired = false; LP.id = e.pointerId; LP.x = e.clientX; LP.y = e.clientY; LP.t0 = performance.now();
+  if(where === "3d" && (LP.tour || TOUR.on)) return;              // the touch that hands the controls back is not a long press
+  LP.timer = setTimeout(() => { LP.timer = 0;
+    if(where === "3d" && (TOUR.on || glide || LP.stick || cmd.fwd || cmd.side || cmd.lift || keys.size)) return;      // the camera is being driven: the finger resting on the scene is not asking for a position
+    const p = where === "map" ? pointMap(LP.x, LP.y) : point3d(LP.x, LP.y); if(!p) return;
+    LP.fired = true; LP.last = Object.assign({vue: where, dt: performance.now() - LP.t0}, p); gpsOpen(p, null, LP.x, LP.y); }, 600);
+}
+function lpMove(e){ if(LP.timer && e.pointerId === LP.id && Math.hypot(e.clientX - LP.x, e.clientY - LP.y) > 10) lpCancel(); }
+function lpCancel(){ if(LP.timer){ clearTimeout(LP.timer); LP.timer = 0; } }
+const WP = { list: [], seq: 0, stamp: 0, saved: true, key: "riverbed.waypoints." + (META.grid ? META.grid.x0 + "." + META.grid.y0 : "") };      // kept on this device only, one list per spot
+const wpName = w => w.name || txt("wp")(w.n);
+function wpLoad(){ try{ const d = JSON.parse(localStorage.getItem(WP.key) || "null"); if(d && Array.isArray(d.list)){ WP.list = d.list.filter(w => w && isFinite(w.lat) && isFinite(w.lon) && isFinite(w.i) && isFinite(w.j)); WP.seq = d.seq | 0; } }catch(_){} }
+function wpSave(){ WP.stamp++; try{ localStorage.setItem(WP.key, JSON.stringify({seq: WP.seq, list: WP.list})); WP.saved = true; }catch(_){ WP.saved = false; } }
+function wpWorld(w){ const x = wx(w.i), z = wz(w.j), inFrame = Math.abs(x) <= halfX && Math.abs(z) <= halfZ; return {x, y: inFrame ? exagY(height(x, z)) + 0.15 : META.quay, z}; }
+function wpAt(cx, cy, where){                    // the waypoint under the finger, if the layer is on
+  if(!LAY.on.reperes) return null; let best = 20, hit = null;
+  for(const w of WP.list){ const s = where(w.i, w.j, w), d = Math.hypot(s[0] - cx, s[1] - cy); if(d < best){ best = d; hit = w; } }
+  return hit;
+}
+const GPS = { p: null, wp: null, lt: 0 };
+function gpsMsg(t){ $("gpsMsg").textContent = t || ""; }
+function gpsPaint(){
+  const g = $("gps"), w = GPS.wp, p = w || GPS.p; if(!p) return;
+  const ll = p.lat.toFixed(6) + "," + p.lon.toFixed(6), q = encodeURIComponent(ll);
+  $("gpsCoord").textContent = num(Math.abs(p.lat), 6) + "° " + (p.lat < 0 ? "S" : "N") + " · " + num(Math.abs(p.lon), 6) + "° " + (p.lon < 0 ? "W" : "E");
+  $("gpsText").value = p.lat.toFixed(6) + ", " + p.lon.toFixed(6);
+  $("gpsWaze").href = "https://waze.com/ul?ll=" + q + "&navigate=yes";
+  $("gpsGoogle").href = "https://www.google.com/maps/search/?api=1&query=" + q;
+  $("gpsApple").href = "https://maps.apple.com/?ll=" + q + "&q=" + encodeURIComponent(w ? wpName(w) : txt("gpsTitle"));
+  $("gpsKeep").hidden = !!w; $("gpsDrop").hidden = !w; $("gpsNameRow").hidden = !w;
+  if(w && document.activeElement !== $("gpsName")) $("gpsName").value = wpName(w);
+}
+function gpsShow(){ if(view === "map" && MAP.ready) layMapDraw(); else if(view === "3d" && S.ready) draw(); }      // the cross of the pointed spot comes and goes with its sheet
+function gpsOpen(p, w, cx, cy){                 // (cx, cy): where the finger is; the sheet opens on the other side of the screen
+  const g = $("gps"); if(cx != null){ g.classList.toggle("high", cy > innerHeight*0.5); g.classList.toggle("left", cx > innerWidth*0.5); }
+  GPS.p = p; GPS.wp = w; clearTimeout(GPS.lt); gpsMsg(""); gpsPaint(); g.hidden = false; gpsShow();
+}
+function gpsClose(){ clearTimeout(GPS.lt); const was = !$("gps").hidden; $("gps").hidden = true; GPS.p = GPS.wp = null; if(was) gpsShow(); }
+function gpsBind(){
+  $("gpsShut").onclick = gpsClose;
+  $("gps").addEventListener("keydown", e => { if(e.key !== "Escape") e.stopPropagation(); });          // typing a name must not drive the camera or the map
+  $("gpsCopy").onclick = () => { const t = $("gpsText"), text = t.value, ok = () => gpsMsg(txt("copied"));
+    const ko = () => { let done = false; try{ t.focus(); t.select(); done = document.execCommand("copy"); }catch(_){} if(done) ok(); else { t.focus(); t.select(); gpsMsg(txt("copyKo")); } };   // copy refused here: the text stays selected, ready to be copied by hand
+    try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, ko); else ko(); }catch(_){ ko(); } };
+  $("gpsKeep").onclick = () => { const p = GPS.p; if(!p) return; const w = {n: ++WP.seq, name: "", lat: p.lat, lon: p.lon, e: p.e, nn: p.n, i: p.i, j: p.j};
+    WP.list.push(w); wpSave(); LAY.on.reperes = true; GPS.wp = w; gpsPaint(); gpsMsg(txt(WP.saved ? "kept" : "keptSession")); layChanged(); };
+  $("gpsDrop").onclick = () => { const k = WP.list.indexOf(GPS.wp); if(k >= 0) WP.list.splice(k, 1); wpSave(); if(!WP.list.length) LAY.on.reperes = false; gpsClose(); layChanged(); };
+  $("gpsName").oninput = () => { if(!GPS.wp) return; GPS.wp.name = $("gpsName").value.trim().slice(0, 24); wpSave(); $("gpsApple").href = $("gpsApple").href.replace(/&q=.*$/, "&q=" + encodeURIComponent(wpName(GPS.wp))); if(MAP.ready) layMapDraw(); };
+  for(const id of ["gpsWaze", "gpsGoogle", "gpsApple"]) $(id).addEventListener("click", () => { const a = $(id); clearTimeout(GPS.lt);
+    GPS.lt = setTimeout(() => { if(document.visibilityState === "visible" && !$("gps").hidden){ $("gpsText").value = a.href; gpsMsg(txt("linkKo")); } }, 900); });   // a link may be blocked where the page is embedded: its address is then shown, ready to be copied
+}
+function layInfo(){                              // "Sources & limits": what each layer is, in the words that come with its data
+  const add = (dd, text, tag) => { const s = document.createElement(tag || "span"); s.textContent = text; dd.appendChild(s); dd.appendChild(document.createTextNode(" ")); return s; };
+  const c = LAYERS.courant, k = LAYERS.carnassiers, flow = $("infoFlow"), pred = $("infoPred"), out = $("infoOut");
+  $("infoFlowRow").hidden = !c; $("infoPredRow").hidden = !k; $("infoOutRow").hidden = !(LAYERS.egouts || LAYERS.bassins); $("infoGps").textContent = txt("infoGps");
+  flow.textContent = ""; pred.textContent = ""; out.textContent = "";
+  if(c){ if(c.info) add(flow, tl(c.info)); add(flow, tl(c.methode)); add(flow, c.niveau_dit ? tl(c.niveau_dit) : txt("lvl")(c.niveau)); add(flow, tl(c.pour_aller_plus_loin));
+    const ul = document.createElement("ul"); ul.className = "sits"; c.situations.forEach((s, n) => { const li = document.createElement("li"), b = add(li, txt("sits")[n], "b"), box = document.createElement("span"); li.appendChild(box);
+      if(s.regle) add(box, tl(s.regle)); for(const r of ["sambre", "meuse"]) if(s[r]){ const line = document.createElement("span"); line.className = "riv"; add(line, tle(s[r], "station")); add(line, tle(s[r], "seuil")); box.appendChild(line); }      // one line per river: the station, then the measured threshold
+      ul.appendChild(li); }); flow.appendChild(ul);
+    if(c.niveau_eau && c.niveau_eau.note) add(flow, tl(c.niveau_eau.note)); }
+  if(k){ add(pred, tl(k.methode)); add(pred, txt("gaps")); const ul = document.createElement("ul"); ul.className = "gaps"; for(const g of (k.trous && (k.trous[lang] || k.trous.fr)) || []) add(ul, g, "li"); pred.appendChild(ul); }
+  for(const id of ["egouts", "bassins"]){ const L = LAYERS[id]; if(!L) continue; add(out, txt("lyr")[id], "b"); add(out, outletText(id));
+    if(L.source){ add(out, txt("src")); add(out, L.source); } if(L.date) add(out, L.date); if(L.licence){ add(out, txt("lic")); add(out, L.licence); } out.appendChild(document.createElement("br")); }
+}
+function layView(){ gpsClose(); layPaint(); lay2dKick(); }   // called when the view changes
+function layStart(){
+  wpLoad(); if(WP.list.length) LAY.on.reperes = true;           // a waypoint kept earlier is shown again
+  layBuildPanels(); gpsBind();
+  document.addEventListener("pointerdown", () => { LP.tour = TOUR.on; }, true);        // read before the tour hands the controls back
+  addEventListener("keydown", e => { if(e.key === "Escape"){ gpsClose(); layOpen("mapPanel", false); layOpen("divePanel", false); } });
+  document.addEventListener("visibilitychange", lay2dKick);
+  REPAINT.push(layPaint, gpsPaint, () => { if(MAP.ready) layMapDraw(); });
+  layTint();
+  if(window.__TEST__) window.__lay__ = { LAY, TEXT, set: laySet, sit: k => { LAY.sit = k; layChanged(); }, pret: () => !LAY.loading,
+    etat: () => ({ on: Object.assign({}, LAY.on), sit: SITS[LAY.sit], anim2d: lay2dWanted(), anim3d: lay3dWanted(), reduit: reducedMotion, n2: {courant: P2.n, carnassiers: D2.n}, n3: {courant: F3.n, carnassiers: D3.n}, plafond: CAP, pale: layDim() }),
+    signature: () => { if(!LAY.ready) return null; const o = {}, base = 4*LAY.sit*H2*W2; let b = 0, r = 0;
+      for(let p = 0; p < W2*H2; p++){ if(LAY.cur) b += LAY.cur[base + 4*p + 2]; if(LAY.car) r += LAY.car[base + 4*p]; } if(LAY.cur) o.courant = b; if(LAY.car) o.carnassiers = r; return o; },
+    pas2d: dt => lay2dStep(dt),
+    traits2d: () => { p2Lines(); const L = P2.line, out = []; for(let q = 0; q < P2.m; q++){ const o = 10*q, k = L[o+1], cls = L[o] & 3; let len = 0; for(let s = 0; s < 3; s++) len += Math.hypot(L[o+4+2*s] - L[o+2+2*s], L[o+5+2*s] - L[o+3+2*s]);
+        let dx = L[o+2] - L[o+8], dy = L[o+3] - L[o+9]; const n = Math.hypot(dx, dy); if(n > 1e-3){ dx /= n; dy /= n; } else { curAt(P2.u[k], P2.v[k], F); dx = F.x; dy = F.z; }
+        out.push([P2.u[k], P2.v[k], dx, dy, cls, L[o] > 4 ? 128 : 0, len, FLOW2.alpha[cls]]); } return out; },
+    points2d: () => { const out = []; for(let k = 0; k < D2.n; k++) out.push([D2.u[k], D2.v[k], d2Alpha(k)]); return out; },
+    traits3d: () => { const out = []; for(let k = 0; k < F3.n; k++) if(F3.cls[k]) out.push([F3.x[k], F3.y[k], F3.z[k], F3.cls[k], F3.typ[k]]); return out; },
+    points3d: () => { const out = [], P = L3.dots ? L3.dots.geometry.attributes.position.array : [], now = reducedMotion ? 0 : S.time; for(let k = 0; k < D3.n; k++) if(P[3*k+1] > -9000) out.push([P[3*k], P[3*k+1], P[3*k+2], d3Alpha(k, now)]); return out; },
+    teinte: (I, J) => I < 0 || J < 0 || I >= W2 || J >= H2 ? [0, 0, 0, 0] : Array.from(LAY.tint.subarray(4*(J*W2 + I), 4*(J*W2 + I) + 4)), couleurs: () => TINT,
+    encre: () => { const c = $("mapLayCv"); if(!LAY.ctx || !c.width || !c.height) return 0; const d = LAY.ctx.getImageData(0, 0, c.width, c.height).data; let n = 0; for(let p = 3; p < d.length; p += 4) if(d[p] > 8) n++; return n; },
+    pixel: (sx, sy) => LAY.ctx ? Array.from(LAY.ctx.getImageData(Math.round(sx*LAY.dpr2), Math.round(sy*LAY.dpr2), 1, 1).data) : [0, 0, 0, 0],
+    ecran: (i, j) => { const r = $("mapGl").getBoundingClientRect(); return [(i - MAP.cx)*MAP.s + MAP.vw/2 + r.left, (j - MAP.cy)*MAP.s + MAP.vh/2 + r.top]; },
+    projette: project3d, pointeCarte: pointMap, pointe3d: point3d, versGps: toGps, appui: () => LP.last, reperes: () => WP.list.map(w => Object.assign({}, w, {name: wpName(w)})),
+    objets3d: types => [[L3.tintGroup, "Mesh"], [L3.flow, "Mesh"], [L3.dots, "Points"], [L3.marks, "Sprite"]].filter(o => o[0] && o[0].visible).map(o => types ? o[0].name + ":" + o[1] : o[0].name) };
 }
 
 /* ---------- 11. 3D: start ---------- */
@@ -1341,6 +2010,7 @@ async function diveOpen(){
     $("infoWater").textContent = txt("infoWater")(num(META.water, 2), L.n, num(L.low, 2), num(L.sounded, 2), num(META.depthMedian, 1), num(META.depthMax, 1));
     $("infoBanks").textContent = txt("infoBanks")(flown, num(META.quay, 1));
     $("infoLook").textContent = txt("infoLook")(S.exag);
+    layInfo();
   };
   paintInfo(); REPAINT.push(paintInfo);
   Object.assign(S, PLACES.top()); S.ground = exagY(height(S.x, S.z)); S.y = S.ground + S.eyes;
@@ -1367,6 +2037,7 @@ async function diveOpen(){
   requestAnimationFrame(loop);
 }
 if(window.__TEST__) window.__map__ = { MAP, draw: mapDraw, fit: mapFit, zoom: mapZoom, lines: mapLines, probe: mapProbe };
+layStart();
 setLang(firstLang());
 show(location.hash.slice(1) || "home");
 setTimeout(() => { loadData().catch(() => {}); }, 600);   // fetch the survey while the home screen is being read
