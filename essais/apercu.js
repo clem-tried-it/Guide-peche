@@ -19,11 +19,11 @@ async function tirer(famille, iso, credit) {
 }
 (async () => {
   const t = new VD("2026-12-15T20:00:00Z").getTime();
-  const plein = { session: 29, t_session: t, semaine: 62, t_semaine: t, fable: 91, t_fable: t };
+  const plein = { session: 29, t_session: t, semaine: 62, t_semaine: t };
   const out = {
     "grand_mardi_23h": await tirer("large", "2026-12-15T22:04:00Z", plein),
     "grand_jeudi_sans_releve": await tirer("large", "2026-12-17T08:30:00Z", null),
-    "grand_dimanche_releve_vieux": await tirer("large", "2026-12-13T12:00:00Z", { semaine: 40, t_semaine: new VD("2026-12-11T20:00:00Z").getTime(), fable: 100, t_fable: new VD("2026-12-13T11:00:00Z").getTime() }),
+    "grand_dimanche_releve_vieux": await tirer("large", "2026-12-13T12:00:00Z", { semaine: 40, t_semaine: new VD("2026-12-11T20:00:00Z").getTime(), session: 100, t_session: new VD("2026-12-13T11:00:00Z").getTime() }),
     "verrou_rond": await tirer("accessoryCircular", "2026-12-15T22:04:00Z", null),
   };
   fs.writeFileSync(process.argv[3], JSON.stringify(out));

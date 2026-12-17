@@ -2,7 +2,7 @@
 // Lancé par le chargeur : await new AsyncFunction("CONFIG", code)(CONFIG)
 // Rien de personnel ici : canaux ntfy, horaires et relevés restent sur l'iPhone.
 
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const SEMAINE = 604800;
 const JOURS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
 const JOURS_LONGS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
@@ -108,7 +108,6 @@ function credit(cr, d) {
   return {
     session: jauge("session", function (q, age) { return age < 5 * 3600000; }, 2 * 3600000),
     semaine: jauge("semaine", hebdo, 24 * 3600000),
-    fable: jauge("fable", hebdo, 24 * 3600000),
   };
 }
 
@@ -126,7 +125,7 @@ function rythme(j, d) {
 
 function verdict(d) {
   const r = d.rythme;
-  if (!d.credit.semaine) return { texte: "Crédit à relever", couleur: C.gris2 };
+  if (!d.credit.semaine) return { texte: "Crédit en attente", couleur: C.gris2 };
   if (!r || r.type === "tot") return { texte: "Reste " + d.credit.semaine.restant + " % cette semaine", couleur: C.gris1 };
   if (r.type === "reserve") return { texte: "≈ " + r.perdu + " % perdus à ce rythme", couleur: C.accent };
   if (r.type === "vite") {
@@ -283,12 +282,22 @@ function couleurJauge(j) {
 
 // Cadran de crédit restant : arc de 240°, ouvert vers le bas.
 function cadran(j) {
-  const ctx = toile(60, 44), cx = 30, cy = 28, r = 22, a0 = (150 * Math.PI) / 180, tour = (240 * Math.PI) / 180;
-  arc(ctx, cx, cy, r, a0, a0 + tour, C.piste, 6);
-  if (j) arc(ctx, cx, cy, r, a0, a0 + (tour * Math.max(j.restant, 3)) / 100, couleurJauge(j), 6);
-  ecrire(ctx, j ? j.restant : "–", Font.boldRoundedSystemFont(17), j ? (j.vieux ? C.gris1 : C.ivoire) : C.gris2, 6, 16, 48, 22);
-  ecrire(ctx, "%", Font.semiboldSystemFont(8), C.gris2, 20, 34, 20, 10);
+  const ctx = toile(64, 50), cx = 32, cy = 29, r = 24, a0 = (150 * Math.PI) / 180, tour = (240 * Math.PI) / 180;
+  arc(ctx, cx, cy, r, a0, a0 + tour, C.piste, 6.5);
+  if (j) arc(ctx, cx, cy, r, a0, a0 + (tour * Math.max(j.restant, 3)) / 100, couleurJauge(j), 6.5);
+  ecrire(ctx, j ? j.restant : "–", Font.boldRoundedSystemFont(19), j ? (j.vieux ? C.gris1 : C.ivoire) : C.gris2, 6, 17, 52, 24);
+  ecrire(ctx, "%", Font.semiboldSystemFont(8.5), C.gris2, 22, 37, 20, 11);
   return ctx.getImage();
+}
+
+// Un mot d'état sous le nom de la jauge, de la couleur de l'arc.
+function etat(j) {
+  if (!j) return { texte: "en attente", couleur: C.gris2 };
+  if (j.vieux) return { texte: ilYA(j.age), couleur: C.gris2 };
+  if (j.restant <= 0) return { texte: "épuisé", couleur: C.alerte };
+  if (j.restant < 15) return { texte: "presque vide", couleur: C.alerte };
+  if (j.restant < 40) return { texte: "à surveiller", couleur: C.accent };
+  return { texte: "confortable", couleur: C.ok };
 }
 
 // ---------- Mise en page ----------
@@ -317,13 +326,6 @@ function minuteur(parent, d, corps, couleur) {
   return fixe;
 }
 
-function lienSaisie() {
-  try {
-    const base = URLScheme.forRunningScript();
-    return base + (base.indexOf("?") === -1 ? "?" : "&") + "action=credit";
-  } catch (e) { return null; }
-}
-
 function pastille(parent, v, corps) {
   const p = parent.addStack();
   p.centerAlignContent();
@@ -333,11 +335,25 @@ function pastille(parent, v, corps) {
   return p;
 }
 
-function releve(d) {
-  const lus = [d.credit.session, d.credit.semaine, d.credit.fable].filter(Boolean);
-  if (!lus.length) return "Touchez ici pour relever votre crédit (10 s)";
-  const age = Math.min.apply(null, lus.map(function (j) { return j.age; }));
-  return "Relevé " + ilYA(age) + " · touchez pour mettre à jour";
+// Carte de crédit : cadran à gauche, nom et état à droite. Deux cartes identiques, côte à côte.
+function carteCredit(parent, nom, j) {
+  const carte = parent.addStack();
+  carte.size = new Size(160, 80);
+  carte.centerAlignContent();
+  carte.backgroundColor = C.carte;
+  carte.cornerRadius = 14;
+  carte.borderWidth = 1;
+  carte.borderColor = C.bord;
+  carte.setPadding(0, 9, 0, 6);
+  carte.addImage(cadran(j)).imageSize = new Size(64, 50);
+  carte.addSpacer(8);
+  const colonne = carte.addStack();
+  colonne.layoutVertically();
+  colonne.spacing = 3;
+  texte(colonne, nom, Font.semiboldSystemFont(10), C.gris2).minimumScaleFactor = 0.8;
+  const e = etat(j);
+  texte(colonne, e.texte, Font.semiboldSystemFont(12), e.couleur).minimumScaleFactor = 0.75;
+  carte.addSpacer(null);
 }
 
 function ligneAlerte(d) {
@@ -354,7 +370,7 @@ function base(marge) {
 }
 
 function grand(d) {
-  const w = base(16), saisie = lienSaisie();
+  const w = base(16);
 
   const tete = w.addStack();
   tete.centerAlignContent();
@@ -377,32 +393,9 @@ function grand(d) {
   w.addSpacer(null);
 
   const rangee = w.addStack();
-  if (saisie) rangee.url = saisie;
-  [["5 H", d.credit.session], ["SEMAINE", d.credit.semaine], ["FABLE", d.credit.fable]].forEach(function (paire, i) {
-    if (i) rangee.addSpacer(null);
-    const carte = rangee.addStack();
-    carte.layoutVertically();
-    carte.size = new Size(100, 80);
-    carte.backgroundColor = C.carte;
-    carte.cornerRadius = 14;
-    carte.borderWidth = 1;
-    carte.borderColor = C.bord;
-    carte.setPadding(7, 0, 6, 0);
-    const haut = carte.addStack();
-    haut.addSpacer(null);
-    haut.addImage(cadran(paire[1])).imageSize = new Size(60, 44);
-    haut.addSpacer(null);
-    carte.addSpacer(null);
-    const bas = carte.addStack();
-    bas.addSpacer(null);
-    texte(bas, paire[0], Font.semiboldSystemFont(9.5), C.gris2);
-    bas.addSpacer(null);
-  });
-  w.addSpacer(5);
-  const note = w.addStack();
-  if (saisie) note.url = saisie;
-  texte(note, releve(d), Font.systemFont(10.5), C.gris2).minimumScaleFactor = 0.8;
-  note.addSpacer(null);
+  carteCredit(rangee, "SESSION 5 H", d.credit.session);
+  rangee.addSpacer(null);
+  carteCredit(rangee, "SEMAINE", d.credit.semaine);
   w.addSpacer(null);
 
   d.taches.slice(0, 3).forEach(function (t, i) {
@@ -427,7 +420,7 @@ function grand(d) {
 }
 
 function moyen(d) {
-  const w = base(16), saisie = lienSaisie();
+  const w = base(16);
   const ligne = w.addStack();
   ligne.centerAlignContent();
   ligne.spacing = 14;
@@ -444,8 +437,7 @@ function moyen(d) {
     texte(tache, d.taches[0].quand, Font.systemFont(12.5), C.gris1);
   }
   colonne.addSpacer(4);
-  const p = pastille(colonne, d.verdict, 12);
-  if (saisie) p.url = saisie;
+  pastille(colonne, d.verdict, 12);
   ligne.addSpacer(null);
   return w;
 }
@@ -465,9 +457,10 @@ function petit(d) {
 }
 
 function resumeCredit(d) {
-  const s = d.credit.semaine, f = d.credit.fable;
-  if (s && f) return "Reste " + s.restant + " % · Fable " + f.restant + " %";
+  const s = d.credit.semaine, h = d.credit.session;
+  if (s && h) return "Semaine " + s.restant + " % · 5 h " + h.restant + " %";
   if (s) return "Reste " + s.restant + " % cette semaine";
+  if (h) return "Reste " + h.restant + " % sur 5 h";
   if (d.taches.length) return d.taches[0].nom + " · " + d.taches[0].quand;
   return d.resetLong;
 }
@@ -516,7 +509,7 @@ async function saisirCredit() {
   const a = new Alert();
   a.title = "Crédit Claude";
   a.message = "Recopiez les « % utilisés » de Réglages › Utilisation. Laissez vide ce que vous ne relevez pas.";
-  const champs = [["Session (5 h)", "session"], ["Semaine, tous les modèles", "semaine"], ["Semaine, Fable", "fable"]];
+  const champs = [["Session (5 h)", "session"], ["Semaine, tous les modèles", "semaine"]];
   champs.forEach(function (c) {
     const champ = a.addTextField(c[0] + " : % utilisés", "");
     if (champ && typeof champ.setNumberPadKeyboard === "function") champ.setNumberPadKeyboard();

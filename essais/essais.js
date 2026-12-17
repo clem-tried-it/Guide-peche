@@ -96,7 +96,8 @@ const reseauNormal = { [ntfy(CANAL_A)]: '{"id":"o","time":1,"event":"open","topi
     const o = r.outils, d = new VraieDate("2026-12-15T22:04:00Z");
     const lu = { session: 29, t_session: t("2026-12-15T20:00:00Z"), semaine: 62, t_semaine: t("2026-12-15T20:00:00Z"), fable: 78, t_fable: t("2026-12-15T20:00:00Z") };
     const c = o.credit(lu, d);
-    egal("restant des 3 jauges", [c.session.restant, c.semaine.restant, c.fable.restant], [71, 38, 22]);
+    egal("restant des 2 jauges", [c.session.restant, c.semaine.restant], [71, 38]);
+    egal("plus de jauge Fable, même si un ancien relevé en contient une", Object.keys(c).sort(), ["semaine", "session"]);
     egal("relevé récent : pas périmé", [c.semaine.vieux, c.session.vieux], [false, true]);
     egal("rythme : crédit perdu", o.rythme(c.semaine, d), { type: "reserve", perdu: 29 });
     const ancien = o.credit({ semaine: 40, t_semaine: t("2026-12-09T10:00:00Z"), session: 10, t_session: t("2026-12-15T16:00:00Z") }, d);
@@ -116,17 +117,20 @@ const reseauNormal = { [ntfy(CANAL_A)]: '{"id":"o","time":1,"event":"open","topi
   console.log("4. Grand widget, mardi 23:04, avec relevé et alerte");
   {
     const t = new VraieDate("2026-12-15T20:00:00Z").getTime();
-    const fichiers = { "/docs/claude-dashboard/credit.json": JSON.stringify({ session: 29, t_session: t, semaine: 62, t_semaine: t, fable: 78, t_fable: t }) };
+    const fichiers = { "/docs/claude-dashboard/credit.json": JSON.stringify({ session: 29, t_session: t, semaine: 62, t_semaine: t }) };
     const r = await lancer(codeModule, { sim: { dansWidget: true, famille: "large", reseau: reseauNormal, fichiers } });
     verifier("sans erreur", !r.erreur, r.erreur && r.erreur.message);
     const w = r.journal.widget, tx = textes(w);
     console.log("      " + tx.join(" | "));
     verifier("pas de widget d'erreur", !tx.some(x => x.indexOf("Tableau de bord Claude v") === 0), tx);
-    ["CLAUDE", "≈ 29 % perdus à ce rythme", "REMISE À ZÉRO", "<minuteur:timer:2026-12-16T17:00:00.000Z>", "mercredi 18:00", "5 H", "SEMAINE", "FABLE", "Relevé il y a 2 h · touchez pour mettre à jour", "mer. 00:26", "Passage A", "mer. 19:36", "Bulletin B", "jeu. 18:38", "Veille C", "Passage A · mar. 01:13 · 1 tâche faite : exemple"].forEach(x => verifier("affiche « " + x + " »", tx.includes(x)));
-    egal("4 images : anneau + 3 cadrans", images(w).map(i => i.imageSize.width + "x" + i.imageSize.height), ["104x104", "60x44", "60x44", "60x44"]);
+    ["CLAUDE", "≈ 29 % perdus à ce rythme", "REMISE À ZÉRO", "<minuteur:timer:2026-12-16T17:00:00.000Z>", "mercredi 18:00", "SESSION 5 H", "il y a 2 h", "SEMAINE", "à surveiller", "mer. 00:26", "Passage A", "mer. 19:36", "Bulletin B", "jeu. 18:38", "Veille C", "Passage A · mar. 01:13 · 1 tâche faite : exemple"].forEach(x => verifier("affiche « " + x + " »", tx.includes(x)));
+    verifier("plus rien sur Fable ni sur une saisie à la main", !tx.some(x => /FABLE|Touchez|Relevé/.test(x)), tx);
+    egal("3 images : anneau + 2 cadrans", images(w).map(i => i.imageSize.width + "x" + i.imageSize.height), ["104x104", "64x50", "64x50"]);
+    const cartes = []; (function chercher(n) { (n.__arbre || []).forEach(e => { if (e.__arbre && e.cornerRadius === 14) cartes.push(e); else chercher(e); }); })(w);
+    egal("2 cartes de même taille, côte à côte", cartes.map(k => k.size.width + "x" + k.size.height), ["160x80", "160x80"]);
     egal("redessin demandé dans 15 min", w.refreshAfterDate.toISOString(), "2026-12-15T22:19:00.000Z");
     const liens = []; (function parcourir(n) { (n.__arbre || []).forEach(e => { if (e.url) liens.push(e.url); parcourir(e); }); })(w);
-    egal("la rangée de crédit et sa note ouvrent le relevé", liens, ["scriptable:///run?scriptName=Claude&action=credit", "scriptable:///run?scriptName=Claude&action=credit"]);
+    egal("aucun lien vers la saisie à la main", liens, []);
     egal("marges du widget", w.padding, [16, 16, 16, 16]);
     egal("alerte mémorisée pour après les 12 h de ntfy", JSON.parse(r.fichiers["/docs/claude-dashboard/alertes.json"])["Passage A"].texte, "1 tâche faite : exemple");
     verifier("requêtes ntfy : 2 canaux, 12 h", r.journal.requetes.length === 2 && r.journal.requetes.every(u => /^https:\/\/ntfy\.sh\/canal-essai-(a|d)-[0-9a-f]+\/json\?poll=1&since=12h$/.test(u)), r.journal.requetes);
@@ -140,15 +144,15 @@ const reseauNormal = { [ntfy(CANAL_A)]: '{"id":"o","time":1,"event":"open","topi
     console.log("      " + tx.join(" | "));
     verifier("texte « 6 j 08 h »", tx.includes("6 j 08 h"));
     verifier("aucun minuteur", !tx.some(x => x.indexOf("<minuteur") === 0));
-    verifier("sans réseau ni relevé : messages par défaut", tx.includes("Crédit à relever") && tx.includes("Touchez ici pour relever votre crédit (10 s)") && tx.includes("Aucune alerte récente"));
+    verifier("sans réseau ni relevé : messages par défaut", tx.includes("Crédit en attente") && tx.filter(x => x === "en attente").length === 2 && tx.includes("Aucune alerte récente"), tx);
     egal("première tâche après jeudi 09:30", tx[tx.indexOf("jeu. 18:38") + 1], "Veille C");
   }
 
   console.log("6. Autres formats");
   {
     const t = new VraieDate("2026-12-15T20:00:00Z").getTime();
-    const cr = () => ({ "/docs/claude-dashboard/credit.json": JSON.stringify({ semaine: 62, t_semaine: t, fable: 78, t_fable: t }) });
-    const formats = { medium: ["REMISE À ZÉRO · MER. 18:00", "Passage A", "mer. 00:26", "≈ 29 % perdus à ce rythme"], small: [], accessoryRectangular: ["REMISE À ZÉRO", "Reste 38 % · Fable 22 %"], accessoryCircular: [], accessoryInline: ["Claude · remise à zéro dans 18 h"], extraLarge: ["CLAUDE"] };
+    const cr = () => ({ "/docs/claude-dashboard/credit.json": JSON.stringify({ session: 29, t_session: t, semaine: 62, t_semaine: t }) });
+    const formats = { medium: ["REMISE À ZÉRO · MER. 18:00", "Passage A", "mer. 00:26", "≈ 29 % perdus à ce rythme"], small: [], accessoryRectangular: ["REMISE À ZÉRO", "Semaine 38 % · 5 h 71 %"], accessoryCircular: [], accessoryInline: ["Claude · remise à zéro dans 18 h"], extraLarge: ["CLAUDE"] };
     for (const f of Object.keys(formats)) {
       const r = await lancer(codeModule, { sim: { dansWidget: true, famille: f, reseau: reseauNormal, fichiers: cr() } });
       const tx = r.journal.widget ? textes(r.journal.widget) : [];
@@ -158,6 +162,8 @@ const reseauNormal = { [ntfy(CANAL_A)]: '{"id":"o","time":1,"event":"open","topi
     }
     const rond = await lancer(codeModule, { sim: { dansWidget: true, famille: "accessoryCircular", reseau: {} } });
     egal("rond de l'écran verrouillé : fond adaptatif et image 64", [rond.journal.widget.addAccessoryWidgetBackground, images(rond.journal.widget)[0].imageSize.width], [true, 64]);
+    const semaineSeule = await lancer(codeModule, { sim: { dansWidget: true, famille: "accessoryRectangular", reseau: {}, fichiers: { "/docs/claude-dashboard/credit.json": JSON.stringify({ semaine: 62, t_semaine: t }) } } });
+    verifier("écran verrouillé, semaine seule", textes(semaineSeule.journal.widget).includes("Reste 38 % cette semaine"), textes(semaineSeule.journal.widget));
     const sansRel = await lancer(codeModule, { sim: { dansWidget: true, famille: "accessoryRectangular", reseau: {} } });
     verifier("écran verrouillé sans relevé : prochaine tâche", textes(sansRel.journal.widget).includes("Passage A · mer. 00:26"), textes(sansRel.journal.widget));
   }
@@ -174,27 +180,29 @@ const reseauNormal = { [ntfy(CANAL_A)]: '{"id":"o","time":1,"event":"open","topi
     verifier("alerte de plus de 7 jours : non affichée", textes(r2.journal.widget).includes("Aucune alerte récente"));
     const casse = { "/docs/claude-dashboard/alertes.json": "{pas du json", "/docs/claude-dashboard/credit.json": "###" };
     const r3 = await lancer(codeModule, { sim: { dansWidget: true, famille: "large", reseau: { [ntfy(CANAL_A)]: "<html>erreur</html>", [ntfy(CANAL_D)]: "" }, fichiers: casse } });
-    verifier("fichiers abîmés et réponse HTML : pas de plantage", !r3.erreur && textes(r3.journal.widget).includes("Crédit à relever"), textes(r3.journal.widget));
+    verifier("fichiers abîmés et réponse HTML : pas de plantage", !r3.erreur && textes(r3.journal.widget).includes("Crédit en attente"), textes(r3.journal.widget));
   }
 
   console.log("8. Relevé du crédit dans l'app");
   {
-    const r = await lancer(codeModule, { sim: { requete: { action: "credit" }, reseau: {}, reponses: [{ choix: 0, champs: ["29", "62,5", ""] }] } });
+    const r = await lancer(codeModule, { sim: { requete: { action: "credit" }, reseau: {}, reponses: [{ choix: 0, champs: ["29", "62,5"] }] } });
     verifier("sans erreur", !r.erreur, r.erreur && r.erreur.message);
     const cr = JSON.parse(r.fichiers["/docs/claude-dashboard/credit.json"]);
-    egal("valeurs enregistrées (virgule acceptée, champ vide ignoré)", [cr.session, cr.semaine, cr.fable, typeof cr.t_session, cr.t_fable], [29, 62.5, undefined, "number", undefined]);
+    egal("valeurs enregistrées (virgule acceptée)", [cr.session, cr.semaine, typeof cr.t_session, cr.fable], [29, 62.5, "number", undefined]);
     egal("aperçu du grand widget après le relevé", r.journal.presente, ["Large"]);
-    egal("3 champs, présentés en alerte", [r.journal.alertes[0].champs.length, r.journal.alertes[0].mode], [3, "alert"]);
-    const annule = await lancer(codeModule, { sim: { requete: { action: "credit" }, reseau: {}, reponses: [{ choix: -1, champs: ["50", "50", "50"] }] } });
+    egal("2 champs, présentés en alerte", [r.journal.alertes[0].champs.length, r.journal.alertes[0].mode], [2, "alert"]);
+    const annule = await lancer(codeModule, { sim: { requete: { action: "credit" }, reseau: {}, reponses: [{ choix: -1, champs: ["50", "50"] }] } });
     verifier("annuler n'écrit rien", !annule.fichiers["/docs/claude-dashboard/credit.json"] && annule.journal.presente.length === 0);
-    const faux = await lancer(codeModule, { sim: { requete: { action: "credit" }, reseau: {}, reponses: [{ choix: 0, champs: ["abc", "150", "-3"] }] } });
-    verifier("valeurs impossibles refusées", !faux.fichiers["/docs/claude-dashboard/credit.json"] && faux.journal.presente.length === 0);
-    const garde = await lancer(codeModule, { sim: { requete: { action: "credit" }, reseau: {}, fichiers: { "/docs/claude-dashboard/credit.json": JSON.stringify({ fable: 70, t_fable: 5 }) }, reponses: [{ choix: 0, champs: ["", "40 %", ""] }] } });
-    egal("un relevé partiel garde les autres jauges", JSON.parse(garde.fichiers["/docs/claude-dashboard/credit.json"]).fable, 70);
+    for (const champs of [["abc", "150"], ["-3", ""]]) {
+      const faux = await lancer(codeModule, { sim: { requete: { action: "credit" }, reseau: {}, reponses: [{ choix: 0, champs }] } });
+      verifier("valeurs impossibles refusées : " + champs.join(" / "), !faux.fichiers["/docs/claude-dashboard/credit.json"] && faux.journal.presente.length === 0);
+    }
+    const garde = await lancer(codeModule, { sim: { requete: { action: "credit" }, reseau: {}, fichiers: { "/docs/claude-dashboard/credit.json": JSON.stringify({ session: 70, t_session: 5 }) }, reponses: [{ choix: 0, champs: ["", "40 %"] }] } });
+    egal("un relevé partiel garde l'autre jauge", JSON.parse(garde.fichiers["/docs/claude-dashboard/credit.json"]).session, 70);
     egal("« 40 % » accepté", JSON.parse(garde.fichiers["/docs/claude-dashboard/credit.json"]).semaine, 40);
     const clavier = await lancer(codeModule, { sim: { requete: { action: "credit" }, reseau: {}, clavier: true, reponses: [{ choix: -1 }] } });
-    egal("clavier numérique demandé quand il existe", clavier.journal.alertes[0].champs.map(c => c.clavier), ["nombre", "nombre", "nombre"]);
-    const restant = await lancer(codeModule, { config: { saisieRestant: true }, sim: { requete: { action: "credit" }, reseau: {}, reponses: [{ choix: 0, champs: ["", "38", ""] }] } });
+    egal("clavier numérique demandé quand il existe", clavier.journal.alertes[0].champs.map(c => c.clavier), ["nombre", "nombre"]);
+    const restant = await lancer(codeModule, { config: { saisieRestant: true }, sim: { requete: { action: "credit" }, reseau: {}, reponses: [{ choix: 0, champs: ["", "38"] }] } });
     egal("option « je saisis le restant »", JSON.parse(restant.fichiers["/docs/claude-dashboard/credit.json"]).semaine, 62);
   }
 
@@ -205,15 +213,15 @@ const reseauNormal = { [ntfy(CANAL_A)]: '{"id":"o","time":1,"event":"open","topi
       const r = await lancer(codeModule, { sim: { reseau: {}, reponses: [{ choix }] } });
       egal("choix " + choix, [r.journal.presente, !!r.erreur, r.journal.alertes[0].mode], [attendu[choix], false, "sheet"]);
     }
-    const r = await lancer(codeModule, { sim: { reseau: {}, reponses: [{ choix: 0 }, { choix: 0, champs: ["10", "20", "30"] }] } });
-    egal("menu → relevé → aperçu", [r.journal.presente, JSON.parse(r.fichiers["/docs/claude-dashboard/credit.json"]).fable], [["Large"], 30]);
+    const r = await lancer(codeModule, { sim: { reseau: {}, reponses: [{ choix: 0 }, { choix: 0, champs: ["10", "20"] }] } });
+    egal("menu → relevé → aperçu", [r.journal.presente, JSON.parse(r.fichiers["/docs/claude-dashboard/credit.json"]).semaine], [["Large"], 20]);
   }
 
   console.log("10. Panne interne : le widget affiche l'erreur au lieu de rester vide");
   {
     const r = await lancer(codeModule, { config: { taches: "oups" }, sim: { dansWidget: true, famille: "large", reseau: {} } });
     const tx = r.journal.widget ? textes(r.journal.widget) : [];
-    verifier("widget d'erreur lisible", !r.erreur && tx.length === 1 && tx[0].indexOf("Tableau de bord Claude v1.0.0 : ") === 0, tx);
+    verifier("widget d'erreur lisible", !r.erreur && tx.length === 1 && tx[0].indexOf("Tableau de bord Claude v" + /VERSION = "([^"]+)"/.exec(codeModule)[1] + " : ") === 0, tx);
     const app = await lancer(codeModule, { config: { taches: "oups" }, sim: { reseau: {}, reponses: [{ choix: 1 }, { choix: -1 }] } });
     egal("dans l'app : alerte « Erreur »", app.journal.alertes[app.journal.alertes.length - 1].titre, "Erreur");
   }
