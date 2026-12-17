@@ -59,9 +59,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #goGuide .gt{display:flex;flex-direction:column;gap:3px;min-width:0}
 #goGuide b{font:700 17px/1.1 var(--head);letter-spacing:.08em;text-transform:uppercase}
 #goGuide small{font:500 13px/1.25 var(--text);color:rgba(6,24,28,.82)}
+#goRegl{display:flex;align-items:center;gap:10px;width:100%;max-width:470px;min-height:46px;margin-top:8px;padding:0 18px 0 12px;border:1.5px solid rgba(255,120,120,.75);border-radius:14px;background:rgba(6,24,28,.55);color:#ffd9d9;text-decoration:none;touch-action:manipulation}
+#goRegl .ri{flex:none;width:28px;height:28px;border-radius:50%;background:rgb(205,18,38);color:#fff;font:700 16px/28px var(--head);text-align:center}
+#goRegl b{font:700 15px/1.1 var(--head);letter-spacing:.08em;text-transform:uppercase}
+#goRegl::after{content:"";flex:none;margin-left:auto;width:.5em;height:.5em;border-right:2px solid #ffd9d9;border-top:2px solid #ffd9d9;transform:rotate(45deg)}
 #goGuide::after{content:"";flex:none;margin-left:auto;width:.6em;height:.6em;border-right:2.5px solid #06181c;border-top:2.5px solid #06181c;transform:rotate(45deg)}
 @media (max-aspect-ratio:1/1){ #choices{grid-template-columns:1fr;grid-template-rows:1fr 1fr} .choice{min-height:180px} }
-@media (orientation:landscape) and (max-height:520px){ #home{grid-template-rows:auto minmax(190px,1fr) auto;gap:10px;padding-top:12px} #home h1{font-size:30px} #home header p[data-t="homeLead"]{display:none} #goGuide{margin-top:6px;min-height:44px;padding:0 16px 0 7px;max-width:360px} #goGuide .gi{width:30px;height:30px;font-size:18px;line-height:30px} #goGuide b{font-size:15px} #goGuide small{display:none} }
+@media (orientation:landscape) and (max-height:520px){ #home{grid-template-rows:auto minmax(190px,1fr) auto;gap:10px;padding-top:12px} #home h1{font-size:30px} #home header p[data-t="homeLead"]{display:none} #goGuide{margin-top:6px;min-height:44px;padding:0 16px 0 7px;max-width:360px} #goGuide .gi{width:30px;height:30px;font-size:18px;line-height:30px} #goGuide b{font-size:15px} #goGuide small{display:none} #goRegl{margin-top:4px;min-height:38px;max-width:360px} }
 </style>
 <section id="home" class="view">
   <header>
@@ -72,6 +76,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     <h1 id="homeTitle">%%TITLE%%</h1>
     <p data-t="homeLead">What lies under the water, as measured by the Service public de Wallonie. Pick a view.</p>
     <a id="goGuide" href="#guide"><span class="gi" aria-hidden="true">?</span><span class="gt"><b data-t="homeGuide">How to use this page</b><small data-t="homeGuideSub">Map, 3D, layers, settings: what each one is for</small></span></a>
+    <a id="goRegl" href="#regl"><span class="ri" aria-hidden="true">§</span><b data-t="homeRegl">Fishing rules</b></a>
   </header>
   <nav id="choices" aria-label="Views" data-ta="views">
     <a class="choice" id="goMap" href="#map">
@@ -88,23 +93,23 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 
 <!-- MODE D'EMPLOI : début. Tenu à jour avec la page ; captures : scene_spot/captures_guide.py -->
 <style>
-#guide{overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(120% 60% at 50% 0%,#12464c 0%,#0a2a30 40%,var(--abyss) 100%);-webkit-user-select:text;user-select:text}
-#guide .gbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3.6vw,40px);background:rgba(6,24,28,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-#guideBack,#guideLang{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:rgba(6,24,28,.6);font:600 13px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--foam);cursor:pointer;touch-action:manipulation}
-#guideLang{margin-left:auto;min-width:48px;justify-content:center;color:var(--amber)}
-#guideBack::before{content:"";width:.5em;height:.5em;border-left:2px solid var(--amber);border-bottom:2px solid var(--amber);transform:rotate(45deg)}
-#guide .gbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--mist)}
-#guide article{max-width:70ch;margin:0 auto;padding:18px clamp(16px,3.6vw,40px) 56px;font-size:16px;line-height:1.55;color:var(--foam)}
-html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[data-lang="fr"]{display:none}
+#guide,#regl{overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(120% 60% at 50% 0%,#12464c 0%,#0a2a30 40%,var(--abyss) 100%);-webkit-user-select:text;user-select:text}
+#guide .gbar,#regl .gbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3.6vw,40px);background:rgba(6,24,28,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#guideBack,#guideLang,#reglBack,#reglLang{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:rgba(6,24,28,.6);font:600 13px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--foam);cursor:pointer;touch-action:manipulation}
+#guideLang,#reglLang{margin-left:auto;min-width:48px;justify-content:center;color:var(--amber)}
+#guideBack::before,#reglBack::before{content:"";width:.5em;height:.5em;border-left:2px solid var(--amber);border-bottom:2px solid var(--amber);transform:rotate(45deg)}
+#guide .gbar b,#regl .gbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--mist)}
+#guide article,#regl article{max-width:70ch;margin:0 auto;padding:18px clamp(16px,3.6vw,40px) 56px;font-size:16px;line-height:1.55;color:var(--foam)}
+html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[data-lang="fr"],html[lang="fr"] #regl article[data-lang="en"],html[lang="en"] #regl article[data-lang="fr"]{display:none}
 #guide [id]{scroll-margin-top:72px}
-#guide h1{margin:6px 0 10px;font:600 clamp(28px,5vw,44px)/1.05 var(--head)}
+#guide h1,#regl h1{margin:6px 0 10px;font:600 clamp(28px,5vw,44px)/1.05 var(--head)}
 #guide h2{margin:38px 0 8px;padding-top:14px;border-top:1px solid var(--line);font:600 22px/1.2 var(--head);letter-spacing:.03em;color:var(--amber)}
 #guide h3{margin:22px 0 4px;font:600 17px/1.3 var(--text);color:#fff}
 #guide p{margin:7px 0}
 #guide ul,#guide ol{margin:6px 0;padding-left:1.25em}
 #guide li{margin:5px 0}
 #guide b{color:#fff}
-#guide .lead{font-size:17px;color:var(--mist)}
+#guide .lead,#regl .lead{font-size:17px;color:var(--mist)}
 #guide .regle{margin:12px 0;padding:12px 16px;border-left:4px solid var(--amber);border-radius:0 12px 12px 0;background:rgba(255,181,71,.12);font-size:18px;line-height:1.35}
 #guide .tip{font-size:14px;color:var(--mist)}
 #guide .gtoc{margin:18px 0 6px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(6,24,28,.45)}
@@ -211,6 +216,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>3D</b>&nbsp;: le fond en relief, où l'on se déplace.</li>
       <li><b>FR / EN</b>&nbsp;: la langue de toute la page. Le choix est gardé pour la prochaine visite. Ici, dans le mode d'emploi, le bouton en haut à droite fait la même chose.</li>
       <li><b>Mode d'emploi</b>&nbsp;: cette page.</li>
+      <li><b>Réglementation</b>&nbsp;: un onglet en préparation, pour la réglementation de la pêche.</li>
       <li>En bas&nbsp;: la source de chaque donnée.</li>
     </ul>
     <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
@@ -287,7 +293,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <h2 id="g-couches-fr">Les couches</h2>
     <p>Le bouton <b>Couches</b> ouvre ce panneau, sur la carte comme dans la 3D. Tout est éteint au départ. Dès qu'une couche est allumée, sa légende s'affiche sous le titre.</p>
     <figure>
-      <img src="guide-couches-fr.jpg" width="780" height="920" loading="lazy" alt="Capture du panneau Couches, avec ses réglages numérotés">
+      <img src="guide-couches-fr.jpg" width="780" height="920" loading="lazy" alt="Capture du panneau Couches, avec ses réglages numérotés, Réglementation comprise">
       <figcaption>Le panneau Couches, Courant allumé.</figcaption>
     </figure>
     <ol class="num">
@@ -297,6 +303,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Ligne de cisaillement</b> (tendance).</li>
       <li><b>Dessin du courant</b>&nbsp;: traits ou flèches.</li>
       <li><b>Carnassiers</b> (hypothèse).</li>
+      <li><b>Réglementation</b> (officiel)&nbsp;: en rouge, là où la pêche est interdite.</li>
       <li><b>Arrivées</b> d'égouts et de bassins d'orage.</li>
       <li><b>Mes repères</b>.</li>
     </ol>
@@ -337,6 +344,20 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li>Les herbiers, bois noyés, péniches, la nature des berges et l'ombre des arbres sont cités dans les textes, mais absents des données.</li>
       <li>Il n'y a pas de situation «&nbsp;décrue&nbsp;»&nbsp;: les règles de décrue sont notées, pas tracées.</li>
     </ul>
+
+    <h3>Réglementation (officiel)</h3>
+    <p><b>Ce que vous voyez.</b> En rouge, là où la pêche est interdite, d'après la carte officielle du Service public de Wallonie sur la législation de la pêche dans les voies hydrauliques. Touchez une zone rouge&nbsp;: la page donne la raison. Ailleurs dans l'eau, elle rappelle que la pêche de jour y est autorisée.</p>
+    <p><b>Ici.</b> Dans tout le cadre, la pêche de jour est autorisée (eaux calmes, prélèvement autorisé&nbsp;; de nuit, carpe autorisée), sauf du haut des ponts et passerelles. Les deux ponts sur la Sambre, la passerelle et le pont des Ardennes sont donc en rouge. Pêcher dessous ou depuis la berge reste permis. Il n'y a aucune zone des 50&nbsp;m dans ce cadre&nbsp;: les plus proches sont au barrage de La Plante (environ 1,3&nbsp;km), à l'écluse de la Sambre et aux Grands-Malades (environ 1,9&nbsp;km). Le panneau les rappelle.</p>
+    <p><b>Où la pêche est interdite en Wallonie</b>, sans qu'un panneau soit nécessaire&nbsp;:</p>
+    <ul>
+      <li>dans les écluses&nbsp;;</li>
+      <li>dans les passes à poissons et à moins de 50&nbsp;m, sur toute la largeur du cours d'eau&nbsp;;</li>
+      <li>sur et à moins de 50&nbsp;m en aval des barrages et déversoirs, en eaux calmes (l'interdiction des 25&nbsp;m en amont a été supprimée)&nbsp;;</li>
+      <li>du haut des ponts et passerelles qui enjambent les voies hydrauliques&nbsp;;</li>
+      <li>à moins de 50&nbsp;m des limites d'un concours, pendant le concours et les deux heures avant.</li>
+    </ul>
+    <p><b>Limites.</b> La couche reprend la carte officielle telle qu'elle a été lue le 17/12/2026. Les interdictions temporaires (concours, sécheresse) n'y sont pas. Sur place, la signalisation et les textes officiels font foi.</p>
+    <p class="tip">Sources&nbsp;: SPW, cartographie de la législation sur la pêche dans les voies hydrauliques wallonnes&nbsp;; PICC (SPW) pour les ponts et passerelles&nbsp;; Maison wallonne de la pêche, «&nbsp;Pratiques interdites&nbsp;» (mise à jour du 24 juin 2026).</p>
 
     <h3>Arrivées d'égouts et de bassins d'orage</h3>
     <p><b>Pourquoi.</b> Une arrivée d'eau pendant une montée attire le poisson (règle 14).</p>
@@ -599,6 +620,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>3D</b>: the riverbed in relief, to move around in.</li>
       <li><b>FR / EN</b>: the language of the whole page. Your choice is kept for next time. Here, in this guide, the button at the top right does the same.</li>
       <li><b>How to use this page</b>: this guide.</li>
+      <li><b>Fishing rules</b>: a tab being prepared, for the fishing regulations.</li>
       <li>At the bottom: the source of each dataset.</li>
     </ul>
     <a class="gtop" href="#gtoc-en">↑ Contents</a>
@@ -685,6 +707,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Shear line</b> (trend).</li>
       <li><b>Current drawing</b>: streaks or arrows.</li>
       <li><b>Predators</b> (hypothesis).</li>
+      <li><b>Fishing rules</b> (official): in red, where fishing is forbidden.</li>
       <li><b>Outlets</b>: sewers and storm basins.</li>
       <li><b>My waypoints</b>.</li>
     </ol>
@@ -725,6 +748,20 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li>Weed beds, sunken wood, barges, bank type and tree shade are mentioned in the notes but missing from the data.</li>
       <li>There is no “falling river” situation: the falling-river rules are recorded, not drawn.</li>
     </ul>
+
+    <h3>Fishing rules (official)</h3>
+    <p><b>What you see.</b> In red, where fishing is forbidden, according to the Service public de Wallonie's official map of fishing legislation on waterways. Tap a red area: the page gives the reason. Elsewhere in the water, it says fishing is allowed there by day.</p>
+    <p><b>Here.</b> Across the whole frame, fishing is allowed by day (calm waters, keeping fish allowed; at night, carp allowed), except from bridges and footbridges. So the two bridges over the Sambre, the footbridge and the Pont des Ardennes are red. Fishing under them or from the bank is still allowed. There is no 50 m zone in this frame: the nearest are at the La Plante dam (about 1.3 km), the Sambre lock and Grands-Malades (about 1.9 km). The panel lists them.</p>
+    <p><b>Where fishing is forbidden in Wallonia</b>, with no sign needed:</p>
+    <ul>
+      <li>in locks;</li>
+      <li>in fish passes and within 50 m of them, across the whole width of the river;</li>
+      <li>on and within 50 m downstream of dams and weirs, in calm waters (the 25 m upstream ban was lifted);</li>
+      <li>from bridges and footbridges over waterways;</li>
+      <li>within 50 m of the limits of a competition, during it and for the two hours before.</li>
+    </ul>
+    <p><b>Limits.</b> The layer follows the official map as read on 17/12/2026. Temporary bans (competitions, drought) are not in it. On site, signs and the official texts are what counts.</p>
+    <p class="tip">Sources: SPW, map of fishing legislation on Walloon waterways; PICC (SPW) for bridges and footbridges; Maison wallonne de la pêche, “Pratiques interdites” (updated 24 June 2026).</p>
 
     <h3>Sewer and storm basin outlets</h3>
     <p><b>Why.</b> Water flowing in while the river rises draws fish (rule 14).</p>
@@ -914,6 +951,11 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     </dl>
     <p class="note">Guide for the version of 17/12/2026, evening. It is updated with every new version of the page.</p>
   </article>
+</section>
+<section id="regl" class="view" hidden>
+  <div class="gbar"><button type="button" id="reglBack" data-ta="backHome" aria-label="Back to the home screen"><span data-t="home">Home</span></button><b data-t="reglBar">Fishing rules</b><button type="button" id="reglLang"></button></div>
+  <article data-lang="fr" lang="fr"><h1>Réglementation</h1><p class="lead">Cette partie est en préparation.</p></article>
+  <article data-lang="en" lang="en"><h1>Fishing rules</h1><p class="lead">This part is being prepared.</p></article>
 </section>
 <!-- MODE D'EMPLOI : fin -->
 
@@ -1331,6 +1373,11 @@ const TEXT = {
     switchTo: "Switch to English", language: "Language", dateLocale: "en-GB",
     kicker: "Riverbed survey · one point every 50 cm", kickerPlace: " · riverbed survey, one point every 50 cm",
     homeLead: "What lies under the water, as measured by the Service public de Wallonie. Pick a view.",
+    homeRegl: "Fishing rules", reglBar: "Fishing rules",
+    regTag: "official", regKey: "no fishing", regOk: "Fishing allowed here by day.", regBridge: "No fishing from this bridge; allowed under it and from the banks.",
+    regFoot: "No fishing from this footbridge; allowed under it and from the banks.", regZone: r => "No fishing here: " + r + ".",
+    regNear: s => "Nearest no-fishing zones, outside this map: " + s + ".", regNone: "No no-fishing zone nearby in the official map.", regAbout: d => "about " + d + " km",
+    regWords: {"Autorisée, excepté des ponts et passerelles": "fishing allowed by day, except from bridges and footbridges", "Calmes": "calm waters", "Autorisé": "keeping fish allowed", "Interdit": "keeping fish not allowed", "Carpe autorisée": "at night, carp allowed"},
     homeGuide: "How to use this page", homeGuideSub: "Map, 3D, layers, settings: what each one is for", guideBar: "How to use this page",
     views: "Views", map: "Map",
     altMap: "Map of the riverbed seen from above, deeper areas in blue and shallower areas in red",
@@ -1374,7 +1421,7 @@ const TEXT = {
     noLib: "The 3D library could not be loaded. Check the connection, then reload the page.", noGl: "This browser cannot display 3D (WebGL unavailable).",
     noBed: f => "The riverbed could not be loaded (" + f + "). Reload the page.",
     layers: "Layers", situation: "River flow", sits: ["Low water", "Normal flow", "Flood", "Major flood"],
-    lyr: {courant: "Current", cisaillement: "Shear line", carnassiers: "Predators", egouts: "Sewer outlets", bassins: "Storm basin outlets", reperes: "My waypoints"},
+    lyr: {courant: "Current", cisaillement: "Shear line", carnassiers: "Predators", reglementation: "Fishing rules", egouts: "Sewer outlets", bassins: "Storm basin outlets", reperes: "My waypoints"},
     trend: "trend", hypo: "hypothesis", cls: ["calm", "medium", "strong pull"], types: {retour: "return current", abri: "sheltered or dead water"},
     denser: "denser where several rules overlap", outletsBoth: "Sewer and storm basin outlets", outletsShort: "Outlets:",
     noOutlet: "No outlet in the public data for this frame; that does not prove there is none.", noOutletShort: "none in the public data",
@@ -1396,6 +1443,11 @@ const TEXT = {
     switchTo: "Passer en français", language: "Langue", dateLocale: "fr-BE",
     kicker: "Relevé du fond · un point tous les 50 cm", kickerPlace: " · relevé du fond, un point tous les 50 cm",
     homeLead: "Ce qu'il y a sous l'eau, mesuré par le Service public de Wallonie. Choisissez une vue.",
+    homeRegl: "Réglementation", reglBar: "Réglementation",
+    regTag: "officiel", regKey: "pêche interdite", regOk: "Pêche de jour autorisée ici.", regBridge: "Pêche interdite du haut de ce pont ; permise dessous et depuis les berges.",
+    regFoot: "Pêche interdite du haut de cette passerelle ; permise dessous et depuis les berges.", regZone: r => "Pêche interdite ici : " + r + ".",
+    regNear: s => "Zones interdites les plus proches, hors de ce cadre : " + s + ".", regNone: "Aucune zone interdite à proximité dans la carte officielle.", regAbout: d => "à environ " + d + " km",
+    regWords: {"Autorisée, excepté des ponts et passerelles": "pêche de jour autorisée, sauf du haut des ponts et passerelles", "Calmes": "eaux calmes", "Autorisé": "prélèvement autorisé", "Interdit": "prélèvement interdit", "Carpe autorisée": "de nuit, carpe autorisée"},
     homeGuide: "Mode d'emploi", homeGuideSub: "Carte, 3D, couches, réglages : à quoi sert chaque chose", guideBar: "Mode d'emploi",
     views: "Vues", map: "Carte",
     altMap: "Carte du fond vue du dessus, zones plus profondes en bleu, moins profondes en rouge",
@@ -1439,7 +1491,7 @@ const TEXT = {
     noLib: "La bibliothèque 3D n'a pas pu être chargée. Vérifiez la connexion, puis rechargez la page.", noGl: "Ce navigateur ne peut pas afficher la 3D (WebGL indisponible).",
     noBed: f => "Le fond n'a pas pu être chargé (" + f + "). Rechargez la page.",
     layers: "Couches", situation: "Situation de débit", sits: ["Étiage", "Débit normal", "Crue", "Grosse crue"],
-    lyr: {courant: "Courant", cisaillement: "Ligne de cisaillement", carnassiers: "Carnassiers", egouts: "Arrivées d'égouts", bassins: "Arrivées de bassins d'orage", reperes: "Mes repères"},
+    lyr: {courant: "Courant", cisaillement: "Ligne de cisaillement", carnassiers: "Carnassiers", reglementation: "Réglementation", egouts: "Arrivées d'égouts", bassins: "Arrivées de bassins d'orage", reperes: "Mes repères"},
     trend: "tendance", hypo: "hypothèse", cls: ["calme", "moyen", "ça tire"], types: {retour: "contre-courant", abri: "zone abritée ou morte"},
     denser: "plus dense là où plusieurs règles se recoupent", outletsBoth: "Arrivées d'égouts et de bassins d'orage", outletsShort: "Arrivées :",
     noOutlet: "Aucune arrivée dans les données publiques pour ce cadre ; cela ne prouve pas qu'il n'y en a pas.", noOutletShort: "aucune dans les données publiques",
@@ -1475,7 +1527,7 @@ function setLang(to, keep){
   for(const e of document.querySelectorAll("[data-tl]")) e.alt = txt(e.dataset.tl);
   for(const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
   const other = lang === "fr" ? "en" : "fr";     // inside the views, one button offers the other language, written in that language
-  for(const id of ["mapLang", "bLang", "guideLang"]){ const b = $(id); b.textContent = other.toUpperCase(); b.lang = other; b.setAttribute("aria-label", TEXT[other].switchTo); }
+  for(const id of ["mapLang", "bLang", "guideLang", "reglLang"]){ const b = $(id); b.textContent = other.toUpperCase(); b.lang = other; b.setAttribute("aria-label", TEXT[other].switchTo); }
   for(const f of REPAINT) f();
 }
 
@@ -1499,7 +1551,7 @@ function loadData(){
 }
 
 /* ---------- 2. Views: home, map, 3D ---------- */
-const VIEWS_EL = { home: $("home"), map: $("map"), "3d": $("dive"), guide: $("guide") };
+const VIEWS_EL = { home: $("home"), map: $("map"), "3d": $("dive"), guide: $("guide"), regl: $("regl") };
 let view = null;
 function show(name){
   if(!VIEWS_EL[name]) name = "home";
@@ -1517,6 +1569,9 @@ $("goMap").addEventListener("click", e => { e.preventDefault(); go("map"); });
 $("go3d").addEventListener("click", e => { e.preventDefault(); go("3d"); });
 $("goGuide").addEventListener("click", e => { e.preventDefault(); go("guide"); $("guide").scrollTop = 0; });
 $("guideBack").addEventListener("click", () => go("home"));
+$("goRegl").addEventListener("click", e => { e.preventDefault(); go("regl"); $("regl").scrollTop = 0; });     // the fishing rules tab: to be written with Clément
+$("reglBack").addEventListener("click", () => go("home"));
+$("reglLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
 REPAINT.push(() => {                             // the names that come with the data of the spot
   $("homeKicker").textContent = META.place ? named("place") + txt("kickerPlace") : txt("kicker");
   $("homeTitle").textContent = named("title"); $("mapTitle").textContent = named("mapTitle"); $("hudTitle").textContent = named("title");
@@ -2436,10 +2491,10 @@ function bind(){
 const LAYERS = META.layers || {};
 const SITS = LAYERS.situations || ["etiage", "normal", "crue", "grosse_crue"];
 const W2 = LAYERS.w2 || Math.ceil(W/4), H2 = LAYERS.h2 || Math.ceil(HH/4);
-const LAYER_IDS = ["courant", "cisaillement", "carnassiers", "egouts", "bassins"].filter(id => LAYERS[id] && (id === "courant" || id === "carnassiers" || id === "cisaillement" || LAYERS[id].existe)).concat("reperes");   // a layer missing from META.layers has no button
+const LAYER_IDS = ["courant", "cisaillement", "carnassiers", "reglementation", "egouts", "bassins"].filter(id => LAYERS[id] && (id === "courant" || id === "carnassiers" || id === "cisaillement" || LAYERS[id].existe)).concat("reperes");   // a layer missing from META.layers has no button
 const CAP = { c2: 900, k2: 900, c3: 3000, k3: 1500 };      // ceilings: dashes and dots on the map, streaks and dots in 3D
 const CAPS = { m2: 900, m3: 1200 };                        // ceilings of the shear cloud, on the map and in 3D
-const TINT = { retour: [150, 60, 220], abri: [20, 150, 120], egouts: [165, 105, 20], bassins: [0, 135, 175] };
+const TINT = { retour: [150, 60, 220], abri: [20, 150, 120], egouts: [165, 105, 20], bassins: [0, 135, 175], reglementation: [205, 18, 38] };
 const CUR = LAYERS.courant || {};
 const NAPS = CUR.nappes ? ["mi", "fond"].filter(n => CUR.nappes[n]) : [];       // water layers of the current; older data have one image, drawn near the bed
 const NAPI = { "": 0, mi: 1, fond: 2 }, NAPN = ["", "mi", "fond"];
@@ -2468,7 +2523,8 @@ function layLoad(){                              // the layer images are fetched
   if(LAYERS.courant){ if(NAPS.length) for(const n of NAPS) want.push(["nap:" + n, CUR.nappes[n]]); else want.push(["nap:", CUR.png]); want.push(["zon", CUR.zones]); }
   if(LAYERS.carnassiers) want.push(["car", LAYERS.carnassiers.png]);
   if(LAYERS.cisaillement) want.push(["cis", LAYERS.cisaillement.png]);
-  LAY.loading = Promise.all(want.map(w => loadImage(w[1]).then(im => pixels(im, W2, 4*H2)))).then(px => {
+  if(LAYERS.reglementation) want.push(["reg", LAYERS.reglementation.png, 1]);      // one panel: the rules do not change with the flow
+  LAY.loading = Promise.all(want.map(w => loadImage(w[1]).then(im => pixels(im, W2, (w[2] || 4)*H2)))).then(px => {
     want.forEach((w, k) => { if(w[0].startsWith("nap:")) LAY.nap[w[0].slice(4)] = px[k]; else LAY[w[0]] = px[k]; });
     LAY.cur = LAY.nap[NAPS.length ? NAPS[0] : ""] || null;
     LAY.ready = true; LAY.loading = null; layChanged();
@@ -2501,6 +2557,8 @@ function layTint(){                              // soft tints: return currents 
       for(let j = Math.max(0, Math.floor(v - R)); j <= Math.min(H2 - 1, Math.ceil(v + R)); j++) for(let i = Math.max(0, Math.floor(u - R)); i <= Math.min(W2 - 1, Math.ceil(u + R)); i++){
         const r = Math.hypot(i + 0.5 - u, j + 0.5 - v)/R; if(r >= 1) continue; const a = 150*(1 - r)*(1 - r), o = 4*(j*W2 + i), a0 = t[o+3]*(1 - a/255), s = a + a0; if(s < 0.5) continue;
         t[o] = (c[0]*a + t[o]*a0)/s; t[o+1] = (c[1]*a + t[o+1]*a0)/s; t[o+2] = (c[2]*a + t[o+2]*a0)/s; t[o+3] = s; any = true; } } }
+  if(LAY.on.reglementation && LAY.reg){ const c = TINT.reglementation;      // fishing rules: where fishing is forbidden, in plain red, over every other tint
+    for(let p = 0; p < W2*H2; p++) if(LAY.reg[4*p] > 127){ t[4*p] = c[0]; t[4*p+1] = c[1]; t[4*p+2] = c[2]; t[4*p+3] = 215; any = true; } }
   if(any) for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ const o = 4*(j*W2 + i); if(t[o+3]) continue;      // the colour runs one pixel past each tint, so that its edge does not darken when it is stretched
     for(const q of [i > 0 ? o - 4 : -1, i < W2 - 1 ? o + 4 : -1, j > 0 ? o - 4*W2 : -1, j < H2 - 1 ? o + 4*W2 : -1]) if(q >= 0 && t[q+3]){ t[o] = t[q]; t[o+1] = t[q+1]; t[o+2] = t[q+2]; break; } }
   LAY.tinted = any; LAY.stamp++;
@@ -2537,7 +2595,7 @@ function zoneMask(){                             // the confluence zone chosen i
   if(LAY.zoneJump && LAY.ready && LAY.zon){ LAY.zoneJump = false; if(LAY.zoneN) zoneCenter(); }
   LAY.zoneStamp++;
 }
-const layDim = () => (LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || LAY.on.egouts || LAY.on.bassins || LAY.zoneSel) ? 0.6 : 0;      // the depth colours fade under a layer
+const layDim = () => (LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || LAY.on.reglementation || LAY.on.egouts || LAY.on.bassins || LAY.zoneSel) ? 0.6 : 0;      // the depth colours fade under a layer
 function laySet(id, on){ if(!(id in LAY.on)) return; LAY.on[id] = !!on; layChanged(); }
 function zoneChoose(cle){ LAY.zoneSel = ZONES.some(z => z.cle === cle) ? cle : null; LAY.zt = 0; LAY.zoneJump = !!LAY.zoneSel; layChanged(); }
 function zoneAbsent(z){                         // not in the data for this flow situation: the list says so
@@ -2553,7 +2611,7 @@ function zoneCenter(){                          // a very small zone (the stagna
   MAP.s = clamp(Math.max(MAP.s, 70/(4*Math.max(u1 - u0 + 1, v1 - v0 + 1, 3))), MAP.fit, 16);
 }
 function layChanged(){
-  if((LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || LAY.zoneSel) && !LAY.ready && !LAY.failed) layLoad();
+  if((LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || LAY.on.reglementation || LAY.zoneSel) && !LAY.ready && !LAY.failed) layLoad();
   if(LAY.ready && (LAY.focusSit !== LAY.sit || !LAY.focus)) layFocus();
   layTint(); zoneMask(); layPaint();
   if(MAP.ready){ mapChanged(); layMapDraw(); }
@@ -2566,7 +2624,7 @@ function outletText(id, short){
 function layPaint(){                             // switches, notes and keys, in the current language; the same on the map and in 3D
   const any = LAYER_IDS.some(id => LAY.on[id]);
   for(const b of document.querySelectorAll(".laypanel [role=switch]")){ const id = b.dataset.layer;
-    b.firstChild.textContent = txt("lyr")[id]; b.children[1].textContent = id === "courant" || id === "cisaillement" ? txt("trend") : id === "carnassiers" ? txt("hypo") : "";
+    b.firstChild.textContent = txt("lyr")[id]; b.children[1].textContent = id === "courant" || id === "cisaillement" ? txt("trend") : id === "carnassiers" ? txt("hypo") : id === "reglementation" ? txt("regTag") : "";
     b.setAttribute("aria-checked", LAY.on[id] ? "true" : "false"); }
   for(const b of document.querySelectorAll(".laypanel [data-dessin]")){ const k = b.dataset.dessin === "fleches" ? 1 : 0; b.textContent = txt("dessins")[k]; b.setAttribute("aria-checked", b.dataset.dessin === LAY.dessin ? "true" : "false"); }
   for(const b of document.querySelectorAll(".laypanel [data-nappe]")){ const k = ["mi", "fond", "deux"].indexOf(b.dataset.nappe); b.textContent = txt("naps")[k]; b.setAttribute("aria-checked", b.dataset.nappe === LAY.napSel ? "true" : "false"); }
@@ -2593,6 +2651,9 @@ function layPaint(){                             // switches, notes and keys, in
   if(LAY.on.carnassiers){ const c = LAYERS.carnassiers;
     notes += '<p data-note="carnassiers"><b>' + esc(txt("lyr").carnassiers) + " · " + esc(txt("hypo")) + ".</b> " + esc(tl(c.methode)) + "</p>";
     key += '<div data-key="carnassiers"><b>' + esc(txt("lyr").carnassiers) + "</b> · <em>" + esc(txt("hypo")) + '</em><span class="more"><i class="dots"></i>' + esc(txt("denser")) + "</span></div>"; }
+  if(LAY.on.reglementation && LAYERS.reglementation){
+    notes += '<p data-note="reglementation"><b>' + esc(txt("lyr").reglementation) + " · " + esc(txt("regTag")) + ".</b> " + esc(regSummary()) + " " + esc(regNearText()) + ' <span class="src">' + esc(tl(LAYERS.reglementation.source)) + "</span></p>";
+    key += '<div data-key="reglementation"><b>' + esc(txt("lyr").reglementation) + "</b> · <em>" + esc(txt("regTag")) + '</em><span class="zn"><u><i style="background:rgb(' + TINT.reglementation + ')"></i>' + esc(txt("regKey")) + "</u></span></div>"; }
   const out = ["egouts", "bassins"].filter(id => LAY.on[id] && LAYERS[id]), same = out.length === 2 && outletText("egouts") === outletText("bassins");
   for(const id of out) notes += '<p data-note="' + id + '"><b>' + esc(txt("lyr")[id]) + ".</b> " + esc(outletText(id)) + "</p>";
   for(const id of same ? ["egouts"] : out){ const full = outletText(id), less = outletText(id, true);
@@ -2820,11 +2881,27 @@ function nearRule(u, v, r){                      // the rule of the nearest zone
   return id ? (LAYERS.carnassiers.regles || []).find(g => g.id === id) || null : null;
 }
 const ruleText = g => txt("ruleLine")(tl(g.titre), tle(g, "source"));
+const regWord = w => (w && (lang === "fr" ? (TEXT.fr.regWords[w] || w) : (TEXT.en.regWords[w] || w))) || "";
+function regSummary(){                           // the rule of the reaches in this frame, from the official map (French words translated when known)
+  const R = LAYERS.reglementation, out = [];
+  for(const r of R.regles || []){ const w = [r.peche_jour, r.zone_eaux, r.prelevement, r.peche_nuit].filter(Boolean).map(regWord); const s = w.join(lang === "fr" ? " ; " : "; "); if(s) out.push(s.charAt(0).toUpperCase() + s.slice(1)); }
+  return out.length ? out.join(". ") + "." : "";
+}
+function regNearText(){                          // the nearest no-fishing zones outside the frame, with their distance from its centre
+  const P = LAYERS.reglementation.proches || []; if(!P.length) return txt("regNone");
+  return txt("regNear")(P.slice(0, 4).map(s => [s.riviere, s.nom].filter(Boolean).join(", ") + (s.nom ? "" : " (" + s.raisons.map(r => tl(r)).join(", ") + ")") + " " + txt("regAbout")(num(s.distance_m/1000, 1))).join(lang === "fr" ? " ; " : "; "));
+}
+function regLine(z){
+  if(!z) return txt("regZone")("?");
+  return z.type === "pont" ? txt("regBridge") : z.type === "passerelle" ? txt("regFoot") : txt("regZone")(tl(z.raison));
+}
 function layProbe(i, j){                         // what the layers say at one cell of the map: added under the depth read-out
   let h = ""; const u = (i + 0.5)/4, v = (j + 0.5)/4;
   if(LAY.on.courant && LAY.ready && LAY.cur && curAt(u, v, F) > 0){ const c = LAYERS.courant, cl = (c.classes && c.classes[lang]) || txt("cls"), ty = (c.types && c.types[lang]) || txt("types");
     h += '<span class="flow">' + esc(txt("flowLine")(cl[F.cls - 1], F.typ === 128 ? ty.retour : F.typ === 255 ? ty.abri : "")) + "</span>"; }
   const g = nearRule(u, v, clamp(Math.ceil(12/(4*MAP.s)), 1, 6)); if(g) h += '<span class="rule">' + esc(ruleText(g)) + "</span>";
+  if(LAY.on.reglementation && LAY.reg){ const I = clamp(u | 0, 0, W2 - 1), J = clamp(v | 0, 0, H2 - 1), o = 4*(J*W2 + I);
+    h += '<span class="regl">' + esc(LAY.reg[o] > 127 ? regLine((LAYERS.reglementation.zones || []).find(q => q.id === LAY.reg[o+2])) : txt("regOk")) + "</span>"; }
   return h;
 }
 

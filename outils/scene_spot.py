@@ -424,6 +424,16 @@ def fusionner_couches(dossiers, sortie, w, h):
     f = trouve("arrivees.json")
     if f:
         couches.update(fusionner_arrivees(json.load(open(f, encoding="utf-8"))))
+    f = trouve("reglementation.json")      # couche « Réglementation » (outils/couches/reglementation.py) : un seul panneau, la règle ne change pas avec le débit
+    if f:
+        r = json.load(open(f, encoding="utf-8"))
+        g = trouve(r["png"])
+        im = Image.open(g)
+        if im.mode != "RGB" or im.size != (w2, h2):
+            sys.exit(f"couches : {g} est en {im.mode} {im.size}, attendu RGB {(w2, h2)}")
+        if os.path.abspath(g) != os.path.abspath(os.path.join(sortie, r["png"])):
+            shutil.copyfile(g, os.path.join(sortie, r["png"]))
+        couches["reglementation"] = garde(r, ("png", "existe", "mot", "regles", "zones", "proches", "source", "carte", "date_lecture"))
     return couches
 
 

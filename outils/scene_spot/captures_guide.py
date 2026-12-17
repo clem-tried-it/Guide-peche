@@ -93,8 +93,9 @@ def couches(nav, locale, code):
     photo(p, "couches", code, [("#mapPanel [role=radio][data-sit]", 1, "tl", False), ("#mapPanel [data-nappe]", 2, "tl", False),
                                ("#mapPanel [role=switch][data-layer=courant]", 3, "tl"), ("#mapPanel [role=switch][data-layer=cisaillement]", 4, "tl"),
                                ("#mapPanel [data-dessin]", 5, "tl", False), ("#mapPanel [role=switch][data-layer=carnassiers]", 6, "tl"),
-                               ("#mapPanel [role=switch][data-layer=egouts]", 7, "tl"), ("#mapPanel [role=switch][data-layer=bassins]", 7, "tl"),
-                               ("#mapPanel [role=switch][data-layer=reperes]", 8, "tl")],
+                               ("#mapPanel [role=switch][data-layer=reglementation]", 7, "tl"),
+                               ("#mapPanel [role=switch][data-layer=egouts]", 8, "tl"), ("#mapPanel [role=switch][data-layer=bassins]", 8, "tl"),
+                               ("#mapPanel [role=switch][data-layer=reperes]", 9, "tl")],
           clip={"x": max(0, r[0] - 34), "y": max(0, r[1] - 8), "width": min(390 - max(0, r[0] - 34), r[2] + 42), "height": r[3] + 16})
     erreurs = p.erreurs
     p.fermer()

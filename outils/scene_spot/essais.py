@@ -725,7 +725,7 @@ def anglais_memes_textes_que_la_version_precedente(nav):
 CHANGES_VOULUS = ["move forward, back and sideways", "−1.7 m", "−1.3 m"]
 AJOUTS_VOULUS = ["move around; push further to go faster", "Language", "Depths multiplied by 3 to make the relief easier to read",
                  "Hide all", "Show all",      # boutons « tout cacher » et « tout afficher », ajoutés le 14/12/2026
-                 "How to use this page", "Map, 3D, layers, settings: what each one is for", "?", "not found here"]   # « ? » : pastille du bouton du mode d'emploi (17/12/2026)      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
+                 "How to use this page", "Map, 3D, layers, settings: what each one is for", "?", "not found here", "Fishing rules", "§", "official"]   # « ? » : pastille du bouton du mode d'emploi (17/12/2026)      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
 
 
 
@@ -823,9 +823,9 @@ class Saute(Exception):
 SITUATIONS = ["etiage", "normal", "crue", "grosse_crue"]
 SITS_FR = ["Étiage", "Débit normal", "Crue", "Grosse crue"]
 SITS_EN = ["Low water", "Normal flow", "Flood", "Major flood"]
-NOMS_FR = {"courant": "Courant", "cisaillement": "Ligne de cisaillement", "carnassiers": "Carnassiers", "egouts": "Arrivées d'égouts", "bassins": "Arrivées de bassins d'orage", "reperes": "Mes repères"}
-NOMS_EN = {"courant": "Current", "cisaillement": "Shear line", "carnassiers": "Predators", "egouts": "Sewer outlets", "bassins": "Storm basin outlets", "reperes": "My waypoints"}
-ORDRE = ["courant", "cisaillement", "carnassiers", "egouts", "bassins", "reperes"]      # « cisaillement » : couche du contrat V2 (17/12), absente des anciennes données
+NOMS_FR = {"courant": "Courant", "cisaillement": "Ligne de cisaillement", "carnassiers": "Carnassiers", "reglementation": "Réglementation", "egouts": "Arrivées d'égouts", "bassins": "Arrivées de bassins d'orage", "reperes": "Mes repères"}
+NOMS_EN = {"courant": "Current", "cisaillement": "Shear line", "carnassiers": "Predators", "reglementation": "Fishing rules", "egouts": "Sewer outlets", "bassins": "Storm basin outlets", "reperes": "My waypoints"}
+ORDRE = ["courant", "cisaillement", "carnassiers", "reglementation", "egouts", "bassins", "reperes"]      # « cisaillement » : couche du contrat V2 (17/12), absente des anciennes données
 ESPECES = "brochet sandre perche silure aspe black-bass truite chevesne anguille pike zander walleye perch catfish wels asp bass trout chub eel".split()
 # Mots français qui n'existent pas en anglais : aucun ne doit rester quand la page est en anglais.
 FRANCAIS = """Couches Courant Carnassiers tendance Tendance hypothèse Hypothèse Arrivées arrivée égouts bassins orage repères repère Repère Étiage Débit
@@ -2639,6 +2639,85 @@ def v2_cisaillement_nuage_de_points_plus_dense_ou_ca_frotte_cote_lent_en_evidenc
         assert len(trois) >= 30 and "cisaillement" in objets, "%s : 3D, %d points, objets %s" % (langue, len(trois), objets)
         mal = [t for t in trois if not (t[4]*t[5] if t[4] < 0 else t[4]) < t[1] < 0]
         assert len(mal) <= 0.03*len(trois), "%s : %d points hors de la colonne d'eau" % (langue, len(mal))
+        assert erreurs == [], erreurs
+
+
+@essai
+def accueil_onglet_reglementation_vide_a_developper(nav):
+    """17/12/2026, Clément : « un onglet réglementation dans l'artefact. Mais juste l'onglet, on le développera ensemble »."""
+    vus = {}
+    for locale, titre in (("fr-BE", "Réglementation"), ("en-GB", "Fishing rules")):
+        p = Page(nav, locale=locale, vue="")
+        lien = (p.pg.is_visible("#goRegl"), p.texte("#goRegl") if p.js("!!document.getElementById('goRegl')") else "")
+        if not lien[0]:
+            vus[locale] = (lien,)
+            p.fermer()
+            continue
+        p.pg.click("#goRegl")
+        vu = p.js("""(() => { const v = document.getElementById('regl'), a = [...v.querySelectorAll('article')].filter(x => x.offsetParent !== null);
+                    return [!v.hidden, location.hash, a.map(x => x.dataset.lang), a[0] ? a[0].querySelector('h1').textContent.trim() : '', a[0] ? a[0].innerText.length : 0]; })()""")
+        p.pg.click("#reglLang")
+        autre = p.js("[document.documentElement.lang, [...document.querySelectorAll('#regl article')].filter(x => x.offsetParent !== null).map(x => x.dataset.lang)]")
+        p.pg.click("#reglBack")
+        retour = p.js("!document.getElementById('home').hidden && document.getElementById('regl').hidden")
+        vus[locale] = (lien, vu, autre, retour, titre, p.erreurs)
+        p.fermer()
+    for locale, v in vus.items():
+        assert len(v) > 1, "%s : pas de lien vers l'onglet Réglementation sur l'accueil (%s)" % (locale, v[0])
+        lien, vu, autre, retour, titre, erreurs = v
+        code = locale[:2]
+        assert titre in lien[1], "%s : lien %r" % (locale, lien)
+        assert vu[0] and vu[1] == "#regl" and vu[2] == [code] and vu[3] == titre and 20 < vu[4] < 600, "%s : onglet %s" % (locale, vu)
+        assert autre[0] != code and autre[1] == [autre[0]] and retour and erreurs == [], "%s : langue %s, retour %s, erreurs %s" % (locale, autre, retour, erreurs)
+
+
+@essai
+def reglementation_couche_ponts_en_rouge_et_zones_proches(nav):
+    """17/12/2026, Clément : « une couche où les 50 mètres et les zones où on ne peut pas pêcher sont en rouge ».
+    Source : cartographie officielle du SPW ; ici, pêche autorisée sauf du haut des ponts et passerelles."""
+    import numpy as np
+    L = meta_du_site()[0].get("layers", {})
+    R = L.get("reglementation")
+    if not R:
+        raise Saute("pas de couche Réglementation dans ces données")
+    img = couche(R["png"])
+    rouges = np.argwhere(img[..., 0] == 255)
+    assert len(rouges), "aucune zone interdite dans reglementation.png"
+    v, u = map(int, rouges[len(rouges) // 2])
+    z = next(q for q in R["zones"] if q["id"] == img[v, u, 2])
+    ci, cj = 4 * u + 1.5, 4 * v + 1.5
+    vus = {}
+    for locale, mots in (("fr-BE", ("Réglementation", "officiel", "interdite", "km")), ("en-GB", ("Fishing rules", "official", "no fishing", "km"))):
+        p = Page(nav, locale=locale, vue="map")
+        exige(p)
+        allume(p, "map", "reglementation", ferme=False)
+        inter = [x for x in interrupteurs(p, "#mapPanel") if x[0] == "reglementation"]
+        etiquette = p.texte("#mapPanel [role=switch][data-layer=reglementation] small")
+        note = p.texte("#mapPanel [data-note=reglementation]")
+        p.pg.click("#mapPanel .shut")
+        p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+        teinte = p.js("o => { const t = __lay__.LAY.tint; return [t[4*o], t[4*o+1], t[4*o+2], t[4*o+3]]; }", v * L["w2"] + u)
+        ailleurs = p.js("() => { const t = __lay__.LAY.tint; let n = 0; for(let q = 0; q < t.length; q += 4) if(t[q+3] > 150 && t[q] > 180 && t[q+1] < 90) n++; return n; }")
+        cle = p.texte("#mapKey [data-key=reglementation]")
+        p.js("([i, j]) => { const M = __map__.MAP; M.cx = i; M.cy = j; M.s = M.fit*4; __map__.zoom(M.vw/2, M.vh/2, 1); }", [ci, cj])
+        p.js("() => __map__.probe(__map__.MAP.vw/2, __map__.MAP.vh/2)")
+        lecture = p.texte("#mapRead")
+        p.pg.click("#mapDive")
+        p.attendre("3d")
+        p.avance(0.1)
+        objets = p.js("__lay__.objets3d()")
+        vus[locale] = (inter, etiquette, note, teinte, ailleurs, cle, lecture, objets, mots, p.erreurs)
+        p.fermer()
+    n_rouge = int(sum(q["pixels"] for q in R["zones"]))
+    for locale, (inter, etiquette, note, teinte, ailleurs, cle, lecture, objets, mots, erreurs) in vus.items():
+        assert inter and inter[0][1] == mots[0] and inter[0][2] == "true" and etiquette == mots[1], "%s : interrupteur %s / %r" % (locale, inter, etiquette)
+        assert teinte[0] > 180 and teinte[1] < 90 and teinte[3] > 150, "%s : la zone interdite n'est pas en rouge : %s" % (locale, teinte)
+        assert abs(ailleurs - n_rouge) <= 0.1 * n_rouge + 4, "%s : %d pixels rouges, %d attendus" % (locale, ailleurs, n_rouge)
+        assert mots[2] in cle.lower(), "%s : légende %r" % (locale, cle)
+        assert mots[3] in note and all(s["nom"].split()[-1] in note for s in R["proches"] if s.get("nom")), "%s : zones proches absentes de la note : %r" % (locale, note)
+        type_mot = {"fr": {"pont": "pont", "passerelle": "passerelle", "officielle": "interdit"}, "en": {"pont": "bridge", "passerelle": "footbridge", "officielle": "no fishing"}}[locale[:2]][z["type"]]
+        assert type_mot in lecture.lower(), "%s : lecture au toucher %r (zone %s)" % (locale, lecture, z["type"])
+        assert "layTint" in objets or any("teinte" in o or "tint" in o.lower() for o in objets), "%s : rien dans la 3D : %s" % (locale, objets)
         assert erreurs == [], erreurs
 
 
