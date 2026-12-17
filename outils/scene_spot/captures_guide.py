@@ -1,0 +1,194 @@
+"""Captures du mode d'emploi, en français et en anglais, avec des repères numérotés posés par la page elle-même.
+
+    python3 -I scene_spot/captures_guide.py SITE VENDOR [nom...]
+
+Écrit dans SITE les images guide-<nom>-fr.jpg et guide-<nom>-en.jpg citées par le mode d'emploi du gabarit.
+Les numéros des repères doivent correspondre aux listes numérotées du mode d'emploi : changer l'un, c'est changer l'autre.
+À relancer après chaque changement visible de la page (le mode d'emploi est tenu à jour avec elle).
+"""
+import os
+import sys
+
+SITE, VENDOR = sys.argv[1:3]
+QUELS = sys.argv[3:]
+sys.argv = [sys.argv[0], SITE, VENDOR]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import essais  # noqa: E402  (Page, servir, allume, situation, appui_long)
+from essais import Page, allume, situation, appui_long  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+TEL = (390, 844)
+REPERES = r"""(liste => {
+  let box = document.getElementById('__reperes'); if(box) box.remove();
+  box = document.createElement('div'); box.id = '__reperes'; box.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:99999';
+  const ambre = '#ffb547', nuit = '#06181c', d = 24, poses = [];
+  for(const [sel, n, pos, cadre] of liste){
+    const e = document.querySelector(sel); if(!e) { poses.push([n, 'absent']); continue; }
+    const r = e.getBoundingClientRect(); if(!r.width || !r.height) { poses.push([n, 'caché']); continue; }
+    if(cadre !== false){ const c = document.createElement('i'); c.style.cssText = `position:absolute;left:${r.left - 3}px;top:${r.top - 3}px;width:${r.width + 2}px;height:${r.height + 2}px;border:2px solid ${ambre};border-radius:9px;box-shadow:0 0 0 1px ${nuit}`; box.appendChild(c); }
+    let x, y;
+    if(pos === 'l'){ x = r.left - d - 5; y = r.top + r.height/2 - d/2; }
+    else if(pos === 'r'){ x = r.right + 5; y = r.top + r.height/2 - d/2; }
+    else if(pos === 't'){ x = r.left + r.width/2 - d/2; y = r.top - d - 5; }
+    else if(pos === 'b'){ x = r.left + r.width/2 - d/2; y = r.bottom + 5; }
+    else if(pos === 'c'){ x = r.left + r.width/2 - d/2; y = r.top + r.height/2 - d/2; }
+    else if(pos === 'tr'){ x = r.right - d + 8; y = r.top - 10; }
+    else { x = r.left - 10; y = r.top - 10; }
+    x = Math.max(2, Math.min(innerWidth - d - 2, x)); y = Math.max(2, Math.min(innerHeight - d - 2, y));
+    const m = document.createElement('b'); m.textContent = n;
+    m.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${d}px;height:${d}px;border-radius:50%;background:${ambre};color:${nuit};font:800 13px/${d}px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px ${nuit},0 2px 8px rgba(0,0,0,.7)`;
+    box.appendChild(m); poses.push([n, Math.round(x), Math.round(y)]);
+  }
+  document.body.appendChild(box); return poses;
+})"""
+
+
+def page(nav, locale, vue, taille=TEL):
+    p = Page.__new__(Page)
+    p.erreurs, p.vue = [], vue
+    p.ctx = nav.new_context(viewport={"width": taille[0], "height": taille[1]}, device_scale_factor=2, locale=locale, has_touch=False)
+    p.pg = p.ctx.new_page()
+    p.pg.on("console", lambda m: p.erreurs.append(m.type + ": " + m.text) if m.type in ("error", "warning") and "ReadPixels" not in m.text else None)
+    p.pg.on("pageerror", lambda e: p.erreurs.append("pageerror: " + str(e)))
+    p.pg.route("**/*", essais.servir)
+    p.pg.add_init_script("window.__TEST__ = true;")
+    p.ouvrir()
+    return p
+
+
+def photo(p, nom, code, reperes=(), clip=None, q=74):
+    poses = p.js(REPERES, [list(r) for r in reperes]) if reperes else []
+    f = os.path.join(SITE, "guide-%s-%s.jpg" % (nom, code))
+    if clip:
+        p.pg.screenshot(path=f, type="jpeg", quality=q, clip=clip)
+    else:
+        p.pg.screenshot(path=f, type="jpeg", quality=q)
+    p.js("(() => { const b = document.getElementById('__reperes'); if(b) b.remove(); })()")
+    manque = [x for x in poses if isinstance(x[1], str)]
+    print("%-28s %4d Ko%s" % (os.path.basename(f), os.path.getsize(f) // 1024, ("  repères manquants : %s" % manque) if manque else ""))
+
+
+def vers_confluence(p, k=2.4):
+    """Carte centrée sur la pointe de la confluence (arrêt « Devant la pointe » de la visite)."""
+    p.js("""k => { const s = __map__.MAP, st = META.tour.stops[1]; s.cx = st.i; s.cy = st.j; s.s = s.fit*k; __map__.zoom(s.vw/2, s.vh/2, 1); }""", k)
+    p.pg.wait_for_timeout(300)
+
+
+def carte(nav, locale, code):
+    p = page(nav, locale, "map")
+    p.pg.wait_for_timeout(500)
+    photo(p, "carte", code, [("#mapHome", 1, "tl"), ("#mapLines", 2, "l"), ("#mapTools .zoom", 3, "l"), ("#mapFit", 4, "l"),
+                             ("#mapDive", 5, "l"), ("#mapLay", 6, "tl"), ("#mapZones", 7, "tl"), ("#mapLang", 8, "tl"),
+                             ("#mapHide", 9, "l"), ("#mapScale", 10, "t"), ("#mapLegend", 11, "tl")])
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def couches(nav, locale, code):
+    p = page(nav, locale, "map", (390, 1100))
+    essais.exige(p)
+    allume(p, "map", "courant", ferme=False)
+    r = p.js("(() => { const r = document.getElementById('mapPanel').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+    photo(p, "couches", code, [("#mapPanel [role=radio][data-sit]", 1, "tl", False), ("#mapPanel [data-nappe]", 2, "tl", False),
+                               ("#mapPanel [role=switch][data-layer=courant]", 3, "tl"), ("#mapPanel [role=switch][data-layer=cisaillement]", 4, "tl"),
+                               ("#mapPanel [data-dessin]", 5, "tl", False), ("#mapPanel [role=switch][data-layer=carnassiers]", 6, "tl"),
+                               ("#mapPanel [role=switch][data-layer=egouts]", 7, "tl"), ("#mapPanel [role=switch][data-layer=bassins]", 7, "tl"),
+                               ("#mapPanel [role=switch][data-layer=reperes]", 8, "tl")],
+          clip={"x": max(0, r[0] - 34), "y": max(0, r[1] - 8), "width": min(390 - max(0, r[0] - 34), r[2] + 42), "height": r[3] + 16})
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def crue(nav, locale, code):
+    p = page(nav, locale, "map")
+    essais.exige(p)
+    situation(p, "map", "crue")
+    allume(p, "map", "courant", "cisaillement", "carnassiers")
+    p.pg.click("#mapHide")
+    vers_confluence(p, 2.6)
+    p.js("__lay__.pas2d(0.4)")
+    p.pg.wait_for_timeout(300)
+    photo(p, "crue", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def zones(nav, locale, code):
+    p = page(nav, locale, "map")
+    essais.exige(p)
+    p.pg.click("#mapZones")
+    p.pg.click("#mapZonesP [data-zone=cisaillement]")
+    p.pg.wait_for_timeout(200)
+    photo(p, "zones-liste", code, [("#mapZonesP [role=radio][data-sit], #mapZonesP [data-sit]", 1, "tl", False), ("#mapZonesP [data-zone=cisaillement]", 2, "tl")])
+    p.pg.click("#mapZonesP .shut")
+    p.pg.click("#mapHide")
+    vers_confluence(p, 2.0)
+    p.pg.wait_for_timeout(300)
+    photo(p, "zones", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def gps(nav, locale, code):
+    p = page(nav, locale, "map")
+    essais.exige(p)
+    vers_confluence(p, 2.2)
+    x, y = p.js("""(() => { for(const [x, y] of [[110, 330], [150, 300], [90, 560], [140, 620]]){ const e = document.elementFromPoint(x, y);
+        if(e && ['mapGl', 'mapLayCv', 'mapOver'].includes(e.id) && __map__.probe) return [x, y]; } return [110, 330]; })()""")
+    appui_long(p, x, y)
+    p.pg.wait_for_timeout(400)
+    photo(p, "gps", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def trois_d(nav, locale, code):
+    p = page(nav, locale, "3d")
+    p.pg.click("#bTop")
+    p.avance(6)
+    photo(p, "3d", code, [("#hud dl", 1, "r"), ("#hud nav", 2, "r"), ("#mini", 3, "c"), ("#bTour", 4, "l"), ("#bTop", 5, "l"), ("#bBed", 5, "l"),
+                          ("#bWater", 6, "l"), ("#bInvertX", 7, "l"), ("#bInvert", 7, "l"), ("#bLamp", 8, "l"), ("#bInfo", 9, "l"),
+                          ("#bZones", 10, "l"), ("#bLay", 11, "l"), ("#stick", 12, "tr"), ("#bHide", 13, "l"), ("#bUp", 14, "l"), ("#bDown", 14, "l")])
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def trois_d_couches(nav, locale, code):
+    p = page(nav, locale, "3d")
+    essais.exige(p)
+    situation(p, "3d", "crue")
+    allume(p, "3d", "courant", "carnassiers")
+    p.pg.click("#bHide")
+    st = p.js("META.tour.stops[1]")      # la pointe, vue depuis l'aval de la Meuse, 40 m au-dessus du fond
+    p.js("([i, j]) => { __t.pose(__t.wx(i) + 60, __t.wz(j), 40, 1.5708); __scene__.S.pitch = -0.55; }", [st["i"], st["j"]])
+    p.avance(1.5)
+    photo(p, "3d-couches", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches}
+
+if __name__ == "__main__":
+    total = []
+    with sync_playwright() as pw:
+        nav = pw.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=[
+            "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox"])
+        for nom, f in PLAN.items():
+            if QUELS and nom not in QUELS:
+                continue
+            for locale in ("fr-BE", "en-GB"):
+                e = f(nav, locale, locale[:2])
+                total += ["%s %s : %s" % (nom, locale, x) for x in e]
+        nav.close()
+    print("erreurs console :", len(total))
+    for x in total[:20]:
+        print("  ", x[:300])
+    sys.exit(1 if total else 0)

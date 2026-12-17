@@ -69,6 +69,18 @@ aux textes : `essais.py SITE vendor --textes reference.json` relève tous les te
 `REFERENCE_EN=reference.json` les compare après la modification. Tout changement de la page commence par un essai
 qui échoue.
 
+**Mode d'emploi (depuis le 17/12/2026).** La page porte un mode d'emploi en français et en anglais, entre les
+commentaires `MODE D'EMPLOI : début` et `MODE D'EMPLOI : fin` du gabarit (vue `#guide`, lien sur l'accueil). Règle :
+toute nouvelle version de la page le met à jour dans la même publication. Ses captures annotées (`guide-*-fr.jpg`,
+`guide-*-en.jpg`, à publier avec la page) se refont après chaque changement visible :
+
+    python3 -I scene_spot/captures_guide.py SITE vendor [carte couches crue zones gps 3d 3d-couches]
+
+Les numéros posés sur les captures doivent suivre les listes numérotées du mode d'emploi. Les chiffres du texte
+(seuils de débit, règles, parts du nuage) viennent de `META.layers` et des rapports des couches : les relire quand
+les couches changent. Pour reconstruire seulement `index.html` après un changement du gabarit, sans toucher au reste :
+remplacer `/*META*/` par le `meta.json` du cache et `%%TITLE%%` par le titre (c'est ce que fait `ecrire_page`).
+
 `examen.py` vérifie : 20 mailles tirées au hasard contre le GeoTIFF, la somme de contrôle, chaque sommet du fond
 contre sa maille, les repères contre les cercles de la carte, les lignes de niveau, le Tour, le poids des fichiers.
 

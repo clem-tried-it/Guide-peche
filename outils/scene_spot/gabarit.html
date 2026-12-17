@@ -54,10 +54,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 .choice:hover,.choice:focus-visible{border-color:rgba(255,179,71,.75);box-shadow:0 26px 54px rgba(0,0,0,.5)}
 .choice:hover .cap b::after{transform:translateX(5px) rotate(45deg)}
 #home footer{font:400 11.5px/1.3 var(--text);color:var(--mist)}
-#goGuide{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:40px;padding:0 16px;border:1px solid rgba(255,179,71,.6);border-radius:999px;background:rgba(6,24,28,.5);font:600 14px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--amber);text-decoration:none;touch-action:manipulation}
-#goGuide::after{content:"";width:.45em;height:.45em;border-right:2px solid var(--amber);border-top:2px solid var(--amber);transform:rotate(45deg)}
+#goGuide{display:flex;align-items:center;gap:12px;width:100%;max-width:470px;margin-top:14px;padding:10px 18px 10px 12px;border-radius:16px;background:var(--amber);color:#06181c;text-decoration:none;box-shadow:0 8px 26px rgba(255,181,71,.25),0 0 0 1px rgba(255,255,255,.18) inset;touch-action:manipulation}
+#goGuide .gi{flex:none;width:36px;height:36px;border-radius:50%;background:#06181c;color:var(--amber);font:700 21px/36px var(--head);text-align:center}
+#goGuide .gt{display:flex;flex-direction:column;gap:3px;min-width:0}
+#goGuide b{font:700 17px/1.1 var(--head);letter-spacing:.08em;text-transform:uppercase}
+#goGuide small{font:500 13px/1.25 var(--text);color:rgba(6,24,28,.82)}
+#goGuide::after{content:"";flex:none;margin-left:auto;width:.6em;height:.6em;border-right:2.5px solid #06181c;border-top:2.5px solid #06181c;transform:rotate(45deg)}
 @media (max-aspect-ratio:1/1){ #choices{grid-template-columns:1fr;grid-template-rows:1fr 1fr} .choice{min-height:180px} }
-@media (orientation:landscape) and (max-height:520px){ #home{grid-template-rows:auto minmax(190px,1fr) auto;gap:10px;padding-top:12px} #home h1{font-size:30px} #home header p[data-t="homeLead"]{display:none} #goGuide{margin-top:6px} }
+@media (orientation:landscape) and (max-height:520px){ #home{grid-template-rows:auto minmax(190px,1fr) auto;gap:10px;padding-top:12px} #home h1{font-size:30px} #home header p[data-t="homeLead"]{display:none} #goGuide{margin-top:6px;min-height:44px;padding:0 16px 0 7px;max-width:360px} #goGuide .gi{width:30px;height:30px;font-size:18px;line-height:30px} #goGuide b{font-size:15px} #goGuide small{display:none} }
 </style>
 <section id="home" class="view">
   <header>
@@ -67,7 +71,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     </div>
     <h1 id="homeTitle">%%TITLE%%</h1>
     <p data-t="homeLead">What lies under the water, as measured by the Service public de Wallonie. Pick a view.</p>
-    <a id="goGuide" href="#guide" data-t="homeGuide">How to use this page</a>
+    <a id="goGuide" href="#guide"><span class="gi" aria-hidden="true">?</span><span class="gt"><b data-t="homeGuide">How to use this page</b><small data-t="homeGuideSub">Map, 3D, layers, settings: what each one is for</small></span></a>
   </header>
   <nav id="choices" aria-label="Views" data-ta="views">
     <a class="choice" id="goMap" href="#map">
@@ -82,211 +86,763 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   <footer data-t="homeFoot">Data: Service public de Wallonie (SPW) – bathymetry of navigable waterways (2023) and orthophotos (2026), CC BY 4.0; water level from its airborne laser survey (2021–2022)</footer>
 </section>
 
+<!-- MODE D'EMPLOI : début. Tenu à jour avec la page ; captures : scene_spot/captures_guide.py -->
 <style>
 #guide{overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(120% 60% at 50% 0%,#12464c 0%,#0a2a30 40%,var(--abyss) 100%);-webkit-user-select:text;user-select:text}
 #guide .gbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3.6vw,40px);background:rgba(6,24,28,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-#guideBack{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:rgba(6,24,28,.6);font:600 13px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--foam);cursor:pointer;touch-action:manipulation}
+#guideBack,#guideLang{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:rgba(6,24,28,.6);font:600 13px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--foam);cursor:pointer;touch-action:manipulation}
+#guideLang{margin-left:auto;min-width:48px;justify-content:center;color:var(--amber)}
 #guideBack::before{content:"";width:.5em;height:.5em;border-left:2px solid var(--amber);border-bottom:2px solid var(--amber);transform:rotate(45deg)}
-#guide .gbar b{font:600 15px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--mist)}
-#guide article{max-width:68ch;margin:0 auto;padding:18px clamp(16px,3.6vw,40px) 48px;font-size:16px;line-height:1.55;color:var(--foam)}
+#guide .gbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--mist)}
+#guide article{max-width:70ch;margin:0 auto;padding:18px clamp(16px,3.6vw,40px) 56px;font-size:16px;line-height:1.55;color:var(--foam)}
 html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[data-lang="fr"]{display:none}
+#guide [id]{scroll-margin-top:72px}
 #guide h1{margin:6px 0 10px;font:600 clamp(28px,5vw,44px)/1.05 var(--head)}
-#guide h2{margin:30px 0 8px;font:600 21px/1.2 var(--head);letter-spacing:.03em;color:var(--amber)}
-#guide h3{margin:18px 0 4px;font:600 16.5px/1.3 var(--text);color:var(--foam)}
-#guide p{margin:6px 0}
+#guide h2{margin:38px 0 8px;padding-top:14px;border-top:1px solid var(--line);font:600 22px/1.2 var(--head);letter-spacing:.03em;color:var(--amber)}
+#guide h3{margin:22px 0 4px;font:600 17px/1.3 var(--text);color:#fff}
+#guide p{margin:7px 0}
 #guide ul,#guide ol{margin:6px 0;padding-left:1.25em}
-#guide li{margin:4px 0}
+#guide li{margin:5px 0}
 #guide b{color:#fff}
 #guide .lead{font-size:17px;color:var(--mist)}
-#guide .note{margin-top:28px;font-size:13px;color:var(--mist)}
+#guide .tip{font-size:14px;color:var(--mist)}
+#guide .gtoc{margin:18px 0 6px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(6,24,28,.45)}
+#guide .gtoc>b{font:600 13px/1 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+#guide .gtoc ol{margin:8px 0 0;padding-left:1.4em}
+#guide .gtoc li{margin:3px 0}
+#guide a{color:var(--amber);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#guide .gtop{display:block;margin-top:10px;font-size:13px;text-align:right}
+#guide figure{margin:14px auto;text-align:center}
+#guide figure img{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:12px;cursor:zoom-in;transition:max-width .2s}
+#guide figure img.grand{max-width:100%;cursor:zoom-out}
+#guide figure.duo{display:flex;gap:10px;justify-content:center;align-items:flex-start}
+#guide figure.duo img{max-width:min(48%,240px);margin:0}
+#guide figure.duo img.grand{max-width:100%}
+#guide figcaption{margin-top:6px;font-size:13.5px;line-height:1.4;color:var(--mist);text-align:left}
+#guide ol.num{list-style:none;padding:0;counter-reset:num}
+#guide ol.num>li{position:relative;padding-left:34px;counter-increment:num}
+#guide ol.num>li::before{content:counter(num);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--amber);color:#06181c;font:800 13px/24px system-ui,sans-serif;text-align:center}
+#guide .tabw{overflow-x:auto;margin:10px 0}
+#guide table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.4}
+#guide th,#guide td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#guide th{font:600 12.5px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--amber)}
+#guide td.c,#guide th.c{width:3.3em;text-align:center}
+#guide th.c{font-size:11px;letter-spacing:.03em;white-space:normal}
+#guide td small{display:block;color:var(--mist);font-size:12.5px}
+#guide .schema{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+#guide dl.gloss{margin:8px 0}
+#guide dl.gloss dt{margin-top:10px;font-weight:700;color:#fff}
+#guide dl.gloss dd{margin:2px 0 0}
+#guide .note{margin-top:30px;font-size:13px;color:var(--mist)}
 </style>
 <section id="guide" class="view" hidden>
-  <div class="gbar"><button type="button" id="guideBack" data-ta="backHome" aria-label="Back to the home screen"><span data-t="home">Home</span></button><b data-t="guideBar">How to use this page</b></div>
-
+  <div class="gbar"><button type="button" id="guideBack" data-ta="backHome" aria-label="Back to the home screen"><span data-t="home">Home</span></button><b data-t="guideBar">How to use this page</b><button type="button" id="guideLang"></button></div>
   <article data-lang="fr" lang="fr">
     <h1>Mode d'emploi</h1>
-    <p class="lead">Cette page sert à préparer une sortie carnassiers à la confluence de la Sambre et de la Meuse : savoir, avant d'arriver au bord de l'eau, où ça tire, où c'est calme et où le poisson a le plus de chances de se tenir, selon le débit du jour.</p>
+    <p class="lead">Cette page sert à préparer une sortie carnassiers à la confluence de la Sambre et de la Meuse, à Namur. Avant d'arriver au bord de l'eau, elle montre où ça tire, où c'est calme et où le poisson a le plus de chances de se tenir, selon le débit du jour.</p>
+    <p class="tip">Touchez une capture pour l'agrandir, touchez-la encore pour la réduire. Les numéros sur les captures renvoient à la liste juste en dessous.</p>
+    <nav class="gtoc" id="gtoc-fr" aria-label="Sommaire"><b>Sommaire</b>
+      <ol>
+        <li><a href="#g-but-fr">À quoi sert cette page</a></li>
+        <li><a href="#g-sortie-fr">Préparer une sortie, pas à pas</a></li>
+        <li><a href="#g-accueil-fr">L'accueil</a></li>
+        <li><a href="#g-carte-fr">La carte</a></li>
+        <li><a href="#g-3d-fr">La 3D</a></li>
+        <li><a href="#g-couches-fr">Les couches</a></li>
+        <li><a href="#g-regles-fr">Les règles des carnassiers</a></li>
+        <li><a href="#g-zones-fr">Les zones de confluence</a></li>
+        <li><a href="#g-situations-fr">Lire la confluence selon le débit</a></li>
+        <li><a href="#g-gps-fr">Point GPS et repères</a></li>
+        <li><a href="#g-fiabilite-fr">Mesuré, calculé ou supposé</a></li>
+        <li><a href="#g-depannage-fr">Si quelque chose ne marche pas</a></li>
+        <li><a href="#g-mots-fr">Les mots du mode d'emploi</a></li>
+      </ol>
+    </nav>
 
-    <h2>Pourquoi tout ça</h2>
-    <p>Une confluence est le meilleur poste de la rivière, et de loin. La Meuse arrive fort, la Sambre beaucoup moins. Là où l'eau rapide frotte l'eau lente se forme une <b>ligne de cisaillement</b> : le poisson se colle côté calme et tape ce qui passe. Plus le débit monte, plus ces remous se renforcent.</p>
-    <p>La page réunit donc, au même endroit :</p>
-    <ul>
-      <li><b>le fond</b>, tel que le Service public de Wallonie l'a mesuré, un point tous les 50 cm : cassures, creux, hauts-fonds ;</li>
-      <li><b>le courant</b>, calculé à partir de ce fond et des débits mesurés : où ça tire, où c'est calme ;</li>
-      <li><b>les carnassiers</b> : là où les règles de pêche écrites et l'expérience de terrain placent le poisson, selon la situation.</li>
-    </ul>
-    <p>Le fond est mesuré. Le courant est une <b>tendance</b> calculée, pas une mesure. Les carnassiers sont une <b>hypothèse</b>. C'est un outil pour choisir où lancer, pas une garantie de prise.</p>
-
-    <h2>Pour une sortie, en cinq gestes</h2>
+    <h2 id="g-but-fr">À quoi sert cette page</h2>
+    <p>Dans ce secteur, la confluence est de loin l'endroit le plus intéressant. La Meuse arrive fort, la Sambre beaucoup moins. Là où l'eau rapide frotte l'eau lente se forme une <b>ligne de cisaillement</b>, avec des remous. La nourriture passe dans le courant&nbsp;; le poisson se colle côté calme et tape ce qui passe. Plus le débit monte, plus ces remous grossissent&nbsp;: en crue, c'est là qu'il faut aller.</p>
+    <p>Au bord de l'eau, on ne voit ni le fond ni ce que fait le courant sous la surface. La page répond donc d'avance à trois questions&nbsp;:</p>
     <ol>
-      <li>Regardez le débit du jour (bulletin pêche ou alerte crue), puis, dans <b>Couches</b>, choisissez la situation la plus proche : étiage, débit normal, crue ou grosse crue.</li>
-      <li>Allumez <b>Carnassiers</b> et <b>Ligne de cisaillement</b> : les nuages rouges montrent les postes les plus probables, les points jaunes la bande où les eaux se frottent.</li>
-      <li>Allumez <b>Courant</b> pour voir où ça tire et où c'est calme. Choisissez <b>Fond</b> pour voir comment l'eau passe là où votre leurre travaille.</li>
-      <li>Plongez en <b>3D</b> au même endroit pour lire le relief : cassures, creux, marches.</li>
-      <li>Faites un <b>appui long</b> sur le poste choisi : la fiche <b>Point GPS</b> s'ouvre. Gardez-le comme repère, ou ouvrez Waze, Google Maps ou Plans pour y aller.</li>
+      <li><b>Comment est le fond&nbsp;?</b> Cassures, creux, hauts-fonds, bord du chenal&nbsp;: le relevé du Service public de Wallonie (SPW), un point tous les 50 cm.</li>
+      <li><b>Comment passe l'eau ce jour-là&nbsp;?</b> Où ça tire, où c'est calme, où les deux eaux se frottent&nbsp;: un calcul du courant fait sur ce fond, pour quatre situations de débit.</li>
+      <li><b>Où le poisson a-t-il le plus de chances d'être&nbsp;?</b> Les règles de pêche écrites dans les dossiers du projet et les observations de terrain de Clément, posées sur ce fond et ce courant.</li>
     </ol>
+    <p>Les trois ne valent pas la même chose. Gardez toujours en tête leur degré de confiance&nbsp;:</p>
+    <div class="tabw"><table>
+      <thead><tr><th>Couche</th><th>D'où ça vient</th><th>Ce que ça vaut</th></tr></thead>
+      <tbody>
+        <tr><td><b>Fond</b></td><td>Relevé du SPW, surtout au sonar</td><td><b>Mesuré.</b> Précision annoncée meilleure que 10 cm. C'est l'état du fond au moment du relevé.</td></tr>
+        <tr><td><b>Courant</b></td><td>Calcul d'écoulement sur ce fond, avec les débits mesurés</td><td><b>Tendance.</b> Les directions, les zones calmes et rapides sont fiables&nbsp;; les vitesses exactes, non.</td></tr>
+        <tr><td><b>Carnassiers</b></td><td>Règles écrites et observations, croisées avec le fond et le courant</td><td><b>Hypothèse.</b> Pas encore vérifiée par des sorties à cette confluence.</td></tr>
+      </tbody>
+    </table></div>
+    <p>C'est un outil pour choisir où lancer et comment présenter le leurre, pas une garantie de prise.</p>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
-    <h2>L'accueil</h2>
-    <p>Deux vues : la <b>carte</b> vue du dessus et la <b>3D</b>. Le bouton <b>FR / EN</b> change la langue ; elle est retenue pour la prochaine fois.</p>
+    <h2 id="g-sortie-fr">Préparer une sortie, pas à pas</h2>
+    <ol>
+      <li><b>Relevez le débit du jour</b> de la Sambre à Salzinnes et de la Meuse à Profondeville (bulletin pêche ou alerte crue), puis trouvez la ligne correspondante&nbsp;:
+        <div class="tabw"><table>
+          <thead><tr><th>Situation</th><th>Sambre à Salzinnes</th><th>Meuse à Profondeville</th><th>Fréquence</th></tr></thead>
+          <tbody>
+            <tr><td><b>Étiage</b></td><td>≤ 6,8 m³/s</td><td>≤ 24,9 m³/s</td><td>les jours les plus bas, 1 jour sur 10</td></tr>
+            <tr><td><b>Débit normal</b></td><td>6,8 à 62,1 m³/s</td><td>24,9 à 405,5 m³/s</td><td>8 jours sur 10</td></tr>
+            <tr><td><b>Crue</b></td><td>≥ 62,1 m³/s</td><td>≥ 405,5 m³/s</td><td>les jours les plus forts, 1 jour sur 10</td></tr>
+            <tr><td><b>Grosse crue</b></td><td>≥ 146,7 m³/s</td><td>≥ 768,4 m³/s</td><td>1 jour sur 100</td></tr>
+          </tbody>
+        </table></div>
+        Seuils tirés des débits mesurés depuis 2021. Le niveau de l'eau, lui, ne change presque pas&nbsp;: le bief est tenu par un barrage. Seule la vitesse change d'une situation à l'autre.
+      </li>
+      <li><b>Les deux rivières ne tombent pas dans la même ligne&nbsp;?</b> Par exemple, Sambre en crue et Meuse en débit normal. Ce cas n'est pas encore calculé. À la confluence, c'est la Meuse qui mène&nbsp;: elle pousse 4 à 12 fois plus fort que la Sambre. Prenez donc plutôt la ligne de la Meuse, en sachant que près de l'embouchure de la Sambre, le dessin peut s'écarter. C'est un conseil tiré du calcul, pas encore vérifié au bord de l'eau.</li>
+      <li>Sur la carte, ouvrez <b>Couches</b> et choisissez la situation.</li>
+      <li>Allumez <b>Carnassiers</b> et <b>Ligne de cisaillement</b>&nbsp;: les nuages rouges montrent les postes les plus probables, les points jaunes la bande où les eaux se frottent.</li>
+      <li>Allumez <b>Courant</b>. Choisissez la nappe <b>Fond</b> si votre leurre travaille près du fond, <b>Mi-hauteur</b> s'il nage plus haut.</li>
+      <li>Touchez un nuage pour lire la règle qui l'a placé. Ouvrez <b>Zones</b>, puis <b>Cisaillement</b>, pour voir toute la bande de chasse.</li>
+      <li>Passez en <b>3D</b> et touchez deux fois le poste&nbsp;: vous y êtes, juste au-dessus du fond. Mettez <b>Eau&nbsp;: retirée</b> pour lire les cassures.</li>
+      <li>Faites un <b>appui long</b> sur le poste choisi&nbsp;: gardez-le comme repère, ou ouvrez Waze, Google Maps ou Plans pour y aller.</li>
+      <li><b>Au retour</b>, notez ce que vous avez pris, où et à quel débit. Ces retours sont la seule façon de vérifier la couche Carnassiers.</li>
+    </ol>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
-    <h2>La carte</h2>
+    <h2 id="g-accueil-fr">L'accueil</h2>
     <ul>
-      <li><b>Couleurs</b> : l'écart au fond habituel du secteur. Bleu = plus creux, rouge = moins profond. L'échelle est en bas.</li>
-      <li><b>Zoomer</b> : pincer, molette, ou les boutons <b>−</b> et <b>+</b>. <b>Carte entière</b> revient au cadre de départ.</li>
-      <li><b>Toucher</b> un endroit affiche l'écart mesuré sous le doigt.</li>
-      <li><b>Lignes de niveau</b> : une ligne tous les 0,5 m, pour lire les pentes et les cassures.</li>
-      <li><b>Appui long</b> (une demi-seconde, sans bouger) : point GPS de l'endroit.</li>
-      <li><b>Voir en 3D</b> passe à la vue 3D. <b>Couches</b> et <b>Zones</b> sont décrits plus bas.</li>
-      <li>Le bouton <b>« … »</b> cache tout ce qui n'est pas la carte ; le même bouton fait tout revenir.</li>
+      <li><b>Carte</b>&nbsp;: le fond vu du dessus, en couleurs.</li>
+      <li><b>3D</b>&nbsp;: le fond en relief, où l'on se déplace.</li>
+      <li><b>FR / EN</b>&nbsp;: la langue de toute la page. Le choix est gardé pour la prochaine visite. Ici, dans le mode d'emploi, le bouton en haut à droite fait la même chose.</li>
+      <li><b>Mode d'emploi</b>&nbsp;: cette page.</li>
+      <li>En bas&nbsp;: la source de chaque donnée.</li>
     </ul>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
-    <h2>La 3D</h2>
+    <h2 id="g-carte-fr">La carte</h2>
+    <figure>
+      <img src="guide-carte-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la carte sur téléphone, avec ses onze commandes numérotées">
+      <figcaption>La carte à l'ouverture, sur un téléphone.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Retour</b> à l'accueil.</li>
+      <li><b>Lignes de niveau</b>&nbsp;: une ligne tous les 0,5 m de profondeur. Lignes serrées&nbsp;: pente raide, donc cassure. Lignes écartées&nbsp;: fond plat.</li>
+      <li><b>− et +</b>&nbsp;: dézoomer, zoomer. On peut aussi pincer à deux doigts, ou utiliser la molette sur ordinateur. Le zoom va jusqu'à voir chaque point de 50 cm.</li>
+      <li><b>Carte entière</b>&nbsp;: revient au cadre complet.</li>
+      <li><b>Voir en 3D</b>&nbsp;: passe à la 3D.</li>
+      <li><b>Couches</b>&nbsp;: courant, ligne de cisaillement, carnassiers, situation de débit (voir <a href="#g-couches-fr">Les couches</a>).</li>
+      <li><b>Zones</b>&nbsp;: les six zones d'une confluence (voir <a href="#g-zones-fr">Les zones</a>).</li>
+      <li><b>EN</b>&nbsp;: passe la page en anglais&nbsp;; <b>FR</b> pour revenir.</li>
+      <li><b>«&nbsp;…&nbsp;»</b>&nbsp;: cache tout sauf la carte&nbsp;; le même bouton fait tout revenir. Utile sur un petit écran.</li>
+      <li><b>Barre d'échelle</b> et <b>nord</b>. Le nord est toujours en haut.</li>
+      <li><b>Légende</b> des couleurs et source du relevé.</li>
+    </ol>
+    <h3>Lire les couleurs</h3>
+    <p>La couleur ne donne pas la profondeur. Elle donne l'<b>écart</b> entre le fond à cet endroit et le <b>fond habituel</b> du secteur&nbsp;: le niveau médian du fond dans le cadre, 73,92 m dans le référentiel belge (DNG).</p>
     <ul>
-      <li><b>Bouger</b> : la manette en bas à gauche. Plus on la pousse loin, plus on va vite.</li>
-      <li><b>Regarder</b> : glisser le doigt sur l'écran. <b>Haut</b> et <b>Bas</b> font monter et descendre.</li>
-      <li><b>Toucher deux fois</b> un endroit : on s'y rend, juste au-dessus du fond.</li>
-      <li><b>Visite</b> : survol puis plongée, toute seule. Touchez l'écran pour reprendre la main.</li>
-      <li><b>Vue d'ensemble</b> et <b>Au fond</b> : deux points de vue tout faits. La <b>mini-carte</b> montre où vous êtes.</li>
-      <li><b>Eau</b> : claire, trouble ou retirée, pour voir le fond à sec.</li>
-      <li><b>Inverser X</b> et <b>Inverser Y</b> : changent le sens du regard si le glisser vous paraît à l'envers.</li>
-      <li><b>Lampe</b> : éclaire le fond devant vous quand l'eau est sombre.</li>
-      <li>Le relief est <b>multiplié par 3</b> pour mieux se lire. Les profondeurs affichées restent les vraies.</li>
-      <li><b>Sources et limites</b> : d'où vient chaque donnée et ce qu'elle ne dit pas.</li>
-      <li>Le bouton <b>« … »</b> cache tout sauf la manette et les flèches ; le même bouton fait tout revenir.</li>
+      <li><b>Blanc</b>&nbsp;: fond habituel.</li>
+      <li><b>Bleu</b>&nbsp;: plus creux que d'habitude. Bleu foncé&nbsp;: 1,5 m plus creux, ou davantage. Ce sont les fosses et le chenal.</li>
+      <li><b>Rouge</b>&nbsp;: moins profond que d'habitude. Ce sont les bords, les talus et les hauts-fonds.</li>
     </ul>
+    <p>Ce choix fait ressortir le relief&nbsp;: une fosse de 50 cm se voit tout de suite, alors qu'elle se perdrait dans une carte des profondeurs. Pour la vraie profondeur, <b>touchez la carte</b>&nbsp;: un cadre affiche par exemple «&nbsp;+3,71 m par rapport au fond habituel · fond à 1,1 m sous la surface&nbsp;». Dans le cadre, la moitié du fond est à plus de 4,8 m sous la surface&nbsp;; le point le plus profond est à 6,5 m.</p>
+    <h3>Gestes</h3>
+    <ul>
+      <li><b>Glisser un doigt</b>&nbsp;: déplacer la carte.</li>
+      <li><b>Toucher</b>&nbsp;: lire l'écart et la profondeur à cet endroit. Avec une couche allumée, toucher un nuage ou un trait donne aussi la règle ou le courant à cet endroit.</li>
+      <li><b>Appui long</b>&nbsp;: point GPS (voir <a href="#g-gps-fr">Point GPS et repères</a>).</li>
+    </ul>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
-    <h2>Les couches</h2>
-    <p>Le bouton <b>Couches</b> ouvre le panneau. Tout est éteint au départ. Les mêmes couches existent sur la carte et dans la 3D.</p>
-    <h3>La situation</h3>
-    <p><b>Étiage</b>, <b>débit normal</b>, <b>crue</b>, <b>grosse crue</b> : tirées des débits mesurés depuis 2021. L'étiage correspond aux jours les plus bas, la crue aux jours les plus hauts, la grosse crue aux plus extrêmes. Les seuils exacts sont dans <b>Sources et limites</b>. Changer de situation change le courant, le cisaillement et les carnassiers.</p>
+    <h2 id="g-3d-fr">La 3D</h2>
+    <figure>
+      <img src="guide-3d-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la vue 3D sur téléphone, avec ses quatorze commandes numérotées">
+      <figcaption>La 3D en «&nbsp;Vue d'ensemble&nbsp;», sur un téléphone.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Cadre d'infos</b>. «&nbsp;Fond sous vous&nbsp;»&nbsp;: la vraie profondeur à l'endroit où vous êtes. «&nbsp;Vos yeux&nbsp;»&nbsp;: votre hauteur au-dessus du fond, ou de la berge.</li>
+      <li><b>Accueil</b>, <b>Carte</b> et bouton de langue.</li>
+      <li><b>Mini-carte</b>&nbsp;: la flèche, c'est vous. Touchez un endroit pour vous y rendre.</li>
+      <li><b>Visite</b>&nbsp;: survol puis plongée, environ une minute, avec trois arrêts commentés&nbsp;: le chenal de la Meuse en aval de la pointe, devant la pointe, puis la fosse le long de la rive gauche de la Meuse. Touchez l'écran pour reprendre la main.</li>
+      <li><b>Vue d'ensemble</b> et <b>Au fond</b>&nbsp;: deux points de vue tout faits.</li>
+      <li><b>Eau</b>&nbsp;: claire, trouble ou retirée. «&nbsp;Trouble&nbsp;» se rapproche de la réalité, avec 3 à 4 m de visibilité. «&nbsp;Retirée&nbsp;» met le fond à sec&nbsp;: c'est le meilleur réglage pour lire le relief. Ce bouton marche aussi pendant la visite.</li>
+      <li><b>Inverser X</b> et <b>Inverser Y</b>&nbsp;: si, en glissant le doigt, le regard part dans le mauvais sens.</li>
+      <li><b>Lampe</b>&nbsp;: éclaire le fond devant vous quand l'eau est sombre.</li>
+      <li><b>Sources et limites</b>&nbsp;: d'où vient chaque donnée et ce qu'elle ne dit pas.</li>
+      <li><b>Zones</b>&nbsp;: comme sur la carte.</li>
+      <li><b>Couches</b>&nbsp;: comme sur la carte. La situation et les couches choisies valent pour les deux vues.</li>
+      <li><b>Manette</b>&nbsp;: avancer, reculer, aller sur les côtés. Plus vous la poussez loin, plus vous allez vite.</li>
+      <li><b>«&nbsp;…&nbsp;»</b>&nbsp;: cache tout sauf la manette et les flèches&nbsp;; le même bouton fait tout revenir.</li>
+      <li><b>Haut</b> et <b>Bas</b>&nbsp;: monter et descendre, de 40 cm au-dessus du fond jusqu'à la vue aérienne.</li>
+    </ol>
+    <h3>Gestes</h3>
+    <ul>
+      <li><b>Glisser un doigt</b> sur la scène&nbsp;: regarder autour de soi.</li>
+      <li><b>Toucher deux fois</b> un endroit&nbsp;: vous y allez. La vue s'arrête 4 m avant, face à lui, à 2,5 m du fond.</li>
+      <li><b>Appui long</b>&nbsp;: point GPS de l'endroit visé.</li>
+    </ul>
+    <h3>Le relief est exagéré, les chiffres non</h3>
+    <p>Sous l'eau, le relief est dessiné 3 fois plus profond qu'il ne l'est&nbsp;: sinon, sur 500 m de large, un creux de 1 m ne se verrait pas. Les profondeurs affichées («&nbsp;Fond sous vous&nbsp;», toucher la carte) restent les vraies. La couleur du fond, son grain, la lumière et la clarté de l'eau sont reconstitués pour le rendu&nbsp;; ils ne changent rien au relief.</p>
+    <figure>
+      <img src="guide-3d-couches-fr.jpg" width="780" height="1688" loading="lazy" alt="Vue 3D de la pointe de la confluence en crue, avec le courant et les carnassiers allumés">
+      <figcaption>En crue, avec Courant et Carnassiers allumés&nbsp;: vue depuis l'aval, face à la pointe. Le nuage rouge colle au courant, juste en aval de la pointe.</figcaption>
+    </figure>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
+
+    <h2 id="g-couches-fr">Les couches</h2>
+    <p>Le bouton <b>Couches</b> ouvre ce panneau, sur la carte comme dans la 3D. Tout est éteint au départ. Dès qu'une couche est allumée, sa légende s'affiche sous le titre.</p>
+    <figure>
+      <img src="guide-couches-fr.jpg" width="780" height="920" loading="lazy" alt="Capture du panneau Couches, avec ses réglages numérotés">
+      <figcaption>Le panneau Couches, Courant allumé.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Situation de débit</b>&nbsp;: étiage, débit normal, crue, grosse crue. Elle change le courant, la ligne de cisaillement, les zones et les carnassiers.</li>
+      <li><b>Nappe</b>&nbsp;: courant à mi-hauteur, près du fond, ou les deux.</li>
+      <li><b>Courant</b> (tendance).</li>
+      <li><b>Ligne de cisaillement</b> (tendance).</li>
+      <li><b>Dessin du courant</b>&nbsp;: traits ou flèches.</li>
+      <li><b>Carnassiers</b> (hypothèse).</li>
+      <li><b>Arrivées</b> d'égouts et de bassins d'orage.</li>
+      <li><b>Mes repères</b>.</li>
+    </ol>
+    <p>Sous les réglages, une phrase rappelle ce que vaut la dernière couche touchée.</p>
+    <figure>
+      <img src="guide-crue-fr.jpg" width="780" height="1688" loading="lazy" alt="Carte de la confluence en crue avec le courant, la ligne de cisaillement et les carnassiers">
+      <figcaption>La confluence en crue, avec Courant, Ligne de cisaillement et Carnassiers. Les commandes sont cachées avec «&nbsp;…&nbsp;».</figcaption>
+    </figure>
+
     <h3>Courant (tendance)</h3>
+    <p><b>Ce que vous voyez.</b> Des traits fins qui avancent dans le sens de l'eau. Plus ils vont vite, plus ça tire. La légende classe le courant en <b>calme</b>, <b>moyen</b> et <b>ça tire</b>. En <b>violet</b>&nbsp;: contre-courant, l'eau remonte. En <b>vert</b>&nbsp;: zone abritée ou eau morte.</p>
+    <p><b>Une seule échelle pour toutes les situations.</b> En grosse crue, le courant va environ 40 fois plus vite qu'en étiage. En étiage, les traits bougent donc à peine&nbsp;: c'est normal.</p>
+    <p><b>Nappes.</b> «&nbsp;Mi-hauteur&nbsp;»&nbsp;: le courant au milieu de la colonne d'eau. «&nbsp;Fond&nbsp;»&nbsp;: près du fond, où il va environ un quart moins vite qu'à mi-hauteur, freiné par le frottement. Prenez la nappe où votre leurre travaille. «&nbsp;Les deux&nbsp;» les montre ensemble, chacune dans sa teinte.</p>
+    <p><b>Traits ou flèches.</b> Le même courant, dessiné de deux façons. Les traits (par défaut) chargent moins la carte&nbsp;; les flèches montrent mieux le sens. Le choix est gardé.</p>
+    <p><b>Comment c'est calculé.</b> Le calcul part du fond relevé, découpé en mailles de 1,5 m, et des débits de la situation. Il suit un modèle de turbulence reconnu (k-epsilon, Rastogi et Rodi, 1978). Ce modèle tient compte de la turbulence née du frottement sur le fond, mais aussi de celle née de la rencontre des deux courants, qui domine à une confluence. Les nappes viennent de profils de vitesse classiques&nbsp;; près du fond, la spirale du courant suit Engelund (1974).</p>
+    <p><b>Limites.</b></p>
     <ul>
-      <li><b>Traits</b> (par défaut) ou <b>Flèches</b> : deux façons de dessiner le même courant. Le choix est retenu.</li>
-      <li><b>Mi-hauteur</b>, <b>Fond</b> ou <b>Les deux</b> : le courant au milieu de la colonne d'eau, et près du fond, où il est plus lent.</li>
-      <li>Plus les traits vont vite, plus ça tire. La même échelle sert pour toutes les situations : en grosse crue, tout file ; en étiage, ça bouge à peine.</li>
-      <li><b>Violet</b> : contre-courant. <b>Vert</b> : zone abritée ou eau morte.</li>
+      <li>Aucune vitesse n'a été mesurée sur place pour caler le calcul&nbsp;: il donne les grandes tendances, pas des valeurs. Aucun chiffre de vitesse n'est donc affiché.</li>
+      <li>Le calcul montre l'écoulement moyen. Les remous qui naissent et meurent sans cesse n'y sont pas. En grosses crues, les remous réels sont bien plus forts que ce que montre la page&nbsp;: sur place, fiez-vous à vos yeux.</li>
+      <li>Le calcul ne trouve aucun contre-courant notable. Ceux dessinés en violet sont près du fond, juste derrière une cassure (bout de la pointe, talus)&nbsp;: c'est une règle tirée de la littérature, supposée.</li>
     </ul>
+
     <h3>Ligne de cisaillement (tendance)</h3>
-    <p>Nuage de points jaunes là où l'eau rapide frotte l'eau lente, plus dense là où elle frotte fort. Les points pleins marquent le <b>côté lent</b>, là où le poisson se tient pour taper ce qui passe.</p>
+    <p><b>Ce que vous voyez.</b> Un nuage de points jaunes, là où l'eau rapide frotte l'eau lente. Il est plus dense là où ça frotte fort. Les points pleins marquent le <b>côté lent</b>.</p>
+    <p><b>Ici.</b> La ligne part de la pointe et longe la rive gauche de la Meuse, vers l'aval. Le côté lent est le côté Sambre, sauf en étiage.</p>
+    <p><b>Pourquoi c'est important.</b> C'est la zone de chasse. La nourriture passe dans le courant&nbsp;; le poisson attend côté calme, collé à la limite, et sort pour taper. C'est là qu'il faut présenter le leurre&nbsp;: juste côté calme, au ras du courant. Plus le débit monte, plus la ligne se marque.</p>
+
     <h3>Carnassiers (hypothèse)</h3>
-    <p>Nuage de points rouges, plus dense là où plusieurs règles se recoupent. La confluence domine ; les berges restent discrètes. Toucher une zone donne la règle qui l'a placée et sa source.</p>
+    <p><b>Ce que vous voyez.</b> Un nuage de points rouges, plus dense là où plusieurs règles se recoupent. Touchez une zone&nbsp;: la page affiche la règle qui l'a placée et sa source.</p>
+    <p><b>Comment c'est construit.</b> Chaque règle dit où se tient le poisson dans une situation donnée&nbsp;: «&nbsp;bord du chenal en étiage&nbsp;», «&nbsp;contre-courant en crue&nbsp;»… La page cherche les endroits où le fond et le courant correspondent à la règle. Plus il y a de règles d'accord, plus le nuage est dense. La confluence passe avant les berges&nbsp;: elle porte 91 % du nuage en étiage, 97,5 % en débit normal et 99,7 % en crue comme en grosse crue. La liste complète est dans <a href="#g-regles-fr">Les règles des carnassiers</a>.</p>
+    <p><b>Limites.</b></p>
+    <ul>
+      <li>Aucune sortie à cette confluence n'a encore servi à vérifier la couche.</li>
+      <li>La couche ne distingue pas les espèces.</li>
+      <li>La page ne connaît ni la température de l'eau, ni sa turbidité, ni la saison, ni la lumière&nbsp;; plusieurs règles en dépendent.</li>
+      <li>Les herbiers, bois noyés, péniches, la nature des berges et l'ombre des arbres sont cités dans les textes, mais absents des données.</li>
+      <li>Il n'y a pas de situation «&nbsp;décrue&nbsp;»&nbsp;: les règles de décrue sont notées, pas tracées.</li>
+    </ul>
+
     <h3>Arrivées d'égouts et de bassins d'orage</h3>
-    <p>Les sorties d'eau connues dans les données publiques. À cette confluence, il n'y en a aucune dans ces données : la couche le dit.</p>
+    <p><b>Pourquoi.</b> Une arrivée d'eau pendant une montée attire le poisson (règle 14).</p>
+    <p><b>Ici.</b> Aucune arrivée dans les données publiques pour ce cadre (INASEP pour les égouts, SPW pour les bassins d'orage). Cela ne prouve pas qu'il n'y en a pas. Les boutons restent, pour les spots où il y en a.</p>
+
     <h3>Mes repères</h3>
-    <p>Les points gardés avec l'appui long. Ils restent dans votre appareil seulement ; rien n'est envoyé.</p>
+    <p>Les points gardés avec l'appui long. Allumez la couche pour les voir sur la carte et dans la 3D. Touchez un repère pour rouvrir sa fiche&nbsp;: vous pouvez le nommer ou le supprimer.</p>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
-    <h2>Les zones</h2>
-    <p>Le bouton <b>Zones</b> liste les six zones qu'on trouve à une confluence ; touchez-en une pour la mettre en évidence.</p>
+    <h2 id="g-regles-fr">Les règles des carnassiers</h2>
+    <p>Les règles actives pour cette confluence, et les situations où chacune compte. Les sources&nbsp;: le Dossier Débits, le Dossier pêche, le guide de la pêche aux leurres, et les observations de terrain de Clément.</p>
+    <div class="tabw"><table>
+      <thead><tr><th>Règle</th><th class="c">Étiage</th><th class="c">Normal</th><th class="c">Crue</th><th class="c">Grosse crue</th></tr></thead>
+      <tbody>
+        <tr><td><b>1.</b> Lisière entre le courant et le calme<small>Dossier pêche, observation de terrain&nbsp;; guide aux leurres</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>2.</b> Contre-courant<small>Dossier Débits&nbsp;; Dossier pêche</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>3.</b> Calme à l'abri d'un obstacle<small>Dossier Débits&nbsp;; guide aux leurres</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>4.</b> Pointe à l'aval de la confluence<small>Dossier pêche, fiche d'une autre confluence&nbsp;; guide aux leurres</small></td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>5.</b> Bordure calme en crue<small>Dossier Débits&nbsp;; guide aux leurres</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c"></td></tr>
+        <tr><td><b>6.</b> Extrême bordure en grosse crue<small>Dossier pêche, observation de terrain&nbsp;; guide aux leurres</small></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c">●</td></tr>
+        <tr><td><b>7.</b> Cassure du fond<small>Dossier Débits&nbsp;; guide aux leurres</small></td><td class="c">●</td><td class="c">●</td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>8.</b> Bord du chenal<small>Dossier Débits</small></td><td class="c">●</td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>9.</b> Berge avec du fond à son pied<small>Dossier Débits</small></td><td class="c">●</td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>10.</b> Pont&nbsp;: ombre et piles<small>Dossier Débits&nbsp;; Dossier pêche</small></td><td class="c">●</td><td class="c">●</td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>11.</b> Creux du fond et ses abords<small>Guide aux leurres</small></td><td class="c">●</td><td class="c">●</td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>12.</b> Haut-fond calme près du bord<small>Guide aux leurres</small></td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c"></td></tr>
+        <tr><td><b>14.</b> Arrivée d'eau pendant la montée<small>Guide aux leurres, coups d'eau d'été</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c"></td></tr>
+        <tr><td><b>15.</b> Cassure à l'abri du courant<small>Guide aux leurres&nbsp;; Dossier pêche</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>17.</b> Côté lent de la ligne de cisaillement, collé au courant<small>Clément, observation de terrain</small></td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>18.</b> Remous de la confluence en crue<small>Clément, observation en grosses crues</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>19.</b> Contre-courant le long d'une berge<small>Dossier Débits&nbsp;; Dossier pêche</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+      </tbody>
+    </table></div>
     <ul>
-      <li><b>Stagnation</b> : l'eau ralentit contre la pointe, entre les deux rivières.</li>
-      <li><b>Déviation</b> : la Sambre est déviée en entrant dans la Meuse.</li>
-      <li><b>Décollement</b> : un tourbillon de retour derrière l'angle aval. Pas trouvé ici : l'angle de la confluence est trop faible.</li>
-      <li><b>Vitesse maximale</b> : là où la Meuse tire le plus.</li>
-      <li><b>Cisaillement</b> : la bande où les deux eaux se frottent, la zone de chasse.</li>
-      <li><b>Récupération</b> : là où le courant redevient normal. Pas trouvée dans ce cadre.</li>
+      <li>La <b>règle 18</b> pèse le plus lourd&nbsp;: c'est ce que Clément a vu en grosses crues. La <b>règle 19</b> pèse peu.</li>
+      <li><b>Règle 13</b>, «&nbsp;relief isolé au milieu&nbsp;»&nbsp;: éteinte, car elle poserait une tache sur chaque relief isolé du fond.</li>
+      <li><b>Règle 16</b>, «&nbsp;sortie des zones calmes à la décrue&nbsp;»&nbsp;: éteinte, car cette version n'a pas de situation «&nbsp;décrue&nbsp;».</li>
+      <li>Les profondeurs citées par les sources viennent d'autres rivières, plus profondes&nbsp;: ici, un creux est repéré par comparaison avec le fond qui l'entoure.</li>
     </ul>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
-    <h2>Ce qu'il faut garder en tête</h2>
+    <h2 id="g-zones-fr">Les zones de confluence</h2>
+    <p>Toutes les confluences ont la même organisation&nbsp;: six zones, décrites par le chercheur James Best en 1987. Le bouton <b>Zones</b> en donne la liste pour la situation choisie&nbsp;; touchez-en une pour la mettre en évidence, en rose, sur la carte et dans la 3D.</p>
+    <figure>
+      <svg class="schema" viewBox="0 0 360 236" role="img" aria-label="Schéma des six zones d’une confluence">
+        <defs><marker id="fl-fr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#d9eef0"/></marker></defs>
+        <path d="M0 40H360V106H180L94 236H34L120 106H0Z" fill="#1d5a62"/>
+        <path d="M0 40H360M0 106H120L34 236M94 236 180 106H360" fill="none" stroke="#9fc3c4" stroke-width="2"/>
+        <path d="M14 66H74" stroke="#d9eef0" stroke-width="2.6" fill="none" marker-end="url(#fl-fr)"/><path d="M290 66H312" stroke="#d9eef0" stroke-width="2.6" fill="none" marker-end="url(#fl-fr)"/><path d="M60 214 94 166" stroke="#d9eef0" stroke-width="2.6" fill="none" marker-end="url(#fl-fr)"/>
+        <text x="8" y="31" font-size="12" font-weight="700" fill="#d9eef0" font-family="system-ui,sans-serif" letter-spacing="1">MEUSE</text>
+        <text x="0" y="0" font-size="12" font-weight="700" fill="#d9eef0" font-family="system-ui,sans-serif" letter-spacing="1" transform="translate(26 206) rotate(-56)">SAMBRE</text>
+        <ellipse cx="128" cy="99" rx="15" ry="7" fill="#ffb547" opacity=".35"/>
+        <ellipse cx="152" cy="122" rx="16" ry="9" fill="#ffb547" opacity=".25"/>
+        <ellipse cx="214" cy="98" rx="28" ry="7" fill="none" stroke="#ffb547" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <ellipse cx="238" cy="58" rx="40" ry="11" fill="#ffb547" opacity=".25"/>
+        <path d="M128 99C176 92 230 88 300 87" stroke="#ff5fa2" stroke-width="7" stroke-linecap="round" fill="none" opacity=".55"/>
+        <rect x="318" y="46" width="38" height="56" rx="10" fill="none" stroke="#ffb547" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <g><circle cx="112" cy="86" r="9.5" fill="#ffb547" stroke="#06181c" stroke-width="1.5"/><text x="112" y="90" text-anchor="middle" font-size="11.5" font-weight="800" fill="#06181c" font-family="system-ui,sans-serif">1</text></g><g><circle cx="170" cy="128" r="9.5" fill="#ffb547" stroke="#06181c" stroke-width="1.5"/><text x="170" y="132" text-anchor="middle" font-size="11.5" font-weight="800" fill="#06181c" font-family="system-ui,sans-serif">2</text></g><g><circle cx="214" cy="98" r="9.5" fill="#06181c" stroke="#ffb547" stroke-width="1.5" stroke-dasharray="3 2.5"/><text x="214" y="102" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffb547" font-family="system-ui,sans-serif">3</text></g><g><circle cx="238" cy="58" r="9.5" fill="#ffb547" stroke="#06181c" stroke-width="1.5"/><text x="238" y="62" text-anchor="middle" font-size="11.5" font-weight="800" fill="#06181c" font-family="system-ui,sans-serif">4</text></g><g><circle cx="286" cy="87" r="9.5" fill="#ffb547" stroke="#06181c" stroke-width="1.5"/><text x="286" y="91" text-anchor="middle" font-size="11.5" font-weight="800" fill="#06181c" font-family="system-ui,sans-serif">5</text></g><g><circle cx="337" cy="74" r="9.5" fill="#06181c" stroke="#ffb547" stroke-width="1.5" stroke-dasharray="3 2.5"/><text x="337" y="78" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffb547" font-family="system-ui,sans-serif">6</text></g>
+      </svg>
+      <figcaption>Schéma, pas à l'échelle. Les numéros en pointillés sont les zones qui n'existent pas à cette confluence.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Stagnation</b>&nbsp;: eau presque arrêtée au bout de la pointe, là où les deux rivières se rencontrent. De l'eau calme juste à côté du courant.</li>
+      <li><b>Déviation</b>&nbsp;: chaque rivière tourne pour laisser passer l'autre en entrant dans la jonction.</li>
+      <li><b>Décollement</b>&nbsp;: le courant quitte la berge en aval de la jonction et laisse un tourbillon de retour. <b>Pas trouvé ici</b>&nbsp;: la Sambre arrive sous un angle d'environ 31° et pousse 4 à 12 fois moins fort que la Meuse. D'après les études, ce tourbillon n'apparaît guère sous 50 à 55°.</li>
+      <li><b>Vitesse maximale</b>&nbsp;: là où l'eau des deux rivières, réunie et resserrée, va le plus vite. Une zone de passage&nbsp;: le poisson se tient plutôt sur ses bords.</li>
+      <li><b>Cisaillement</b>&nbsp;: la bande où l'eau rapide frotte l'eau lente, avec les remous et la nourriture qui passe. La zone de chasse.</li>
+      <li><b>Récupération</b>&nbsp;: plus en aval, le courant se remet d'aplomb sur toute la largeur. <b>Pas trouvée</b> dans ce cadre.</li>
+    </ol>
+    <p>Les zones 1, 2, 4 et 5 existent dans les quatre situations&nbsp;; leur taille change avec le débit.</p>
+    <figure class="duo">
+      <img src="guide-zones-liste-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la liste des zones de confluence, zone Cisaillement choisie">
+      <img src="guide-zones-fr.jpg" width="780" height="1688" loading="lazy" alt="Carte de la confluence avec la zone Cisaillement mise en évidence en rose">
+      <figcaption>À gauche, la liste des zones&nbsp;: (1) la situation, (2) la zone choisie. À droite, la zone Cisaillement en rose sur la carte.</figcaption>
+    </figure>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
+
+    <h2 id="g-situations-fr">Lire la confluence selon le débit</h2>
+    <h3>Étiage</h3>
+    <p>Le courant est faible partout&nbsp;: les traits bougent à peine. Le poisson se tient sur le relief. Règles actives&nbsp;: pointe à l'aval de la confluence, cassures, bord du chenal, berges avec du fond à leur pied, ponts, creux, hauts-fonds calmes, côté lent du cisaillement. Lisez la carte avec les <b>lignes de niveau</b> et la 3D avec <b>Eau&nbsp;: retirée</b>.</p>
+    <h3>Débit normal</h3>
+    <p>Le courant se dessine, surtout dans la Meuse. Règles actives&nbsp;: pointe à l'aval de la confluence, cassures, ponts, creux, hauts-fonds calmes, côté lent du cisaillement.</p>
+    <h3>Crue</h3>
+    <p>La Meuse tire fort, la ligne de cisaillement se marque, les remous de la confluence apparaissent. Le poisson quitte le plein courant et se poste à l'abri, collé à la limite. Règles actives&nbsp;: lisière entre le courant et le calme, contre-courants, calme derrière un obstacle, bordure calme, arrivées d'eau, cassures à l'abri, côté lent du cisaillement et remous de la confluence.</p>
+    <h3>Grosse crue</h3>
+    <p>Tout file. Le poisson se plaque au bord et dans les remous de la confluence. Règles actives&nbsp;: comme en crue, mais sans la bordure calme, les hauts-fonds ni les arrivées d'eau, et avec l'extrême bordure, tout contre la berge. Le calcul sous-estime ici les remous&nbsp;: ceux que vous voyez sur place font foi.</p>
+    <p><b>À savoir.</b> Les sources parlent de phases&nbsp;: le débit monte, culmine, puis baisse. La page ne connaît que des niveaux de débit. Autour du pic de crue, aucune règle n'est encore écrite.</p>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
+
+    <h2 id="g-gps-fr">Point GPS et repères</h2>
+    <figure>
+      <img src="guide-gps-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la fiche Point GPS ouverte par un appui long sur la carte">
+      <figcaption>La fiche Point GPS, après un appui long sur la carte.</figcaption>
+    </figure>
     <ul>
-      <li>Le fond date du relevé de 2023 : une crue ou un dragage a pu le changer depuis.</li>
-      <li>Le courant est calculé sans mesure de vitesse sur place : il donne les grandes tendances. Les remous de grosse crue sont en réalité plus forts que ce que montre le calcul.</li>
-      <li>Les carnassiers ne sont pas encore vérifiés par des sorties à cette confluence : chaque retex améliore la couche.</li>
+      <li><b>Appui long</b>&nbsp;: environ 0,6 s, sans bouger le doigt, sur la carte ou dans la 3D. Un glissé ou un double toucher ne l'ouvre pas.</li>
+      <li><b>La fiche</b> donne les coordonnées en degrés (le format du GPS), un texte prêt à coller, et cinq boutons&nbsp;: <b>Copier</b>, <b>Garder comme repère</b>, <b>Waze</b>, <b>Google Maps</b>, <b>Plans</b>.</li>
+      <li><b>Précision</b>&nbsp;: environ 1 m. Les coordonnées du relevé (grille belge Lambert 72) sont converties vers le GPS (WGS 84) par la formule officielle.</li>
+      <li><b>Repères</b>&nbsp;: gardés dans cet appareil seulement&nbsp;; rien n'est envoyé. En navigation privée, ils ne durent que jusqu'à la fermeture de la page.</li>
+      <li>Pour les revoir, allumez la couche <b>Mes repères</b>.</li>
     </ul>
-    <p class="note">Ce mode d'emploi suit la version en ligne et il est mis à jour avec elle.</p>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
+
+    <h2 id="g-fiabilite-fr">Mesuré, calculé ou supposé</h2>
+    <div class="tabw"><table>
+      <thead><tr><th>Élément</th><th>Statut</th><th>Détail</th></tr></thead>
+      <tbody>
+        <tr><td>Relief du fond</td><td><b>Mesuré</b></td><td>SPW, édition 2023, relevés surtout de 2019 à 2023 au sonar multifaisceaux. Un point tous les 50 cm, précision annoncée meilleure que 10 cm. Chaque point de la carte et de la 3D est un point du relevé, à 5 mm près. Une crue ou un dragage a pu changer le fond depuis.</td></tr>
+        <tr><td>Niveau de l'eau</td><td><b>Estimé</b></td><td>78,71 m DNG&nbsp;: le niveau le plus fréquent sur 220 points d'eau du relevé laser aérien 2021-2022. Il varie de quelques dizaines de centimètres avec le débit et les barrages.</td></tr>
+        <tr><td>Berges</td><td><b>Photo à plat</b></td><td>Photos aériennes du SPW, 2026, pixels de 25 cm. Ni bâtiment ni pont en volume.</td></tr>
+        <tr><td>Couleur, grain, lumière, clarté de l'eau</td><td><b>Reconstitués</b></td><td>Pour le rendu seulement&nbsp;; aucun effet sur le relief.</td></tr>
+        <tr><td>Courant, ligne de cisaillement, zones</td><td><b>Calculés</b></td><td>Tendance, non calée sur des vitesses mesurées.</td></tr>
+        <tr><td>Carnassiers</td><td><b>Hypothèse</b></td><td>Règles écrites et observations, croisées avec le fond et le courant&nbsp;; pas encore vérifiée sur place.</td></tr>
+        <tr><td>Point GPS</td><td><b>Calculé</b></td><td>Environ 1 m.</td></tr>
+        <tr><td>Arrivées d'égouts et de bassins d'orage</td><td><b>Données publiques</b></td><td>Aucune dans ce cadre.</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Ce qui fera progresser la page&nbsp;:</b> vos retours de pêche (date, débit, endroit, prise) pour la couche Carnassiers&nbsp;; des vitesses mesurées sur place et des niveaux d'eau en amont et en aval pour caler le courant.</p>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
+
+    <h2 id="g-depannage-fr">Si quelque chose ne marche pas</h2>
+    <ul>
+      <li><b>«&nbsp;Chargement…&nbsp;» qui ne finit pas, ou un message d'erreur</b>&nbsp;: rechargez la page&nbsp;; vérifiez la connexion.</li>
+      <li><b>«&nbsp;WebGL indisponible&nbsp;»</b>&nbsp;: le navigateur ne sait pas dessiner la carte ou la 3D. Essayez avec Safari ou Chrome à jour.</li>
+      <li><b>La 3D saccade</b>&nbsp;: la page baisse d'elle-même la finesse de l'image si l'appareil peine. Fermez les autres onglets.</li>
+      <li><b>Le regard part à l'envers</b>&nbsp;: utilisez Inverser X ou Inverser Y.</li>
+      <li><b>L'appui long ne fait rien</b>&nbsp;: gardez le doigt immobile environ une demi-seconde, sur la carte ou la scène, pas sur un bouton.</li>
+      <li><b>«&nbsp;Copie bloquée&nbsp;»</b>&nbsp;: sélectionnez le texte de la fiche à la main.</li>
+      <li><b>Waze, Google Maps ou Plans ne s'ouvre pas</b>&nbsp;: la fiche affiche l'adresse à copier.</li>
+      <li><b>Un repère a disparu</b>&nbsp;: en navigation privée, ou si le navigateur bloque l'enregistrement, les repères ne durent que jusqu'à la fermeture de la page.</li>
+      <li><b>Les traits du courant ne bougent presque pas</b>&nbsp;: en étiage, c'est normal, la même échelle sert pour toutes les situations.</li>
+      <li><b>Les boutons cachent la carte</b>&nbsp;: touchez «&nbsp;…&nbsp;».</li>
+    </ul>
+    <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
+
+    <h2 id="g-mots-fr">Les mots du mode d'emploi</h2>
+    <dl class="gloss">
+      <dt>Rive gauche, rive droite</dt><dd>Comme on les voit en regardant vers l'aval, dans le sens du courant.</dd>
+      <dt>Pointe</dt><dd>La langue de terre entre les deux rivières, juste avant qu'elles se rejoignent.</dd>
+      <dt>Étiage, crue</dt><dd>Les débits les plus bas, les plus forts. Les seuils sont dans <a href="#g-sortie-fr">Préparer une sortie</a>.</dd>
+      <dt>Débit</dt><dd>Le volume d'eau qui passe chaque seconde, en mètres cubes par seconde (m³/s).</dd>
+      <dt>Fond habituel</dt><dd>Le niveau médian du fond dans le cadre&nbsp;: la moitié du fond est plus haute, l'autre moitié plus basse.</dd>
+      <dt>Cassure</dt><dd>Un endroit où le fond plonge d'un coup. Sur la carte, des lignes de niveau serrées.</dd>
+      <dt>Chenal</dt><dd>La partie la plus profonde du lit, là où passent les bateaux.</dd>
+      <dt>Haut-fond</dt><dd>Une zone moins profonde que ce qui l'entoure.</dd>
+      <dt>Ligne de cisaillement</dt><dd>La limite où une eau rapide frotte une eau lente.</dd>
+      <dt>Contre-courant</dt><dd>De l'eau qui remonte, dans le sens inverse du courant principal.</dd>
+      <dt>Eau morte</dt><dd>De l'eau presque immobile, à l'abri du courant.</dd>
+      <dt>Nappe</dt><dd>Une tranche d'eau&nbsp;: à mi-hauteur ou près du fond.</dd>
+      <dt>Tendance, hypothèse</dt><dd>Tendance&nbsp;: un calcul, juste dans les grandes lignes. Hypothèse&nbsp;: une supposition à vérifier sur place.</dd>
+      <dt>DNG</dt><dd>Le référentiel des altitudes en Belgique (deuxième nivellement général).</dd>
+      <dt>Lambert 72, WGS 84</dt><dd>La grille des cartes belges, et le système du GPS.</dd>
+    </dl>
+    <p class="note">Mode d'emploi de la version du 17/12/2026. Il est mis à jour à chaque nouvelle version de la page.</p>
   </article>
-
   <article data-lang="en" lang="en">
     <h1>How to use this page</h1>
-    <p class="lead">This page is for planning a predator fishing trip at the meeting of the Sambre and the Meuse: knowing, before you reach the water, where the current pulls, where it is slack and where the fish are most likely to hold, for the flow of the day.</p>
+    <p class="lead">This page is for planning a predator fishing trip to the confluence of the Sambre and the Meuse, in Namur. Before you reach the water, it shows where the current pulls, where it is calm and where fish are most likely to hold, for the flow of the day.</p>
+    <p class="tip">Tap a screenshot to enlarge it, tap it again to shrink it. The numbers on the screenshots match the list just below.</p>
+    <nav class="gtoc" id="gtoc-en" aria-label="Contents"><b>Contents</b>
+      <ol>
+        <li><a href="#g-but-en">What this page is for</a></li>
+        <li><a href="#g-sortie-en">Planning a trip, step by step</a></li>
+        <li><a href="#g-accueil-en">The home screen</a></li>
+        <li><a href="#g-carte-en">The map</a></li>
+        <li><a href="#g-3d-en">The 3D view</a></li>
+        <li><a href="#g-couches-en">The layers</a></li>
+        <li><a href="#g-regles-en">The predator rules</a></li>
+        <li><a href="#g-zones-en">The confluence zones</a></li>
+        <li><a href="#g-situations-en">Reading the confluence by flow</a></li>
+        <li><a href="#g-gps-en">GPS position and waypoints</a></li>
+        <li><a href="#g-fiabilite-en">Measured, calculated or assumed</a></li>
+        <li><a href="#g-depannage-en">If something does not work</a></li>
+        <li><a href="#g-mots-en">Words used in this guide</a></li>
+      </ol>
+    </nav>
 
-    <h2>Why all this</h2>
-    <p>A confluence is by far the best spot on the river. The Meuse comes in strong, the Sambre much weaker. Where the fast water rubs against the slow water, a <b>shear line</b> forms: fish sit on the slack side and hit whatever drifts past. The higher the flow, the stronger these eddies get.</p>
-    <p>So the page brings together, in one place:</p>
-    <ul>
-      <li><b>the riverbed</b>, as measured by the Service public de Wallonie, one point every 50 cm: drop-offs, holes, shallows;</li>
-      <li><b>the current</b>, computed from that bed and from measured flows: where it pulls, where it is slack;</li>
-      <li><b>predators</b>: where written fishing rules and field experience put the fish, for each situation.</li>
-    </ul>
-    <p>The bed is measured. The current is a computed <b>trend</b>, not a measurement. The predators are a <b>hypothesis</b>. It helps you choose where to cast; it does not promise a catch.</p>
-
-    <h2>For a trip, in five steps</h2>
+    <h2 id="g-but-en">What this page is for</h2>
+    <p>In this stretch of river, the confluence is by far the most interesting spot. The Meuse comes in strong, the Sambre much less so. Where fast water rubs against slow water, a <b>shear line</b> forms, with eddies. Food drifts along in the current; fish hold on the calm side and strike whatever passes. The higher the flow, the bigger these eddies get: in a flood, that is where to go.</p>
+    <p>From the bank, you can see neither the riverbed nor what the current does below the surface. So the page answers three questions in advance:</p>
     <ol>
-      <li>Check the flow of the day (fishing bulletin or flood alert), then in <b>Layers</b> pick the closest situation: low water, normal flow, flood or major flood.</li>
-      <li>Switch on <b>Predators</b> and <b>Shear line</b>: red clouds show the most likely spots, yellow dots the band where the waters rub.</li>
-      <li>Switch on <b>Current</b> to see where it pulls and where it is slack. Pick <b>Bottom</b> to see how the water moves where your lure works.</li>
-      <li>Dive in <b>3D</b> at the same place to read the relief: drop-offs, holes, steps.</li>
-      <li><b>Long-press</b> the chosen spot: the <b>GPS position</b> card opens. Keep it as a waypoint, or open Waze, Google Maps or Apple Maps to get there.</li>
+      <li><b>What is the bed like?</b> Drop-offs, holes, shallows, the edge of the channel: the survey by the Service public de Wallonie (SPW), one point every 50 cm.</li>
+      <li><b>How does the water move today?</b> Where it pulls, where it is calm, where the two flows rub: a flow calculation over this bed, for four flow situations.</li>
+      <li><b>Where are fish most likely to be?</b> The fishing rules written in the project's notes and Clément's field observations, laid over this bed and this current.</li>
     </ol>
+    <p>The three are not worth the same. Always keep their level of confidence in mind:</p>
+    <div class="tabw"><table>
+      <thead><tr><th>Layer</th><th>Where it comes from</th><th>What it is worth</th></tr></thead>
+      <tbody>
+        <tr><td><b>Riverbed</b></td><td>SPW survey, mostly by sonar</td><td><b>Measured.</b> Stated accuracy better than 10 cm. It shows the bed as it was when surveyed.</td></tr>
+        <tr><td><b>Current</b></td><td>Flow calculation over this bed, with measured flows</td><td><b>Trend.</b> Directions, calm and fast areas are reliable; exact speeds are not.</td></tr>
+        <tr><td><b>Predators</b></td><td>Written rules and observations, matched with the bed and the current</td><td><b>Hypothesis.</b> Not yet checked by fishing trips at this confluence.</td></tr>
+      </tbody>
+    </table></div>
+    <p>It is a tool for choosing where to cast and how to present the lure, not a promise of a catch.</p>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
-    <h2>Home screen</h2>
-    <p>Two views: the <b>map</b> seen from above and the <b>3D</b>. The <b>FR / EN</b> button changes the language; it is remembered for next time.</p>
+    <h2 id="g-sortie-en">Planning a trip, step by step</h2>
+    <ol>
+      <li><b>Check today's flow</b> of the Sambre at Salzinnes and of the Meuse at Profondeville (fishing bulletin or flood alert), then find the matching row:
+        <div class="tabw"><table>
+          <thead><tr><th>Situation</th><th>Sambre at Salzinnes</th><th>Meuse at Profondeville</th><th>How often</th></tr></thead>
+          <tbody>
+            <tr><td><b>Low water</b></td><td>≤ 6.8 m³/s</td><td>≤ 24.9 m³/s</td><td>the lowest days, 1 day in 10</td></tr>
+            <tr><td><b>Normal flow</b></td><td>6.8 to 62.1 m³/s</td><td>24.9 to 405.5 m³/s</td><td>8 days in 10</td></tr>
+            <tr><td><b>Flood</b></td><td>≥ 62.1 m³/s</td><td>≥ 405.5 m³/s</td><td>the highest days, 1 day in 10</td></tr>
+            <tr><td><b>Major flood</b></td><td>≥ 146.7 m³/s</td><td>≥ 768.4 m³/s</td><td>1 day in 100</td></tr>
+          </tbody>
+        </table></div>
+        Thresholds taken from flows measured since 2021. The water level hardly changes: the reach is held by a weir. Only the speed changes from one situation to the next.
+      </li>
+      <li><b>The two rivers fall in different rows?</b> For example, the Sambre in flood and the Meuse at normal flow. That case is not calculated yet. At the confluence, the Meuse leads: it pushes 4 to 12 times harder than the Sambre. So go by the Meuse's row, knowing that near the mouth of the Sambre the picture may differ. This advice comes from the calculation and has not been checked at the water yet.</li>
+      <li>On the map, open <b>Layers</b> and pick the situation.</li>
+      <li>Turn on <b>Predators</b> and <b>Shear line</b>: the red clouds show the most likely spots, the yellow dots the band where the flows rub.</li>
+      <li>Turn on <b>Current</b>. Pick the <b>Bottom</b> layer if your lure works near the bed, <b>Mid-depth</b> if it swims higher.</li>
+      <li>Tap a cloud to read the rule that placed it. Open <b>Zones</b>, then <b>Shear layer</b>, to see the whole feeding band.</li>
+      <li>Switch to <b>3D</b> and double-tap the spot: you are there, just above the bed. Set <b>Water: drained</b> to read the drop-offs.</li>
+      <li><b>Press and hold</b> the spot you chose: keep it as a waypoint, or open Waze, Google Maps or Apple Maps to get there.</li>
+      <li><b>Back home</b>, note what you caught, where and at what flow. These reports are the only way to check the Predators layer.</li>
+    </ol>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
-    <h2>The map</h2>
+    <h2 id="g-accueil-en">The home screen</h2>
     <ul>
-      <li><b>Colours</b>: difference from the usual riverbed level in this area. Blue = deeper, red = shallower. The scale is at the bottom.</li>
-      <li><b>Zoom</b>: pinch, mouse wheel, or the <b>−</b> and <b>+</b> buttons. <b>Whole map</b> goes back to the starting frame.</li>
-      <li><b>Touch</b> a spot to read the measured difference under your finger.</li>
-      <li><b>Contour lines</b>: one line every 0.5 m, to read slopes and drop-offs.</li>
-      <li><b>Long-press</b> (half a second, without moving): GPS position of that spot.</li>
-      <li><b>See it in 3D</b> switches to the 3D view. <b>Layers</b> and <b>Zones</b> are described below.</li>
-      <li>The <b>“…”</b> button hides everything but the map; the same button brings it all back.</li>
+      <li><b>Map</b>: the riverbed seen from above, in colour.</li>
+      <li><b>3D</b>: the riverbed in relief, to move around in.</li>
+      <li><b>FR / EN</b>: the language of the whole page. Your choice is kept for next time. Here, in this guide, the button at the top right does the same.</li>
+      <li><b>How to use this page</b>: this guide.</li>
+      <li>At the bottom: the source of each dataset.</li>
     </ul>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
-    <h2>The 3D</h2>
+    <h2 id="g-carte-en">The map</h2>
+    <figure>
+      <img src="guide-carte-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the map on a phone, with its eleven numbered controls">
+      <figcaption>The map when it opens, on a phone.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Back</b> to the home screen.</li>
+      <li><b>Contour lines</b>: one line every 0.5 m of depth. Lines close together: a steep slope, so a drop-off. Lines far apart: a flat bed.</li>
+      <li><b>− and +</b>: zoom out, zoom in. You can also pinch with two fingers, or use the mouse wheel on a computer. You can zoom in far enough to see each 50 cm point.</li>
+      <li><b>Whole map</b>: back to the full area.</li>
+      <li><b>See it in 3D</b>: switches to the 3D view.</li>
+      <li><b>Layers</b>: current, shear line, predators, flow situation (see <a href="#g-couches-en">The layers</a>).</li>
+      <li><b>Zones</b>: the six zones of a confluence (see <a href="#g-zones-en">The zones</a>).</li>
+      <li><b>FR</b>: switches the page to French; <b>EN</b> to come back.</li>
+      <li><b>“…”</b>: hides everything but the map; the same button brings it all back. Handy on a small screen.</li>
+      <li><b>Scale bar</b> and <b>north</b>. North is always up.</li>
+      <li><b>Colour key</b> and source of the survey.</li>
+    </ol>
+    <h3>Reading the colours</h3>
+    <p>The colour does not give the depth. It gives the <b>difference</b> between the bed at that point and the <b>usual riverbed level</b> in this area: the median level of the bed in the frame, 73.92 m in the Belgian height system (DNG).</p>
     <ul>
-      <li><b>Move</b>: the joystick at the bottom left. Push it further to go faster.</li>
-      <li><b>Look around</b>: drag your finger on the screen. <b>Up</b> and <b>Down</b> raise and lower you.</li>
-      <li><b>Double-tap</b> a spot: you travel there, just above the bed.</li>
-      <li><b>Tour</b>: a fly-over then a dive, on its own. Touch the screen to take over.</li>
-      <li><b>Overview</b> and <b>On the bed</b>: two ready-made viewpoints. The <b>mini-map</b> shows where you are.</li>
-      <li><b>Water</b>: clear, murky or drained, to see the bed dry.</li>
-      <li><b>Invert X</b> and <b>Invert Y</b>: flip the look direction if dragging feels backwards.</li>
-      <li><b>Lamp</b>: lights the bed ahead of you when the water is dark.</li>
-      <li>The relief is <b>multiplied by 3</b> to read it more easily. Depths shown are the real ones.</li>
-      <li><b>Sources &amp; limits</b>: where each piece of data comes from and what it does not tell.</li>
-      <li>The <b>“…”</b> button hides everything but the joystick and arrows; the same button brings it all back.</li>
+      <li><b>White</b>: usual level.</li>
+      <li><b>Blue</b>: deeper than usual. Dark blue: 1.5 m deeper, or more. These are the holes and the channel.</li>
+      <li><b>Red</b>: shallower than usual. These are the margins, the banks and the shallows.</li>
     </ul>
+    <p>This makes the relief stand out: a 50 cm hole shows at once, where it would be lost on a plain depth map. For the true depth, <b>tap the map</b>: a box shows, for example, “+3.71 m from the usual level · bed 1.1 m below the surface”. In this area, half the bed lies more than 4.8 m below the surface; the deepest point is 6.5 m down.</p>
+    <h3>Gestures</h3>
+    <ul>
+      <li><b>Drag one finger</b>: move the map.</li>
+      <li><b>Tap</b>: read the difference and the depth at that point. With a layer on, tapping a cloud or a streak also gives the rule or the current there.</li>
+      <li><b>Press and hold</b>: GPS position (see <a href="#g-gps-en">GPS position and waypoints</a>).</li>
+    </ul>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
-    <h2>Layers</h2>
-    <p>The <b>Layers</b> button opens the panel. Everything is off at first. The same layers exist on the map and in the 3D.</p>
-    <h3>The situation</h3>
-    <p><b>Low water</b>, <b>normal flow</b>, <b>flood</b>, <b>major flood</b>: taken from flows measured since 2021. Low water matches the lowest days, flood the highest days, major flood the most extreme ones. The exact thresholds are in <b>Sources &amp; limits</b>. Changing the situation changes the current, the shear line and the predators.</p>
+    <h2 id="g-3d-en">The 3D view</h2>
+    <figure>
+      <img src="guide-3d-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the 3D view on a phone, with its fourteen numbered controls">
+      <figcaption>The 3D view in “Overview”, on a phone.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Info box</b>. “Bed below you”: the true depth where you are. “Your eyes”: your height above the bed, or above the bank.</li>
+      <li><b>Home</b>, <b>Map</b> and the language button.</li>
+      <li><b>Mini-map</b>: the arrow is you. Tap a spot to go there.</li>
+      <li><b>Tour</b>: a fly-over, then a dive, about one minute, with three stops: the Meuse channel downstream of the point, off the point, then the pit along the left bank of the Meuse. Touch the screen to take over.</li>
+      <li><b>Overview</b> and <b>On the bed</b>: two ready-made viewpoints.</li>
+      <li><b>Water</b>: clear, murky or drained. “Murky” is closer to reality, with 3 to 4 m of visibility. “Drained” shows the bed dry: the best setting to read the relief. This button also works during the tour.</li>
+      <li><b>Invert X</b> and <b>Invert Y</b>: if, when you drag a finger, the view turns the wrong way.</li>
+      <li><b>Lamp</b>: lights up the bed in front of you when the water is dark.</li>
+      <li><b>Sources &amp; limits</b>: where each dataset comes from and what it does not tell you.</li>
+      <li><b>Zones</b>: as on the map.</li>
+      <li><b>Layers</b>: as on the map. The situation and layers you pick apply to both views.</li>
+      <li><b>Stick</b>: move forward, back and sideways. The further you push it, the faster you go.</li>
+      <li><b>“…”</b>: hides everything but the stick and the arrows; the same button brings it all back.</li>
+      <li><b>Up</b> and <b>Down</b>: rise and sink, from 40 cm above the bed to a bird's-eye view.</li>
+    </ol>
+    <h3>Gestures</h3>
+    <ul>
+      <li><b>Drag one finger</b> on the scene: look around.</li>
+      <li><b>Double-tap</b> a spot: you go there. The view stops 4 m short of it, facing it, 2.5 m above the bed.</li>
+      <li><b>Press and hold</b>: GPS position of the spot you point at.</li>
+    </ul>
+    <h3>The relief is exaggerated, the figures are not</h3>
+    <p>Under water, the relief is drawn 3 times deeper than it is: otherwise, across 500 m, a 1 m hole would not show. The depths displayed (“Bed below you”, tapping the map) are the true ones. The colour and grain of the bed, the light and the water clarity are reconstructed for the picture; they change nothing in the relief.</p>
+    <figure>
+      <img src="guide-3d-couches-en.jpg" width="780" height="1688" loading="lazy" alt="3D view of the point of the confluence in flood, with the current and predators layers on">
+      <figcaption>In flood, with Current and Predators on: seen from downstream, facing the point. The red cloud hugs the current, just below the point.</figcaption>
+    </figure>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
+
+    <h2 id="g-couches-en">The layers</h2>
+    <p>The <b>Layers</b> button opens this panel, on the map and in the 3D view. Everything is off at first. As soon as a layer is on, its key shows under the title.</p>
+    <figure>
+      <img src="guide-couches-en.jpg" width="780" height="896" loading="lazy" alt="Screenshot of the Layers panel, with its numbered settings">
+      <figcaption>The Layers panel, with Current on.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Flow situation</b>: low water, normal flow, flood, major flood. It changes the current, the shear line, the zones and the predators.</li>
+      <li><b>Water layer</b>: current at mid-depth, near the bed, or both.</li>
+      <li><b>Current</b> (trend).</li>
+      <li><b>Shear line</b> (trend).</li>
+      <li><b>Current drawing</b>: streaks or arrows.</li>
+      <li><b>Predators</b> (hypothesis).</li>
+      <li><b>Outlets</b>: sewers and storm basins.</li>
+      <li><b>My waypoints</b>.</li>
+    </ol>
+    <p>Below the settings, a sentence recalls what the last layer you touched is worth.</p>
+    <figure>
+      <img src="guide-crue-en.jpg" width="780" height="1688" loading="lazy" alt="Map of the confluence in flood with the current, the shear line and the predators">
+      <figcaption>The confluence in flood, with Current, Shear line and Predators. The controls are hidden with “…”.</figcaption>
+    </figure>
+
     <h3>Current (trend)</h3>
+    <p><b>What you see.</b> Fine streaks moving with the water. The faster they go, the harder it pulls. The key sorts the current into <b>calm</b>, <b>medium</b> and <b>strong pull</b>. In <b>purple</b>: return current, the water flows back. In <b>green</b>: sheltered or dead water.</p>
+    <p><b>One scale for every situation.</b> In a major flood, the current runs about 40 times faster than at low water. At low water, the streaks barely move: that is expected.</p>
+    <p><b>Water layers.</b> “Mid-depth”: the current in the middle of the water column. “Bottom”: near the bed, where it runs about a quarter slower than at mid-depth, held back by friction. Pick the layer where your lure works. “Both” shows them together, each in its own colour.</p>
+    <p><b>Streaks or arrows.</b> The same current, drawn two ways. Streaks (the default) clutter the map less; arrows show the direction better. Your choice is kept.</p>
+    <p><b>How it is calculated.</b> The calculation starts from the surveyed bed, cut into 1.5 m cells, and from the flows of the situation. It follows a well-established turbulence model (k-epsilon, Rastogi and Rodi, 1978). This model accounts for turbulence from friction on the bed, and also for turbulence from the two flows meeting, which dominates at a confluence. The water layers come from standard velocity profiles; near the bed, the spiral of the current follows Engelund (1974).</p>
+    <p><b>Limits.</b></p>
     <ul>
-      <li><b>Streaks</b> (default) or <b>Arrows</b>: two ways of drawing the same current. Your choice is remembered.</li>
-      <li><b>Mid-depth</b>, <b>Bottom</b> or <b>Both</b>: the current in the middle of the water column, and near the bed, where it is slower.</li>
-      <li>The faster the streaks, the harder it pulls. One scale serves every situation: in a major flood everything races; at low water it barely moves.</li>
-      <li><b>Purple</b>: return current. <b>Green</b>: sheltered or dead water.</li>
+      <li>No speed was measured on site to calibrate the calculation: it gives the broad trends, not values. So no speed figure is shown.</li>
+      <li>The calculation shows the average flow. Eddies that keep forming and fading are not in it. In big floods, the real eddies are much stronger than the page shows: on site, trust your eyes.</li>
+      <li>The calculation finds no notable return current. The purple ones are near the bed, just behind a drop in the bed (tip of the point, banks): a rule from the literature, assumed.</li>
     </ul>
+
     <h3>Shear line (trend)</h3>
-    <p>A cloud of yellow dots where fast water rubs against slow water, denser where it rubs hard. Solid dots mark the <b>slow side</b>, where fish hold to strike at what passes.</p>
+    <p><b>What you see.</b> A cloud of yellow dots, where fast water rubs against slow water. It is denser where they rub hard. Solid dots mark the <b>slow side</b>.</p>
+    <p><b>Here.</b> The line starts at the point and runs along the left bank of the Meuse, downstream. The slow side is the Sambre side, except at low water.</p>
+    <p><b>Why it matters.</b> This is the feeding band. Food drifts along in the current; fish wait on the calm side, right against the edge, and dart out to strike. That is where to present the lure: just on the calm side, skimming the current. The higher the flow, the clearer the line.</p>
+
     <h3>Predators (hypothesis)</h3>
-    <p>A cloud of red dots, denser where several rules overlap. The confluence dominates; the banks stay discreet. Touch a zone to see the rule that placed it and its source.</p>
+    <p><b>What you see.</b> A cloud of red dots, denser where several rules overlap. Tap an area: the page shows the rule that placed it and its source.</p>
+    <p><b>How it is built.</b> Each rule says where fish hold in a given situation: “channel edge at low water”, “back eddy in flood”… The page looks for the places where the bed and the current match the rule. The more rules agree, the denser the cloud. The confluence comes before the banks: it holds 91% of the cloud at low water, 97.5% at normal flow and 99.7% in flood and major flood. The full list is in <a href="#g-regles-en">The predator rules</a>.</p>
+    <p><b>Limits.</b></p>
+    <ul>
+      <li>No fishing trip at this confluence has been used to check the layer yet.</li>
+      <li>The layer does not tell species apart.</li>
+      <li>The page knows neither water temperature, nor clarity, nor season, nor light; several rules depend on them.</li>
+      <li>Weed beds, sunken wood, barges, bank type and tree shade are mentioned in the notes but missing from the data.</li>
+      <li>There is no “falling river” situation: the falling-river rules are recorded, not drawn.</li>
+    </ul>
+
     <h3>Sewer and storm basin outlets</h3>
-    <p>Water outlets known in public data. At this confluence there are none in that data, and the layer says so.</p>
+    <p><b>Why.</b> Water flowing in while the river rises draws fish (rule 14).</p>
+    <p><b>Here.</b> No outlet in the public data for this area (INASEP for sewers, SPW for storm basins). That does not prove there is none. The buttons stay, for spots that have some.</p>
+
     <h3>My waypoints</h3>
-    <p>The spots you kept with a long-press. They stay on your device only; nothing is sent.</p>
+    <p>The points kept with a press and hold. Turn the layer on to see them on the map and in the 3D view. Tap a waypoint to reopen its card: you can name it or delete it.</p>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
-    <h2>Zones</h2>
-    <p>The <b>Zones</b> button lists the six zones found at a confluence; touch one to highlight it.</p>
+    <h2 id="g-regles-en">The predator rules</h2>
+    <p>The rules active at this confluence, and the situations in which each one counts. Sources: the flow file, the fishing file, the lure fishing guide, and Clément's field observations.</p>
+    <div class="tabw"><table>
+      <thead><tr><th>Rule</th><th class="c">Low</th><th class="c">Normal</th><th class="c">Flood</th><th class="c">Major</th></tr></thead>
+      <tbody>
+        <tr><td><b>1.</b> Seam between the current and slack water<small>Fishing file, field note; lure guide</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>2.</b> Back eddy<small>Flow file; fishing file</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>3.</b> Slack water behind an obstacle<small>Flow file; lure guide</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>4.</b> Just below the confluence point<small>Fishing file, notes on another confluence; lure guide</small></td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>5.</b> Slack margin in a flood<small>Flow file; lure guide</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c"></td></tr>
+        <tr><td><b>6.</b> Tight to the bank in a big flood<small>Fishing file, field note; lure guide</small></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c">●</td></tr>
+        <tr><td><b>7.</b> Drop-off<small>Flow file; lure guide</small></td><td class="c">●</td><td class="c">●</td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>8.</b> Channel edge<small>Flow file</small></td><td class="c">●</td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>9.</b> Deep water right against the bank<small>Flow file</small></td><td class="c">●</td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>10.</b> Bridge: shade and piers<small>Flow file; fishing file</small></td><td class="c">●</td><td class="c">●</td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>11.</b> Hole in the bed and its edges<small>Lure guide</small></td><td class="c">●</td><td class="c">●</td><td class="c"></td><td class="c"></td></tr>
+        <tr><td><b>12.</b> Calm shallows near the bank<small>Lure guide</small></td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c"></td></tr>
+        <tr><td><b>14.</b> Water inlet on a rising river<small>Lure guide, summer spates</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c"></td></tr>
+        <tr><td><b>15.</b> Sheltered drop-off<small>Lure guide; fishing file</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>17.</b> Slow side of the shear line, right against the current<small>Clément, field observation</small></td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>18.</b> Confluence eddies in high water<small>Clément, seen in big floods</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+        <tr><td><b>19.</b> Back eddy along a bank<small>Flow file; fishing file</small></td><td class="c"></td><td class="c"></td><td class="c">●</td><td class="c">●</td></tr>
+      </tbody>
+    </table></div>
     <ul>
-      <li><b>Stagnation</b>: the water slows against the point, between the two rivers.</li>
-      <li><b>Deflection</b>: the Sambre is pushed aside as it enters the Meuse.</li>
-      <li><b>Separation</b>: a return eddy behind the downstream corner. Not found here: the junction angle is too narrow.</li>
-      <li><b>Maximum velocity</b>: where the Meuse pulls hardest.</li>
-      <li><b>Shear layer</b>: the band where the two waters rub, the hunting zone.</li>
-      <li><b>Flow recovery</b>: where the flow settles back to normal. Not found in this frame.</li>
+      <li><b>Rule 18</b> weighs the most: it is what Clément has seen in big floods. <b>Rule 19</b> weighs little.</li>
+      <li><b>Rule 13</b>, “isolated feature in mid-river”: off, because it would put a patch on every isolated feature of the bed.</li>
+      <li><b>Rule 16</b>, “fish leaving the calm areas as the river falls”: off, because this version has no “falling river” situation.</li>
+      <li>The depths quoted by the sources come from other, deeper rivers: here, a hole is found by comparing it with the bed around it.</li>
     </ul>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
-    <h2>Keep in mind</h2>
+    <h2 id="g-zones-en">The confluence zones</h2>
+    <p>Every confluence is organised the same way: six zones, described by the researcher James Best in 1987. The <b>Zones</b> button lists them for the chosen situation; tap one to highlight it, in pink, on the map and in the 3D view.</p>
+    <figure>
+      <svg class="schema" viewBox="0 0 360 236" role="img" aria-label="Sketch of the six zones of a confluence">
+        <defs><marker id="fl-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#d9eef0"/></marker></defs>
+        <path d="M0 40H360V106H180L94 236H34L120 106H0Z" fill="#1d5a62"/>
+        <path d="M0 40H360M0 106H120L34 236M94 236 180 106H360" fill="none" stroke="#9fc3c4" stroke-width="2"/>
+        <path d="M14 66H74" stroke="#d9eef0" stroke-width="2.6" fill="none" marker-end="url(#fl-en)"/><path d="M290 66H312" stroke="#d9eef0" stroke-width="2.6" fill="none" marker-end="url(#fl-en)"/><path d="M60 214 94 166" stroke="#d9eef0" stroke-width="2.6" fill="none" marker-end="url(#fl-en)"/>
+        <text x="8" y="31" font-size="12" font-weight="700" fill="#d9eef0" font-family="system-ui,sans-serif" letter-spacing="1">MEUSE</text>
+        <text x="0" y="0" font-size="12" font-weight="700" fill="#d9eef0" font-family="system-ui,sans-serif" letter-spacing="1" transform="translate(26 206) rotate(-56)">SAMBRE</text>
+        <ellipse cx="128" cy="99" rx="15" ry="7" fill="#ffb547" opacity=".35"/>
+        <ellipse cx="152" cy="122" rx="16" ry="9" fill="#ffb547" opacity=".25"/>
+        <ellipse cx="214" cy="98" rx="28" ry="7" fill="none" stroke="#ffb547" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <ellipse cx="238" cy="58" rx="40" ry="11" fill="#ffb547" opacity=".25"/>
+        <path d="M128 99C176 92 230 88 300 87" stroke="#ff5fa2" stroke-width="7" stroke-linecap="round" fill="none" opacity=".55"/>
+        <rect x="318" y="46" width="38" height="56" rx="10" fill="none" stroke="#ffb547" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <g><circle cx="112" cy="86" r="9.5" fill="#ffb547" stroke="#06181c" stroke-width="1.5"/><text x="112" y="90" text-anchor="middle" font-size="11.5" font-weight="800" fill="#06181c" font-family="system-ui,sans-serif">1</text></g><g><circle cx="170" cy="128" r="9.5" fill="#ffb547" stroke="#06181c" stroke-width="1.5"/><text x="170" y="132" text-anchor="middle" font-size="11.5" font-weight="800" fill="#06181c" font-family="system-ui,sans-serif">2</text></g><g><circle cx="214" cy="98" r="9.5" fill="#06181c" stroke="#ffb547" stroke-width="1.5" stroke-dasharray="3 2.5"/><text x="214" y="102" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffb547" font-family="system-ui,sans-serif">3</text></g><g><circle cx="238" cy="58" r="9.5" fill="#ffb547" stroke="#06181c" stroke-width="1.5"/><text x="238" y="62" text-anchor="middle" font-size="11.5" font-weight="800" fill="#06181c" font-family="system-ui,sans-serif">4</text></g><g><circle cx="286" cy="87" r="9.5" fill="#ffb547" stroke="#06181c" stroke-width="1.5"/><text x="286" y="91" text-anchor="middle" font-size="11.5" font-weight="800" fill="#06181c" font-family="system-ui,sans-serif">5</text></g><g><circle cx="337" cy="74" r="9.5" fill="#06181c" stroke="#ffb547" stroke-width="1.5" stroke-dasharray="3 2.5"/><text x="337" y="78" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffb547" font-family="system-ui,sans-serif">6</text></g>
+      </svg>
+      <figcaption>Sketch, not to scale. Dashed numbers are the zones that do not exist at this confluence.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Stagnation</b>: almost still water at the tip of the point, where the two rivers meet. Calm water right next to the current.</li>
+      <li><b>Deflection</b>: each river bends to make room for the other as it enters the junction.</li>
+      <li><b>Separation</b>: the flow leaves the bank below the junction, leaving a back eddy. <b>Not found here</b>: the Sambre comes in at about 31° and pushes 4 to 12 times less hard than the Meuse. Studies show this eddy hardly forms below 50 to 55°.</li>
+      <li><b>Maximum velocity</b>: where the combined, squeezed flow of both rivers runs fastest. A transit zone: fish rather hold along its edges.</li>
+      <li><b>Shear layer</b>: the band where fast water rubs against slow water, with eddies and food drifting past. The feeding band.</li>
+      <li><b>Flow recovery</b>: further down, the flow evens out again across the channel. <b>Not found</b> in this area.</li>
+    </ol>
+    <p>Zones 1, 2, 4 and 5 exist in all four situations; their size changes with the flow.</p>
+    <figure class="duo">
+      <img src="guide-zones-liste-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the list of confluence zones, with the Shear layer zone chosen">
+      <img src="guide-zones-en.jpg" width="780" height="1688" loading="lazy" alt="Map of the confluence with the Shear layer zone highlighted in pink">
+      <figcaption>Left, the list of zones: (1) the situation, (2) the chosen zone. Right, the Shear layer zone in pink on the map.</figcaption>
+    </figure>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
+
+    <h2 id="g-situations-en">Reading the confluence by flow</h2>
+    <h3>Low water</h3>
+    <p>The current is weak everywhere: the streaks barely move. Fish hold on the relief. Active rules: just below the confluence point, drop-offs, channel edge, banks with deep water at their foot, bridges, holes, calm shallows, slow side of the shear line. Read the map with <b>contour lines</b> and the 3D view with <b>Water: drained</b>.</p>
+    <h3>Normal flow</h3>
+    <p>The current takes shape, mostly in the Meuse. Active rules: just below the confluence point, drop-offs, bridges, holes, calm shallows, slow side of the shear line.</p>
+    <h3>Flood</h3>
+    <p>The Meuse pulls hard, the shear line stands out, the confluence eddies appear. Fish leave the main current and hold in shelter, right against the edge. Active rules: seam between current and slack water, back eddies, slack water behind an obstacle, slack margin, water inlets, sheltered drop-offs, slow side of the shear line and confluence eddies.</p>
+    <h3>Major flood</h3>
+    <p>Everything races. Fish press against the bank and into the confluence eddies. Active rules: as in flood, but without the slack margin, the shallows or the water inlets, and with the very edge, tight to the bank. Here the calculation underestimates the eddies: the ones you see on site are what counts.</p>
+    <p><b>Good to know.</b> The sources talk about phases: the river rises, peaks, then falls. The page only knows flow levels. Around the flood peak, no rule is written yet.</p>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
+
+    <h2 id="g-gps-en">GPS position and waypoints</h2>
+    <figure>
+      <img src="guide-gps-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the GPS position card opened by a press and hold on the map">
+      <figcaption>The GPS position card, after a press and hold on the map.</figcaption>
+    </figure>
     <ul>
-      <li>The bed comes from the 2023 survey: a flood or dredging may have changed it since.</li>
-      <li>The current is computed without on-site speed measurements: it shows the broad trends. Major-flood eddies are stronger in reality than the computation shows.</li>
-      <li>The predator layer has not yet been checked by fishing trips at this confluence: every trip report improves it.</li>
+      <li><b>Press and hold</b>: about 0.6 s, without moving your finger, on the map or in the 3D view. A drag or a double-tap does not open it.</li>
+      <li><b>The card</b> gives the coordinates in degrees (the GPS format), a text ready to paste, and five buttons: <b>Copy</b>, <b>Keep as waypoint</b>, <b>Waze</b>, <b>Google Maps</b>, <b>Apple Maps</b>.</li>
+      <li><b>Accuracy</b>: about 1 m. The survey coordinates (Belgian Lambert 72 grid) are converted to GPS (WGS 84) with the official formula.</li>
+      <li><b>Waypoints</b>: kept on this device only; nothing is sent. In private browsing, they only last until the page is closed.</li>
+      <li>To see them again, turn on the <b>My waypoints</b> layer.</li>
     </ul>
-    <p class="note">This guide follows the live version and is updated with it.</p>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
+
+    <h2 id="g-fiabilite-en">Measured, calculated or assumed</h2>
+    <div class="tabw"><table>
+      <thead><tr><th>Item</th><th>Status</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Relief of the bed</td><td><b>Measured</b></td><td>SPW, 2023 edition, surveys mostly from 2019 to 2023 with multibeam sonar. One point every 50 cm, stated accuracy better than 10 cm. Each point of the map and of the 3D view is a survey point, to within 5 mm. A flood or dredging may have changed the bed since.</td></tr>
+        <tr><td>Water level</td><td><b>Estimated</b></td><td>78.71 m DNG: the most common level over 220 water points of the 2021-2022 airborne laser survey. It varies by a few tens of centimetres with flow and weirs.</td></tr>
+        <tr><td>Banks</td><td><b>Flat photo</b></td><td>SPW aerial photos, 2026, 25 cm pixels. No buildings or bridges in relief.</td></tr>
+        <tr><td>Colour, grain, light, water clarity</td><td><b>Reconstructed</b></td><td>For the picture only; no effect on the relief.</td></tr>
+        <tr><td>Current, shear line, zones</td><td><b>Calculated</b></td><td>Trend, not calibrated on measured speeds.</td></tr>
+        <tr><td>Predators</td><td><b>Hypothesis</b></td><td>Written rules and observations, matched with the bed and the current; not yet checked on site.</td></tr>
+        <tr><td>GPS position</td><td><b>Calculated</b></td><td>About 1 m.</td></tr>
+        <tr><td>Sewer and storm basin outlets</td><td><b>Public data</b></td><td>None in this area.</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>What will improve the page:</b> your fishing reports (date, flow, spot, catch) for the Predators layer; speeds measured on site and water levels upstream and downstream to calibrate the current.</p>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
+
+    <h2 id="g-depannage-en">If something does not work</h2>
+    <ul>
+      <li><b>“Loading…” never ends, or an error message</b>: reload the page; check the connection.</li>
+      <li><b>“WebGL unavailable”</b>: the browser cannot draw the map or the 3D view. Try an up-to-date Safari or Chrome.</li>
+      <li><b>The 3D view stutters</b>: the page lowers the image sharpness by itself when the device struggles. Close other tabs.</li>
+      <li><b>The view turns the wrong way</b>: use Invert X or Invert Y.</li>
+      <li><b>Press and hold does nothing</b>: keep your finger still for about half a second, on the map or the scene, not on a button.</li>
+      <li><b>“Copy is blocked here”</b>: select the text on the card by hand.</li>
+      <li><b>Waze, Google Maps or Apple Maps does not open</b>: the card shows the address to copy.</li>
+      <li><b>A waypoint has gone</b>: in private browsing, or if the browser blocks storage, waypoints only last until the page is closed.</li>
+      <li><b>The current streaks hardly move</b>: at low water, that is expected; one scale serves every situation.</li>
+      <li><b>The buttons hide the map</b>: tap “…”.</li>
+    </ul>
+    <a class="gtop" href="#gtoc-en">↑ Contents</a>
+
+    <h2 id="g-mots-en">Words used in this guide</h2>
+    <dl class="gloss">
+      <dt>Left bank, right bank</dt><dd>As seen looking downstream, in the direction of the current.</dd>
+      <dt>Point</dt><dd>The tongue of land between the two rivers, just before they join.</dd>
+      <dt>Low water, flood</dt><dd>The lowest and the highest flows. The thresholds are in <a href="#g-sortie-en">Planning a trip</a>.</dd>
+      <dt>Flow</dt><dd>The volume of water passing each second, in cubic metres per second (m³/s).</dd>
+      <dt>Usual riverbed level</dt><dd>The median level of the bed in the frame: half the bed lies higher, half lower.</dd>
+      <dt>Drop-off</dt><dd>A place where the bed falls away sharply. On the map, contour lines close together.</dd>
+      <dt>Channel</dt><dd>The deepest part of the bed, where boats go.</dd>
+      <dt>Shallows</dt><dd>An area shallower than its surroundings.</dd>
+      <dt>Shear line</dt><dd>The edge where fast water rubs against slow water.</dd>
+      <dt>Return current, back eddy</dt><dd>Water flowing back, against the main current.</dd>
+      <dt>Dead water</dt><dd>Water that barely moves, sheltered from the current.</dd>
+      <dt>Water layer</dt><dd>A slice of water: mid-depth or near the bed.</dd>
+      <dt>Trend, hypothesis</dt><dd>Trend: a calculation, right in broad terms. Hypothesis: an assumption to check on site.</dd>
+      <dt>DNG</dt><dd>Belgium's height reference system (second general levelling).</dd>
+      <dt>Lambert 72, WGS 84</dt><dd>The Belgian map grid, and the GPS system.</dd>
+    </dl>
+    <p class="note">Guide for the version of 17/12/2026. It is updated with every new version of the page.</p>
   </article>
 </section>
+<!-- MODE D'EMPLOI : fin -->
 
 
 <style>
@@ -698,7 +1254,7 @@ const TEXT = {
     switchTo: "Switch to English", language: "Language", dateLocale: "en-GB",
     kicker: "Riverbed survey · one point every 50 cm", kickerPlace: " · riverbed survey, one point every 50 cm",
     homeLead: "What lies under the water, as measured by the Service public de Wallonie. Pick a view.",
-    homeGuide: "How to use this page", guideBar: "How to use this page",
+    homeGuide: "How to use this page", homeGuideSub: "Map, 3D, layers, settings: what each one is for", guideBar: "How to use this page",
     views: "Views", map: "Map",
     altMap: "Map of the riverbed seen from above, deeper areas in blue and shallower areas in red",
     alt3d: "3D view of the riverbed under water, lit by the sun through the surface",
@@ -763,7 +1319,7 @@ const TEXT = {
     switchTo: "Passer en français", language: "Langue", dateLocale: "fr-BE",
     kicker: "Relevé du fond · un point tous les 50 cm", kickerPlace: " · relevé du fond, un point tous les 50 cm",
     homeLead: "Ce qu'il y a sous l'eau, mesuré par le Service public de Wallonie. Choisissez une vue.",
-    homeGuide: "Mode d'emploi", guideBar: "Mode d'emploi",
+    homeGuide: "Mode d'emploi", homeGuideSub: "Carte, 3D, couches, réglages : à quoi sert chaque chose", guideBar: "Mode d'emploi",
     views: "Vues", map: "Carte",
     altMap: "Carte du fond vue du dessus, zones plus profondes en bleu, moins profondes en rouge",
     alt3d: "Vue 3D du fond sous l'eau, éclairé par le soleil à travers la surface",
@@ -842,7 +1398,7 @@ function setLang(to, keep){
   for(const e of document.querySelectorAll("[data-tl]")) e.alt = txt(e.dataset.tl);
   for(const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
   const other = lang === "fr" ? "en" : "fr";     // inside the views, one button offers the other language, written in that language
-  for(const id of ["mapLang", "bLang"]){ const b = $(id); b.textContent = other.toUpperCase(); b.lang = other; b.setAttribute("aria-label", TEXT[other].switchTo); }
+  for(const id of ["mapLang", "bLang", "guideLang"]){ const b = $(id); b.textContent = other.toUpperCase(); b.lang = other; b.setAttribute("aria-label", TEXT[other].switchTo); }
   for(const f of REPAINT) f();
 }
 
@@ -890,6 +1446,17 @@ REPAINT.push(() => {                             // the names that come with the
 });
 for(const b of document.querySelectorAll("#langs button")) b.onclick = () => setLang(b.dataset.lang, true);
 $("mapLang").onclick = $("bLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
+$("guideLang").onclick = () => {                 // the guide keeps the reader on the same part, in the other language
+  const g = $("guide"), from = lang, to = lang === "fr" ? "en" : "fr", top = g.getBoundingClientRect().top + 80;
+  let here = null; for(const h of g.querySelectorAll('article[data-lang="' + from + '"] h2[id]')) if(h.getBoundingClientRect().top <= top) here = h.id;
+  setLang(to, true);
+  const t = here && $(here.replace(/-(fr|en)$/, "-" + to)); if(t) t.scrollIntoView({block: "start"}); else g.scrollTop = 0;
+};
+$("guide").addEventListener("click", e => {      // links inside the guide scroll to their part without leaving it; a tap on a screenshot enlarges it
+  const a = e.target.closest('a[href^="#g"]');
+  if(a){ e.preventDefault(); const t = $("guide").querySelector(a.getAttribute("href")); if(t) t.scrollIntoView({block: "start"}); return; }
+  const im = e.target.closest("figure img"); if(im) im.classList.toggle("grand");
+});
 if(!reducedMotion && window.matchMedia && matchMedia("(hover:hover)").matches){   // the two cards lean towards the pointer
   for(const c of document.querySelectorAll(".choice")){
     c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(), u = (e.clientX - r.left)/r.width - 0.5, v = (e.clientY - r.top)/r.height - 0.5;

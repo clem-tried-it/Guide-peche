@@ -725,7 +725,7 @@ def anglais_memes_textes_que_la_version_precedente(nav):
 CHANGES_VOULUS = ["move forward, back and sideways", "−1.7 m", "−1.3 m"]
 AJOUTS_VOULUS = ["move around; push further to go faster", "Language", "Depths multiplied by 3 to make the relief easier to read",
                  "Hide all", "Show all",      # boutons « tout cacher » et « tout afficher », ajoutés le 14/12/2026
-                 "How to use this page"]      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
+                 "How to use this page", "Map, 3D, layers, settings: what each one is for", "?"]   # « ? » : pastille du bouton du mode d'emploi (17/12/2026)      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
 
 
 
@@ -745,6 +745,71 @@ def accueil_mode_d_emploi_dans_la_langue_choisie_et_retour(nav):
         p.fermer()
         assert vu[0] and vu[1] == "#guide" and vu[2] == [code] and vu[3] > 2500 and vu[4] >= 6 and retour, \
             "mode d'emploi en %s : %s ; retour à l'accueil : %s" % (locale, vu, retour)
+
+
+@essai
+def accueil_mode_d_emploi_bien_visible(nav):
+    """17/12/2026, Clément : « faut qu'il soit plus visible, là il passe inaperçu ». Bouton plein (pas un contour), grand,
+    avec une ligne qui dit ce qu'on y trouve, visible sans faire défiler sur téléphone debout, couché et petit écran."""
+    vus = {}
+    for locale, taille in (("fr-BE", (390, 844)), ("en-GB", (390, 844)), ("fr-BE", (844, 390)), ("fr-BE", (320, 568))):
+        p = Page(nav, locale=locale, taille=taille, vue="")
+        vus[(locale, taille)] = p.js("""(() => { const b = document.getElementById('goGuide'), r = b.getBoundingClientRect(), s = getComputedStyle(b);
+            const fond = s.backgroundColor.match(/[\\d.]+/g).map(Number), sous = b.querySelector('small');
+            return {alpha: fond.length > 3 ? fond[3] : 1, rouge: fond[0], vert: fond[1], h: Math.round(r.height), w: Math.round(r.width),
+                    bas: Math.round(r.bottom), vh: innerHeight, vw: innerWidth, titre: (b.querySelector('b') || b).textContent.trim(),
+                    sous: sous && sous.offsetParent !== null ? sous.textContent.trim() : ''}; })()""")
+        p.fermer()
+    for (locale, taille), v in vus.items():
+        assert v["alpha"] == 1 and v["rouge"] > 200 and v["vert"] > 140, "%s %s : bouton pas plein ni ambre : %s" % (locale, taille, v)
+        assert v["h"] >= 44 and v["w"] >= min(300, 0.8 * v["vw"]) and v["bas"] <= v["vh"], "%s %s : trop petit ou hors de l'écran : %s" % (locale, taille, v)
+    debout_fr, debout_en = vus[("fr-BE", (390, 844))], vus[("en-GB", (390, 844))]
+    assert debout_fr["titre"] == "Mode d'emploi" and debout_en["titre"] == "How to use this page", (debout_fr, debout_en)
+    assert len(debout_fr["sous"]) > 20 and len(debout_en["sous"]) > 20 and debout_fr["sous"] != debout_en["sous"], "ligne d'explication : %s / %s" % (debout_fr["sous"], debout_en["sous"])
+    assert debout_fr["bas"] < 0.5 * debout_fr["vh"], "debout, le bouton doit être dans la moitié haute de l'écran : %s" % debout_fr
+
+
+@essai
+def mode_d_emploi_bouton_de_langue_dans_sa_barre(nav):
+    """17/12/2026, Clément : « pas possibilité de le mettre en anglais ». Le bouton propose l'autre langue, écrite dans cette langue."""
+    p = Page(nav, locale="fr-BE", vue="")
+    p.pg.click("#goGuide")
+    assert p.js("!!document.getElementById('guideLang')"), "pas de bouton de langue dans la barre du mode d'emploi"
+    lire = """(() => { const a = [...document.querySelectorAll('#guide article')].filter(x => x.offsetParent !== null);
+               const b = document.getElementById('guideLang'), r = b.getBoundingClientRect();
+               return [document.documentElement.lang, a.map(x => x.dataset.lang), b.textContent.trim(), b.lang, r.top < 80 && r.width > 0, location.hash]; })()"""
+    avant = p.js(lire)
+    p.pg.click("#guideLang")
+    apres = p.js(lire)
+    garde = p.js("localStorage.getItem('riverbed.lang')")
+    p.pg.click("#guideLang")
+    retour = p.js(lire)
+    p.fermer()
+    assert avant == ["fr", ["fr"], "EN", "en", True, "#guide"], "avant : %s" % avant
+    assert apres == ["en", ["en"], "FR", "fr", True, "#guide"] and garde == "en", "après un appui : %s, langue gardée %s" % (apres, garde)
+    assert retour == avant, "après deux appuis : %s" % retour
+
+
+@essai
+def mode_d_emploi_complet_sommaire_images_et_sections(nav):
+    """Le manuel détaillé : sommaire qui mène à chaque partie, captures chargées et dans la langue du texte, parties attendues."""
+    for locale, code in (("fr-BE", "fr"), ("en-GB", "en")):
+        p = Page(nav, locale=locale, vue="")
+        p.pg.click("#goGuide")
+        p.js("""Promise.all([...document.querySelectorAll('#guide article[data-lang="%s"] img')].map(i => (i.loading = 'eager', i.decode().catch(() => null))))""" % code)
+        vu = p.js("""(code => { const a = document.querySelector('#guide article[data-lang="' + code + '"]');
+            const liens = [...a.querySelectorAll('nav.gtoc a')].map(l => l.getAttribute('href'));
+            const cibles = liens.map(h => !!(h && h.startsWith('#g') && a.querySelector(h)));
+            const imgs = [...a.querySelectorAll('img')].map(i => [i.getAttribute('src'), i.naturalWidth, (i.getAttribute('alt') || '').length]);
+            return {liens: liens.length, cibles: cibles.every(x => x), h2: a.querySelectorAll('h2').length, ids: [...a.querySelectorAll('h2[id]')].map(h => h.id),
+                    imgs, tables: a.querySelectorAll('table').length, mots: a.innerText.split(/\\s+/).length, svg: a.querySelectorAll('svg').length}; })""", code)
+        cible = p.js("""(code => { const a = document.querySelector('#guide article[data-lang="' + code + '"]'), l = a.querySelector('nav.gtoc a[href="#g-couches-' + code + '"]');
+            if(!l) return null; l.click(); return new Promise(ok => setTimeout(() => ok([location.hash, Math.round(a.querySelector('#g-couches-' + code).getBoundingClientRect().top)]), 400)); })""", code)
+        p.fermer()
+        assert vu["liens"] >= 10 and vu["cibles"] and vu["h2"] >= 10, "%s : sommaire %s" % (code, {k: vu[k] for k in ("liens", "cibles", "h2", "ids")})
+        assert len(vu["imgs"]) >= 5 and all(n > 300 and al > 10 and s.endswith("-" + code + ".jpg") for s, n, al in vu["imgs"]), "%s : captures %s" % (code, vu["imgs"])
+        assert vu["tables"] >= 3 and vu["svg"] >= 1 and vu["mots"] > 3500, "%s : tableaux %d, schémas %d, mots %d" % (code, vu["tables"], vu["svg"], vu["mots"])
+        assert cible and cible[0] == "#guide" and 0 <= cible[1] < 140, "%s : un lien du sommaire doit amener à sa partie sans quitter le mode d'emploi : %s" % (code, cible)
 
 class Saute(Exception):
     pass
