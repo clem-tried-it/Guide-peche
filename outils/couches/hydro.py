@@ -46,6 +46,7 @@ SCHMIDT = 0.7              # traceur : diffusivité = nu_t / 0,7 (nombre de Schm
 TRAVERSEES = 4.0
 TRAVERSEES_SENSIBILITE = 1.0   # repartent du calcul de base établi (budget : environnement coupé toutes les quelques minutes)
 ZETA_MI, ZETA_FOND = 0.5, 0.1   # hauteurs relatives des deux nappes au-dessus du fond (ZETA_FOND : ancienne nappe Fond, avant le 17/12/2026)
+ZETA_SURFACE = 1.0             # nappe Surface (17/12/2026, Clément) : même profil, pris à la surface ; même sens qu'à mi-hauteur
 Z_FOND_M = 0.07           # nappe Fond au ras du fond, à 7 cm : environ la moitié de la mi-hauteur par 4,8 m d'eau (demande de Clément, 17/12/2026)
 A_ENGELUND = 7.0           # tan(delta) = 7 h / r au fond (Engelund 1974)
 DEVIATION_MAX_DEG = 30.0   # borne de la déviation au fond (formule valable pour h / r petit) : supposée
@@ -636,6 +637,7 @@ def analyser(dom, debits, b, affluent, c=None):
     manning = courant.MANNING
     f_mi = facteur_profil(np.where(m, dom["h"], 1.0), manning, ZETA_MI)
     f_fd = facteur_profil_au_ras(np.where(m, dom["h"], 1.0), manning, Z_FOND_M)
+    f_su = facteur_profil(np.where(m, dom["h"], 1.0), manning, ZETA_SURFACE)
     bx, bz, delta = direction_au_fond(ux, uz, dom["h"], m, pas)
     bulle = decollement_au_fond(dom["z"], m, ux, uz, pas) & ~retour
     t = np.maximum(v, 1e-30)
@@ -650,7 +652,7 @@ def analyser(dom, debits, b, affluent, c=None):
         remontee = bool(dgx[zones["decollement"]].mean() < 0)
     return {"zones": zones, "retour": retour, "bulle": bulle, "traceur": c, "cisaillement_force": force,
             "cisaillement_lent": lent, "v": v, "reference": ref, "ux": ux, "uz": uz, "fx": fx, "fz": fz,
-            "v_mi": v_mi, "v_fond": v_fond, "deviation_fond": delta, "remontee": remontee, "info": info}
+            "v_mi": v_mi, "v_fond": v_fond, "v_surf": np.where(m, f_su * v, 0.0), "deviation_fond": delta, "remontee": remontee, "info": info}
 
 
 # ------------------------------------------------------------------------------------------------ sorties
@@ -708,7 +710,7 @@ TEXTES = {
                      "(1978) ; spirale au fond : Engelund (1974).",
                "en": "Confluence zones after Best (1987); turbulence: depth-averaged k-epsilon of Rastogi and Rodi "
                      "(1978); bed spiral flow: Engelund (1974)."},
-    "nappes": {"fr": {"mi": "mi-hauteur", "fond": "fond"}, "en": {"mi": "mid-depth", "fond": "bed"}},
+    "nappes": {"fr": {"mi": "mi-hauteur", "fond": "fond", "surface": "surface"}, "en": {"mi": "mid-depth", "fond": "bed", "surface": "surface"}},
 }
 
 
@@ -723,11 +725,12 @@ def ecrire_images(res, dossier):
     vmax = max(_vmax_commun(res), 1e-30)
     forces = [s["cisaillement_force"][s["cisaillement_force"] > 0] for s in res["cas"]]
     fmax = max([float(np.percentile(f, 99)) for f in forces if f.size], default=1.0)
-    mi, fd, zo, ci = [], [], [], []
+    mi, fd, zo, ci, su = [], [], [], [], []
+    surface = all("v_surf" in s for s in res["cas"])
     codes = {cle: code for _, cle, code in ZONES}
     for s in res["cas"]:
         e = s["eau"]
-        for vx, vz, vv, liste in ((s["ux"], s["uz"], s["v_mi"], mi), (s["fx"], s["fz"], s["v_fond"], fd)):
+        for vx, vz, vv, liste in ((s["ux"], s["uz"], s["v_mi"], mi), (s["fx"], s["fz"], s["v_fond"], fd)) + (((s["ux"], s["uz"], s["v_surf"], su),) if surface else ()):
             n = np.hypot(vx, vz)
             ok = e & (n > 1e-12)
             r = np.where(ok, np.rint(128 + 127 * vx / np.maximum(n, 1e-30)), 128)
@@ -761,7 +764,7 @@ def ecrire_images(res, dossier):
                               "G = 1 + 254 x wt / wt_max (agitation verticale, racine de 2k/3) ; B = 1 + 254 x tl / tl_max "
                               "(durée de vie des tourbillons, 0,3 k / epsilon) ; 4 panneaux, un par situation"}
     for nom, liste in (("courant_mi.png", mi), ("courant_fond.png", fd), ("courant_zones.png", zo),
-                       ("cisaillement.png", ci)) + ((("courant_vertical.png", ve),) if ve else ()):
+                       ("cisaillement.png", ci)) + ((("courant_vertical.png", ve),) if ve else ()) + ((("courant_surface.png", su),) if su else ()):
         Image.fromarray(np.vstack(liste), "RGB").save(os.path.join(dossier, nom), optimize=True)
     shutil.copyfile(os.path.join(dossier, "courant_mi.png"), os.path.join(dossier, "courant.png"))
     return echelles
@@ -785,10 +788,10 @@ def bloc_json_v2(res, criteres, tab, niveau_eau, controles, plus=None):
          "classes": courant.TEXTES["classes"], "types": courant.TEXTES["types"],
          "intensite": {"echelle": "proportionnelle à la vitesse calculée : B = 1 + 254 x vitesse / vitesse de "
                                   "référence (centile 99,5 de la mi-hauteur, toutes situations) ; une seule échelle pour "
-                                  "les deux nappes et les quatre situations ; 1 = eau immobile ; pas de renormalisation "
+                                  "toutes les nappes (la surface, plus rapide, est plafonnée à cette référence) et les quatre situations ; 1 = eau immobile ; pas de renormalisation "
                                   "par situation : la grosse crue va nettement plus vite que l'étiage",
                        "fonction": "lineaire"},
-         "nappes": ["mi", "fond"], "nappes_nom": TEXTES["nappes"],
+         "nappes": ["mi", "fond"] + (["surface"] if all("v_surf" in s for s in res["cas"]) else []), "nappes_nom": TEXTES["nappes"],
          "turbulence": TEXTES["turbulence"], "zones_best": zb, "zone_absente": TEXTES["absente"],
          "cisaillement": {"note": TEXTES["cisaillement"]},
          "contre_courants": {"trouves": trouves, "note": TEXTES["retour_oui" if trouves else "retour_non"],
@@ -971,7 +974,7 @@ def post_traitement(domF, dom2, cas, travail, sortie, affluent, tab, niveau_eau)
         bouge = ec & (an["v"][c] > 1e-9)
         sorties.append({"id": ident, "eau": ec, "ux": np.where(bouge, an["ux"][c] / v, 0.0),
                         "uz": np.where(bouge, an["uz"][c] / v, 0.0), "fx": an["fx"][c], "fz": an["fz"][c],
-                        "v_mi": vmi, "v_fond": an["v_fond"][c], "classe": classe, "type": typ,
+                        "v_mi": vmi, "v_fond": an["v_fond"][c], "v_surf": an["v_surf"][c], "classe": classe, "type": typ,
                         "zones": {k: m_[c] & ec for k, m_ in an["zones"].items()},
                         "cisaillement_force": np.where(ec, an["cisaillement_force"][c], 0.0),
                         "cisaillement_lent": an["cisaillement_lent"][c] & ec, "traceur": an["traceur"][c],

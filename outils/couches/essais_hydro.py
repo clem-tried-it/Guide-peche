@@ -163,6 +163,32 @@ def test_nappe_fond_au_ras_du_fond_moitie_de_la_mi_hauteur():
     assert abs(r[2] - 0.5) < 0.03 and (r > 0.42).all() and (r < 0.62).all(), r
 
 
+def test_nappe_surface_meme_profil_un_peu_plus_vite_que_la_mi_hauteur():
+    """17/12/2026, Clément : « rajoute surface aussi ». Même profil logarithmique, pris à la surface (ZETA_SURFACE = 1) :
+    environ 10 % plus vite qu'à mi-hauteur."""
+    h = np.array([2.0, 3.0, 4.8, 6.5])
+    mi = hydro.facteur_profil(h, courant.MANNING, hydro.ZETA_MI)
+    su = hydro.facteur_profil(h, courant.MANNING, hydro.ZETA_SURFACE)
+    r = su / mi
+    assert hydro.ZETA_SURFACE == 1.0 and ((r > 1.05) & (r < 1.2)).all(), r
+
+
+def test_images_nappe_surface_meme_sens_que_la_mi_hauteur_plus_rapide(tmp_path):
+    from PIL import Image
+    res = _faux_resultats()
+    for s in res["cas"]:
+        s["v_surf"] = s["v_mi"] * 1.1
+    hydro.ecrire_images(res, str(tmp_path))
+    mi = np.asarray(Image.open(tmp_path / "courant_mi.png")).astype(int)
+    su = np.asarray(Image.open(tmp_path / "courant_surface.png")).astype(int)
+    eau = np.vstack([res["eau"]] * 4)
+    assert su.shape == mi.shape and (su[..., :2] == mi[..., :2]).all()
+    assert (su[..., 2][eau] >= mi[..., 2][eau]).all() and (su[..., 2][eau] > mi[..., 2][eau]).any() and (su[..., 2][~eau] == 0).all()
+    vieux = _faux_resultats()
+    hydro.ecrire_images(vieux, str(tmp_path / "vieux"))
+    assert not (tmp_path / "vieux" / "courant_surface.png").exists()
+
+
 def test_vitesse_verticale_l_eau_suit_le_fond_et_turbulence_du_k_epsilon():
     """17/12/2026, Clément : les bouillons, « mêmes mouvements que dans le modèle ». L'eau monte quand le courant
     grimpe une pente du fond, descend quand il plonge ; l'agitation verticale vient de k et epsilon."""

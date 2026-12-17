@@ -723,7 +723,7 @@ def anglais_memes_textes_que_la_version_precedente(nav):
 # de boutons de langue, et la note du relief x3, écrite dès le chargement (elle reste cachée tant que la 3D n'est pas ouverte).
 # Depuis le 14/12/2026, les deux étiquettes de profondeur de la carte sont retirées (demande de Clément).
 CHANGES_VOULUS = ["move forward, back and sideways", "−1.7 m", "−1.3 m"]
-AJOUTS_VOULUS = ["move around; push further to go faster", "Language", "Depths multiplied by 3 to make the relief easier to read",
+AJOUTS_VOULUS = ["move around; push further to go faster", "Surface", "surface", "Three layers of water, at the surface, mid-depth and near the bottom, on one scale, so the bottom looks slower. Tick one or more. Arrows move faster where the flow is stronger and turn back in return currents; at the surface, boils push them sideways; no figures are shown.", "Language", "Depths multiplied by 3 to make the relief easier to read",
                  "Hide all", "Show all",      # boutons « tout cacher » et « tout afficher », ajoutés le 14/12/2026
                  "How to use this page", "Map, 3D, layers, settings: what each one is for", "?", "not found here", "Fishing rules", "§", "official", "What is allowed and what is not"]   # « ? » : pastille du bouton du mode d'emploi (17/12/2026)      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
 
@@ -894,6 +894,18 @@ def allume(p, vue, *ids, ferme=True):
     p.pg.wait_for_function("__lay__.pret()", timeout=60000)
     if vue != "map":
         p.avance(0.05)
+
+
+def nappes(p, panneau, voulues):
+    """Coche exactement les nappes voulues (cases Surface, Mi-hauteur, Fond depuis le 17/12/2026, 20 h), par de vrais clics."""
+    for _ in range(4):
+        etat = {b[0]: b[1] == "true" for b in p.js("s => [...document.querySelectorAll(s + ' [data-nappe]')].map(b => [b.dataset.nappe, b.getAttribute('aria-checked')])", panneau)}
+        a_cocher = [n for n in voulues if not etat.get(n)]
+        a_decocher = [n for n, on in etat.items() if on and n not in voulues]
+        if not a_cocher and not a_decocher:
+            return
+        p.pg.click("%s [data-nappe=%s]" % (panneau, (a_cocher or a_decocher)[0]))
+    raise AssertionError("nappes %s impossibles à cocher dans %s" % (voulues, panneau))
 
 
 def situation(p, vue, sit):
@@ -1378,7 +1390,7 @@ def courant_3d_particules_pres_du_fond(nav):
     p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
     allume(p, "3d", "courant", ferme=False)
     if nappes_du_site():
-        p.pg.click("#divePanel [data-nappe=fond]")
+        nappes(p, "#divePanel", ["fond"])
     p.pg.click("#divePanel .shut")
     p.avance(1)
     bas = p.js("__lay__.traits3d().filter(t => t[5] !== 'mi').map(t => { const g = __scene__.height(t[0], t[1 + 1]); return [t[1] - (g < 0 ? g*__scene__.S.exag : g), g, t[3]]; })")      # contrat V2 : la nappe « mi-hauteur » est à mi-hauteur, voir v2_deux_nappes_dans_la_3d
@@ -2475,41 +2487,48 @@ def v2_fleches_vont_plus_vite_ou_le_courant_est_plus_fort(nav):
 
 
 @essai
-def v2_deux_nappes_sur_la_carte_choix_mi_hauteur_fond_les_deux(nav):
+def v3_nappes_cases_surface_mi_hauteur_fond_sur_la_carte(nav):
+    """17/12/2026, 19 h 46, Clément : nappe « Surface » en plus, « qu'on peut cocher et décocher », sur la carte aussi.
+    Trois cases (Surface, Mi-hauteur, Fond), combinables ; au départ Mi-hauteur et Fond ; une case reste toujours cochée."""
     import numpy as np
     if not nappes_du_site():
         raise Saute("pas de nappes dans ces données (ancien format)")
+    if "surface" not in meta_du_site()[0]["layers"]["courant"].get("nappes", {}):
+        raise Saute("pas de nappe surface dans ces données")
     vus = {}
     for locale in ("fr-BE", "en-GB"):
         p = Page(nav, locale=locale, vue="map")
         exige(p)
         allume(p, "map", "courant", ferme=False)
-        choix = p.js("[...document.querySelectorAll('#mapPanel [data-nappe]')].map(b => [b.dataset.nappe, b.textContent.trim(), b.getAttribute('aria-checked')])")
+        choix = p.js("[...document.querySelectorAll('#mapPanel [data-nappe]')].map(b => [b.dataset.nappe, b.textContent.trim(), b.getAttribute('aria-checked'), b.getAttribute('role')])")
         p.js("__lay__.pas2d(0.3)")
-        deux, vit, cle_deux = p.js("__lay__.traits2d().map(t => t[8])"), p.js("__lay__.vitesses2d(0.1)"), p.texte("#mapKey [data-key=courant]")
-        p.pg.click("#mapPanel [data-nappe=fond]")
+        depart, cle_depart = p.js("__lay__.traits2d().map(t => t[8])"), p.texte("#mapKey [data-key=courant]")
+        nappes(p, "#mapPanel", ["surface", "mi", "fond"])
         p.js("__lay__.pas2d(0.3)")
-        fond, cle_fond = p.js("__lay__.traits2d().map(t => t[8])"), p.texte("#mapKey [data-key=courant]")
-        p.pg.click("#mapPanel [data-nappe=mi]")
+        trois, vit, cle_trois = p.js("__lay__.traits2d().map(t => t[8])"), p.js("__lay__.vitesses2d(0.1)"), p.texte("#mapKey [data-key=courant]")
+        nappes(p, "#mapPanel", ["surface"])
+        p.pg.click("#mapPanel [data-nappe=surface]")          # la dernière case cochée ne se décoche pas
         p.js("__lay__.pas2d(0.3)")
-        mi = p.js("__lay__.traits2d().map(t => t[8])")
+        seule = (p.js("__lay__.traits2d().map(t => t[8])"), p.js("[...document.querySelectorAll('#mapPanel [data-nappe]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.nappe)"))
+        nappes(p, "#mapPanel", ["mi"])
         couleurs = p.js("__lay__.couleurs()")
         p.pg.click("#mapPanel .shut")
         p.pg.click("#mapDive")
         p.attendre("3d")
-        trois = p.js("[...document.querySelectorAll('#divePanel [data-nappe]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.nappe)")
-        vus[locale[:2]] = (choix, deux, vit, cle_deux, fond, cle_fond, mi, couleurs, trois, p.erreurs)
+        trois3d = p.js("[...document.querySelectorAll('#divePanel [data-nappe]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.nappe)")
+        vus[locale[:2]] = (choix, depart, cle_depart, trois, vit, cle_trois, seule, couleurs, trois3d, p.erreurs)
         p.fermer()
-    mots = {"fr": ["Mi-hauteur", "Fond", "Les deux"], "en": ["Mid-depth", "Bottom", "Both"]}
-    for langue, (choix, deux, vit, cle_deux, fond, cle_fond, mi, couleurs, trois, erreurs) in vus.items():
-        assert choix == [[n, mots[langue][k], "true" if n == "deux" else "false"] for k, n in enumerate(["mi", "fond", "deux"])], "%s : choix %s" % (langue, choix)
-        assert set(deux) == {"mi", "fond"} and set(fond) == {"fond"} and set(mi) == {"mi"}, "%s : nappes dessinées %s / %s / %s" % (langue, set(deux), set(fond), set(mi))
-        assert couleurs["mi"] != couleurs["fond"], "%s : même teinte pour les deux nappes" % langue
-        m = {n: np.median([math.hypot(x[2] - x[0], x[3] - x[1]) for x in vit if x[5] == n]) for n in ("mi", "fond")}
-        assert m["fond"] < 0.85*m["mi"], "%s : le fond doit aller moins vite que la mi-hauteur : %s" % (langue, m)
-        k = [w.lower() for w in mots[langue][:2]]
-        assert all(w in cle_deux.lower() for w in k) and k[0] not in cle_fond.lower() and not re.search(r"\d", cle_deux), "%s : légende %r puis %r" % (langue, cle_deux, cle_fond)
-        assert trois == ["mi"], "%s : la 3D doit garder le choix fait sur la carte : %s" % (langue, trois)
+    mots = {"fr": ["Surface", "Mi-hauteur", "Fond"], "en": ["Surface", "Mid-depth", "Bottom"]}
+    for langue, (choix, depart, cle_depart, trois, vit, cle_trois, seule, couleurs, trois3d, erreurs) in vus.items():
+        assert choix == [[n, mots[langue][k], "false" if n == "surface" else "true", "menuitemcheckbox"] for k, n in enumerate(["surface", "mi", "fond"])], "%s : choix %s" % (langue, choix)
+        assert set(depart) == {"mi", "fond"} and set(trois) == {"surface", "mi", "fond"}, "%s : nappes dessinées %s / %s" % (langue, set(depart), set(trois))
+        assert seule == (seule[0], ["surface"]) and set(seule[0]) == {"surface"}, "%s : une case doit rester cochée : %s" % (langue, (set(seule[0]), seule[1]))
+        assert len({tuple(couleurs[n]) for n in ("surface", "mi", "fond")}) == 3, "%s : trois teintes attendues" % langue
+        m = {n: np.median([math.hypot(x[2] - x[0], x[3] - x[1]) for x in vit if x[5] == n]) for n in ("surface", "mi", "fond")}
+        assert m["fond"] < 0.85*m["mi"] and m["surface"] > m["mi"], "%s : fond plus lent, surface plus rapide que la mi-hauteur : %s" % (langue, m)
+        k = [w.lower() for w in mots[langue]]
+        assert all(w in cle_trois.lower() for w in k) and "surface" not in cle_depart.lower() and not re.search(r"\d", cle_trois), "%s : légende %r puis %r" % (langue, cle_depart, cle_trois)
+        assert trois3d == ["mi"], "%s : la 3D doit garder le choix fait sur la carte : %s" % (langue, trois3d)
         assert erreurs == [], erreurs
 
 
@@ -2527,7 +2546,7 @@ def v2_deux_nappes_dans_la_3d_chacune_a_sa_hauteur_le_fond_plus_lent(nav):
         p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
         allume(p, "3d", "courant", ferme=False)
         if choix != "deux":
-            p.pg.click("#divePanel [data-nappe=%s]" % choix)
+            nappes(p, "#divePanel", [choix])
         p.pg.click("#divePanel .shut")
         p.avance(1)
         a = p.js("__lay__.traits3d().map(t => t.concat([__scene__.height(t[0], t[2]), __scene__.S.exag]))")
@@ -2538,7 +2557,7 @@ def v2_deux_nappes_dans_la_3d_chacune_a_sa_hauteur_le_fond_plus_lent(nav):
     for choix, (a, b, erreurs) in vus.items():
         rate, vit = [], {"bas": [], "haut": []}
         for t in a:
-            x, y, z, cls, typ, nappe, k, age, sg, g, ex = t
+            x, y, z, cls, typ, nappe, k, age, sg, lat, g, ex = t
             lit = g*ex if g < 0 else g
             if not 0.0 <= sg <= 1.0 or abs(y - lit*(1 - sg)) > 0.05*abs(lit) + 0.05:
                 rate.append("trait à %.2f, hauteur relative %.2f, attendu %.2f" % (y, sg, lit*(1 - sg)))
@@ -2573,7 +2592,7 @@ def v3_bouillons_les_traits_montent_et_descendent_selon_le_calcul(nav):
         situation(p, "3d", sit)
         allume(p, "3d", "courant", ferme=False)
         if choix != "deux":
-            p.pg.click("#divePanel [data-nappe=%s]" % choix)
+            nappes(p, "#divePanel", [choix])
         p.pg.click("#divePanel .shut")
         p.avance(0.6)
         a = {t[6]: t for t in p.js("__lay__.traits3d()")}
@@ -2614,11 +2633,66 @@ def v3_bouillons_plus_forts_sur_la_ligne_de_cisaillement_regle_supposee(nav):
         for t in p.js("__lay__.traits3d()"):
             u = a.get(t[6])
             if u and abs(t[7] - u[7] - 1.0) < 0.03:
-                (dedans if u[9] > 0.5 else dehors if u[9] == 0 else []).append(abs(t[8] - u[8]))
+                (dedans if u[10] > 0.5 else dehors if u[10] == 0 else []).append(abs(t[8] - u[8]))
     erreurs = p.erreurs
     p.fermer()
     assert len(dedans) >= 20 and len(dehors) >= 20, (len(dedans), len(dehors))
     assert np.median(dedans) > 1.5*np.median(dehors), "sur la ligne de cisaillement %.3f, à côté %.3f" % (np.median(dedans), np.median(dehors))
+    assert erreurs == [], erreurs
+
+
+@essai
+def v3_bouillons_s_etalent_en_surface_3d_et_carte(nav):
+    """17/12/2026, 19 h 41, Clément : « arrivé en surface, ça part vers les côtés », et sur la carte « on verra les
+    déplacements latéraux indiquant les bouillons ». 3D : l'eau qui touche la surface repart de côté ; nappe seule
+    « Mi-hauteur » : aucun départ de côté. Carte, nappe Surface : poussée de côté plus forte sur la ligne de cisaillement."""
+    import numpy as np
+    L = meta_du_site()[0]["layers"]
+    if not L.get("courant", {}).get("vertical") or "surface" not in L["courant"].get("nappes", {}):
+        raise Saute("pas de mouvement vertical ou pas de nappe surface")
+    vus = {}
+    for choix in (["surface", "mi", "fond"], ["mi"]):
+        p = Page(nav, locale="fr-BE")
+        exige(p)
+        situation(p, "3d", "grosse_crue")
+        allume(p, "3d", "courant", ferme=False)
+        nappes(p, "#divePanel", choix)
+        p.pg.click("#divePanel .shut")
+        st = p.js("META.tour.stops[1]")
+        p.js("([i, j]) => __t.pose(__t.wx(i), __t.wz(j), 3, 1.5708)", [st["i"], st["j"]])
+        p.avance(2.5)
+        vus[len(choix)] = (p.js("__lay__.traits3d().map(t => [t[8], t[9]])"), p.erreurs)
+        p.fermer()
+    tous, mi = np.array(vus[3][0]), np.array(vus[1][0])
+    haut = tous[tous[:, 0] > 0.9]
+    part = (haut[:, 1] > 0.005).mean() if len(haut) else 0
+    assert len(haut) >= 20 and part > 0.15 and np.percentile(haut[:, 1], 90) > 0.02, "3D : les traits arrivés en surface ne partent pas de côté (%d traits, part %.2f, %s)" % (len(haut), part, np.percentile(haut[:, 1], [50, 90]) if len(haut) else None)
+    assert (mi[:, 1] == 0).all(), "3D, « Mi-hauteur » seule : rien ne doit partir de côté"
+    from PIL import Image
+    h2 = L["h2"]
+    cis = np.asarray(Image.open(os.path.join(SITE, L["cisaillement"]["png"])).convert("RGB"))
+    p = Page(nav, locale="fr-BE", vue="map")
+    exige(p)
+    allume(p, "map", "courant", ferme=False)
+    situation(p, "map", "grosse_crue")
+    allume(p, "map", ferme=False)
+    nappes(p, "#mapPanel", ["surface", "mi"])
+    p.pg.click("#mapPanel .shut")
+    dedans, dehors, mi2 = [], [], []
+    for _ in range(8):
+        p.js("__lay__.pas2d(0.4)")
+        for lat, nap, u, v in p.js("__lay__.lateral()"):
+            if u < 0 or v < 0 or u >= cis.shape[1] or v >= h2:
+                continue
+            if nap == "mi":
+                mi2.append(lat)
+                continue
+            r = cis[3*h2 + min(int(v), h2 - 1), int(u), 0]
+            (dedans if r > 140 else dehors if r == 0 else []).append(lat)
+    erreurs = vus[3][1] + vus[1][1] + p.erreurs
+    p.fermer()
+    assert len(dedans) >= 20 and len(dehors) >= 20 and max(mi2, default=0) == 0, (len(dedans), len(dehors), max(mi2, default=0))
+    assert np.median(dedans) > 1.5*np.median(dehors), "carte : poussée de côté sur la ligne %.3f, à côté %.3f" % (np.median(dedans), np.median(dehors))
     assert erreurs == [], erreurs
 
 
