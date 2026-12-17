@@ -725,7 +725,7 @@ def anglais_memes_textes_que_la_version_precedente(nav):
 CHANGES_VOULUS = ["move forward, back and sideways", "−1.7 m", "−1.3 m"]
 AJOUTS_VOULUS = ["move around; push further to go faster", "Language", "Depths multiplied by 3 to make the relief easier to read",
                  "Hide all", "Show all",      # boutons « tout cacher » et « tout afficher », ajoutés le 14/12/2026
-                 "How to use this page", "Map, 3D, layers, settings: what each one is for", "?"]   # « ? » : pastille du bouton du mode d'emploi (17/12/2026)      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
+                 "How to use this page", "Map, 3D, layers, settings: what each one is for", "?", "not found here"]   # « ? » : pastille du bouton du mode d'emploi (17/12/2026)      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
 
 
 
@@ -831,7 +831,7 @@ ESPECES = "brochet sandre perche silure aspe black-bass truite chevesne anguille
 FRANCAIS = """Couches Courant Carnassiers tendance Tendance hypothèse Hypothèse Arrivées arrivée égouts bassins orage repères repère Repère Étiage Débit
 Crue crue calme moyen tire contre-courant abritée Copier Copié Garder Gardé Supprimer Fermer Appui Plans le la les des du et une dans pour sur avec aucune
 données cadre carte niveau fond rivière berge ici""".split()
-PLAFONDS = {"c2": 900, "k2": 900, "c3": 1500, "k3": 1500}    # traits et points sur la carte, particules et points dans la 3D
+PLAFONDS = {"c2": 900, "k2": 900, "c3": 3000, "k3": 1500}    # traits et points sur la carte, particules et points dans la 3D
 
 
 def meta_du_site(html=None):
@@ -2640,6 +2640,60 @@ def v2_cisaillement_nuage_de_points_plus_dense_ou_ca_frotte_cote_lent_en_evidenc
         mal = [t for t in trois if not (t[4]*t[5] if t[4] < 0 else t[4]) < t[1] < 0]
         assert len(mal) <= 0.03*len(trois), "%s : %d points hors de la colonne d'eau" % (langue, len(mal))
         assert erreurs == [], erreurs
+
+
+@essai
+def v3_zones_absentes_signalees_petite_zone_centree_sur_la_carte(nav):
+    """17/12/2026, Clément : « y a des zones qui ne mettent rien en évidence, normal ? ». Une zone absente pour la situation
+    est signalée dans la liste ; une très petite zone (stagnation) amène la carte sur elle, zoomée."""
+    import numpy as np
+    L = meta_du_site()[0]["layers"]
+    Z = L["courant"].get("zones_best")
+    if not Z:
+        raise Saute("pas de zones de Best dans ces données")
+    h2, w2 = L["h2"], L["w2"]
+    zon = couche(L["courant"]["zones"])[h2:2*h2, :, 2]          # débit normal
+    code = {"stagnation": 40, "deviation": 80, "decollement": 120, "vitesse_max": 160, "cisaillement": 200, "recuperation": 240}
+    tailles = {z["cle"]: int((np.abs(zon - code[z["cle"]]) < 20).sum()) for z in Z}
+    absentes = [k for k, n in tailles.items() if n == 0 or not next(z for z in Z if z["cle"] == k)["trouvee"].get("normal")]
+    petite = min((k for k in tailles if tailles[k] > 0 and k not in absentes), key=lambda k: tailles[k])
+    vv, uu = np.nonzero(np.abs(zon - code[petite]) < 20)
+    ci, cj = 4 * (uu.mean() + 0.5) - 0.5, 4 * (vv.mean() + 0.5) - 0.5          # centre de la zone, en mailles de 50 cm
+    vus = {}
+    for locale, mot in (("fr-BE", "pas trouvée ici"), ("en-GB", "not found here")):
+        p = Page(nav, locale=locale, taille=(390, 844), vue="map")
+        exige(p)
+        p.pg.click("#mapZones")
+        etats = p.js("""[...document.querySelectorAll('#mapZonesP .liste [data-zone]')].map(b => [b.dataset.zone, b.classList.contains('absente'),
+                        (b.querySelector('em') && b.querySelector('em').offsetParent !== null) ? b.querySelector('em').textContent.trim() : ''])""")
+        avant = p.js("__map__.MAP.s / __map__.MAP.fit")
+        p.pg.click("#mapZonesP [data-zone=%s]" % petite)
+        p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+        p.pg.wait_for_timeout(300)
+        apres = p.js("""([i, j]) => { const M = __map__.MAP; return [M.s / M.fit, ((i - M.cx)*M.s + M.vw/2)/M.vw, ((j - M.cy)*M.s + M.vh/2)/M.vh]; }""", [ci, cj])
+        vus[locale] = (etats, avant, apres, mot, p.erreurs)
+        p.fermer()
+    for locale, (etats, avant, apres, mot, erreurs) in vus.items():
+        for cle, grise, texte in etats:
+            if cle in absentes:
+                assert grise and texte == mot, "%s : %s absente, doit être signalée (%s, %r)" % (locale, cle, grise, texte)
+            else:
+                assert not grise and texte == "", "%s : %s présente, ne doit pas être signalée (%s, %r)" % (locale, cle, grise, texte)
+        assert apres[0] >= 1.5 * avant and 0.25 <= apres[1] <= 0.75 and 0.2 <= apres[2] <= 0.8, \
+            "%s : la petite zone %s doit être centrée et zoomée : zoom %.2f -> %.2f, position %.2f, %.2f" % (locale, petite, avant, apres[0], apres[1], apres[2])
+        assert erreurs == [], erreurs
+
+
+@essai
+def v3_plus_de_traits_dans_la_3d(nav):
+    """17/12/2026, Clément : plus de traits dans la 3D, pour mieux décrire turbulences et contre-courants."""
+    p = Page(nav, locale="fr-BE", vue="3d")
+    exige(p)
+    allume(p, "3d", "courant")
+    p.avance(0.5)
+    a = p.js("__lay__.etat()")
+    p.fermer()
+    assert a["plafond"]["c3"] >= 3000 and a["n3"]["courant"] >= 2000, "traits dans la 3D : %s (plafond %s)" % (a["n3"], a["plafond"])
 
 
 @essai

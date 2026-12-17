@@ -151,6 +151,18 @@ def test_fond_plus_lent_que_mi_hauteur():
     assert (fond < mi).all() and (fond > 0.3).all() and (mi > 0.95).all() and (mi < 1.2).all()
 
 
+def test_nappe_fond_au_ras_du_fond_moitie_de_la_mi_hauteur():
+    """17/12/2026, Clément : « mets -50 % au fond ». Même profil logarithmique, nappe Fond prise au ras du fond
+    (hauteur fixe Z_FOND_M) : environ la moitié de la mi-hauteur, un peu moins en eau profonde, un peu plus en eau basse."""
+    h = np.array([2.0, 3.0, 4.8, 6.5])
+    mi = hydro.facteur_profil(h, courant.MANNING, hydro.ZETA_MI)
+    fond = hydro.facteur_profil_au_ras(h, courant.MANNING, hydro.Z_FOND_M)
+    r = fond / mi
+    assert 0.03 <= hydro.Z_FOND_M <= 0.15, hydro.Z_FOND_M
+    assert (np.diff(r) < 0).all(), r                      # plus d'eau, fond relativement plus lent
+    assert abs(r[2] - 0.5) < 0.03 and (r > 0.42).all() and (r < 0.62).all(), r
+
+
 def test_deviation_au_fond_vers_l_interieur_d_un_coude():
     """Écoulement tournant (lignes de courant en cercles) : au fond, la direction penche vers le centre du cercle."""
     n = 101

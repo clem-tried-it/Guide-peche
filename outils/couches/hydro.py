@@ -45,7 +45,8 @@ TURB = 1.0                 # facteur sur c_mu dans nu_t (1 = constantes standard
 SCHMIDT = 0.7              # traceur : diffusivité = nu_t / 0,7 (nombre de Schmidt turbulent usuel)
 TRAVERSEES = 4.0
 TRAVERSEES_SENSIBILITE = 1.0   # repartent du calcul de base établi (budget : environnement coupé toutes les quelques minutes)
-ZETA_MI, ZETA_FOND = 0.5, 0.1   # hauteurs relatives des deux nappes au-dessus du fond
+ZETA_MI, ZETA_FOND = 0.5, 0.1   # hauteurs relatives des deux nappes au-dessus du fond (ZETA_FOND : ancienne nappe Fond, avant le 17/12/2026)
+Z_FOND_M = 0.07           # nappe Fond au ras du fond, à 7 cm : environ la moitié de la mi-hauteur par 4,8 m d'eau (demande de Clément, 17/12/2026)
 A_ENGELUND = 7.0           # tan(delta) = 7 h / r au fond (Engelund 1974)
 DEVIATION_MAX_DEG = 30.0   # borne de la déviation au fond (formule valable pour h / r petit) : supposée
 SIGMA_COURBURE_M = 4.0     # lissage du champ avant de calculer la courbure des lignes de courant
@@ -405,6 +406,17 @@ def _lisse(champ, masque, sigma):
     return ndimage.gaussian_filter(np.where(masque, champ, 0.0), sigma) / np.maximum(poids, 1e-9)
 
 
+def facteur_profil_au_ras(h, manning, z_m):
+    """Comme facteur_profil, mais à une hauteur fixe z_m (mètres) au-dessus du fond, quelle que soit la profondeur.
+
+    Même rugosité (Strickler, z0 = ks / 30). En eau de moins de 2 z_m, la hauteur est ramenée à mi-profondeur.
+    """
+    z0 = (21.1 * manning) ** 6 / 30.0
+    h = np.maximum(np.asarray(h, dtype=float), 8.0 * z0)
+    z = np.minimum(z_m, 0.5 * h)
+    return np.maximum(np.log(z / z0), 0.0) / np.maximum(np.log(h / z0) - 1.0, 1e-6)
+
+
 def direction_au_fond(ux, uz, h, eau, pas):
     """Direction près du fond : écoulement secondaire en spirale (Engelund 1974 : tan d = 7 h / r).
 
@@ -606,7 +618,7 @@ def analyser(dom, debits, b, affluent, c=None):
     # deux nappes
     manning = courant.MANNING
     f_mi = facteur_profil(np.where(m, dom["h"], 1.0), manning, ZETA_MI)
-    f_fd = facteur_profil(np.where(m, dom["h"], 1.0), manning, ZETA_FOND)
+    f_fd = facteur_profil_au_ras(np.where(m, dom["h"], 1.0), manning, Z_FOND_M)
     bx, bz, delta = direction_au_fond(ux, uz, dom["h"], m, pas)
     bulle = decollement_au_fond(dom["z"], m, ux, uz, pas) & ~retour
     t = np.maximum(v, 1e-30)

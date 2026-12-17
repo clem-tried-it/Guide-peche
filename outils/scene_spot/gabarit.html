@@ -308,13 +308,15 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 
     <h3>Courant (tendance)</h3>
     <p><b>Ce que vous voyez.</b> Des traits fins qui avancent dans le sens de l'eau. Plus ils vont vite, plus ça tire. La légende classe le courant en <b>calme</b>, <b>moyen</b> et <b>ça tire</b>. En <b>violet</b>&nbsp;: contre-courant, l'eau remonte. En <b>vert</b>&nbsp;: zone abritée ou eau morte.</p>
+    <p><b>Où sont les traits.</b> Vu de haut, ils se concentrent là où l'eau tourne&nbsp;: confluence, ligne de cisaillement, contre-courants. Près du fond, ils sont partout autour de vous.</p>
     <p><b>Une seule échelle pour toutes les situations.</b> En grosse crue, le courant va environ 40 fois plus vite qu'en étiage. En étiage, les traits bougent donc à peine&nbsp;: c'est normal.</p>
-    <p><b>Nappes.</b> «&nbsp;Mi-hauteur&nbsp;»&nbsp;: le courant au milieu de la colonne d'eau. «&nbsp;Fond&nbsp;»&nbsp;: près du fond, où il va environ un quart moins vite qu'à mi-hauteur, freiné par le frottement. Prenez la nappe où votre leurre travaille. «&nbsp;Les deux&nbsp;» les montre ensemble, chacune dans sa teinte.</p>
+    <p><b>Nappes.</b> «&nbsp;Mi-hauteur&nbsp;»&nbsp;: le courant au milieu de la colonne d'eau. «&nbsp;Fond&nbsp;»&nbsp;: au ras du fond, à quelques centimètres, là où traîne un leurre posé. Freiné par le frottement, il y va environ deux fois moins vite qu'à mi-hauteur. Dans la 3D, ces traits sont dessinés un peu au-dessus du fond pour rester visibles. Prenez la nappe où votre leurre travaille. «&nbsp;Les deux&nbsp;» les montre ensemble, chacune dans sa teinte.</p>
     <p><b>Traits ou flèches.</b> Le même courant, dessiné de deux façons. Les traits (par défaut) chargent moins la carte&nbsp;; les flèches montrent mieux le sens. Le choix est gardé.</p>
     <p><b>Comment c'est calculé.</b> Le calcul part du fond relevé, découpé en mailles de 1,5 m, et des débits de la situation. Il suit un modèle de turbulence reconnu (k-epsilon, Rastogi et Rodi, 1978). Ce modèle tient compte de la turbulence née du frottement sur le fond, mais aussi de celle née de la rencontre des deux courants, qui domine à une confluence. Les nappes viennent de profils de vitesse classiques&nbsp;; près du fond, la spirale du courant suit Engelund (1974).</p>
     <p><b>Limites.</b></p>
     <ul>
       <li>Aucune vitesse n'a été mesurée sur place pour caler le calcul&nbsp;: il donne les grandes tendances, pas des valeurs. Aucun chiffre de vitesse n'est donc affiché.</li>
+      <li>La vitesse au ras du fond dépend de la rugosité du fond, supposée&nbsp;: fiabilité environ 70&nbsp;%.</li>
       <li>Le calcul montre l'écoulement moyen. Les remous qui naissent et meurent sans cesse n'y sont pas. En grosses crues, les remous réels sont bien plus forts que ce que montre la page&nbsp;: sur place, fiez-vous à vos yeux.</li>
       <li>Le calcul ne trouve aucun contre-courant notable. Ceux dessinés en violet sont près du fond, juste derrière une cassure (bout de la pointe, talus)&nbsp;: c'est une règle tirée de la littérature, supposée.</li>
     </ul>
@@ -326,7 +328,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 
     <h3>Carnassiers (hypothèse)</h3>
     <p><b>Ce que vous voyez.</b> Un nuage de points rouges, plus dense là où plusieurs règles se recoupent. Touchez une zone&nbsp;: la page affiche la règle qui l'a placée et sa source.</p>
-    <p><b>Comment c'est construit.</b> Chaque règle dit où se tient le poisson dans une situation donnée&nbsp;: «&nbsp;bord du chenal en étiage&nbsp;», «&nbsp;contre-courant en crue&nbsp;»… La page cherche les endroits où le fond et le courant correspondent à la règle. Plus il y a de règles d'accord, plus le nuage est dense. La confluence passe avant les berges&nbsp;: elle porte 91 % du nuage en étiage, 97,5 % en débit normal et 99,7 % en crue comme en grosse crue. La liste complète est dans <a href="#g-regles-fr">Les règles des carnassiers</a>.</p>
+    <p><b>Comment c'est construit.</b> Chaque règle dit où se tient le poisson dans une situation donnée&nbsp;: «&nbsp;bord du chenal en étiage&nbsp;», «&nbsp;contre-courant en crue&nbsp;»… La page cherche les endroits où le fond et le courant correspondent à la règle. Plus il y a de règles d'accord, plus le nuage est dense. La confluence passe avant les berges&nbsp;: elle porte 91&nbsp;% du nuage en étiage, 97,5&nbsp;% en débit normal et 99,7&nbsp;% en crue comme en grosse crue. La liste complète est dans <a href="#g-regles-fr">Les règles des carnassiers</a>.</p>
     <p><b>Limites.</b></p>
     <ul>
       <li>Aucune sortie à cette confluence n'a encore servi à vérifier la couche.</li>
@@ -404,7 +406,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Cisaillement</b>&nbsp;: la bande où l'eau rapide frotte l'eau lente, avec les remous et la nourriture qui passe. La zone de chasse.</li>
       <li><b>Récupération</b>&nbsp;: plus en aval, le courant se remet d'aplomb sur toute la largeur. <b>Pas trouvée</b> dans ce cadre.</li>
     </ol>
-    <p>Les zones 1, 2, 4 et 5 existent dans les quatre situations&nbsp;; leur taille change avec le débit.</p>
+    <p>Les zones 1, 2, 4 et 5 existent dans les quatre situations&nbsp;; leur taille change avec le débit. Dans la liste, une zone absente pour la situation choisie est grisée et marquée «&nbsp;pas trouvée ici&nbsp;». La stagnation est minuscule (quelques dizaines de mètres carrés au bout de la pointe)&nbsp;: la choisir amène la carte dessus, zoomée.</p>
     <figure class="duo">
       <img src="guide-zones-liste-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la liste des zones de confluence, zone Cisaillement choisie">
       <img src="guide-zones-fr.jpg" width="780" height="1688" loading="lazy" alt="Carte de la confluence avec la zone Cisaillement mise en évidence en rose">
@@ -522,7 +524,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <dt>DNG</dt><dd>Le référentiel des altitudes en Belgique (deuxième nivellement général).</dd>
       <dt>Lambert 72, WGS 84</dt><dd>La grille des cartes belges, et le système du GPS.</dd>
     </dl>
-    <p class="note">Mode d'emploi de la version du 17/12/2026. Il est mis à jour à chaque nouvelle version de la page.</p>
+    <p class="note">Mode d'emploi de la version du 17/12/2026, au soir. Il est mis à jour à chaque nouvelle version de la page.</p>
   </article>
   <article data-lang="en" lang="en">
     <h1>How to use this page</h1>
@@ -694,13 +696,15 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 
     <h3>Current (trend)</h3>
     <p><b>What you see.</b> Fine streaks moving with the water. The faster they go, the harder it pulls. The key sorts the current into <b>calm</b>, <b>medium</b> and <b>strong pull</b>. In <b>purple</b>: return current, the water flows back. In <b>green</b>: sheltered or dead water.</p>
+    <p><b>Where the streaks are.</b> Seen from high up, they gather where the water turns: the confluence, the shear line, return currents. Near the bed, they are all around you.</p>
     <p><b>One scale for every situation.</b> In a major flood, the current runs about 40 times faster than at low water. At low water, the streaks barely move: that is expected.</p>
-    <p><b>Water layers.</b> “Mid-depth”: the current in the middle of the water column. “Bottom”: near the bed, where it runs about a quarter slower than at mid-depth, held back by friction. Pick the layer where your lure works. “Both” shows them together, each in its own colour.</p>
+    <p><b>Water layers.</b> “Mid-depth”: the current in the middle of the water column. “Bottom”: right above the bed, a few centimetres up, where a lure resting on the bottom drags. Held back by friction, it runs about half as fast as at mid-depth. In the 3D view, these streaks are drawn a little above the bed so they stay visible. Pick the layer where your lure works. “Both” shows them together, each in its own colour.</p>
     <p><b>Streaks or arrows.</b> The same current, drawn two ways. Streaks (the default) clutter the map less; arrows show the direction better. Your choice is kept.</p>
     <p><b>How it is calculated.</b> The calculation starts from the surveyed bed, cut into 1.5 m cells, and from the flows of the situation. It follows a well-established turbulence model (k-epsilon, Rastogi and Rodi, 1978). This model accounts for turbulence from friction on the bed, and also for turbulence from the two flows meeting, which dominates at a confluence. The water layers come from standard velocity profiles; near the bed, the spiral of the current follows Engelund (1974).</p>
     <p><b>Limits.</b></p>
     <ul>
       <li>No speed was measured on site to calibrate the calculation: it gives the broad trends, not values. So no speed figure is shown.</li>
+      <li>The speed right above the bed depends on how rough the bed is, which is assumed: reliability about 70%.</li>
       <li>The calculation shows the average flow. Eddies that keep forming and fading are not in it. In big floods, the real eddies are much stronger than the page shows: on site, trust your eyes.</li>
       <li>The calculation finds no notable return current. The purple ones are near the bed, just behind a drop in the bed (tip of the point, banks): a rule from the literature, assumed.</li>
     </ul>
@@ -790,7 +794,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Shear layer</b>: the band where fast water rubs against slow water, with eddies and food drifting past. The feeding band.</li>
       <li><b>Flow recovery</b>: further down, the flow evens out again across the channel. <b>Not found</b> in this area.</li>
     </ol>
-    <p>Zones 1, 2, 4 and 5 exist in all four situations; their size changes with the flow.</p>
+    <p>Zones 1, 2, 4 and 5 exist in all four situations; their size changes with the flow. In the list, a zone missing for the chosen situation is greyed out and marked “not found here”. The stagnation zone is tiny (a few dozen square metres at the tip of the point): choosing it brings the map to it, zoomed in.</p>
     <figure class="duo">
       <img src="guide-zones-liste-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the list of confluence zones, with the Shear layer zone chosen">
       <img src="guide-zones-en.jpg" width="780" height="1688" loading="lazy" alt="Map of the confluence with the Shear layer zone highlighted in pink">
@@ -908,7 +912,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <dt>DNG</dt><dd>Belgium's height reference system (second general levelling).</dd>
       <dt>Lambert 72, WGS 84</dt><dd>The Belgian map grid, and the GPS system.</dd>
     </dl>
-    <p class="note">Guide for the version of 17/12/2026. It is updated with every new version of the page.</p>
+    <p class="note">Guide for the version of 17/12/2026, evening. It is updated with every new version of the page.</p>
   </article>
 </section>
 <!-- MODE D'EMPLOI : fin -->
@@ -1247,6 +1251,10 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 .zonepanel .liste button,.zonepanel .none{min-height:44px;padding:5px 10px 6px;border-radius:11px;border:1px solid var(--edge);background:transparent;text-align:left;cursor:pointer;touch-action:manipulation;display:grid;gap:1px;align-content:center}
 .zonepanel .liste b,.zonepanel .none b{font:600 14px/1.15 var(--head);letter-spacing:.02em}
 .zonepanel .liste small{font:400 12px/1.25 var(--text);opacity:.86}
+.zonepanel .liste em{font:italic 600 11.5px/1.2 var(--text);opacity:.9}
+.zonepanel .liste em:empty{display:none}
+.zonepanel .liste button.absente{opacity:.55}
+.zonepanel .liste button.absente small{display:none}
 .zonepanel .liste button[aria-checked="true"]{border-color:#e83ca8;box-shadow:inset 5px 0 0 #e83ca8}
 .zonepanel .none{width:100%;margin:5px 0 0}
 .zonepanel .none[aria-checked="true"]{border-color:var(--amber)}
@@ -1379,7 +1387,7 @@ const TEXT = {
     infoFlowT: "Current: computed trend", lvl: n => "Computation level: " + n + ".", infoPredT: "Predators: hypothesis", gaps: "What the sources do not say:",
     infoOutT: "Sewer and storm basin outlets: public data", infoGpsT: "GPS position: computed",
     zonesBtn: "Zones", zonesH: "Confluence zones", zoneNone: "No zone", zoneKey: "Zone", zoneSrc: "Zones after Best’s confluence model (1987).",
-    zoneChoose: "Pick a zone to highlight it on the map and in 3D.", zoneShown: n => n + ": highlighted on the map and in 3D.", zoneMissing: (n, s) => n + ": not found in this frame for this flow situation (" + s + ").",
+    zoneAbsent: "not found here", zoneChoose: "Pick a zone to highlight it on the map and in 3D.", zoneShown: n => n + ": highlighted on the map and in 3D.", zoneMissing: (n, s) => n + ": not found in this frame for this flow situation (" + s + ").",
     nappe: "Water layer", naps: ["Mid-depth", "Bottom", "Both"], dessin: "Current drawing", dessins: ["Streaks", "Arrows"], napKey: ["mid-depth", "bottom"], cisDense: "denser where the waters rub", cisSlow: "slow side",
     napInfo: "Two layers of water, mid-depth and near the bottom, on one scale, so the bottom looks slower. Arrows move faster where the flow is stronger and turn back in return currents; no figures are shown.",
     infoGps: "Coordinates are converted from the Belgian Lambert 72 grid of the survey to GPS (WGS 84) with the official seven-parameter formula, stated accurate to about 1 m. Waypoints stay on this device; nothing is sent."
@@ -1444,7 +1452,7 @@ const TEXT = {
     infoFlowT: "Courant : tendance calculée", lvl: n => "Niveau de calcul : " + n + ".", infoPredT: "Carnassiers : hypothèse", gaps: "Ce que les sources ne disent pas :",
     infoOutT: "Arrivées d'égouts et de bassins d'orage : données publiques", infoGpsT: "Point GPS : calculé",
     zonesBtn: "Zones", zonesH: "Zones de confluence", zoneNone: "Aucune zone", zoneKey: "Zone", zoneSrc: "Zones d'après le modèle de confluence de Best (1987).",
-    zoneChoose: "Choisissez une zone : elle sera mise en évidence sur la carte et dans la 3D.", zoneShown: n => n + " : mise en évidence sur la carte et dans la 3D.", zoneMissing: (n, s) => n + " : pas trouvée dans ce cadre pour cette situation (" + s + ").",
+    zoneAbsent: "pas trouvée ici", zoneChoose: "Choisissez une zone : elle sera mise en évidence sur la carte et dans la 3D.", zoneShown: n => n + " : mise en évidence sur la carte et dans la 3D.", zoneMissing: (n, s) => n + " : pas trouvée dans ce cadre pour cette situation (" + s + ").",
     nappe: "Nappe", naps: ["Mi-hauteur", "Fond", "Les deux"], dessin: "Dessin du courant", dessins: ["Traits", "Flèches"], napKey: ["mi-hauteur", "fond"], cisDense: "plus dense là où l'eau frotte", cisSlow: "côté lent",
     napInfo: "Deux nappes, à mi-hauteur et près du fond, sur une même échelle : le fond paraît donc plus lent. Les flèches vont plus vite là où le courant est plus fort et se retournent dans les contre-courants ; aucun chiffre n'est affiché.",
     infoGps: "Les coordonnées sont converties de la grille Lambert belge 72 du relevé vers le GPS (WGS 84) par la formule officielle à sept paramètres, donnée à 1 m près environ. Les repères restent dans cet appareil ; rien n'est envoyé."
@@ -2429,7 +2437,7 @@ const LAYERS = META.layers || {};
 const SITS = LAYERS.situations || ["etiage", "normal", "crue", "grosse_crue"];
 const W2 = LAYERS.w2 || Math.ceil(W/4), H2 = LAYERS.h2 || Math.ceil(HH/4);
 const LAYER_IDS = ["courant", "cisaillement", "carnassiers", "egouts", "bassins"].filter(id => LAYERS[id] && (id === "courant" || id === "carnassiers" || id === "cisaillement" || LAYERS[id].existe)).concat("reperes");   // a layer missing from META.layers has no button
-const CAP = { c2: 900, k2: 900, c3: 1500, k3: 1500 };      // ceilings: dashes and dots on the map, streaks and dots in 3D
+const CAP = { c2: 900, k2: 900, c3: 3000, k3: 1500 };      // ceilings: dashes and dots on the map, streaks and dots in 3D
 const CAPS = { m2: 900, m3: 1200 };                        // ceilings of the shear cloud, on the map and in 3D
 const TINT = { retour: [150, 60, 220], abri: [20, 150, 120], egouts: [165, 105, 20], bassins: [0, 135, 175] };
 const CUR = LAYERS.courant || {};
@@ -2526,11 +2534,24 @@ function zoneMask(){                             // the confluence zone chosen i
       for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ const p = j*W2 + i; if(core[p]) continue; let d = 9;
         for(let b = -3; b <= 3; b++) for(let a = -3; a <= 3; a++){ const x = i + a, y = j + b; if(x >= 0 && y >= 0 && x < W2 && y < H2 && core[y*W2 + x]) d = Math.min(d, Math.hypot(a, b)); }
         if(d <= 3.2) t[4*p+3] = Math.round(150*(1 - d/4)); } } }
+  if(LAY.zoneJump && LAY.ready && LAY.zon){ LAY.zoneJump = false; if(LAY.zoneN) zoneCenter(); }
   LAY.zoneStamp++;
 }
 const layDim = () => (LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || LAY.on.egouts || LAY.on.bassins || LAY.zoneSel) ? 0.6 : 0;      // the depth colours fade under a layer
 function laySet(id, on){ if(!(id in LAY.on)) return; LAY.on[id] = !!on; layChanged(); }
-function zoneChoose(cle){ LAY.zoneSel = ZONES.some(z => z.cle === cle) ? cle : null; LAY.zt = 0; layChanged(); }
+function zoneChoose(cle){ LAY.zoneSel = ZONES.some(z => z.cle === cle) ? cle : null; LAY.zt = 0; LAY.zoneJump = !!LAY.zoneSel; layChanged(); }
+function zoneAbsent(z){                         // not in the data for this flow situation: the list says so
+  if(z.trouvee && z.trouvee[SITS[LAY.sit]] === false) return true;
+  if(!LAY.zon || !ZCODE[z.cle]) return false; const code = ZCODE[z.cle], base = 4*LAY.sit*H2*W2;
+  for(let p = 0; p < W2*H2; p++){ const b = LAY.zon[base + 4*p + 2]; if(b && Math.abs(b - code) < 20) return false; } return true;
+}
+function zoneCenter(){                          // a very small zone (the stagnation at the tip): the map comes to it, zoomed in, so that it can be seen
+  if(!MAP.ready || $("map").hidden) return; const t = LAY.zoneTint; let n = 0, su = 0, sv = 0, u0 = 1e9, u1 = -1, v0 = 1e9, v1 = -1;
+  for(let p = 0; p < W2*H2; p++) if(t[4*p+3] === 255){ const u = p % W2, v = (p/W2) | 0; n++; su += u; sv += v; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  if(!n || n >= 200) return;
+  MAP.cx = 4*(su/n + 0.5) - 0.5; MAP.cy = 4*(sv/n + 0.5) - 0.5;
+  MAP.s = clamp(Math.max(MAP.s, 70/(4*Math.max(u1 - u0 + 1, v1 - v0 + 1, 3))), MAP.fit, 16);
+}
 function layChanged(){
   if((LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || LAY.zoneSel) && !LAY.ready && !LAY.failed) layLoad();
   if(LAY.ready && (LAY.focusSit !== LAY.sit || !LAY.focus)) layFocus();
@@ -2554,7 +2575,8 @@ function layPaint(){                             // switches, notes and keys, in
   const zs = ZONES.find(q => q.cle === LAY.zoneSel);
   for(const id of ["mapZones", "bZones"]) $(id).classList.toggle("on", !!(zs && LAY.zoneN));
   for(const P of document.querySelectorAll(".zonepanel")){
-    for(const b of P.querySelectorAll(".liste [data-zone]")){ const z = ZONES.find(q => q.cle === b.dataset.zone); b.firstChild.textContent = tl(z.nom); b.children[1].textContent = tl(z.explique); b.setAttribute("aria-checked", LAY.zoneSel === z.cle ? "true" : "false"); }
+    for(const b of P.querySelectorAll(".liste [data-zone]")){ const z = ZONES.find(q => q.cle === b.dataset.zone); b.firstChild.textContent = tl(z.nom); b.children[1].textContent = tl(z.explique); b.setAttribute("aria-checked", LAY.zoneSel === z.cle ? "true" : "false");
+      const gone = zoneAbsent(z); b.classList.toggle("absente", gone); b.children[2].textContent = gone ? txt("zoneAbsent") : ""; }
     const none = P.querySelector(".none"); if(none){ none.firstChild.textContent = txt("zoneNone"); none.setAttribute("aria-checked", zs ? "false" : "true"); }
     const st = P.querySelector(".etat"); if(st) st.textContent = !zs ? txt("zoneChoose") : !LAY.ready ? "" : LAY.zoneGone ? txt("zoneMissing")(tl(zs.nom), txt("sits")[LAY.sit]) : txt("zoneShown")(tl(zs.nom));
     const src = P.querySelector(".src"); if(src) src.textContent = txt("zoneSrc"); }
@@ -2618,7 +2640,7 @@ function layBuildPanels(){
     P.innerHTML = '<header><h2 data-t="zonesH"></h2><button class="shut" type="button" data-ta="close">×</button></header><div class="parts"></div><div class="liste" role="group" data-ta="zonesH"></div>'
       + '<button class="none" type="button" role="menuitemradio" data-zone="aucune"><b></b></button><p class="etat" role="status"></p><p class="src"></p>';
     for(const part of PANEL_PARTS) part.build(P.querySelector(".parts"));
-    for(const z of ZONES){ const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.dataset.zone = z.cle; b.innerHTML = "<b></b><small></small>";
+    for(const z of ZONES){ const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.dataset.zone = z.cle; b.innerHTML = "<b></b><small></small><em></em>";
       b.onclick = () => zoneChoose(z.cle); P.querySelector(".liste").appendChild(b); }
     P.querySelector(".none").onclick = () => zoneChoose(null);
     P.querySelector(".shut").onclick = () => layOpen(pid, false);
@@ -2891,7 +2913,7 @@ void main(){ if(underUi()) discard; float r = length(gl_PointCoord - 0.5), a = v
 const L3 = { ready: false, t: 0, tintStamp: -1, zoneStamp: -1, wpStamp: -1, tintGroup: null, tintTex: null, zoneGroup: null, zoneTex: null, flow: null, dots: null, cis: null, marks: null, v2: null };
 const F3 = { n: 0, key: "", x: new Float32Array(CAP.c3), z: new Float32Array(CAP.c3), y: new Float32Array(CAP.c3), age: new Float32Array(CAP.c3), life: new Float32Array(CAP.c3), lift: new Float32Array(CAP.c3),
   cls: new Uint8Array(CAP.c3), typ: new Uint8Array(CAP.c3), nap: new Uint8Array(CAP.c3), lp: new Float32Array(CAP.c3), sx: new Float32Array(CAP.c3), sy: new Float32Array(CAP.c3) };
-const GAP3 = 10, GAPA = 36;
+const GAP3 = 7, GAPA = 36;
 const D3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAP.k3), life: new Float32Array(CAP.k3), cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
 const C3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAPS.m3), life: new Float32Array(CAPS.m3), slow: new Uint8Array(CAPS.m3), cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
 const spd3 = q => Math.max(0.3, 9*q), len3 = q => 1.1 + 2.8*Math.pow(Math.min(q, 1), 0.9);        // metres per second and metres of the drawing, not of the river: no figure is shown
@@ -2938,11 +2960,17 @@ function l3Region(){                             // the layers are drawn around 
 }
 const wetAt = (x, z) => Math.abs(x) < halfX && Math.abs(z) < halfZ && inWater(x, z) && height(x, z) < -0.1;
 function f3Y(k, x, z){ const h = exagY(height(x, z)); return F3.nap[k] === 1 ? h*F3.lift[k] : h + F3.lift[k]; }       // mid-depth: halfway up the water column as drawn; bottom (and older data): just above the bed
+function whirl3(p){                             // 3D only: the shear line and the return currents, where the water turns and rolls, get streaks of their own
+  const base = 4*LAY.sit*W2*H2; let v = 0;
+  if(LAY.cis && LAY.cisMax) v = 0.8*LAY.cis[base + 4*p]/LAY.cisMax;
+  if(LAY.zon){ const g = LAY.zon[base + 4*p + 1]; if(g >= 64 && g <= 191 && LAY.zon[base + 4*p]) v = Math.max(v, 0.9); }
+  return v;
+}
 function f3Spawn(k, g, anyAge){                  // an arrow is born in the water, around the camera, in one of the layers drawn, at least GAP3 pixels from the others on screen
   const list = napsOn(), nap = list[k % list.length]; F3.nap[k] = NAPI[nap]; F3.x[k] = 1e9; F3.life[k] = 0.4; F3.age[k] = 0; F3.sx[k] = -1e4;
   for(let t = 0; t < 10; t++){ const a = Math.random()*6.2832, r = g.R*Math.sqrt(Math.random()), x = g.x + r*Math.cos(a), z = g.z + r*Math.sin(a);
     if(!wetAt(x, z) || curAt(XU(x), ZV(z), F, nap) <= 0) continue;
-    if(LAY.focus && t < 9){ const I = clamp(XU(x) | 0, 0, W2 - 1), J = clamp(ZV(z) | 0, 0, H2 - 1); if(Math.random() > 0.15 + 0.85*Math.max(near3d(), LAY.focus[J*W2 + I])) continue; }      // from high up, the confluence first
+    if(LAY.focus && t < 9){ const I = clamp(XU(x) | 0, 0, W2 - 1), J = clamp(ZV(z) | 0, 0, H2 - 1); if(Math.random() > 0.15 + 0.85*Math.max(near3d(), LAY.focus[J*W2 + I], whirl3(J*W2 + I))) continue; }      // from high up, the confluence first, and wherever the water turns
     const lift = nap === "mi" ? 0.42 + Math.random()*0.16 : 0.22 + Math.random()*0.45, h = exagY(height(x, z)), v = L3.v3.set(x, nap === "mi" ? h*lift : h + lift, z).project(camera);
     const sx = (v.x + 1)*innerWidth/2, sy = (1 - v.y)*innerHeight/2; let near = false;
     const gap = LAY.dessin === "fleches" ? GAPA : GAP3; if(v.z < 1) for(let q = 0; q < F3.n && !near; q++) if(q !== k && Math.abs(F3.sx[q] - sx) < gap && Math.abs(F3.sy[q] - sy) < gap) near = true;
@@ -3010,7 +3038,7 @@ function lay3dFrame(){                           // called before each picture o
   if(!flow) F3.n = 0; else {
     if(F3.key !== LAY.napSel){ F3.n = 0; F3.key = LAY.napSel; }          // another water layer: drawn again
     if(L3.dk !== LAY.dessin){ F3.n = 0; L3.dk = LAY.dessin; L3.flow.material = LAY.dessin === "fleches" ? L3.matA : L3.matT; }
-    const n = LAY.dessin === "fleches" ? clamp(Math.round(innerWidth*innerHeight/3400*(napsOn().length > 1 ? 1.3 : 1)), 80, 360) : clamp(Math.round(innerWidth*innerHeight/900*(napsOn().length > 1 ? 1.3 : 1)), 150, CAP.c3); for(let k = F3.n; k < n; k++) f3Spawn(k, g, true); F3.n = n;      // many thin streaks, as on the page before
+    const n = LAY.dessin === "fleches" ? clamp(Math.round(innerWidth*innerHeight/3400*(napsOn().length > 1 ? 1.3 : 1)), 80, 360) : clamp(Math.round(innerWidth*innerHeight/450*(napsOn().length > 1 ? 1.3 : 1)), 300, CAP.c3); for(let k = F3.n; k < n; k++) f3Spawn(k, g, true); F3.n = n;      // many thin streaks, as on the page before
     for(let left = dt; left > 1e-6; left -= 0.05){ const h = Math.min(left, 0.05);
       for(let k = 0; k < F3.n; k++){ F3.age[k] += h; const x = F3.x[k], z = F3.z[k];
         if(F3.age[k] > F3.life[k] || x > 1e8 || Math.hypot(x - g.x, z - g.z) > g.R*1.2 || !wetAt(x, z) || curAt(XU(x), ZV(z), F, NAPN[F3.nap[k]]) <= 0){ f3Spawn(k, g, false); continue; }
