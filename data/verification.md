@@ -1,6 +1,6 @@
 # Vérification des estimations émises avec les alertes
 
-Mis à jour le 17/12/2026 00:01. 9 alerte(s) journalisée(s), 122 estimation(s) déjà comparée(s) au débit réel.
+Mis à jour le 17/12/2026 10:01. 9 alerte(s) journalisée(s), 122 estimation(s) déjà comparée(s) au débit réel.
 
 Erreur = écart entre le débit estimé et le débit moyen observé le jour visé. « Débit constant » = ce qu'aurait donné l'hypothèse « le débit ne bouge pas ». Le modèle n'est utile que s'il fait mieux.
 
