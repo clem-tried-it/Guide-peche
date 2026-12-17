@@ -724,8 +724,27 @@ def anglais_memes_textes_que_la_version_precedente(nav):
 # Depuis le 14/12/2026, les deux étiquettes de profondeur de la carte sont retirées (demande de Clément).
 CHANGES_VOULUS = ["move forward, back and sideways", "−1.7 m", "−1.3 m"]
 AJOUTS_VOULUS = ["move around; push further to go faster", "Language", "Depths multiplied by 3 to make the relief easier to read",
-                 "Hide all", "Show all"]      # boutons « tout cacher » et « tout afficher », ajoutés le 14/12/2026
+                 "Hide all", "Show all",      # boutons « tout cacher » et « tout afficher », ajoutés le 14/12/2026
+                 "How to use this page"]      # lien vers le mode d'emploi, ajouté le 17/12/2026 (demande de Clément)
 
+
+
+# ================================================================ mode d'emploi (17/12/2026, demande de Clément)
+
+@essai
+def accueil_mode_d_emploi_dans_la_langue_choisie_et_retour(nav):
+    for locale, code in (("fr-BE", "fr"), ("en-GB", "en")):
+        p = Page(nav, locale=locale, vue="")
+        assert p.js("!!document.getElementById('goGuide')"), "pas de lien vers le mode d'emploi sur l'accueil (%s)" % locale
+        p.pg.click("#goGuide")
+        vu = p.js("""(() => { const g = document.getElementById('guide'); const a = [...g.querySelectorAll('article')].filter(x => x.offsetParent !== null);
+                    return [!g.hidden, location.hash, a.map(x => x.dataset.lang), a[0] ? a[0].innerText.length : 0,
+                            [...g.querySelectorAll('article[data-lang="' + document.documentElement.lang + '"] h2')].length]; })()""")
+        p.pg.click("#guideBack")
+        retour = p.js("!document.getElementById('home').hidden && document.getElementById('guide').hidden")
+        p.fermer()
+        assert vu[0] and vu[1] == "#guide" and vu[2] == [code] and vu[3] > 2500 and vu[4] >= 6 and retour, \
+            "mode d'emploi en %s : %s ; retour à l'accueil : %s" % (locale, vu, retour)
 
 class Saute(Exception):
     pass

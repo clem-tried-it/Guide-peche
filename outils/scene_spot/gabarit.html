@@ -34,7 +34,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 #home header{max-width:980px}
 #home .kicker{margin:0 0 6px;font:600 13px/1 var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
 #home h1{margin:0;font:600 clamp(34px,6.2vw,68px)/.98 var(--head);letter-spacing:.005em;text-wrap:balance}
-#home header p:last-child{margin:10px 0 0;max-width:60ch;color:var(--mist);font-size:clamp(14px,1.5vw,17px)}
+#home header p[data-t="homeLead"]{margin:10px 0 0;max-width:60ch;color:var(--mist);font-size:clamp(14px,1.5vw,17px)}
 #home .top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 6px}
 #home .top .kicker{margin:0}
 #langs{display:flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(6,24,28,.5)}
@@ -54,8 +54,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
 .choice:hover,.choice:focus-visible{border-color:rgba(255,179,71,.75);box-shadow:0 26px 54px rgba(0,0,0,.5)}
 .choice:hover .cap b::after{transform:translateX(5px) rotate(45deg)}
 #home footer{font:400 11.5px/1.3 var(--text);color:var(--mist)}
+#goGuide{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:40px;padding:0 16px;border:1px solid rgba(255,179,71,.6);border-radius:999px;background:rgba(6,24,28,.5);font:600 14px/1 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--amber);text-decoration:none;touch-action:manipulation}
+#goGuide::after{content:"";width:.45em;height:.45em;border-right:2px solid var(--amber);border-top:2px solid var(--amber);transform:rotate(45deg)}
 @media (max-aspect-ratio:1/1){ #choices{grid-template-columns:1fr;grid-template-rows:1fr 1fr} .choice{min-height:180px} }
-@media (orientation:landscape) and (max-height:520px){ #home{grid-template-rows:auto minmax(190px,1fr) auto;gap:10px;padding-top:12px} #home h1{font-size:30px} #home header p:last-child{display:none} }
+@media (orientation:landscape) and (max-height:520px){ #home{grid-template-rows:auto minmax(190px,1fr) auto;gap:10px;padding-top:12px} #home h1{font-size:30px} #home header p[data-t="homeLead"]{display:none} #goGuide{margin-top:6px} }
 </style>
 <section id="home" class="view">
   <header>
@@ -65,6 +67,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     </div>
     <h1 id="homeTitle">%%TITLE%%</h1>
     <p data-t="homeLead">What lies under the water, as measured by the Service public de Wallonie. Pick a view.</p>
+    <a id="goGuide" href="#guide" data-t="homeGuide">How to use this page</a>
   </header>
   <nav id="choices" aria-label="Views" data-ta="views">
     <a class="choice" id="goMap" href="#map">
@@ -78,6 +81,213 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
   </nav>
   <footer data-t="homeFoot">Data: Service public de Wallonie (SPW) – bathymetry of navigable waterways (2023) and orthophotos (2026), CC BY 4.0; water level from its airborne laser survey (2021–2022)</footer>
 </section>
+
+<style>
+#guide{overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(120% 60% at 50% 0%,#12464c 0%,#0a2a30 40%,var(--abyss) 100%);-webkit-user-select:text;user-select:text}
+#guide .gbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3.6vw,40px);background:rgba(6,24,28,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#guideBack{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:rgba(6,24,28,.6);font:600 13px/1 var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--foam);cursor:pointer;touch-action:manipulation}
+#guideBack::before{content:"";width:.5em;height:.5em;border-left:2px solid var(--amber);border-bottom:2px solid var(--amber);transform:rotate(45deg)}
+#guide .gbar b{font:600 15px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--mist)}
+#guide article{max-width:68ch;margin:0 auto;padding:18px clamp(16px,3.6vw,40px) 48px;font-size:16px;line-height:1.55;color:var(--foam)}
+html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[data-lang="fr"]{display:none}
+#guide h1{margin:6px 0 10px;font:600 clamp(28px,5vw,44px)/1.05 var(--head)}
+#guide h2{margin:30px 0 8px;font:600 21px/1.2 var(--head);letter-spacing:.03em;color:var(--amber)}
+#guide h3{margin:18px 0 4px;font:600 16.5px/1.3 var(--text);color:var(--foam)}
+#guide p{margin:6px 0}
+#guide ul,#guide ol{margin:6px 0;padding-left:1.25em}
+#guide li{margin:4px 0}
+#guide b{color:#fff}
+#guide .lead{font-size:17px;color:var(--mist)}
+#guide .note{margin-top:28px;font-size:13px;color:var(--mist)}
+</style>
+<section id="guide" class="view" hidden>
+  <div class="gbar"><button type="button" id="guideBack" data-ta="backHome" aria-label="Back to the home screen"><span data-t="home">Home</span></button><b data-t="guideBar">How to use this page</b></div>
+
+  <article data-lang="fr" lang="fr">
+    <h1>Mode d'emploi</h1>
+    <p class="lead">Cette page sert à préparer une sortie carnassiers à la confluence de la Sambre et de la Meuse : savoir, avant d'arriver au bord de l'eau, où ça tire, où c'est calme et où le poisson a le plus de chances de se tenir, selon le débit du jour.</p>
+
+    <h2>Pourquoi tout ça</h2>
+    <p>Une confluence est le meilleur poste de la rivière, et de loin. La Meuse arrive fort, la Sambre beaucoup moins. Là où l'eau rapide frotte l'eau lente se forme une <b>ligne de cisaillement</b> : le poisson se colle côté calme et tape ce qui passe. Plus le débit monte, plus ces remous se renforcent.</p>
+    <p>La page réunit donc, au même endroit :</p>
+    <ul>
+      <li><b>le fond</b>, tel que le Service public de Wallonie l'a mesuré, un point tous les 50 cm : cassures, creux, hauts-fonds ;</li>
+      <li><b>le courant</b>, calculé à partir de ce fond et des débits mesurés : où ça tire, où c'est calme ;</li>
+      <li><b>les carnassiers</b> : là où les règles de pêche écrites et l'expérience de terrain placent le poisson, selon la situation.</li>
+    </ul>
+    <p>Le fond est mesuré. Le courant est une <b>tendance</b> calculée, pas une mesure. Les carnassiers sont une <b>hypothèse</b>. C'est un outil pour choisir où lancer, pas une garantie de prise.</p>
+
+    <h2>Pour une sortie, en cinq gestes</h2>
+    <ol>
+      <li>Regardez le débit du jour (bulletin pêche ou alerte crue), puis, dans <b>Couches</b>, choisissez la situation la plus proche : étiage, débit normal, crue ou grosse crue.</li>
+      <li>Allumez <b>Carnassiers</b> et <b>Ligne de cisaillement</b> : les nuages rouges montrent les postes les plus probables, les points jaunes la bande où les eaux se frottent.</li>
+      <li>Allumez <b>Courant</b> pour voir où ça tire et où c'est calme. Choisissez <b>Fond</b> pour voir comment l'eau passe là où votre leurre travaille.</li>
+      <li>Plongez en <b>3D</b> au même endroit pour lire le relief : cassures, creux, marches.</li>
+      <li>Faites un <b>appui long</b> sur le poste choisi : la fiche <b>Point GPS</b> s'ouvre. Gardez-le comme repère, ou ouvrez Waze, Google Maps ou Plans pour y aller.</li>
+    </ol>
+
+    <h2>L'accueil</h2>
+    <p>Deux vues : la <b>carte</b> vue du dessus et la <b>3D</b>. Le bouton <b>FR / EN</b> change la langue ; elle est retenue pour la prochaine fois.</p>
+
+    <h2>La carte</h2>
+    <ul>
+      <li><b>Couleurs</b> : l'écart au fond habituel du secteur. Bleu = plus creux, rouge = moins profond. L'échelle est en bas.</li>
+      <li><b>Zoomer</b> : pincer, molette, ou les boutons <b>−</b> et <b>+</b>. <b>Carte entière</b> revient au cadre de départ.</li>
+      <li><b>Toucher</b> un endroit affiche l'écart mesuré sous le doigt.</li>
+      <li><b>Lignes de niveau</b> : une ligne tous les 0,5 m, pour lire les pentes et les cassures.</li>
+      <li><b>Appui long</b> (une demi-seconde, sans bouger) : point GPS de l'endroit.</li>
+      <li><b>Voir en 3D</b> passe à la vue 3D. <b>Couches</b> et <b>Zones</b> sont décrits plus bas.</li>
+      <li>Le bouton <b>« … »</b> cache tout ce qui n'est pas la carte ; le même bouton fait tout revenir.</li>
+    </ul>
+
+    <h2>La 3D</h2>
+    <ul>
+      <li><b>Bouger</b> : la manette en bas à gauche. Plus on la pousse loin, plus on va vite.</li>
+      <li><b>Regarder</b> : glisser le doigt sur l'écran. <b>Haut</b> et <b>Bas</b> font monter et descendre.</li>
+      <li><b>Toucher deux fois</b> un endroit : on s'y rend, juste au-dessus du fond.</li>
+      <li><b>Visite</b> : survol puis plongée, toute seule. Touchez l'écran pour reprendre la main.</li>
+      <li><b>Vue d'ensemble</b> et <b>Au fond</b> : deux points de vue tout faits. La <b>mini-carte</b> montre où vous êtes.</li>
+      <li><b>Eau</b> : claire, trouble ou retirée, pour voir le fond à sec.</li>
+      <li><b>Inverser X</b> et <b>Inverser Y</b> : changent le sens du regard si le glisser vous paraît à l'envers.</li>
+      <li><b>Lampe</b> : éclaire le fond devant vous quand l'eau est sombre.</li>
+      <li>Le relief est <b>multiplié par 3</b> pour mieux se lire. Les profondeurs affichées restent les vraies.</li>
+      <li><b>Sources et limites</b> : d'où vient chaque donnée et ce qu'elle ne dit pas.</li>
+      <li>Le bouton <b>« … »</b> cache tout sauf la manette et les flèches ; le même bouton fait tout revenir.</li>
+    </ul>
+
+    <h2>Les couches</h2>
+    <p>Le bouton <b>Couches</b> ouvre le panneau. Tout est éteint au départ. Les mêmes couches existent sur la carte et dans la 3D.</p>
+    <h3>La situation</h3>
+    <p><b>Étiage</b>, <b>débit normal</b>, <b>crue</b>, <b>grosse crue</b> : tirées des débits mesurés depuis 2021. L'étiage correspond aux jours les plus bas, la crue aux jours les plus hauts, la grosse crue aux plus extrêmes. Les seuils exacts sont dans <b>Sources et limites</b>. Changer de situation change le courant, le cisaillement et les carnassiers.</p>
+    <h3>Courant (tendance)</h3>
+    <ul>
+      <li><b>Traits</b> (par défaut) ou <b>Flèches</b> : deux façons de dessiner le même courant. Le choix est retenu.</li>
+      <li><b>Mi-hauteur</b>, <b>Fond</b> ou <b>Les deux</b> : le courant au milieu de la colonne d'eau, et près du fond, où il est plus lent.</li>
+      <li>Plus les traits vont vite, plus ça tire. La même échelle sert pour toutes les situations : en grosse crue, tout file ; en étiage, ça bouge à peine.</li>
+      <li><b>Violet</b> : contre-courant. <b>Vert</b> : zone abritée ou eau morte.</li>
+    </ul>
+    <h3>Ligne de cisaillement (tendance)</h3>
+    <p>Nuage de points jaunes là où l'eau rapide frotte l'eau lente, plus dense là où elle frotte fort. Les points pleins marquent le <b>côté lent</b>, là où le poisson se tient pour taper ce qui passe.</p>
+    <h3>Carnassiers (hypothèse)</h3>
+    <p>Nuage de points rouges, plus dense là où plusieurs règles se recoupent. La confluence domine ; les berges restent discrètes. Toucher une zone donne la règle qui l'a placée et sa source.</p>
+    <h3>Arrivées d'égouts et de bassins d'orage</h3>
+    <p>Les sorties d'eau connues dans les données publiques. À cette confluence, il n'y en a aucune dans ces données : la couche le dit.</p>
+    <h3>Mes repères</h3>
+    <p>Les points gardés avec l'appui long. Ils restent dans votre appareil seulement ; rien n'est envoyé.</p>
+
+    <h2>Les zones</h2>
+    <p>Le bouton <b>Zones</b> liste les six zones qu'on trouve à une confluence ; touchez-en une pour la mettre en évidence.</p>
+    <ul>
+      <li><b>Stagnation</b> : l'eau ralentit contre la pointe, entre les deux rivières.</li>
+      <li><b>Déviation</b> : la Sambre est déviée en entrant dans la Meuse.</li>
+      <li><b>Décollement</b> : un tourbillon de retour derrière l'angle aval. Pas trouvé ici : l'angle de la confluence est trop faible.</li>
+      <li><b>Vitesse maximale</b> : là où la Meuse tire le plus.</li>
+      <li><b>Cisaillement</b> : la bande où les deux eaux se frottent, la zone de chasse.</li>
+      <li><b>Récupération</b> : là où le courant redevient normal. Pas trouvée dans ce cadre.</li>
+    </ul>
+
+    <h2>Ce qu'il faut garder en tête</h2>
+    <ul>
+      <li>Le fond date du relevé de 2023 : une crue ou un dragage a pu le changer depuis.</li>
+      <li>Le courant est calculé sans mesure de vitesse sur place : il donne les grandes tendances. Les remous de grosse crue sont en réalité plus forts que ce que montre le calcul.</li>
+      <li>Les carnassiers ne sont pas encore vérifiés par des sorties à cette confluence : chaque retex améliore la couche.</li>
+    </ul>
+    <p class="note">Ce mode d'emploi suit la version en ligne et il est mis à jour avec elle.</p>
+  </article>
+
+  <article data-lang="en" lang="en">
+    <h1>How to use this page</h1>
+    <p class="lead">This page is for planning a predator fishing trip at the meeting of the Sambre and the Meuse: knowing, before you reach the water, where the current pulls, where it is slack and where the fish are most likely to hold, for the flow of the day.</p>
+
+    <h2>Why all this</h2>
+    <p>A confluence is by far the best spot on the river. The Meuse comes in strong, the Sambre much weaker. Where the fast water rubs against the slow water, a <b>shear line</b> forms: fish sit on the slack side and hit whatever drifts past. The higher the flow, the stronger these eddies get.</p>
+    <p>So the page brings together, in one place:</p>
+    <ul>
+      <li><b>the riverbed</b>, as measured by the Service public de Wallonie, one point every 50 cm: drop-offs, holes, shallows;</li>
+      <li><b>the current</b>, computed from that bed and from measured flows: where it pulls, where it is slack;</li>
+      <li><b>predators</b>: where written fishing rules and field experience put the fish, for each situation.</li>
+    </ul>
+    <p>The bed is measured. The current is a computed <b>trend</b>, not a measurement. The predators are a <b>hypothesis</b>. It helps you choose where to cast; it does not promise a catch.</p>
+
+    <h2>For a trip, in five steps</h2>
+    <ol>
+      <li>Check the flow of the day (fishing bulletin or flood alert), then in <b>Layers</b> pick the closest situation: low water, normal flow, flood or major flood.</li>
+      <li>Switch on <b>Predators</b> and <b>Shear line</b>: red clouds show the most likely spots, yellow dots the band where the waters rub.</li>
+      <li>Switch on <b>Current</b> to see where it pulls and where it is slack. Pick <b>Bottom</b> to see how the water moves where your lure works.</li>
+      <li>Dive in <b>3D</b> at the same place to read the relief: drop-offs, holes, steps.</li>
+      <li><b>Long-press</b> the chosen spot: the <b>GPS position</b> card opens. Keep it as a waypoint, or open Waze, Google Maps or Apple Maps to get there.</li>
+    </ol>
+
+    <h2>Home screen</h2>
+    <p>Two views: the <b>map</b> seen from above and the <b>3D</b>. The <b>FR / EN</b> button changes the language; it is remembered for next time.</p>
+
+    <h2>The map</h2>
+    <ul>
+      <li><b>Colours</b>: difference from the usual riverbed level in this area. Blue = deeper, red = shallower. The scale is at the bottom.</li>
+      <li><b>Zoom</b>: pinch, mouse wheel, or the <b>−</b> and <b>+</b> buttons. <b>Whole map</b> goes back to the starting frame.</li>
+      <li><b>Touch</b> a spot to read the measured difference under your finger.</li>
+      <li><b>Contour lines</b>: one line every 0.5 m, to read slopes and drop-offs.</li>
+      <li><b>Long-press</b> (half a second, without moving): GPS position of that spot.</li>
+      <li><b>See it in 3D</b> switches to the 3D view. <b>Layers</b> and <b>Zones</b> are described below.</li>
+      <li>The <b>“…”</b> button hides everything but the map; the same button brings it all back.</li>
+    </ul>
+
+    <h2>The 3D</h2>
+    <ul>
+      <li><b>Move</b>: the joystick at the bottom left. Push it further to go faster.</li>
+      <li><b>Look around</b>: drag your finger on the screen. <b>Up</b> and <b>Down</b> raise and lower you.</li>
+      <li><b>Double-tap</b> a spot: you travel there, just above the bed.</li>
+      <li><b>Tour</b>: a fly-over then a dive, on its own. Touch the screen to take over.</li>
+      <li><b>Overview</b> and <b>On the bed</b>: two ready-made viewpoints. The <b>mini-map</b> shows where you are.</li>
+      <li><b>Water</b>: clear, murky or drained, to see the bed dry.</li>
+      <li><b>Invert X</b> and <b>Invert Y</b>: flip the look direction if dragging feels backwards.</li>
+      <li><b>Lamp</b>: lights the bed ahead of you when the water is dark.</li>
+      <li>The relief is <b>multiplied by 3</b> to read it more easily. Depths shown are the real ones.</li>
+      <li><b>Sources &amp; limits</b>: where each piece of data comes from and what it does not tell.</li>
+      <li>The <b>“…”</b> button hides everything but the joystick and arrows; the same button brings it all back.</li>
+    </ul>
+
+    <h2>Layers</h2>
+    <p>The <b>Layers</b> button opens the panel. Everything is off at first. The same layers exist on the map and in the 3D.</p>
+    <h3>The situation</h3>
+    <p><b>Low water</b>, <b>normal flow</b>, <b>flood</b>, <b>major flood</b>: taken from flows measured since 2021. Low water matches the lowest days, flood the highest days, major flood the most extreme ones. The exact thresholds are in <b>Sources &amp; limits</b>. Changing the situation changes the current, the shear line and the predators.</p>
+    <h3>Current (trend)</h3>
+    <ul>
+      <li><b>Streaks</b> (default) or <b>Arrows</b>: two ways of drawing the same current. Your choice is remembered.</li>
+      <li><b>Mid-depth</b>, <b>Bottom</b> or <b>Both</b>: the current in the middle of the water column, and near the bed, where it is slower.</li>
+      <li>The faster the streaks, the harder it pulls. One scale serves every situation: in a major flood everything races; at low water it barely moves.</li>
+      <li><b>Purple</b>: return current. <b>Green</b>: sheltered or dead water.</li>
+    </ul>
+    <h3>Shear line (trend)</h3>
+    <p>A cloud of yellow dots where fast water rubs against slow water, denser where it rubs hard. Solid dots mark the <b>slow side</b>, where fish hold to strike at what passes.</p>
+    <h3>Predators (hypothesis)</h3>
+    <p>A cloud of red dots, denser where several rules overlap. The confluence dominates; the banks stay discreet. Touch a zone to see the rule that placed it and its source.</p>
+    <h3>Sewer and storm basin outlets</h3>
+    <p>Water outlets known in public data. At this confluence there are none in that data, and the layer says so.</p>
+    <h3>My waypoints</h3>
+    <p>The spots you kept with a long-press. They stay on your device only; nothing is sent.</p>
+
+    <h2>Zones</h2>
+    <p>The <b>Zones</b> button lists the six zones found at a confluence; touch one to highlight it.</p>
+    <ul>
+      <li><b>Stagnation</b>: the water slows against the point, between the two rivers.</li>
+      <li><b>Deflection</b>: the Sambre is pushed aside as it enters the Meuse.</li>
+      <li><b>Separation</b>: a return eddy behind the downstream corner. Not found here: the junction angle is too narrow.</li>
+      <li><b>Maximum velocity</b>: where the Meuse pulls hardest.</li>
+      <li><b>Shear layer</b>: the band where the two waters rub, the hunting zone.</li>
+      <li><b>Flow recovery</b>: where the flow settles back to normal. Not found in this frame.</li>
+    </ul>
+
+    <h2>Keep in mind</h2>
+    <ul>
+      <li>The bed comes from the 2023 survey: a flood or dredging may have changed it since.</li>
+      <li>The current is computed without on-site speed measurements: it shows the broad trends. Major-flood eddies are stronger in reality than the computation shows.</li>
+      <li>The predator layer has not yet been checked by fishing trips at this confluence: every trip report improves it.</li>
+    </ul>
+    <p class="note">This guide follows the live version and is updated with it.</p>
+  </article>
+</section>
+
 
 <style>
 #map{background:#fff;color:var(--ink);color-scheme:light}
@@ -488,6 +698,7 @@ const TEXT = {
     switchTo: "Switch to English", language: "Language", dateLocale: "en-GB",
     kicker: "Riverbed survey · one point every 50 cm", kickerPlace: " · riverbed survey, one point every 50 cm",
     homeLead: "What lies under the water, as measured by the Service public de Wallonie. Pick a view.",
+    homeGuide: "How to use this page", guideBar: "How to use this page",
     views: "Views", map: "Map",
     altMap: "Map of the riverbed seen from above, deeper areas in blue and shallower areas in red",
     alt3d: "3D view of the riverbed under water, lit by the sun through the surface",
@@ -552,6 +763,7 @@ const TEXT = {
     switchTo: "Passer en français", language: "Langue", dateLocale: "fr-BE",
     kicker: "Relevé du fond · un point tous les 50 cm", kickerPlace: " · relevé du fond, un point tous les 50 cm",
     homeLead: "Ce qu'il y a sous l'eau, mesuré par le Service public de Wallonie. Choisissez une vue.",
+    homeGuide: "Mode d'emploi", guideBar: "Mode d'emploi",
     views: "Vues", map: "Carte",
     altMap: "Carte du fond vue du dessus, zones plus profondes en bleu, moins profondes en rouge",
     alt3d: "Vue 3D du fond sous l'eau, éclairé par le soleil à travers la surface",
@@ -654,7 +866,7 @@ function loadData(){
 }
 
 /* ---------- 2. Views: home, map, 3D ---------- */
-const VIEWS_EL = { home: $("home"), map: $("map"), "3d": $("dive") };
+const VIEWS_EL = { home: $("home"), map: $("map"), "3d": $("dive"), guide: $("guide") };
 let view = null;
 function show(name){
   if(!VIEWS_EL[name]) name = "home";
@@ -670,6 +882,8 @@ function go(name){ try{ location.hash = name === "home" ? "" : name; }catch(e){}
 addEventListener("hashchange", () => show(location.hash.slice(1) || "home"));
 $("goMap").addEventListener("click", e => { e.preventDefault(); go("map"); });
 $("go3d").addEventListener("click", e => { e.preventDefault(); go("3d"); });
+$("goGuide").addEventListener("click", e => { e.preventDefault(); go("guide"); $("guide").scrollTop = 0; });
+$("guideBack").addEventListener("click", () => go("home"));
 REPAINT.push(() => {                             // the names that come with the data of the spot
   $("homeKicker").textContent = META.place ? named("place") + txt("kickerPlace") : txt("kicker");
   $("homeTitle").textContent = named("title"); $("mapTitle").textContent = named("mapTitle"); $("hudTitle").textContent = named("title");
