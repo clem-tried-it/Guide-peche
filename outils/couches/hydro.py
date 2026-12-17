@@ -756,7 +756,7 @@ def ecrire_images(res, dossier):
             b = np.where(e, 1 + np.rint(254 * np.clip(s["t_l"] / tlmax, 0, 1)), 0)
             ve.append(np.dstack([r, g, b]).astype(np.uint8))
         echelles = {"png": "courant_vertical.png", "w_max_m_s": round(wmax, 5), "wt_max_m_s": round(wtmax, 5), "tl_max_s": tlmax,
-                    "v_max_m_s": round(vmax, 4),
+                    "v_max_m_s": round(vmax, 4), "manning": courant.MANNING,
                     "codage": "R = 128 + 127 x w / w_max (w : vitesse verticale moyenne au fond, positive vers le haut) ; "
                               "G = 1 + 254 x wt / wt_max (agitation verticale, racine de 2k/3) ; B = 1 + 254 x tl / tl_max "
                               "(durée de vie des tourbillons, 0,3 k / epsilon) ; 4 panneaux, un par situation"}

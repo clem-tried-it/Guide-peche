@@ -1372,10 +1372,14 @@ def version_fixe_si_l_appareil_demande_moins_d_animations(nav):
 
 @essai
 def courant_3d_particules_pres_du_fond(nav):
+    """Nappe « Fond » seule : les traits restent au ras du fond (avec « Les deux », ils montent et descendent : voir v3_bouillons)."""
     p = Page(nav, locale="fr-BE")
     exige(p)
     p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
-    allume(p, "3d", "courant")
+    allume(p, "3d", "courant", ferme=False)
+    if nappes_du_site():
+        p.pg.click("#divePanel [data-nappe=fond]")
+    p.pg.click("#divePanel .shut")
     p.avance(1)
     bas = p.js("__lay__.traits3d().filter(t => t[5] !== 'mi').map(t => { const g = __scene__.height(t[0], t[1 + 1]); return [t[1] - (g < 0 ? g*__scene__.S.exag : g), g, t[3]]; })")      # contrat V2 : la nappe « mi-hauteur » est à mi-hauteur, voir v2_deux_nappes_dans_la_3d
     p.js("__scene__.goTo(__scene__.PLACES.top(), 0)")
@@ -2585,6 +2589,37 @@ def v3_bouillons_les_traits_montent_et_descendent_selon_le_calcul(nav):
     assert calme < 0.3*fort, "étiage : trop d'agitation (%.3f contre %.3f en grosse crue)" % (calme, fort)
     assert mi == 0.0, "« Mi-hauteur » seul : les traits doivent rester dans leur nappe (%.3f)" % mi
     assert all(v[1] for v in vus.values()) and all(v[2] == [] for v in vus.values()), {k: (v[1], v[2]) for k, v in vus.items()}
+
+
+@essai
+def v3_bouillons_plus_forts_sur_la_ligne_de_cisaillement_regle_supposee(nav):
+    """17/12/2026 : le calcul met l'agitation partout en proportion de la vitesse ; règle supposée (littérature des confluences
+    à fonds discordants : Best et Roy 1991, De Serres et al. 1999, intensité de turbulence jusqu'à 50 % dans la couche de mélange) :
+    sur la ligne de cisaillement, les traits montent et descendent nettement plus qu'à côté."""
+    import numpy as np
+    L = meta_du_site()[0]["layers"]
+    if not L.get("courant", {}).get("vertical") or not L.get("cisaillement"):
+        raise Saute("pas de mouvement vertical ou pas de ligne de cisaillement")
+    p = Page(nav, locale="fr-BE")
+    exige(p)
+    situation(p, "3d", "grosse_crue")
+    allume(p, "3d", "courant")
+    st = p.js("META.tour.stops[1]")
+    p.js("([i, j]) => __t.pose(__t.wx(i), __t.wz(j), 3, 1.5708)", [st["i"], st["j"]])
+    dedans, dehors = [], []
+    for _ in range(3):
+        p.avance(0.6)
+        a = {t[6]: t for t in p.js("__lay__.traits3d().map(t => t.concat([__lay__.cisAt(t[0], t[2])]))")}
+        p.avance(1.0)
+        for t in p.js("__lay__.traits3d()"):
+            u = a.get(t[6])
+            if u and abs(t[7] - u[7] - 1.0) < 0.03:
+                (dedans if u[9] > 0.5 else dehors if u[9] == 0 else []).append(abs(t[8] - u[8]))
+    erreurs = p.erreurs
+    p.fermer()
+    assert len(dedans) >= 20 and len(dehors) >= 20, (len(dedans), len(dehors))
+    assert np.median(dedans) > 1.5*np.median(dehors), "sur la ligne de cisaillement %.3f, à côté %.3f" % (np.median(dedans), np.median(dehors))
+    assert erreurs == [], erreurs
 
 
 @essai
