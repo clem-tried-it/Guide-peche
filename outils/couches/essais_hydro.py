@@ -163,6 +163,21 @@ def test_nappe_fond_au_ras_du_fond_moitie_de_la_mi_hauteur():
     assert abs(r[2] - 0.5) < 0.03 and (r > 0.42).all() and (r < 0.62).all(), r
 
 
+def test_vitesse_verticale_l_eau_suit_le_fond_et_turbulence_du_k_epsilon():
+    """17/12/2026, Clément : les bouillons, « mêmes mouvements que dans le modèle ». L'eau monte quand le courant
+    grimpe une pente du fond, descend quand il plonge ; l'agitation verticale vient de k et epsilon."""
+    n = 40
+    z = np.zeros((n, n)); z[:, 20:] = np.linspace(0, 2, 20)[None, :]       # le fond monte vers l'est (x croissant)
+    eau = np.ones((n, n), bool)
+    ux, uz = np.full((n, n), 1.0), np.zeros((n, n))
+    k, e = np.full((n, n), 0.015), np.full((n, n), 0.001)
+    w, wt, tl = hydro.mouvement_vertical(z, eau, ux, uz, k, e, 2.0)
+    assert w[20, 30] > 0.04 and abs(w[20, 5]) < 1e-6, (w[20, 30], w[20, 5])       # 1 m/s sur une pente de 2 m sur 40 m : environ 5 cm/s
+    w2, _, _ = hydro.mouvement_vertical(z, eau, -ux, uz, k, e, 2.0)
+    assert w2[20, 30] < -0.04                                                      # le courant inverse descend la pente
+    assert abs(wt[0, 0] - (2 * 0.015 / 3) ** 0.5) < 1e-9 and abs(tl[0, 0] - 0.3 * 0.015 / 0.001) < 1e-9
+
+
 def test_deviation_au_fond_vers_l_interieur_d_un_coude():
     """Écoulement tournant (lignes de courant en cercles) : au fond, la direction penche vers le centre du cercle."""
     n = 101

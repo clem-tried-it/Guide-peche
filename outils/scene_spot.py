@@ -414,6 +414,10 @@ def fusionner_couches(dossiers, sortie, w, h):
             couches["courant"]["turbulence"] = {k: deux(c["turbulence"][k]) for k in ("modele", "pourquoi") if k in c["turbulence"]}
         if isinstance(c.get("source_scientifique"), dict):
             couches["courant"]["source_scientifique"] = deux(c["source_scientifique"])
+        v = c.get("vertical")
+        if isinstance(v, dict) and v.get("png") == "courant_vertical.png" and trouve("courant_vertical.png"):
+            # Contrat V3 (17/12/2026) : montées et descentes de l'eau (bouillons), tirées du même calcul ; image à 4 panneaux.
+            couches["courant"]["vertical"] = {"png": image("courant_vertical.png"), **{k: float(v[k]) for k in ("w_max_m_s", "wt_max_m_s", "tl_max_s", "v_max_m_s")}}
         if trouve("cisaillement.png"):
             couches["cisaillement"] = {"png": image("cisaillement.png"), **({"note": deux(c["cisaillement"]["note"])} if (c.get("cisaillement") or {}).get("note") else {})}
     f = trouve("carnassiers.json")

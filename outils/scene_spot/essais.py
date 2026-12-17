@@ -2511,35 +2511,80 @@ def v2_deux_nappes_sur_la_carte_choix_mi_hauteur_fond_les_deux(nav):
 
 @essai
 def v2_deux_nappes_dans_la_3d_chacune_a_sa_hauteur_le_fond_plus_lent(nav):
+    """Chaque trait a sa hauteur relative dans la colonne d'eau (sg : 0 au fond, 1 en surface), dessinée là où elle est ;
+    près du fond, plus lent. Avec « Mi-hauteur » ou « Fond » seuls, chaque trait reste dans sa nappe."""
     import numpy as np
     if not nappes_du_site():
         raise Saute("pas de nappes dans ces données (ancien format)")
-    p = Page(nav, locale="fr-BE")
-    exige(p)
-    p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
-    allume(p, "3d", "courant")
-    p.avance(1)
-    a = p.js("__lay__.traits3d().map(t => t.concat([__scene__.height(t[0], t[2]), __scene__.S.exag]))")
-    p.avance(0.2)
-    b = {t[6]: t for t in p.js("__lay__.traits3d()")}
-    erreurs = p.erreurs
-    p.fermer()
-    rate, vit = [], {"mi": [], "fond": []}
-    for t in a:
-        x, y, z, cls, typ, nappe, k, age, g, ex = t
-        lit = g*ex if g < 0 else g
-        if nappe == "fond" and not 0.05 <= y - lit <= 1.5:
-            rate.append("fond à %.2f au-dessus du lit" % (y - lit))
-        if nappe == "mi" and abs(y - lit/2) > 0.2*abs(lit):
-            rate.append("mi-hauteur à %.2f, attendu %.2f ± %.2f" % (y, lit/2, 0.2*abs(lit)))
-        u = b.get(k)
-        if u and abs(u[7] - age - 0.2) < 0.02 and nappe in vit:
-            vit[nappe].append(math.hypot(u[0] - x, u[2] - z))
-    n = {k: sum(1 for t in a if t[5] == k) for k in ("mi", "fond")}
-    assert n["mi"] >= 15 and n["fond"] >= 15, "flèches par nappe : %s" % n
-    assert len(rate) <= 0.03*len(a), "%d flèches mal placées sur %d : %s" % (len(rate), len(a), rate[:6])
-    assert len(vit["mi"]) >= 10 and len(vit["fond"]) >= 10 and np.median(vit["fond"]) < 0.85*np.median(vit["mi"]), "vitesses médianes : %s" % {k: (len(v), np.median(v) if v else None) for k, v in vit.items()}
-    assert erreurs == [], erreurs
+    vus = {}
+    for choix in ("deux", "mi", "fond"):
+        p = Page(nav, locale="fr-BE")
+        exige(p)
+        p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
+        allume(p, "3d", "courant", ferme=False)
+        if choix != "deux":
+            p.pg.click("#divePanel [data-nappe=%s]" % choix)
+        p.pg.click("#divePanel .shut")
+        p.avance(1)
+        a = p.js("__lay__.traits3d().map(t => t.concat([__scene__.height(t[0], t[2]), __scene__.S.exag]))")
+        p.avance(0.2)
+        b = {t[6]: t for t in p.js("__lay__.traits3d()")}
+        vus[choix] = (a, b, p.erreurs)
+        p.fermer()
+    for choix, (a, b, erreurs) in vus.items():
+        rate, vit = [], {"bas": [], "haut": []}
+        for t in a:
+            x, y, z, cls, typ, nappe, k, age, sg, g, ex = t
+            lit = g*ex if g < 0 else g
+            if not 0.0 <= sg <= 1.0 or abs(y - lit*(1 - sg)) > 0.05*abs(lit) + 0.05:
+                rate.append("trait à %.2f, hauteur relative %.2f, attendu %.2f" % (y, sg, lit*(1 - sg)))
+            if choix == "mi" and abs(sg - 0.5) > 0.1:
+                rate.append("« Mi-hauteur » seul : trait à la hauteur relative %.2f" % sg)
+            if choix == "fond" and not 0.05 <= y - lit <= 1.5:
+                rate.append("« Fond » seul : trait à %.2f au-dessus du lit" % (y - lit))
+            u = b.get(k)
+            if u and abs(u[7] - age - 0.2) < 0.02:
+                (vit["bas"] if sg < 0.2 else vit["haut"] if sg > 0.35 else []).append(math.hypot(u[0] - x, u[2] - z))
+        assert len(a) >= 30 and len(rate) <= 0.03*len(a), "%s : %d traits mal placés sur %d : %s" % (choix, len(rate), len(a), rate[:6])
+        if choix == "deux":
+            assert len(vit["bas"]) >= 10 and len(vit["haut"]) >= 10 and np.median(vit["bas"]) < 0.85*np.median(vit["haut"]), \
+                "près du fond, plus lent : %s" % {k: (len(v), np.median(v) if v else None) for k, v in vit.items()}
+        assert erreurs == [], erreurs
+
+
+@essai
+def v3_bouillons_les_traits_montent_et_descendent_selon_le_calcul(nav):
+    """17/12/2026, Clément : « faire passer les flèches du fond à la surface et vice versa, c'est des bouillons » ;
+    « mêmes mouvements que dans le modèle ». Agitation tirée de k-epsilon : forte en grosse crue, presque nulle en étiage ;
+    avec « Mi-hauteur » seul, rien ne bouge en hauteur."""
+    import numpy as np
+    L = meta_du_site()[0]["layers"]
+    if not L.get("courant", {}).get("vertical"):
+        raise Saute("pas de mouvement vertical dans ces données")
+    vus = {}
+    for sit, choix in (("grosse_crue", "deux"), ("etiage", "deux"), ("grosse_crue", "mi")):
+        p = Page(nav, locale="fr-BE")
+        exige(p)
+        p.pose(COULOIR["x"], COULOIR["z"], 3.0, COULOIR["yaw"])
+        situation(p, "3d", sit)
+        allume(p, "3d", "courant", ferme=False)
+        if choix != "deux":
+            p.pg.click("#divePanel [data-nappe=%s]" % choix)
+        p.pg.click("#divePanel .shut")
+        p.avance(0.6)
+        a = {t[6]: t for t in p.js("__lay__.traits3d()")}
+        p.avance(1.5)
+        b = p.js("__lay__.traits3d()")
+        d = [abs(t[8] - a[t[6]][8]) for t in b if t[6] in a and abs(t[7] - a[t[6]][7] - 1.5) < 0.03]
+        bornes = all(0.0 < t[8] < 1.0 for t in b)
+        vus[(sit, choix)] = (d, bornes, p.erreurs)
+        p.fermer()
+    fort, calme, mi = (np.median(vus[k][0]) if vus[k][0] else None for k in (("grosse_crue", "deux"), ("etiage", "deux"), ("grosse_crue", "mi")))
+    assert all(len(v[0]) >= 20 for v in vus.values()), {k: len(v[0]) for k, v in vus.items()}
+    assert fort > 0.04, "grosse crue : les traits ne montent ni ne descendent (écart médian %.3f)" % fort
+    assert calme < 0.3*fort, "étiage : trop d'agitation (%.3f contre %.3f en grosse crue)" % (calme, fort)
+    assert mi == 0.0, "« Mi-hauteur » seul : les traits doivent rester dans leur nappe (%.3f)" % mi
+    assert all(v[1] for v in vus.values()) and all(v[2] == [] for v in vus.values()), {k: (v[1], v[2]) for k, v in vus.items()}
 
 
 @essai

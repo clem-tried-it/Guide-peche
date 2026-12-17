@@ -317,13 +317,15 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <p><b>Où sont les traits.</b> Vu de haut, ils se concentrent là où l'eau tourne&nbsp;: confluence, ligne de cisaillement, contre-courants. Près du fond, ils sont partout autour de vous.</p>
     <p><b>Une seule échelle pour toutes les situations.</b> En grosse crue, le courant va environ 40 fois plus vite qu'en étiage. En étiage, les traits bougent donc à peine&nbsp;: c'est normal.</p>
     <p><b>Nappes.</b> «&nbsp;Mi-hauteur&nbsp;»&nbsp;: le courant au milieu de la colonne d'eau. «&nbsp;Fond&nbsp;»&nbsp;: au ras du fond, à quelques centimètres, là où traîne un leurre posé. Freiné par le frottement, il y va environ deux fois moins vite qu'à mi-hauteur. Dans la 3D, ces traits sont dessinés un peu au-dessus du fond pour rester visibles. Prenez la nappe où votre leurre travaille. «&nbsp;Les deux&nbsp;» les montre ensemble, chacune dans sa teinte.</p>
+    <p><b>Bouillons (3D, «&nbsp;Les deux&nbsp;»).</b> Chaque trait a sa propre hauteur et la change en route&nbsp;: il monte du fond vers la surface, ou redescend, comme l'eau qui le porte. Sa teinte glisse de celle du fond (ambre) à celle de la mi-hauteur (pâle), et il penche dans le sens où il monte ou descend. Ces mouvements viennent du même calcul&nbsp;: l'eau monte quand le fond remonte devant elle, et le modèle de turbulence donne la force et le rythme de l'agitation. En grosse crue, des traits partent du fond et montent haut dans la colonne d'eau&nbsp;; en débit normal, ils montent et descendent peu&nbsp;; en étiage, presque pas. Comme le relief, les pentes des traits sont exagérées 3 fois en hauteur. Avec «&nbsp;Mi-hauteur&nbsp;» ou «&nbsp;Fond&nbsp;» seuls, chaque trait reste dans sa nappe.</p>
     <p><b>Traits ou flèches.</b> Le même courant, dessiné de deux façons. Les traits (par défaut) chargent moins la carte&nbsp;; les flèches montrent mieux le sens. Le choix est gardé.</p>
     <p><b>Comment c'est calculé.</b> Le calcul part du fond relevé, découpé en mailles de 1,5 m, et des débits de la situation. Il suit un modèle de turbulence reconnu (k-epsilon, Rastogi et Rodi, 1978). Ce modèle tient compte de la turbulence née du frottement sur le fond, mais aussi de celle née de la rencontre des deux courants, qui domine à une confluence. Les nappes viennent de profils de vitesse classiques&nbsp;; près du fond, la spirale du courant suit Engelund (1974).</p>
     <p><b>Limites.</b></p>
     <ul>
       <li>Aucune vitesse n'a été mesurée sur place pour caler le calcul&nbsp;: il donne les grandes tendances, pas des valeurs. Aucun chiffre de vitesse n'est donc affiché.</li>
       <li>La vitesse au ras du fond dépend de la rugosité du fond, supposée&nbsp;: fiabilité environ 70&nbsp;%.</li>
-      <li>Le calcul montre l'écoulement moyen. Les remous qui naissent et meurent sans cesse n'y sont pas. En grosses crues, les remous réels sont bien plus forts que ce que montre la page&nbsp;: sur place, fiez-vous à vos yeux.</li>
+      <li>Le calcul donne l'écoulement moyen et la force de l'agitation, pas chaque bouillon. Dans la 3D, les montées et descentes sont tirées au hasard, avec la force et le rythme donnés par le calcul&nbsp;: elles montrent où ça brasse et combien, pas l'endroit exact d'un bouillon.</li>
+      <li>Le calcul met cette agitation partout, en proportion de la vitesse. Elle est la plus forte le long des berges (en partie, probablement, un défaut du calcul près des berges) et à peine plus forte à la pointe de la confluence, où les vrais bouillons se concentrent. En grosses crues, les remous réels sont bien plus forts que ce que montre la page&nbsp;: sur place, fiez-vous à vos yeux.</li>
       <li>Le calcul ne trouve aucun contre-courant notable. Ceux dessinés en violet sont près du fond, juste derrière une cassure (bout de la pointe, talus)&nbsp;: c'est une règle tirée de la littérature, supposée.</li>
     </ul>
 
@@ -711,13 +713,15 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <p><b>Where the streaks are.</b> Seen from high up, they gather where the water turns: the confluence, the shear line, return currents. Near the bed, they are all around you.</p>
     <p><b>One scale for every situation.</b> In a major flood, the current runs about 40 times faster than at low water. At low water, the streaks barely move: that is expected.</p>
     <p><b>Water layers.</b> “Mid-depth”: the current in the middle of the water column. “Bottom”: right above the bed, a few centimetres up, where a lure resting on the bottom drags. Held back by friction, it runs about half as fast as at mid-depth. In the 3D view, these streaks are drawn a little above the bed so they stay visible. Pick the layer where your lure works. “Both” shows them together, each in its own colour.</p>
+    <p><b>Boils (3D, “Both”).</b> Each streak has its own height and changes it along the way: it rises from the bed towards the surface, or sinks back, like the water carrying it. Its colour shifts from the bed colour (amber) to the mid-depth colour (pale), and it leans the way it rises or sinks. These movements come from the same calculation: water rises when the bed climbs ahead of it, and the turbulence model gives the strength and rhythm of the stirring. In a big flood, streaks leave the bed and rise high in the water column; at normal flow, they rise and sink a little; at low water, hardly at all. Like the relief, the slopes of the streaks are exaggerated 3 times in height. With “Mid-depth” or “Bottom” alone, each streak stays in its layer.</p>
     <p><b>Streaks or arrows.</b> The same current, drawn two ways. Streaks (the default) clutter the map less; arrows show the direction better. Your choice is kept.</p>
     <p><b>How it is calculated.</b> The calculation starts from the surveyed bed, cut into 1.5 m cells, and from the flows of the situation. It follows a well-established turbulence model (k-epsilon, Rastogi and Rodi, 1978). This model accounts for turbulence from friction on the bed, and also for turbulence from the two flows meeting, which dominates at a confluence. The water layers come from standard velocity profiles; near the bed, the spiral of the current follows Engelund (1974).</p>
     <p><b>Limits.</b></p>
     <ul>
       <li>No speed was measured on site to calibrate the calculation: it gives the broad trends, not values. So no speed figure is shown.</li>
       <li>The speed right above the bed depends on how rough the bed is, which is assumed: reliability about 70%.</li>
-      <li>The calculation shows the average flow. Eddies that keep forming and fading are not in it. In big floods, the real eddies are much stronger than the page shows: on site, trust your eyes.</li>
+      <li>The calculation gives the average flow and how strong the stirring is, not each boil. In the 3D view, the rises and falls are drawn at random, with the strength and rhythm the calculation gives: they show where the water churns and how much, not the exact place of a boil.</li>
+      <li>The calculation puts this stirring everywhere, in proportion to speed. It is strongest along the banks (partly, probably, a flaw of the calculation near the banks) and only slightly stronger at the tip of the confluence, where the real boils gather. In big floods, the real eddies are much stronger than the page shows: on site, trust your eyes.</li>
       <li>The calculation finds no notable return current. The purple ones are near the bed, just behind a drop in the bed (tip of the point, banks): a rule from the literature, assumed.</li>
     </ul>
 
@@ -2471,6 +2475,7 @@ const TINT = { retour: [150, 60, 220], abri: [20, 150, 120], egouts: [165, 105, 
 const CUR = LAYERS.courant || {};
 const NAPS = CUR.nappes ? ["mi", "fond"].filter(n => CUR.nappes[n]) : [];       // water layers of the current; older data have one image, drawn near the bed
 const NAPI = { "": 0, mi: 1, fond: 2 }, NAPN = ["", "mi", "fond"];
+const VER = CUR.vertical || null;      // vertical motion from the same calculation: mean flow over the bed, k-epsilon turbulence (17/12/2026)
 const ZONES = (CUR.zones_best || []).filter(z => z && z.cle), ZCODE = { stagnation: 40, deviation: 80, decollement: 120, vitesse_max: 160, cisaillement: 200, recuperation: 240 };
 const COL = { mi: [12, 38, 52], fond: [140, 78, 18], miRetour: [110, 40, 190], fondRetour: [170, 50, 150], cis: [255, 205, 0], zone: [232, 60, 168], carn: [224, 30, 24] };   // map colours (the 3D ones are in its shaders)
 const LAY = { on: {}, sit: Math.max(0, SITS.indexOf("normal")), ready: false, loading: null, failed: "", cur: null, zon: null, car: null, cis: null, nap: {}, napSel: NAPS.length ? "deux" : "",
@@ -2496,6 +2501,7 @@ function layLoad(){                              // the layer images are fetched
   if(LAYERS.courant){ if(NAPS.length) for(const n of NAPS) want.push(["nap:" + n, CUR.nappes[n]]); else want.push(["nap:", CUR.png]); want.push(["zon", CUR.zones]); }
   if(LAYERS.carnassiers) want.push(["car", LAYERS.carnassiers.png]);
   if(LAYERS.cisaillement) want.push(["cis", LAYERS.cisaillement.png]);
+  if(VER) want.push(["ver", VER.png]);
   if(LAYERS.reglementation) want.push(["reg", LAYERS.reglementation.png, 1]);      // one panel: the rules do not change with the flow
   LAY.loading = Promise.all(want.map(w => loadImage(w[1]).then(im => pixels(im, W2, (w[2] || 4)*H2)))).then(px => {
     want.forEach((w, k) => { if(w[0].startsWith("nap:")) LAY.nap[w[0].slice(4)] = px[k]; else LAY[w[0]] = px[k]; });
@@ -2903,8 +2909,8 @@ void main(){ if(underUi()) discard;
   float a = vA*smoothstep(0.0, 0.7, vT)*(1.0 - smoothstep(0.94, 1.0, vT))*(1.0 - smoothstep(0.6, 1.0, abs(vS)));      // solid at the head, the trail fades towards the tail: the sense of the flow reads even on a still picture
   if(uUnder > 0.5) a *= mix(1.0, exp(-uDens*vD*0.8), 0.6);                 // dimmer far away under water, never gone
   if(a < 0.004) discard;
-  float back = mod(vTy + 0.01, 2.0) > 0.5 ? 1.0 : 0.0;          // aTy: 0 mid-depth, 1 mid-depth return current, 2 bottom, 3 bottom return current
-  vec3 c = vTy > 1.5 ? mix(vec3(1.0, 0.76, 0.36), vec3(1.0, 0.52, 0.86), back) : mix(vec3(0.88, 0.99, 1.0), vec3(0.86, 0.62, 1.0), back);      // light in the green water: pale (mid-depth), amber (bottom), violet (return current)
+  float back = vTy > 7.5 ? 1.0 : 0.0, fo = clamp((vTy - 8.0*back)/2.0, 0.0, 1.0);          // aTy: 8 if return current, plus 2 x closeness to the bed (0 mid-depth, 2 at the bed)
+  vec3 c = mix(mix(vec3(0.88, 0.99, 1.0), vec3(0.86, 0.62, 1.0), back), mix(vec3(1.0, 0.76, 0.36), vec3(1.0, 0.52, 0.86), back), fo);      // light in the green water: pale (mid-depth), amber (bottom), violet (return current)
   gl_FragColor = vec4(c, a); }`;
 const ARROW_VS = `attribute vec3 aB; attribute vec3 aUV; attribute float aTy; attribute float aLen;
 uniform vec2 uRes; uniform float uHalf; uniform float uPx;
@@ -2927,8 +2933,8 @@ void main(){ if(underUi()) discard; float w = vT > 0.62 ? (1.0 - vT)/0.38 : 0.42
   float a = vA*(1.0 - smoothstep(w - 0.05, w + 0.04, s))*smoothstep(0.0, 0.18, vT);
   if(uUnder > 0.5) a *= mix(1.0, exp(-uDens*vD*0.8), 0.6);                 // dimmer far away under water, never gone
   if(a < 0.004) discard;
-  float back = mod(vTy + 0.01, 2.0) > 0.5 ? 1.0 : 0.0;          // aTy: 0 mid-depth, 1 mid-depth return current, 2 bottom, 3 bottom return current
-  vec3 c = vTy > 1.5 ? mix(vec3(1.0, 0.74, 0.33), vec3(1.0, 0.5, 0.85), back) : mix(vec3(0.9, 0.99, 1.0), vec3(0.85, 0.6, 1.0), back);
+  float back = vTy > 7.5 ? 1.0 : 0.0, fo = clamp((vTy - 8.0*back)/2.0, 0.0, 1.0);
+  vec3 c = mix(mix(vec3(0.9, 0.99, 1.0), vec3(0.85, 0.6, 1.0), back), mix(vec3(1.0, 0.74, 0.33), vec3(1.0, 0.5, 0.85), back), fo);
   c = mix(vec3(0.02, 0.06, 0.08), c, 1.0 - smoothstep(w - 0.2, w - 0.12, s));      // a dark rim: it reads on the green water and on the light bed
   gl_FragColor = vec4(c, a); }`;
 const DOT3_VS = `attribute vec2 aLife; attribute float aRel; uniform float uNow; uniform float uSize; uniform vec2 uLim; uniform float uStill; varying float vA; varying float vD;
@@ -2944,7 +2950,7 @@ const CIS3_FS = MASK_GL + `uniform float uUnder; uniform float uDens; varying fl
 void main(){ if(underUi()) discard; float r = length(gl_PointCoord - 0.5), a = vA*smoothstep(0.5, 0.38, r)*(vSlow > 0.5 ? 1.0 : 0.55); if(uUnder > 0.5) a *= exp(-uDens*vD*0.35); if(a < 0.01) discard;
   gl_FragColor = vec4(mix(vec3(0.42, 0.3, 0.0), vec3(1.0, 0.84, 0.12), smoothstep(0.45, 0.3, r)), a); }`;
 const L3 = { ready: false, t: 0, tintStamp: -1, zoneStamp: -1, wpStamp: -1, tintGroup: null, tintTex: null, zoneGroup: null, zoneTex: null, flow: null, dots: null, cis: null, marks: null, v2: null };
-const F3 = { n: 0, key: "", x: new Float32Array(CAP.c3), z: new Float32Array(CAP.c3), y: new Float32Array(CAP.c3), age: new Float32Array(CAP.c3), life: new Float32Array(CAP.c3), lift: new Float32Array(CAP.c3),
+const F3 = { n: 0, key: "", sg: new Float32Array(CAP.c3), wp: new Float32Array(CAP.c3), wv: new Float32Array(CAP.c3), x: new Float32Array(CAP.c3), z: new Float32Array(CAP.c3), y: new Float32Array(CAP.c3), age: new Float32Array(CAP.c3), life: new Float32Array(CAP.c3), lift: new Float32Array(CAP.c3),
   cls: new Uint8Array(CAP.c3), typ: new Uint8Array(CAP.c3), nap: new Uint8Array(CAP.c3), lp: new Float32Array(CAP.c3), sx: new Float32Array(CAP.c3), sy: new Float32Array(CAP.c3) };
 const GAP3 = 7, GAPA = 36;
 const D3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAP.k3), life: new Float32Array(CAP.k3), cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
@@ -2992,7 +2998,31 @@ function l3Region(){                             // the layers are drawn around 
   return { R, x: clamp(S.x - Math.sin(S.yaw)*f, -halfX, halfX), z: clamp(S.z - Math.cos(S.yaw)*f, -halfZ, halfZ), scale: clamp(R/60, 1, 3.2) };
 }
 const wetAt = (x, z) => Math.abs(x) < halfX && Math.abs(z) < halfZ && inWater(x, z) && height(x, z) < -0.1;
-function f3Y(k, x, z){ const h = exagY(height(x, z)); return F3.nap[k] === 1 ? h*F3.lift[k] : h + F3.lift[k]; }       // mid-depth: halfway up the water column as drawn; bottom (and older data): just above the bed
+function f3Y(k, x, z){ return exagY(height(x, z))*(1 - F3.sg[k]); }       // each streak at its own height in the water column as drawn: 0 at the bed, 1 at the surface
+const vertOn = () => !!(VER && LAY.ver && NAPS.length === 2 && LAY.napSel === "deux");      // with both layers, streaks go up and down; with one layer, they stay in it
+const FM = { x: 0, z: 0, b: 0, cls: 0, typ: 0 }, FB = { x: 0, z: 0, b: 0, cls: 0, typ: 0 };
+function curSig(u, v, sg, hr, out){             // current at a height in the column: log profile between the bed layer (a few cm up) and mid-depth, a little faster above
+  const a = curAt(u, v, FM, "mi"), b = curAt(u, v, FB, "fond"); if(a <= 0 && b <= 0) return 0;
+  if(b <= 0){ Object.assign(out, FM); out.fond = 0; return out.b; } if(a <= 0){ Object.assign(out, FB); out.fond = 1; return out.b; }
+  const sf = Math.min(0.45, 0.07/hr), t = sg <= sf ? 0 : sg >= 0.5 ? 1 : Math.log(sg/sf)/Math.log(0.5/sf), boost = sg > 0.5 ? 1 + 0.2*(sg - 0.5) : 1;
+  const x = FB.x + (FM.x - FB.x)*t, z = FB.z + (FM.z - FB.z)*t, n = Math.hypot(x, z);
+  out.x = n > 1e-6 ? x/n : FM.x; out.z = n > 1e-6 ? z/n : FM.z; out.b = (FB.b + (FM.b - FB.b)*t)*boost; out.cls = FM.cls; out.typ = t < 0.5 ? FB.typ : FM.typ; out.fond = 1 - t;
+  return out.b;
+}
+function f3Cur(k, x, z){
+  if(vertOn()) return curSig(XU(x), ZV(z), F3.sg[k], Math.max(0.3, -height(x, z)), F);
+  const r = curAt(XU(x), ZV(z), F, NAPN[F3.nap[k]]); F.fond = NAPN[F3.nap[k]] === "fond" ? 1 : 0; return r;
+}
+let G2 = null;
+function gauss(){ if(G2 !== null){ const g = G2; G2 = null; return g; } const u = Math.max(1e-9, Math.random()), v = Math.random(), r = Math.sqrt(-2*Math.log(u)); G2 = r*Math.sin(6.2832*v); return r*Math.cos(6.2832*v); }
+function f3Rise(k, x, z, h){                     // up and down with the water: the mean vertical flow over the bed, and the turbulence of the k-epsilon model (random, with its strength and its rhythm)
+  const d = LAY.ver, I = clamp(XU(x) | 0, 0, W2 - 1), J = clamp(ZV(z) | 0, 0, H2 - 1), o = 4*((LAY.sit*H2 + J)*W2 + I); if(!d || !d[o+1]) return;
+  const hr = Math.max(0.3, -height(x, z)), dt = h*9/VER.v_max_m_s, s = F3.sg[k], U = Math.max(0, (F.b - 1)/254)*VER.v_max_m_s;      // the time of the river, on the scale of the streaks
+  const wb = (d[o] - 128)/127*VER.w_max_m_s, wt = Math.min((d[o+1] - 1)/254*VER.wt_max_m_s, 0.3*U + 0.01), tl = clamp((d[o+2] - 1)/254*VER.tl_max_s, 1, VER.tl_max_s);
+  const a = Math.exp(-dt/tl), sh = wt*Math.max(0.35, Math.sqrt(Math.max(0, 4*s*(1 - s))));      // strongest mid-water, weaker towards the bed and the surface (parabolic profile of open channels)
+  F3.wp[k] = F3.wp[k] !== F3.wp[k] ? sh*gauss() : a*F3.wp[k] + Math.sqrt(1 - a*a)*sh*gauss();
+  F3.wv[k] = wb*(1 - s) + F3.wp[k]; F3.sg[k] = clamp(s + F3.wv[k]*dt/hr, 0.03, 0.97);
+}
 function whirl3(p){                             // 3D only: the shear line and the return currents, where the water turns and rolls, get streaks of their own
   const base = 4*LAY.sit*W2*H2; let v = 0;
   if(LAY.cis && LAY.cisMax) v = 0.8*LAY.cis[base + 4*p]/LAY.cisMax;
@@ -3008,15 +3038,18 @@ function f3Spawn(k, g, anyAge){                  // an arrow is born in the wate
     const sx = (v.x + 1)*innerWidth/2, sy = (1 - v.y)*innerHeight/2; let near = false;
     const gap = LAY.dessin === "fleches" ? GAPA : GAP3; if(v.z < 1) for(let q = 0; q < F3.n && !near; q++) if(q !== k && Math.abs(F3.sx[q] - sx) < gap && Math.abs(F3.sy[q] - sy) < gap) near = true;
     if(near) continue;
-    F3.x[k] = x; F3.z[k] = z; F3.life[k] = 2 + Math.random()*3; F3.age[k] = anyAge ? Math.random()*F3.life[k] : 0; F3.lift[k] = lift; F3.sx[k] = sx; F3.sy[k] = sy; return; }
+    F3.x[k] = x; F3.z[k] = z; F3.life[k] = 2 + Math.random()*3; F3.age[k] = anyAge ? Math.random()*F3.life[k] : 0; F3.lift[k] = lift; F3.sx[k] = sx; F3.sy[k] = sy;
+    F3.sg[k] = nap === "mi" ? lift : clamp(lift/Math.max(0.05, -h), 0.02, 0.97); F3.wp[k] = NaN; F3.wv[k] = 0; return; }      // NaN: its agitation is drawn at its first step, already in step with the water around it
 }
 function f3Write(g, ratio){                      // head and tail of each streak, in the water at the height of its layer: its length is in the scene, shorter far away
   const geo = L3.flow.geometry, A = geo.attributes.position.array, B = geo.attributes.aB.array, UV = geo.attributes.aUV.array, TY = geo.attributes.aTy.array, LN = geo.attributes.aLen.array, arrow = LAY.dessin === "fleches";
   for(let k = 0; k < F3.n; k++){ const x = F3.x[k], z = F3.z[k], nap = NAPN[F3.nap[k]]; let al = 0, tx = x, tz = z, hy = 0, ty = 0, typ = 0, lp = 0; F3.cls[k] = 0;
-    if(x < 1e8 && wetAt(x, z) && curAt(XU(x), ZV(z), F, nap) > 0){
+    if(x < 1e8 && wetAt(x, z) && f3Cur(k, x, z) > 0){
       const q = qOf(F.b), env = reducedMotion ? 1 : clamp(Math.min(F3.age[k]/0.4, (F3.life[k] - F3.age[k])/0.6), 0, 1), far = Math.max(1, Math.pow(Math.hypot(x - S.x, z - S.z, exagY(height(x, z))*0.5 - S.y)/6, 0.62)), len = arrow ? (0.6 + 2.2*Math.pow(Math.min(q, 1), 0.9))*g.scale*env : len3(q)*far*env;      // longer in the scene far away, so that they still read from high up; on screen at most 30 pixels
       tx = x - F.x*len; tz = z - F.z*len; if(!wetAt(tx, tz)){ tx = x - F.x*len*0.3; tz = z - F.z*len*0.3; if(!wetAt(tx, tz)){ tx = x; tz = z; } }
-      hy = f3Y(k, x, z); ty = f3Y(k, tx, tz); typ = (F.typ === 128 ? 1 : 0) + (nap === "fond" ? 2 : 0); F3.cls[k] = F.cls; F3.typ[k] = F.typ; F3.y[k] = hy;
+      hy = f3Y(k, x, z); ty = f3Y(k, tx, tz);
+      if(vertOn() && F3.wv[k]){ const Uh = Math.max(0.05, (F.b - 1)/254*VER.v_max_m_s), st = clamp(F3.sg[k] - F3.wv[k]*Math.hypot(x - tx, z - tz)/(Math.max(0.3, -height(x, z))*Uh), 0.01, 0.99); ty = exagY(height(tx, tz))*(1 - st); }      // the streak leans the way the water climbs or sinks
+      typ = (F.typ === 128 ? 8 : 0) + 2*clamp(F.fond || 0, 0, 1); F3.cls[k] = F.cls; F3.typ[k] = F.typ; F3.y[k] = hy;      // colour from mid-depth (pale) to the bed (amber), along the height
       al = (0.8 + 0.2*Math.pow(Math.min(q, 1), 0.6))*clamp(1.8 - Math.hypot(x - g.x, z - g.z)/(0.6*g.R), 0, 1);      // they fade far from the spot looked at: no pile-up on the horizon
       if(arrow){ lp = (40 + 24*Math.pow(Math.min(q/0.7, 1), 0.8))*env*ratio; F3.lp[k] = lp/ratio; } else F3.lp[k] = len; }
     for(let c = 0; c < 4; c++){ const o = 12*k + 3*c; A[o] = x < 1e8 ? x : 0; A[o+1] = hy; A[o+2] = z; B[o] = tx < 1e8 ? tx : 0; B[o+1] = ty; B[o+2] = tz; UV[o+2] = al; TY[4*k + c] = typ; LN[4*k + c] = lp; } }
@@ -3074,8 +3107,8 @@ function lay3dFrame(){                           // called before each picture o
     const n = LAY.dessin === "fleches" ? clamp(Math.round(innerWidth*innerHeight/3400*(napsOn().length > 1 ? 1.3 : 1)), 80, 360) : clamp(Math.round(innerWidth*innerHeight/450*(napsOn().length > 1 ? 1.3 : 1)), 300, CAP.c3); for(let k = F3.n; k < n; k++) f3Spawn(k, g, true); F3.n = n;      // many thin streaks, as on the page before
     for(let left = dt; left > 1e-6; left -= 0.05){ const h = Math.min(left, 0.05);
       for(let k = 0; k < F3.n; k++){ F3.age[k] += h; const x = F3.x[k], z = F3.z[k];
-        if(F3.age[k] > F3.life[k] || x > 1e8 || Math.hypot(x - g.x, z - g.z) > g.R*1.2 || !wetAt(x, z) || curAt(XU(x), ZV(z), F, NAPN[F3.nap[k]]) <= 0){ f3Spawn(k, g, false); continue; }
-        const sp = spd3(qOf(F.b))*g.scale*h; F3.x[k] = x + F.x*sp; F3.z[k] = z + F.z*sp; } }        // faster where the current is stronger; the bottom, on the same scale, moves slower
+        if(F3.age[k] > F3.life[k] || x > 1e8 || Math.hypot(x - g.x, z - g.z) > g.R*1.2 || !wetAt(x, z) || f3Cur(k, x, z) <= 0){ f3Spawn(k, g, false); continue; }
+        const sp = spd3(qOf(F.b))*g.scale*h; F3.x[k] = x + F.x*sp; F3.z[k] = z + F.z*sp; if(vertOn()) f3Rise(k, x, z, h); } }        // faster where the current is stronger; the bottom, on the same scale, moves slower
     f3Write(g, ratio); const u = L3.flow.material.uniforms; u.uRes.value.set(size.x/2, size.y/2); if(LAY.dessin === "fleches"){ u.uHalf.value = 9*ratio; u.uPx.value = scaleY; } else { u.uLim.value.set(1.15*ratio, 1.75*ratio); u.uMax.value = 30*ratio; }      // 2.3 to 3.5 CSS pixels wide, at most 30 long
   }
   cloud3d(L3.dots, D3, d3Spawn, pred, LAY.car, 2.2, 4.5, CAP.k3, now, 0.4*scaleY, [9*ratio, 24*ratio]);       // in the strong places, dots never smaller than 9 CSS pixels
@@ -3263,7 +3296,7 @@ function layStart(){
     cis3d: () => { const out = [], P = L3.cis ? L3.cis.geometry.attributes.position.array : []; for(let k = 0; k < C3.n; k++) if(P[3*k+1] > -9000) out.push([P[3*k], P[3*k+1], P[3*k+2], C3.slow[k]]); return out; },
     zones: () => ZONES.map(z => ({cle: z.cle, nom: tl(z.nom), trouvee: z.trouvee})), choisirZone: zoneChoose,
     zone: () => LAY.zoneSel ? {cle: LAY.zoneSel, pixels: LAY.zoneN, absente: LAY.zoneGone, alpha: zoneAlpha(LAY.zt)} : null,
-    traits3d: () => { const out = []; for(let k = 0; k < F3.n; k++) if(F3.cls[k]) out.push([F3.x[k], F3.y[k], F3.z[k], F3.cls[k], F3.typ[k], NAPN[F3.nap[k]], k, F3.age[k]]); return out; },
+    traits3d: () => { const out = []; for(let k = 0; k < F3.n; k++) if(F3.cls[k]) out.push([F3.x[k], F3.y[k], F3.z[k], F3.cls[k], F3.typ[k], NAPN[F3.nap[k]], k, F3.age[k], F3.sg[k]]); return out; },
     points3d: () => { const out = [], P = L3.dots ? L3.dots.geometry.attributes.position.array : [], now = reducedMotion ? 0 : S.time; for(let k = 0; k < D3.n; k++) if(P[3*k+1] > -9000) out.push([P[3*k], P[3*k+1], P[3*k+2], d3Alpha(k, now)]); return out; },
     teinte: (I, J) => I < 0 || J < 0 || I >= W2 || J >= H2 ? [0, 0, 0, 0] : Array.from(LAY.tint.subarray(4*(J*W2 + I), 4*(J*W2 + I) + 4)), couleurs: () => Object.assign({}, TINT, {mi: COL.mi, fond: COL.fond, cisaillement: COL.cis, zone: COL.zone, carnassiers: COL.carn}),
     encre: () => { const c = $("mapLayCv"); if(!LAY.ctx || !c.width || !c.height) return 0; const d = LAY.ctx.getImageData(0, 0, c.width, c.height).data; let n = 0; for(let p = 3; p < d.length; p += 4) if(d[p] > 8) n++; return n; },

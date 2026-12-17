@@ -417,6 +417,23 @@ def facteur_profil_au_ras(h, manning, z_m):
     return np.maximum(np.log(z / z0), 0.0) / np.maximum(np.log(h / z0) - 1.0, 1e-6)
 
 
+def mouvement_vertical(z, eau, ux, uz, k, e, pas):
+    """Mouvement vertical de l'eau, tiré du même calcul (17/12/2026, demande de Clément : les bouillons).
+
+    - w : vitesse verticale moyenne au fond (m/s), condition cinématique : l'eau suit le fond. Positive quand le
+      courant grimpe une pente du fond, négative quand il plonge ; elle décroît jusqu'à 0 à la surface (toit rigide).
+    - wt : intensité de l'agitation verticale (m/s), turbulence supposée isotrope : racine de 2 k / 3 (modèle k-epsilon).
+    - tl : durée de vie lagrangienne des tourbillons (s) : 0,3 k / epsilon.
+    Ce sont des grandeurs moyennes : la page en tire des montées et descentes au hasard, pas la forme de chaque bouillon.
+    """
+    zz = _lisse(np.where(eau, z, 0.0), eau, 1.0)             # fond lissé sur une maille, sans le bruit du relevé
+    gz, gx = np.gradient(zz, pas)
+    w = np.where(eau, ux * gx + uz * gz, 0.0)
+    wt = np.where(eau, np.sqrt(np.maximum(2.0 * k / 3.0, 0.0)), 0.0)
+    tl = np.where(eau, 0.3 * np.maximum(k, 0.0) / np.maximum(e, 1e-12), 0.0)
+    return w, wt, tl
+
+
 def direction_au_fond(ux, uz, h, eau, pas):
     """Direction près du fond : écoulement secondaire en spirale (Engelund 1974 : tan d = 7 h / r).
 
@@ -727,10 +744,27 @@ def ecrire_images(res, dossier):
         cr = np.where(f > 0, 1 + np.rint(254 * np.sqrt(np.clip(f / fmax, 0.0, 1.0))), 0)
         cg = np.where((f > 0) & s["cisaillement_lent"], 255, 0)
         ci.append(np.dstack([cr, cg, np.zeros_like(cr)]).astype(np.uint8))
+    ve, echelles = [], None
+    if all("w_b" in s for s in res["cas"]):
+        wmax = max([float(np.percentile(np.abs(s["w_b"][s["eau"]]), 99.5)) for s in res["cas"] if s["eau"].any()], default=1e-3)
+        wtmax = max([float(np.percentile(s["w_t"][s["eau"]], 99.5)) for s in res["cas"] if s["eau"].any()], default=1e-3)
+        tlmax = 60.0
+        for s in res["cas"]:
+            e = s["eau"]
+            r = np.where(e, np.rint(128 + 127 * np.clip(s["w_b"] / max(wmax, 1e-6), -1, 1)), 128)
+            g = np.where(e, 1 + np.rint(254 * np.clip(s["w_t"] / max(wtmax, 1e-6), 0, 1)), 0)
+            b = np.where(e, 1 + np.rint(254 * np.clip(s["t_l"] / tlmax, 0, 1)), 0)
+            ve.append(np.dstack([r, g, b]).astype(np.uint8))
+        echelles = {"png": "courant_vertical.png", "w_max_m_s": round(wmax, 5), "wt_max_m_s": round(wtmax, 5), "tl_max_s": tlmax,
+                    "v_max_m_s": round(vmax, 4),
+                    "codage": "R = 128 + 127 x w / w_max (w : vitesse verticale moyenne au fond, positive vers le haut) ; "
+                              "G = 1 + 254 x wt / wt_max (agitation verticale, racine de 2k/3) ; B = 1 + 254 x tl / tl_max "
+                              "(durée de vie des tourbillons, 0,3 k / epsilon) ; 4 panneaux, un par situation"}
     for nom, liste in (("courant_mi.png", mi), ("courant_fond.png", fd), ("courant_zones.png", zo),
-                       ("cisaillement.png", ci)):
+                       ("cisaillement.png", ci)) + ((("courant_vertical.png", ve),) if ve else ()):
         Image.fromarray(np.vstack(liste), "RGB").save(os.path.join(dossier, nom), optimize=True)
     shutil.copyfile(os.path.join(dossier, "courant_mi.png"), os.path.join(dossier, "courant.png"))
+    return echelles
 
 
 def bloc_json_v2(res, criteres, tab, niveau_eau, controles, plus=None):
@@ -928,6 +962,7 @@ def post_traitement(domF, dom2, cas, travail, sortie, affluent, tab, niveau_eau)
                                                                          "qz": zq}})["cas"][0]
         typ = r1["type"].copy()
         typ[(an["bulle"][c]) & ec] = 1
+        w_b, w_t, t_l = mouvement_vertical(dom2["z"], eau2, an["ux"], an["uz"], vers2(base["k"]), vers2(base["e"]), dom2["pas"][0])
         vmi = an["v_mi"][c]
         ref = float(np.percentile(vmi[ec], 98))
         classe = np.zeros(ec.shape, np.uint8)
@@ -939,7 +974,8 @@ def post_traitement(domF, dom2, cas, travail, sortie, affluent, tab, niveau_eau)
                         "v_mi": vmi, "v_fond": an["v_fond"][c], "classe": classe, "type": typ,
                         "zones": {k: m_[c] & ec for k, m_ in an["zones"].items()},
                         "cisaillement_force": np.where(ec, an["cisaillement_force"][c], 0.0),
-                        "cisaillement_lent": an["cisaillement_lent"][c] & ec, "traceur": an["traceur"][c]})
+                        "cisaillement_lent": an["cisaillement_lent"][c] & ec, "traceur": an["traceur"][c],
+                        "w_b": np.where(ec, w_b[c], 0.0), "w_t": np.where(ec, w_t[c], 0.0), "t_l": np.where(ec, t_l[c], 0.0)})
         f = sorties[-1]["cisaillement_force"] > 0
         lent = sorties[-1]["cisaillement_lent"]
         tr = an["traceur"][c]
@@ -978,7 +1014,7 @@ def post_traitement(domF, dom2, cas, travail, sortie, affluent, tab, niveau_eau)
               "situations": [{"id": s["id"], "ok": s["ok"], "residu": s["residu"], "retour_pixels": s["retour_pixels"],
                               **{k: s[k]["recouvrement"] for k, _, _ in SENSIBILITE}} for s in crit]}
     os.makedirs(sortie, exist_ok=True)
-    ecrire_images(res, sortie)
+    vertical = ecrire_images(res, sortie)
     prof = np.where(ec, dom2["h"][c], np.nan)
     vmax = _vmax_commun(res)
     for s in sorties:
@@ -988,6 +1024,8 @@ def post_traitement(domF, dom2, cas, travail, sortie, affluent, tab, niveau_eau)
     plus = {"maille_calcul_m": criteres["maille_m"], "debits_m3s": {i: d for i, d in cas},
             "detail_par_situation": details, "remontee": {i: details[i]["remontee"] for i in details},
             "grille": {"W2": W2, "H2": H2}}
+    if vertical:
+        plus["vertical"] = vertical
     d = bloc_json_v2(res, resume, tab, niveau_eau, controles, plus)
     calc = {i: details[i]["retour_calcul_pixels"] for i in details}
     cass = {i: details[i]["retour_cassure_pixels"] for i in details}
