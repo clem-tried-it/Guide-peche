@@ -47,21 +47,35 @@ def test_stations_dites(tab):
     assert tab["rivieres"]["sambre"]["jours"] >= 1850 and tab["rivieres"]["meuse"]["jours"] >= 1850
 
 
+def test_grosse_crue_meuse_700_et_sambre_aussi_rare(tab):
+    """18/12/2026, Clément : grosse crue à 700 m³/s pour la Meuse ; pour la Sambre, le débit mesuré dépassé autant de jours."""
+    import situations
+    m, s = tab["rivieres"]["meuse"], tab["rivieres"]["sambre"]
+    assert m["grosse_crue_m3s"] == 700.0
+    assert s["grosse_crue_m3s"] in set(v for _, v in situations.lire_debits(HISTORIQUE)["sambre"])   # un débit mesuré
+    assert abs(s["grosse_crue_m3s"] - 131.14) <= 0.06
+    assert m["jours_grosse_crue"] == s["jours_grosse_crue"] == 29
+    g = tab["situations"][3]
+    assert g["meuse"]["seuil"] == "≥ 700 m³/s" and g["sambre"]["seuil"] == "≥ 131,1 m³/s" and g["sambre"]["seuil_en"] == "≥ 131.1 m³/s"
+
+
 def test_classer_un_debit(tab):
     import situations
-    c = tab["rivieres"]["sambre"]["centiles"]
+    c = situations.seuils(tab, "sambre")
     assert situations.classer(c["10"], c) == "etiage"          # seuil compris
     assert situations.classer(c["10"] + 0.01, c) == "normal"
     assert situations.classer(c["90"] - 0.01, c) == "normal"
     assert situations.classer(c["90"], c) == "crue"
-    assert situations.classer(c["99"] - 0.01, c) == "crue"
-    assert situations.classer(c["99"], c) == "grosse_crue"
+    assert situations.classer(c["grosse"] - 0.01, c) == "crue"
+    assert situations.classer(c["grosse"], c) == "grosse_crue"
+    assert situations.classer(699.99, situations.seuils(tab, "meuse")) == "crue"
+    assert situations.classer(700.0, situations.seuils(tab, "meuse")) == "grosse_crue"
 
 
 def test_debit_representatif_dans_sa_classe_et_croissant(tab):
     import situations
     for riviere in ("sambre", "meuse"):
-        c = tab["rivieres"][riviere]["centiles"]
+        c = situations.seuils(tab, riviere)
         q = [s[riviere]["debit_m3s"] for s in tab["situations"]]
         assert q == sorted(q) and len(set(q)) == 4
         for s in tab["situations"]:
@@ -101,7 +115,7 @@ def test_niveau_par_situation_sur_donnees_d_essai(tab):
     """Hauteurs journalières (date -> m) croisées avec les classes : médiane par situation."""
     import situations
     debits = situations.lire_debits(HISTORIQUE)
-    hauteurs = {d: 78.5 + (0.3 if q >= tab["rivieres"]["meuse"]["centiles"]["99"] else 0.0) for d, q in debits["meuse"]}
+    hauteurs = {d: 78.5 + (0.3 if q >= tab["rivieres"]["meuse"]["grosse_crue_m3s"] else 0.0) for d, q in debits["meuse"]}
     n = situations.niveau_par_situation(HISTORIQUE, hauteurs)
     assert abs(n["grosse_crue"]["mediane_m"] - 78.8) < 1e-6 and abs(n["normal"]["mediane_m"] - 78.5) < 1e-6
-    assert n["grosse_crue"]["jours"] >= 15
+    assert n["grosse_crue"]["jours"] == 29

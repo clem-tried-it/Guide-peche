@@ -5,7 +5,8 @@ Usage : python3 -I lignes_page.py GRILLE.npz HISTORIQUE.csv RELEVES.csv META.jso
   A = direction (R, G : 128 + 127 x composante), vitesse à mi-hauteur (B : 1 + 254 x v / vmax du couple ; 0 = terre) ;
   B = vitesse verticale au fond (R : 128 + 127 x wb / wbmax du couple), durée de vie des tourbillons (G : 1 + 254 x tl / 60 s),
       intensité du cisaillement rapportée au centile 99 du couple (B : 255 x s).
-- META.layers.lignes : débits de la grille, échelles par couple, débits habituels (médianes), quantiles mesurés (jauge).
+- META.layers.lignes : débits de la grille, échelles par couple, débits habituels (médianes), quantiles mesurés (jauge),
+  seuils des situations par rivière (étiage, crue, grosse crue : situations.py) pour le mot écrit sous la jauge.
 - today.js : écrit par today.py (médiane des 24 h du dernier relevé, Sambre à Salzinnes, Meuse à Profondeville).
 Avec --gabarit, réécrit aussi index.html (gabarit + META), comme ecrire_page de scene_spot.py.
 """
@@ -56,6 +57,10 @@ def main():
     a = sys.argv[1:]; grille, historique, releves, meta_f, site = a[:5]
     img, L = paquet(grille); q, hab, _ = mesures(historique, releves)
     L["quantiles"] = q; L["habituel"] = hab
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "couches"))
+    import situations as sit                       # seuils des situations (étiage, crue, grosse crue) : les mêmes que le tableau du mode d'emploi
+    tab = sit.situations(historique)
+    L["seuils"] = {k: [tab["rivieres"][k]["centiles"]["10"], tab["rivieres"][k]["centiles"]["90"], tab["rivieres"][k]["grosse_crue_m3s"]] for k in ("sambre", "meuse")}
     os.makedirs(site, exist_ok=True)
     Image.fromarray(img, "RGB").save(os.path.join(site, "lignes.png"))
     import subprocess
