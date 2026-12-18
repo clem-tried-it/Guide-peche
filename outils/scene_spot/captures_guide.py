@@ -194,6 +194,36 @@ def trois_d_couches(nav, locale, code):
 
 
 
+def trois_d_intro(nav, locale, code):
+    """Le cadre d'entrée de la 3D, tel qu'il s'ouvre (mode d'emploi de la 3D, 18/12/2026)."""
+    p = page(nav, locale, "3d")
+    p.js("(() => { document.getElementById('intro').hidden = false; })()")
+    p.avance(0.3)
+    photo(p, "3d-intro", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def trois_d_bouillons(nav, locale, code):
+    """Grosse crue, Courant allumé avec les trois nappes : les traits montent du fond et redescendent (mode d'emploi de la 3D)."""
+    p = page(nav, locale, "3d")
+    essais.exige(p)
+    situation(p, "3d", "grosse_crue")
+    allume(p, "3d", "courant", ferme=False)
+    essais.nappes(p, "#divePanel", ["surface", "mi", "fond"])
+    p.pg.click("#divePanel .shut")
+    p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+    p.pg.click("#bHide")
+    st = p.js("META.tour.stops[1]")      # la pointe, vue de côté depuis l'aval de la Meuse, plus bas que pour « 3d-couches »
+    p.js("([i, j]) => { __t.pose(__t.wx(i) + 45, __t.wz(j), 14, 1.5708); __scene__.S.pitch = -0.30; }", [st["i"], st["j"]])
+    p.avance(3)
+    photo(p, "3d-bouillons", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
 # 18/12/2026, Clément : « montrer un visuel avec chaque couche ». Une image par couche, seule allumée, commandes cachées ; même cadrage partout.
 CLIP_COUCHE = {"x": 0, "y": 150, "width": 390, "height": 470}
 
@@ -246,7 +276,7 @@ def couche_reperes(nav, locale, code):
     return couche_seule(nav, locale, code, "couche-reperes", [], None, avant=garder)
 
 
-PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "lignes": lignes, "couche-courant": couche_courant, "couche-cisaillement": couche_cisaillement,
+PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "3d-intro": trois_d_intro, "3d-bouillons": trois_d_bouillons, "lignes": lignes, "couche-courant": couche_courant, "couche-cisaillement": couche_cisaillement,
         "couche-carnassiers": couche_carnassiers, "couche-reglementation": couche_reglementation, "couche-reperes": couche_reperes}
 
 if __name__ == "__main__":

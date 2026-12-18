@@ -139,12 +139,24 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 #guide dl.gloss dt{margin-top:10px;font-weight:700;color:#fff}
 #guide dl.gloss dd{margin:2px 0 0}
 #guide .note{margin-top:30px;font-size:13px;color:var(--mist)}
+#guide.p3d article.gcarte,#guide:not(.p3d) article.g3d{display:none}
+#guide .gchoix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 10px}
+#guide .gchoix button{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0 0 11px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(6,24,28,.45);color:var(--foam);text-align:left;font:inherit;cursor:pointer}
+#guide .gchoix img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+#guide .gchoix b{padding:7px 11px 0;font:600 17px/1.1 var(--head);letter-spacing:.06em;text-transform:uppercase;color:#fff}
+#guide .gchoix small{padding:0 11px;font-size:13px;line-height:1.3;color:var(--mist)}
+#guide .gchoix button[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
+#guide .gchoix button[aria-pressed="true"] b{color:var(--amber)}
+#guide .glien{min-height:40px;padding:0 16px;border:1px solid var(--amber);border-radius:999px;background:transparent;color:var(--amber);font:600 15px/1 var(--head);letter-spacing:.04em;cursor:pointer}
+.card .more{margin:14px 0 0;font-size:14px}
+.card .more a{color:var(--amber)}
 </style>
 <section id="guide" class="view" hidden>
   <div class="gbar"><button type="button" id="guideBack" data-ta="backHome" aria-label="Back to the home screen"><span data-t="home">Home</span></button><b data-t="guideBar">How to use this page</b><button type="button" id="guideLang"></button></div>
-  <article data-lang="fr" lang="fr">
+  <article class="gcarte" data-lang="fr" lang="fr">
     <h1>Mode d'emploi</h1>
     <p class="lead">Cette page sert à préparer une sortie carnassiers. Pour commencer, elle couvre la confluence de la Sambre et de la Meuse, à Namur, qui sert d'exemple dans tout ce mode d'emploi&nbsp;; d'autres coins de rivière suivront. Avant d'arriver au bord de l'eau, elle montre où ça tire, où c'est calme et où le poisson a le plus de chances de se tenir, selon le débit du jour.</p>
+    <div class="gchoix" role="group" aria-label="Deux modes d'emploi"><button type="button" data-part="carte" aria-pressed="true"><img src="home-map.jpg" alt="" loading="lazy"><b>La carte</b><small>Le fond vu du dessus, les couches, préparer une sortie</small></button><button type="button" data-part="3d" aria-pressed="false"><img src="home-3d.jpg" alt="" loading="lazy"><b>La 3D</b><small>Se déplacer sous l'eau, la visite, le courant en relief</small></button></div>
     <p class="tip">Touchez une capture pour l'agrandir, touchez-la encore pour la réduire. Les numéros sur les captures renvoient à la liste juste en dessous.</p>
     <nav class="gtoc" id="gtoc-fr" aria-label="Sommaire"><b>Sommaire</b>
       <ol>
@@ -255,38 +267,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
     <h2 id="g-3d-fr">La 3D</h2>
-    <figure>
-      <img src="guide-3d-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la vue 3D sur téléphone, avec ses quatorze commandes numérotées">
-      <figcaption>La 3D en «&nbsp;Vue d'ensemble&nbsp;», sur un téléphone.</figcaption>
-    </figure>
-    <ol class="num">
-      <li><b>Cadre d'infos</b>. «&nbsp;Fond sous vous&nbsp;»&nbsp;: la vraie profondeur à l'endroit où vous êtes. «&nbsp;Vos yeux&nbsp;»&nbsp;: votre hauteur au-dessus du fond, ou de la berge.</li>
-      <li><b>Accueil</b>, <b>Carte</b> et bouton de langue.</li>
-      <li><b>Mini-carte</b>&nbsp;: la flèche, c'est vous. Touchez un endroit pour vous y rendre.</li>
-      <li><b>Visite</b>&nbsp;: survol puis plongée, environ une minute, avec trois arrêts commentés&nbsp;: le chenal de la Meuse en aval de la pointe, devant la pointe, puis la fosse le long de la rive gauche de la Meuse. Touchez l'écran pour reprendre la main.</li>
-      <li><b>Vue d'ensemble</b> et <b>Au fond</b>&nbsp;: deux points de vue tout faits.</li>
-      <li><b>Eau</b>&nbsp;: claire, trouble ou retirée. «&nbsp;Trouble&nbsp;» se rapproche de la réalité, avec 3 à 4 m de visibilité. «&nbsp;Retirée&nbsp;» met le fond à sec&nbsp;: c'est le meilleur réglage pour lire le relief. Ce bouton marche aussi pendant la visite.</li>
-      <li><b>Inverser X</b> et <b>Inverser Y</b>&nbsp;: si, en glissant le doigt, le regard part dans le mauvais sens.</li>
-      <li><b>Lampe</b>&nbsp;: éclaire le fond devant vous quand l'eau est sombre.</li>
-      <li><b>Sources et limites</b>&nbsp;: d'où vient chaque donnée et ce qu'elle ne dit pas.</li>
-      <li><b>Zones</b>&nbsp;: comme sur la carte.</li>
-      <li><b>Couches</b>&nbsp;: comme sur la carte. La situation et les couches choisies valent pour les deux vues.</li>
-      <li><b>Manette</b>&nbsp;: avancer, reculer, aller sur les côtés. Plus vous la poussez loin, plus vous allez vite.</li>
-      <li><b>«&nbsp;…&nbsp;»</b>&nbsp;: cache tout sauf la manette et les flèches&nbsp;; le même bouton fait tout revenir.</li>
-      <li><b>Haut</b> et <b>Bas</b>&nbsp;: monter et descendre, de 40 cm au-dessus du fond jusqu'à la vue aérienne.</li>
-    </ol>
-    <h3>Gestes</h3>
-    <ul>
-      <li><b>Glisser un doigt</b> sur la scène&nbsp;: regarder autour de soi.</li>
-      <li><b>Toucher deux fois</b> un endroit&nbsp;: vous y allez. La vue s'arrête 4 m avant, face à lui, à 2,5 m du fond.</li>
-      <li><b>Appui long</b>&nbsp;: point GPS de l'endroit visé.</li>
-    </ul>
-    <h3>Le relief est exagéré, les chiffres non</h3>
-    <p>Sous l'eau, le relief est dessiné 3 fois plus profond qu'il ne l'est&nbsp;: sinon, sur 500 m de large, un creux de 1 m ne se verrait pas. Les profondeurs affichées («&nbsp;Fond sous vous&nbsp;», toucher la carte) restent les vraies. La couleur du fond, son grain, la lumière et la clarté de l'eau sont reconstitués pour le rendu&nbsp;; ils ne changent rien au relief.</p>
-    <figure>
-      <img src="guide-3d-couches-fr.jpg" width="780" height="1688" loading="lazy" alt="Vue 3D de la pointe de la confluence en crue, avec le courant et les carnassiers allumés">
-      <figcaption>En crue, avec Courant et Carnassiers allumés&nbsp;: vue depuis l'aval, face à la pointe. Le nuage rouge colle au courant, juste en aval de la pointe.</figcaption>
-    </figure>
+    <p>Le fond en relief, où l'on se déplace&nbsp;: manette, visite commentée, eau retirée pour lire les cassures, courant qui monte et descend avec l'eau. La 3D a son propre mode d'emploi.</p>
+    <p><button type="button" class="glien" data-part="3d">Ouvrir le mode d'emploi de la 3D</button></p>
     <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
 
     <h2 id="g-couches-fr">Les couches</h2>
@@ -572,9 +554,10 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     </dl>
     <p class="note">Mode d'emploi de la version du 17/12/2026, au soir. Il est mis à jour à chaque nouvelle version de la page.</p>
   </article>
-  <article data-lang="en" lang="en">
+  <article class="gcarte" data-lang="en" lang="en">
     <h1>How to use this page</h1>
     <p class="lead">This page is for planning a predator fishing trip. To start with, it covers the confluence of the Sambre and the Meuse in Namur, used as the example throughout this guide; other stretches of river will follow. Before you reach the water, it shows where the current pulls, where it is calm and where fish are most likely to hold, for the flow of the day.</p>
+    <div class="gchoix" role="group" aria-label="Two guides"><button type="button" data-part="carte" aria-pressed="true"><img src="home-map.jpg" alt="" loading="lazy"><b>The map</b><small>The bed seen from above, the layers, planning a trip</small></button><button type="button" data-part="3d" aria-pressed="false"><img src="home-3d.jpg" alt="" loading="lazy"><b>The 3D view</b><small>Moving under water, the tour, the current in relief</small></button></div>
     <p class="tip">Tap a screenshot to enlarge it, tap it again to shrink it. The numbers on the screenshots match the list just below.</p>
     <nav class="gtoc" id="gtoc-en" aria-label="Contents"><b>Contents</b>
       <ol>
@@ -685,38 +668,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
     <h2 id="g-3d-en">The 3D view</h2>
-    <figure>
-      <img src="guide-3d-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the 3D view on a phone, with its fourteen numbered controls">
-      <figcaption>The 3D view in “Overview”, on a phone.</figcaption>
-    </figure>
-    <ol class="num">
-      <li><b>Info box</b>. “Bed below you”: the true depth where you are. “Your eyes”: your height above the bed, or above the bank.</li>
-      <li><b>Home</b>, <b>Map</b> and the language button.</li>
-      <li><b>Mini-map</b>: the arrow is you. Tap a spot to go there.</li>
-      <li><b>Tour</b>: a fly-over, then a dive, about one minute, with three stops: the Meuse channel downstream of the point, off the point, then the pit along the left bank of the Meuse. Touch the screen to take over.</li>
-      <li><b>Overview</b> and <b>On the bed</b>: two ready-made viewpoints.</li>
-      <li><b>Water</b>: clear, murky or drained. “Murky” is closer to reality, with 3 to 4 m of visibility. “Drained” shows the bed dry: the best setting to read the relief. This button also works during the tour.</li>
-      <li><b>Invert X</b> and <b>Invert Y</b>: if, when you drag a finger, the view turns the wrong way.</li>
-      <li><b>Lamp</b>: lights up the bed in front of you when the water is dark.</li>
-      <li><b>Sources &amp; limits</b>: where each dataset comes from and what it does not tell you.</li>
-      <li><b>Zones</b>: as on the map.</li>
-      <li><b>Layers</b>: as on the map. The situation and layers you pick apply to both views.</li>
-      <li><b>Stick</b>: move forward, back and sideways. The further you push it, the faster you go.</li>
-      <li><b>“…”</b>: hides everything but the stick and the arrows; the same button brings it all back.</li>
-      <li><b>Up</b> and <b>Down</b>: rise and sink, from 40 cm above the bed to a bird's-eye view.</li>
-    </ol>
-    <h3>Gestures</h3>
-    <ul>
-      <li><b>Drag one finger</b> on the scene: look around.</li>
-      <li><b>Double-tap</b> a spot: you go there. The view stops 4 m short of it, facing it, 2.5 m above the bed.</li>
-      <li><b>Press and hold</b>: GPS position of the spot you point at.</li>
-    </ul>
-    <h3>The relief is exaggerated, the figures are not</h3>
-    <p>Under water, the relief is drawn 3 times deeper than it is: otherwise, across 500 m, a 1 m hole would not show. The depths displayed (“Bed below you”, tapping the map) are the true ones. The colour and grain of the bed, the light and the water clarity are reconstructed for the picture; they change nothing in the relief.</p>
-    <figure>
-      <img src="guide-3d-couches-en.jpg" width="780" height="1688" loading="lazy" alt="3D view of the point of the confluence in flood, with the current and predators layers on">
-      <figcaption>In flood, with Current and Predators on: seen from downstream, facing the point. The red cloud hugs the current, just below the point.</figcaption>
-    </figure>
+    <p>The bed in relief, where you move around: stick, guided tour, drained water to read the drop-offs, current rising and sinking with the water. The 3D view has its own guide.</p>
+    <p><button type="button" class="glien" data-part="3d">Open the 3D guide</button></p>
     <a class="gtop" href="#gtoc-en">↑ Contents</a>
 
     <h2 id="g-couches-en">The layers</h2>
@@ -1002,6 +955,272 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     </dl>
     <p class="note">Guide for the version of 17/12/2026, evening. It is updated with every new version of the page.</p>
   </article>
+  <article class="g3d" data-lang="fr" lang="fr">
+    <h1>Mode d'emploi</h1>
+    <p class="lead">La 3D montre le fond de la rivière en relief, et l'on s'y déplace comme en nageant. Elle sert à comprendre un poste avant d'y aller&nbsp;: la forme d'une cassure, la profondeur d'une fosse, le chemin du courant près du fond. Exemple dans tout ce mode d'emploi&nbsp;: la confluence de la Sambre et de la Meuse, à Namur.</p>
+    <div class="gchoix" role="group" aria-label="Deux modes d'emploi"><button type="button" data-part="carte" aria-pressed="true"><img src="home-map.jpg" alt="" loading="lazy"><b>La carte</b><small>Le fond vu du dessus, les couches, préparer une sortie</small></button><button type="button" data-part="3d" aria-pressed="false"><img src="home-3d.jpg" alt="" loading="lazy"><b>La 3D</b><small>Se déplacer sous l'eau, la visite, le courant en relief</small></button></div>
+    <p class="tip">Touchez une capture pour l'agrandir, touchez-la encore pour la réduire. Les numéros sur les captures renvoient à la liste juste en dessous.</p>
+    <nav class="gtoc" id="gtoc3-fr" aria-label="Sommaire"><b>Sommaire</b>
+      <ol>
+        <li><a href="#g3-entree-fr">En entrant dans la 3D</a></li>
+        <li><a href="#g3-ecran-fr">L'écran de la 3D</a></li>
+        <li><a href="#g3-bouger-fr">Se déplacer</a></li>
+        <li><a href="#g3-visite-fr">La visite</a></li>
+        <li><a href="#g3-voir-fr">Bien voir le fond</a></li>
+        <li><a href="#g3-couches-fr">Les couches dans la 3D</a></li>
+        <li><a href="#g3-poste-fr">Étudier un poste, pas à pas</a></li>
+        <li><a href="#g3-depannage-fr">Si la 3D ne marche pas bien</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="g3-entree-fr">En entrant dans la 3D</h2>
+    <figure>
+      <img src="guide-3d-intro-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture du cadre d'entrée de la 3D, avec les gestes et les trois boutons de départ">
+      <figcaption>Le cadre qui s'ouvre avec la 3D, sur un téléphone.</figcaption>
+    </figure>
+    <p>À l'ouverture, un cadre rappelle les gestes et propose trois départs&nbsp;:</p>
+    <ul>
+      <li><b>Suivre la visite</b>&nbsp;: un tour commenté d'environ une minute (voir <a href="#g3-visite-fr">La visite</a>).</li>
+      <li><b>Plonger au fond</b>&nbsp;: vous descendez à 1,6&nbsp;m au-dessus du fond, prêt à explorer.</li>
+      <li><b>Rester en haut</b>&nbsp;: le cadre se ferme, la vue ne bouge pas.</li>
+    </ul>
+    <p>Son lien «&nbsp;Mode d'emploi de la 3D&nbsp;» mène ici.</p>
+    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+
+    <h2 id="g3-ecran-fr">L'écran de la 3D</h2>
+    <figure>
+      <img src="guide-3d-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la vue 3D sur téléphone, avec ses quatorze commandes numérotées">
+      <figcaption>La 3D en «&nbsp;Vue d'ensemble&nbsp;», sur un téléphone.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Cadre d'infos</b>. «&nbsp;Fond sous vous&nbsp;»&nbsp;: la vraie profondeur à l'endroit où vous êtes. «&nbsp;Vos yeux&nbsp;»&nbsp;: votre hauteur au-dessus du fond, ou de la berge.</li>
+      <li><b>Accueil</b>, <b>Carte</b> et bouton de langue.</li>
+      <li><b>Mini-carte</b>&nbsp;: la flèche, c'est vous. Touchez un endroit pour vous y rendre.</li>
+      <li><b>Visite</b>&nbsp;: survol puis plongée, environ une minute, avec trois arrêts commentés&nbsp;: le chenal de la Meuse en aval de la pointe, devant la pointe, puis la fosse le long de la rive gauche de la Meuse. Touchez l'écran pour reprendre la main.</li>
+      <li><b>Vue d'ensemble</b> et <b>Au fond</b>&nbsp;: deux points de vue tout faits.</li>
+      <li><b>Eau</b>&nbsp;: claire, trouble ou retirée. «&nbsp;Trouble&nbsp;» se rapproche de la réalité, avec 3 à 4 m de visibilité. «&nbsp;Retirée&nbsp;» met le fond à sec&nbsp;: c'est le meilleur réglage pour lire le relief. Ce bouton marche aussi pendant la visite.</li>
+      <li><b>Inverser X</b> et <b>Inverser Y</b>&nbsp;: si, en glissant le doigt, le regard part dans le mauvais sens.</li>
+      <li><b>Lampe</b>&nbsp;: éclaire le fond devant vous quand l'eau est sombre.</li>
+      <li><b>Sources et limites</b>&nbsp;: d'où vient chaque donnée et ce qu'elle ne dit pas.</li>
+      <li><b>Zones</b>&nbsp;: comme sur la carte.</li>
+      <li><b>Couches</b>&nbsp;: comme sur la carte. La situation et les couches choisies valent pour les deux vues.</li>
+      <li><b>Manette</b>&nbsp;: avancer, reculer, aller sur les côtés. Plus vous la poussez loin, plus vous allez vite.</li>
+      <li><b>«&nbsp;…&nbsp;»</b>&nbsp;: cache tout sauf la manette et les flèches&nbsp;; le même bouton fait tout revenir.</li>
+      <li><b>Haut</b> et <b>Bas</b>&nbsp;: monter et descendre, de 40 cm au-dessus du fond jusqu'à la vue aérienne.</li>
+    </ol>
+    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+
+    <h2 id="g3-bouger-fr">Se déplacer</h2>
+    <ul>
+      <li><b>Manette</b>, en bas à gauche&nbsp;: avancer, reculer, aller sur les côtés. Plus vous la poussez loin, plus vous allez vite.</li>
+      <li><b>Glisser un doigt</b> sur la scène&nbsp;: regarder autour de soi.</li>
+      <li><b>Haut</b> et <b>Bas</b>&nbsp;: monter et descendre, de 40&nbsp;cm au-dessus du fond jusqu'à la vue aérienne.</li>
+      <li><b>Toucher deux fois</b> un endroit&nbsp;: vous y allez. La vue s'arrête 4&nbsp;m avant, face à lui, à 2,5&nbsp;m du fond.</li>
+      <li><b>Mini-carte</b>&nbsp;: la flèche, c'est vous. Touchez un endroit pour vous y rendre.</li>
+      <li><b>Vue d'ensemble</b> et <b>Au fond</b>&nbsp;: deux points de vue tout faits, pour se resituer.</li>
+      <li><b>Inverser X</b> et <b>Inverser Y</b>&nbsp;: si, en glissant le doigt, le regard part dans le mauvais sens. Le choix est gardé pour la prochaine fois.</li>
+      <li><b>Appui long</b>&nbsp;: point GPS de l'endroit visé (voir <a href="#g-gps-fr">Point GPS et repères</a>).</li>
+    </ul>
+    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+
+    <h2 id="g3-visite-fr">La visite</h2>
+    <p>Le bouton <b>Visite</b>, ou «&nbsp;Suivre la visite&nbsp;» à l'entrée, lance un survol puis une plongée, environ une minute, avec trois arrêts commentés&nbsp;: le chenal de la Meuse en aval de la pointe, devant la pointe, puis la fosse le long de la rive gauche de la Meuse. Un bandeau donne le nom de chaque arrêt et son commentaire.</p>
+    <ul>
+      <li><b>Eau</b> marche pendant la visite&nbsp;: mettez «&nbsp;retirée&nbsp;» pour suivre le relief à sec, sans arrêter la visite.</li>
+      <li><b>«&nbsp;…&nbsp;»</b> cache les boutons&nbsp;; la visite continue.</li>
+      <li><b>Touchez l'écran</b> pour reprendre la main, là où vous êtes.</li>
+    </ul>
+    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+
+    <h2 id="g3-voir-fr">Bien voir le fond</h2>
+    <ul>
+      <li><b>Eau</b>&nbsp;: claire, trouble ou retirée. «&nbsp;Trouble&nbsp;» se rapproche de la réalité, avec 3 à 4&nbsp;m de visibilité. «&nbsp;Retirée&nbsp;» met le fond à sec&nbsp;: c'est le meilleur réglage pour lire le relief.</li>
+      <li><b>Lampe</b>&nbsp;: éclaire le fond devant vous quand l'eau est sombre.</li>
+      <li><b>Cadre d'infos</b>&nbsp;: «&nbsp;Fond sous vous&nbsp;» donne la vraie profondeur à l'endroit où vous êtes, «&nbsp;Vos yeux&nbsp;» votre hauteur au-dessus du fond, ou de la berge.</li>
+      <li><b>Sources et limites</b>&nbsp;: d'où vient chaque donnée et ce qu'elle ne dit pas.</li>
+    </ul>
+    <h3>Le relief est exagéré, les chiffres non</h3>
+    <p>Sous l'eau, le relief est dessiné 3 fois plus profond qu'il ne l'est&nbsp;: sinon, sur 500 m de large, un creux de 1 m ne se verrait pas. Les profondeurs affichées («&nbsp;Fond sous vous&nbsp;», toucher la carte) restent les vraies. La couleur du fond, son grain, la lumière et la clarté de l'eau sont reconstitués pour le rendu&nbsp;; ils ne changent rien au relief.</p>
+    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+
+    <h2 id="g3-couches-fr">Les couches dans la 3D</h2>
+    <p>Le bouton <b>Couches</b> ouvre le même panneau que sur la carte, et vos choix valent pour les deux vues&nbsp;: une couche allumée sur la carte est déjà là dans la 3D. Ce que montre chaque couche, et ce qu'elle vaut, est expliqué dans <a href="#g-couches-fr">Les couches</a>, au mode d'emploi de la carte. Ce qui change en 3D&nbsp;:</p>
+    <ul>
+      <li><b>Courant, traits</b>&nbsp;: chaque nappe a sa teinte, pâle pour Mi-hauteur, ambre pour Fond, bleu ciel pour Surface. Les traits de la nappe Fond sont dessinés un peu au-dessus du fond pour rester visibles.</li>
+      <li><b>Bouillons</b>&nbsp;: avec plusieurs nappes cochées, chaque trait monte du fond ou redescend, comme l'eau qui le porte, et change de teinte en route. Les pentes sont exagérées 3 fois, comme le relief. En grosse crue, des traits partent du fond et montent haut&nbsp;; en étiage, presque pas. Avec une seule nappe cochée, chaque trait reste dans sa nappe.</li>
+      <li><b>Lignes de courant</b>&nbsp;: les mêmes trajets que sur la carte, en relief. Les <b>kolks</b> y sont les colonnes épaisses, où l'eau monte du fond en tournant.</li>
+      <li><b>Ligne de cisaillement</b>, <b>Carnassiers</b>, <b>Réglementation</b> et <b>Mes repères</b>&nbsp;: posés sur le fond, aux mêmes endroits que sur la carte.</li>
+      <li><b>Zones</b>&nbsp;: le même bouton que sur la carte.</li>
+    </ul>
+    <figure>
+      <img src="guide-3d-bouillons-fr.jpg" width="780" height="1688" loading="lazy" alt="Vue 3D de la pointe en grosse crue, courant allumé avec les trois nappes">
+      <figcaption>En grosse crue, Courant allumé avec les trois nappes, vu depuis l'aval, face à la pointe&nbsp;: ambre près du fond, pâle à mi-hauteur, bleu ciel près de la surface (violet&nbsp;: contre-courant). Les traits penchés montent ou descendent avec l'eau.</figcaption>
+    </figure>
+    <figure>
+      <img src="guide-3d-couches-fr.jpg" width="780" height="1688" loading="lazy" alt="Vue 3D de la pointe de la confluence en crue, avec le courant et les carnassiers allumés">
+      <figcaption>En crue, avec Courant et Carnassiers allumés&nbsp;: vue depuis l'aval, face à la pointe. Le nuage rouge colle au courant, juste en aval de la pointe.</figcaption>
+    </figure>
+    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+
+    <h2 id="g3-poste-fr">Étudier un poste, pas à pas</h2>
+    <ol>
+      <li>Ouvrez <b>Couches</b>, choisissez la situation de débit du jour (voir <a href="#g-sortie-fr">Préparer une sortie</a>), puis allumez <b>Carnassiers</b> et <b>Ligne de cisaillement</b>.</li>
+      <li>Touchez <b>Vue d'ensemble</b> et repérez un nuage rouge, de haut ou sur la mini-carte.</li>
+      <li><b>Touchez deux fois</b> le poste&nbsp;: vous y êtes, à 2,5&nbsp;m du fond.</li>
+      <li>Mettez <b>Eau&nbsp;: retirée</b> et tournez autour avec la manette&nbsp;: où est la cassure, de quel côté le fond plonge, à quelle profondeur («&nbsp;Fond sous vous&nbsp;»).</li>
+      <li>Allumez <b>Courant</b> et cochez la nappe où travaille votre leurre (<b>Fond</b> pour un leurre près du fond)&nbsp;: regardez d'où vient l'eau et où elle ralentit, derrière la cassure.</li>
+      <li>Descendez avec <b>Bas</b>, jusqu'à 40&nbsp;cm du fond, pour voir le poste à hauteur du leurre.</li>
+      <li><b>Appui long</b> sur le poste&nbsp;: gardez-le comme repère, ou ouvrez Waze, Google Maps ou Plans pour y aller.</li>
+    </ol>
+    <p>Comme sur la carte, la couche Carnassiers est une hypothèse, pas encore vérifiée par des sorties&nbsp;: au retour, notez ce que vous avez pris, où et à quel débit.</p>
+    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+
+    <h2 id="g3-depannage-fr">Si la 3D ne marche pas bien</h2>
+    <ul>
+      <li><b>«&nbsp;WebGL indisponible&nbsp;»</b>&nbsp;: le navigateur ne sait pas dessiner la 3D. Essayez avec Safari ou Chrome à jour.</li>
+      <li><b>La 3D saccade</b>&nbsp;: la page baisse d'elle-même la finesse de l'image si l'appareil peine. Fermez les autres onglets.</li>
+      <li><b>Le regard part à l'envers</b>&nbsp;: Inverser X ou Inverser Y.</li>
+      <li><b>Le fond est trop sombre</b>&nbsp;: allumez la Lampe, ou mettez Eau&nbsp;: retirée.</li>
+      <li><b>Les boutons cachent la scène</b>&nbsp;: «&nbsp;…&nbsp;» cache tout sauf la manette et les flèches&nbsp;; le même bouton fait tout revenir.</li>
+      <li><b>L'appui long ne fait rien</b>&nbsp;: gardez le doigt immobile environ une demi-seconde sur la scène, ni sur la manette, ni pendant la visite.</li>
+    </ul>
+    <p>Le reste (règles des carnassiers, zones de confluence, lire le courant selon le débit, ce que vaut chaque couche) est dans le <a href="#gtoc-fr">mode d'emploi de la carte</a>.</p>
+    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+
+  </article>
+  <article class="g3d" data-lang="en" lang="en">
+    <h1>How to use this page</h1>
+    <p class="lead">The 3D view shows the riverbed in relief, and you move through it as if swimming. It helps you understand a spot before you go: the shape of a drop-off, the depth of a pit, the path of the current near the bed. The example used throughout this guide: the confluence of the Sambre and the Meuse, in Namur.</p>
+    <div class="gchoix" role="group" aria-label="Two guides"><button type="button" data-part="carte" aria-pressed="true"><img src="home-map.jpg" alt="" loading="lazy"><b>The map</b><small>The bed seen from above, the layers, planning a trip</small></button><button type="button" data-part="3d" aria-pressed="false"><img src="home-3d.jpg" alt="" loading="lazy"><b>The 3D view</b><small>Moving under water, the tour, the current in relief</small></button></div>
+    <p class="tip">Tap a screenshot to enlarge it, tap it again to shrink it. The numbers on the screenshots refer to the list just below.</p>
+    <nav class="gtoc" id="gtoc3-en" aria-label="Contents"><b>Contents</b>
+      <ol>
+        <li><a href="#g3-entree-en">Opening the 3D view</a></li>
+        <li><a href="#g3-ecran-en">The 3D screen</a></li>
+        <li><a href="#g3-bouger-en">Moving around</a></li>
+        <li><a href="#g3-visite-en">The tour</a></li>
+        <li><a href="#g3-voir-en">Seeing the bed well</a></li>
+        <li><a href="#g3-couches-en">Layers in the 3D view</a></li>
+        <li><a href="#g3-poste-en">Studying a spot, step by step</a></li>
+        <li><a href="#g3-depannage-en">If the 3D view does not work well</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="g3-entree-en">Opening the 3D view</h2>
+    <figure>
+      <img src="guide-3d-intro-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the 3D welcome box, with the gestures and the three start buttons">
+      <figcaption>The box that opens with the 3D view, on a phone.</figcaption>
+    </figure>
+    <p>When it opens, a box recalls the gestures and offers three ways to start:</p>
+    <ul>
+      <li><b>Take the tour</b>: a guided tour of about one minute (see <a href="#g3-visite-en">The tour</a>).</li>
+      <li><b>Dive to the bed</b>: you go down to 1.6&nbsp;m above the bed, ready to explore.</li>
+      <li><b>Stay above</b>: the box closes, the view does not move.</li>
+    </ul>
+    <p>Its link “How to use the 3D view” leads here.</p>
+    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+
+    <h2 id="g3-ecran-en">The 3D screen</h2>
+    <figure>
+      <img src="guide-3d-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the 3D view on a phone, with its fourteen numbered controls">
+      <figcaption>The 3D view in “Overview”, on a phone.</figcaption>
+    </figure>
+    <ol class="num">
+      <li><b>Info box</b>. “Bed below you”: the true depth where you are. “Your eyes”: your height above the bed, or above the bank.</li>
+      <li><b>Home</b>, <b>Map</b> and the language button.</li>
+      <li><b>Mini-map</b>: the arrow is you. Tap a spot to go there.</li>
+      <li><b>Tour</b>: a fly-over, then a dive, about one minute, with three stops: the Meuse channel downstream of the point, off the point, then the pit along the left bank of the Meuse. Touch the screen to take over.</li>
+      <li><b>Overview</b> and <b>On the bed</b>: two ready-made viewpoints.</li>
+      <li><b>Water</b>: clear, murky or drained. “Murky” is closer to reality, with 3 to 4 m of visibility. “Drained” shows the bed dry: the best setting to read the relief. This button also works during the tour.</li>
+      <li><b>Invert X</b> and <b>Invert Y</b>: if, when you drag a finger, the view turns the wrong way.</li>
+      <li><b>Lamp</b>: lights up the bed in front of you when the water is dark.</li>
+      <li><b>Sources &amp; limits</b>: where each dataset comes from and what it does not tell you.</li>
+      <li><b>Zones</b>: as on the map.</li>
+      <li><b>Layers</b>: as on the map. The situation and layers you pick apply to both views.</li>
+      <li><b>Stick</b>: move forward, back and sideways. The further you push it, the faster you go.</li>
+      <li><b>“…”</b>: hides everything but the stick and the arrows; the same button brings it all back.</li>
+      <li><b>Up</b> and <b>Down</b>: rise and sink, from 40 cm above the bed to a bird's-eye view.</li>
+    </ol>
+    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+
+    <h2 id="g3-bouger-en">Moving around</h2>
+    <ul>
+      <li><b>Stick</b>, bottom left: move forward, back and sideways. The further you push it, the faster you go.</li>
+      <li><b>Drag one finger</b> on the scene: look around.</li>
+      <li><b>Up</b> and <b>Down</b>: rise and sink, from 40&nbsp;cm above the bed to a bird's-eye view.</li>
+      <li><b>Double-tap</b> a spot: you go there. The view stops 4&nbsp;m short of it, facing it, 2.5&nbsp;m above the bed.</li>
+      <li><b>Mini-map</b>: the arrow is you. Tap a spot to go there.</li>
+      <li><b>Overview</b> and <b>On the bed</b>: two ready-made viewpoints, to find your bearings.</li>
+      <li><b>Invert X</b> and <b>Invert Y</b>: if, when you drag a finger, the view turns the wrong way. Your choice is kept for next time.</li>
+      <li><b>Press and hold</b>: GPS position of the spot you point at (see <a href="#g-gps-en">GPS position and waypoints</a>).</li>
+    </ul>
+    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+
+    <h2 id="g3-visite-en">The tour</h2>
+    <p>The <b>Tour</b> button, or “Take the tour” when the view opens, starts a fly-over, then a dive, about one minute, with three stops: the Meuse channel downstream of the point, off the point, then the pit along the left bank of the Meuse. A banner gives the name of each stop and its comment.</p>
+    <ul>
+      <li><b>Water</b> works during the tour: pick “drained” to follow the relief dry, without stopping the tour.</li>
+      <li><b>“…”</b> hides the buttons; the tour goes on.</li>
+      <li><b>Touch the screen</b> to take over, where you are.</li>
+    </ul>
+    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+
+    <h2 id="g3-voir-en">Seeing the bed well</h2>
+    <ul>
+      <li><b>Water</b>: clear, murky or drained. “Murky” is closer to reality, with 3 to 4&nbsp;m of visibility. “Drained” shows the bed dry: the best setting to read the relief.</li>
+      <li><b>Lamp</b>: lights up the bed in front of you when the water is dark.</li>
+      <li><b>Info box</b>: “Bed below you” gives the true depth where you are, “Your eyes” your height above the bed, or above the bank.</li>
+      <li><b>Sources &amp; limits</b>: where each dataset comes from and what it does not tell you.</li>
+    </ul>
+    <h3>The relief is exaggerated, the figures are not</h3>
+    <p>Under water, the relief is drawn 3 times deeper than it is: otherwise, across 500 m, a 1 m hole would not show. The depths displayed (“Bed below you”, tapping the map) are the true ones. The colour and grain of the bed, the light and the water clarity are reconstructed for the picture; they change nothing in the relief.</p>
+    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+
+    <h2 id="g3-couches-en">Layers in the 3D view</h2>
+    <p>The <b>Layers</b> button opens the same panel as on the map, and your choices apply to both views: a layer turned on in the map is already there in 3D. What each layer shows, and how far to trust it, is explained in <a href="#g-couches-en">The layers</a>, in the map guide. What changes in 3D:</p>
+    <ul>
+      <li><b>Current, streaks</b>: each water layer has its own tint, pale for Mid-depth, amber for Bottom, sky blue for Surface. Bottom streaks are drawn a little above the bed so they stay visible.</li>
+      <li><b>Boils</b>: with several water layers ticked, each streak rises from the bed or sinks back, like the water carrying it, and changes tint on the way. The slopes are exaggerated 3 times, like the relief. In a major flood, streaks leave the bed and rise high; at low water, hardly at all. With a single water layer ticked, each streak stays in its layer.</li>
+      <li><b>Streamlines</b>: the same paths as on the map, in relief. The <b>kolks</b> are the thick columns, where the water rises from the bed in a spin.</li>
+      <li><b>Shear line</b>, <b>Predators</b>, <b>Fishing rules</b> and <b>My waypoints</b>: laid on the bed, in the same places as on the map.</li>
+      <li><b>Zones</b>: the same button as on the map.</li>
+    </ul>
+    <figure>
+      <img src="guide-3d-bouillons-en.jpg" width="780" height="1688" loading="lazy" alt="3D view of the point in a major flood, current on with all three water layers">
+      <figcaption>In a major flood, Current on with all three water layers, seen from downstream, facing the point: amber near the bed, pale at mid-depth, sky blue near the surface (purple: return current). The tilted streaks rise or sink with the water.</figcaption>
+    </figure>
+    <figure>
+      <img src="guide-3d-couches-en.jpg" width="780" height="1688" loading="lazy" alt="3D view of the point of the confluence in flood, with the current and predators layers on">
+      <figcaption>In flood, with Current and Predators on: seen from downstream, facing the point. The red cloud hugs the current, just below the point.</figcaption>
+    </figure>
+    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+
+    <h2 id="g3-poste-en">Studying a spot, step by step</h2>
+    <ol>
+      <li>Open <b>Layers</b>, pick the flow situation of the day (see <a href="#g-sortie-en">Planning a trip</a>), then turn on <b>Predators</b> and <b>Shear line</b>.</li>
+      <li>Tap <b>Overview</b> and find a red cloud, from above or on the mini-map.</li>
+      <li><b>Double-tap</b> the spot: you are there, 2.5&nbsp;m above the bed.</li>
+      <li>Pick <b>Water: drained</b> and circle around with the stick: where the drop-off is, which way the bed falls away, how deep (“Bed below you”).</li>
+      <li>Turn on <b>Current</b> and tick the water layer your lure works in (<b>Bottom</b> for a lure near the bed): see where the water comes from and where it slows down, behind the drop-off.</li>
+      <li>Go down with <b>Down</b>, to 40&nbsp;cm above the bed, to see the spot at lure height.</li>
+      <li><b>Press and hold</b> on the spot: keep it as a waypoint, or open Waze, Google Maps or Apple Maps to get there.</li>
+    </ol>
+    <p>As on the map, the Predators layer is a hypothesis, not yet checked by trips: when you get back, note what you caught, where and at what flow.</p>
+    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+
+    <h2 id="g3-depannage-en">If the 3D view does not work well</h2>
+    <ul>
+      <li><b>“WebGL unavailable”</b>: the browser cannot draw the 3D view. Try an up-to-date Safari or Chrome.</li>
+      <li><b>The 3D view stutters</b>: the page lowers the image detail by itself if the device struggles. Close other tabs.</li>
+      <li><b>The view turns the wrong way</b>: Invert X or Invert Y.</li>
+      <li><b>The bed is too dark</b>: turn on the Lamp, or pick Water: drained.</li>
+      <li><b>The buttons hide the scene</b>: “…” hides everything but the stick and the arrows; the same button brings it all back.</li>
+      <li><b>Press and hold does nothing</b>: keep your finger still for about half a second on the scene, not on the stick, and not during the tour.</li>
+    </ul>
+    <p>The rest (predator rules, confluence zones, reading the current by flow, how far to trust each layer) is in the <a href="#gtoc-en">map guide</a>.</p>
+    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+
+  </article>
 </section>
 <section id="regl" class="view" hidden>
   <div class="gbar"><button type="button" id="reglBack" data-ta="backHome" aria-label="Back to the home screen"><span data-t="home">Home</span></button><b data-t="reglBar">Fishing rules</b><button type="button" id="reglLang"></button></div>
@@ -1234,6 +1453,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <button id="bGoDive" type="button" data-t="goDive">Dive to the bed</button>
       <button id="bStay" type="button" data-t="stay">Stay above</button>
     </div>
+    <p class="more"><a id="goGuide3d" href="#guide" data-t="guide3d">How to use the 3D view</a></p>
   </section>
   <section id="info" class="card" hidden>
     <button class="shut" id="bShutInfo" type="button" aria-label="Close" data-ta="close">×</button>
@@ -1470,7 +1690,7 @@ const TEXT = {
     introP: "The relief is the one measured by the Service public de Wallonie, one point every 50 cm. Light, water clarity and the grain of the bed are reconstructed.",
     i1b: "Stick, bottom left", i1s: "move around; push further to go faster", i2b: "Drag the screen", i2s: "look around", i3b: "Double-tap a spot", i3s: "go there",
     i4b: "Up, Down", i4s: "from 40 cm above the bed to a bird's-eye view", i5b: "Tap the mini-map", i5s: "go to that spot",
-    goTour: "Take the tour", goDive: "Dive to the bed", stay: "Stay above", close: "Close", hideAll: "Hide all", showAll: "Show all",
+    goTour: "Take the tour", guide3d: "How to use the 3D view", goDive: "Dive to the bed", stay: "Stay above", close: "Close", hideAll: "Hide all", showAll: "Show all",
     infoBedT: "Riverbed relief: measured", infoWaterT: "Water level: estimated", infoBanksT: "Banks: aerial photo laid flat", infoLookT: "Look: reconstructed",
     infoBed: "Bathymetry of Wallonia's navigable waterways, Service public de Wallonie (SPW), 2023 edition: 50 cm grid, stated accuracy better than 10 cm, licence CC BY 4.0. It combines surveys made mostly between 2019 and 2023, chiefly by multibeam sonar. Under water, each vertex of the bed and each value of the map is one cell of that survey, to the nearest 5 mm; nothing is added. A riverbed keeps changing: this is its shape at the time of the surveys.",
     inexact: " Note: this browser decoded the heights with a small rounding error.",
@@ -1537,7 +1757,7 @@ const TEXT = {
     introP: "Le relief est celui mesuré par le Service public de Wallonie, un point tous les 50 cm. La lumière, la clarté de l'eau et le grain du fond sont reconstitués.",
     i1b: "Manette, à gauche", i1s: "se déplacer ; plus on pousse, plus on va vite", i2b: "Glisser sur l'écran", i2s: "regarder autour de soi", i3b: "Toucher deux fois", i3s: "aller à cet endroit",
     i4b: "Haut, Bas", i4s: "de 40 cm au-dessus du fond à la vue aérienne", i5b: "Mini-carte", i5s: "la toucher pour s'y rendre",
-    goTour: "Suivre la visite", goDive: "Plonger au fond", stay: "Rester en haut", close: "Fermer", hideAll: "Tout cacher", showAll: "Tout afficher",
+    goTour: "Suivre la visite", guide3d: "Mode d'emploi de la 3D", goDive: "Plonger au fond", stay: "Rester en haut", close: "Fermer", hideAll: "Tout cacher", showAll: "Tout afficher",
     infoBedT: "Relief du fond : mesuré", infoWaterT: "Niveau de l'eau : estimé", infoBanksT: "Berges : photo aérienne posée à plat", infoLookT: "Aspect : reconstitué",
     infoBed: "Bathymétrie des voies navigables de Wallonie, Service public de Wallonie (SPW), édition 2023 : maille de 50 cm, précision annoncée meilleure que 10 cm, licence CC BY 4.0. Elle réunit des relevés faits pour la plupart entre 2019 et 2023, surtout au sonar multifaisceaux. Sous l'eau, chaque sommet du fond et chaque valeur de la carte est une maille de ce relevé, à 5 mm près ; rien n'est ajouté. Le fond d'une rivière change sans cesse : c'est sa forme au moment des relevés.",
     inexact: " Remarque : ce navigateur a décodé les hauteurs avec une petite erreur d'arrondi.",
@@ -1631,6 +1851,11 @@ $("goMap").addEventListener("click", e => { e.preventDefault(); go("map"); });
 $("go3d").addEventListener("click", e => { e.preventDefault(); go("3d"); });
 $("goGuide").addEventListener("click", e => { e.preventDefault(); go("guide"); $("guide").scrollTop = 0; });
 $("guideBack").addEventListener("click", () => go("home"));
+function guidePart(p){                         // two guides, the map and the 3D view, picked at the top of either (Clément, 18 Dec 2026)
+  const g = $("guide"); g.classList.toggle("p3d", p === "3d");
+  for(const b of g.querySelectorAll(".gchoix [data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === p));
+}
+$("goGuide3d").addEventListener("click", e => { e.preventDefault(); guidePart("3d"); go("guide"); $("guide").scrollTop = 0; });
 $("goRegl").addEventListener("click", e => { e.preventDefault(); go("regl"); $("regl").scrollTop = 0; });     // the fishing rules tab: to be written with Clément
 $("reglBack").addEventListener("click", () => go("home"));
 $("reglLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
@@ -1642,13 +1867,16 @@ for(const b of document.querySelectorAll("#langs button")) b.onclick = () => set
 $("mapLang").onclick = $("bLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
 $("guideLang").onclick = () => {                 // the guide keeps the reader on the same part, in the other language
   const g = $("guide"), from = lang, to = lang === "fr" ? "en" : "fr", top = g.getBoundingClientRect().top + 80;
-  let here = null; for(const h of g.querySelectorAll('article[data-lang="' + from + '"] h2[id]')) if(h.getBoundingClientRect().top <= top) here = h.id;
+  let here = null; for(const h of g.querySelectorAll('article.' + (g.classList.contains("p3d") ? "g3d" : "gcarte") + '[data-lang="' + from + '"] h2[id]')) if(h.getBoundingClientRect().top <= top) here = h.id;
   setLang(to, true);
   const t = here && $(here.replace(/-(fr|en)$/, "-" + to)); if(t) t.scrollIntoView({block: "start"}); else g.scrollTop = 0;
 };
 $("guide").addEventListener("click", e => {      // links inside the guide scroll to their part without leaving it; a tap on a screenshot enlarges it
+  const pb = e.target.closest("[data-part]");
+  if(pb){ guidePart(pb.dataset.part); $("guide").scrollTop = 0; return; }
   const a = e.target.closest('a[href^="#g"]');
-  if(a){ e.preventDefault(); const t = $("guide").querySelector(a.getAttribute("href")); if(t) t.scrollIntoView({block: "start"}); return; }
+  if(a){ e.preventDefault(); const t = $("guide").querySelector(a.getAttribute("href"));
+    if(t){ const art = t.closest("article"); if(art) guidePart(art.classList.contains("g3d") ? "3d" : "carte"); t.scrollIntoView({block: "start"}); } return; }
   const im = e.target.closest("figure img"); if(im) im.classList.toggle("grand");
 });
 if(!reducedMotion && window.matchMedia && matchMedia("(hover:hover)").matches){   // the two cards lean towards the pointer
