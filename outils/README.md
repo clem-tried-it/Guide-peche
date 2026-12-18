@@ -136,6 +136,20 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
   `document.fonts.ready` puis déclencher un `resize`.
 
 
+## Changements du 18/12/2026 — grosse crue (décisions de Clément)
+
+- **Seuil de grosse crue** (`couches/situations.py`, `GROSSE_CRUE`) : Meuse ≥ 700 m³/s au lieu du centile 99 (768,4) ;
+  Sambre ≥ 131,14 m³/s, le débit mesuré dépassé le même nombre de jours (29 sur 1 855 depuis nov. 2021, environ 1 jour
+  sur 64). Contrôle : les 29 jours où la Meuse dépasse 700, la Sambre est à 128,6 m³/s en médiane.
+- **Débits calculés** (`DEBITS_CHOISIS`) : grosse crue à 750 m³/s pour la Meuse (« ça met vraiment en évidence les
+  tourbillons »), Sambre par règle de trois sur la paire de seuils (131,14 x 750 / 700 = 140,51) ; crue gardée aux
+  débits d'avant (Meuse 522,68, Sambre 80,58). Étiage et normal : médianes, inchangées.
+- **Recalcul** : `hydro.py` puis `carnassiers.py` (commandes du haut de chaque fichier ; `donnees.py` pour `ponts.geojson`).
+  Étiage, normal et crue retombent sur les mêmes champs (zones, cisaillement et carnassiers identiques au pixel) ; seule
+  l'échelle commune des vitesses change (v_max 2,48 -> 2,08 m/s), puisque la grosse crue est plus faible qu'avant.
+- **Page** : mot écrit sous la jauge des lignes de courant tiré des mêmes seuils (`META.layers.lignes.seuils`, écrit par
+  `scene_spot/lignes_page.py`) ; tableau des situations du mode d'emploi à jour.
+
 ## Changements du 17/12/2026, nuit — lignes de courant et débit du jour (oracle validé par Clément à 22 h 59)
 
 - **Aucune couche nouvelle.** La couche Courant gagne un troisième dessin, « Lignes de courant » / « Streamlines », à côté de
