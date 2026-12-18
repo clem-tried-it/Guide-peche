@@ -74,7 +74,7 @@ commentaires `MODE D'EMPLOI : début` et `MODE D'EMPLOI : fin` du gabarit (vue `
 toute nouvelle version de la page le met à jour dans la même publication. Ses captures annotées (`guide-*-fr.jpg`,
 `guide-*-en.jpg`, à publier avec la page) se refont après chaque changement visible :
 
-    python3 -I scene_spot/captures_guide.py SITE vendor [carte couches crue zones gps 3d 3d-couches]
+    python3 -I scene_spot/captures_guide.py SITE vendor [carte couches crue zones gps 3d 3d-couches lignes]
 
 Les numéros posés sur les captures doivent suivre les listes numérotées du mode d'emploi. Les chiffres du texte
 (seuils de débit, règles, parts du nuage) viennent de `META.layers` et des rapports des couches : les relire quand
@@ -133,3 +133,42 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
   mini-carte ; sur la carte, la colonne de boutons passe au-dessus de la barre d'échelle.
 - Piège des essais : la carte peut se cadrer avant l'arrivée des polices. Pour comparer deux cadrages, attendre
   `document.fonts.ready` puis déclencher un `resize`.
+
+
+## Changements du 17/12/2026, nuit — lignes de courant et débit du jour (oracle validé par Clément à 22 h 59)
+
+- **Aucune couche nouvelle.** La couche Courant gagne un troisième dessin, « Lignes de courant » / « Streamlines », à côté de
+  « Traits » et « Flèches », sur la carte et dans la 3D. Les traits et les flèches restent tels quels.
+- **Grille de débits** — `couches/grille_debits.py` : le même modèle k-epsilon que la couche Courant, lancé pour 20 couples
+  Sambre {5, 15, 45, 140} x Meuse {20, 60, 180, 450, 900} m³/s, sans les cas de sensibilité. Il écrit `grille.npz` (direction,
+  vitesse à mi-hauteur, vitesse verticale due au fond, rythme des tourbillons 0,3 k/eps, cisaillement). De 4 à 20 min
+  par couple ; les 20 couples en 1 h 40 sur 2 coeurs (deux calculs en parallèle).
+
+      python3 -I outils/couches/grille_debits.py DOSSIER_TIF 4.8710 50.4612 260 220 SORTIE --hist data/historique.csv
+
+- **Page** — `scene_spot/lignes_page.py` range la grille dans `lignes.png` (5 couples par rangée, deux panneaux par couple)
+  et ajoute `META.layers.lignes` (débits de la grille, échelles, débits habituels = médianes, quantiles mesurés pour la jauge) :
+
+      python3 -I scene_spot/lignes_page.py grille.npz data/historique.csv data/releves_10j.csv meta.json SITE \
+          --gabarit scene_spot/gabarit.html --titre "Sambre–Meuse confluence"
+
+  La page mélange les 4 couples les plus proches (en log du débit), lâche 360 gouttes à l'amont du cadre et les fait
+  avancer pas à pas (un point tous les 2,5 m) avec l'agitation de la couche Courant (Nezu et Nakagawa 1993, renfort sur la
+  ligne de cisaillement, supposé). Arrivée vite en surface, l'eau part sur le côté : le chapeau du champignon (supposé).
+  Couleur = vitesse seule (palette plasma), étirée sur les débits affichés. Kolks : 4 au plus, sur la ligne de cisaillement
+  au pied d'une cassure du fond (score cisaillement x (1 + 8 x cassure)), à plus de 40 m des bords du cadre, et seulement là où
+  l'eau peut monter à plus de 12 cm/s (même seuil que les champignons : aucun en étiage) ; dessinés exagérés ; sur la carte,
+  en éclatement de traits, jamais en cercle. Jauge « force du courant » : position du plus haut des deux débits dans l'historique mesuré.
+- **Débit du jour** — `scene_spot/today.py` écrit `today.js` (`window.TODAY`) : médiane des 24 dernières heures de
+  `data/releves_10j.csv` (Sambre à Salzinnes, Meuse à Profondeville ; la valeur horaire de Salzinnes saute trop). Une station
+  muette garde sa dernière valeur, avec sa date dans le texte affiché.
+  La page ne peut rien télécharger d'ailleurs (sécurité de l'artefact) : une tâche planifiée du matin relance `today.py`
+  et republie seulement `today.js` (mode patch). Sans relevé utilisable, la page prend les débits habituels et le dit.
+- **Essais** : `essais.py lignes_` (15 essais, dont continuité du débit à 15 % sur les bords du cadre). L'essai
+  `v2_traits_ou_fleches...` attend maintenant trois choix (changement validé par Clément) ; l'essai de l'onglet Réglementation
+  attend l'onglet rempli. Deux essais tirent leurs traits au hasard et échouent parfois, sur la page publiée avant comme après :
+  `v3_nappes_cases_surface...` et `v3_bouillons_s_etalent...` (les relancer seuls).
+- **Mode d'emploi** : paragraphe « Lignes de courant (carte et 3D) » / « Streamlines (map and 3D) » et capture
+  `guide-lignes-fr.jpg` / `guide-lignes-en.jpg` (`captures_guide.py SITE vendor lignes`). Onglet Réglementation rempli :
+  seulement les endroits où la pêche est interdite (source Maison wallonne de la pêche, mise à jour du 24/06/2026).
+

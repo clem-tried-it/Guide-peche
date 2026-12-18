@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>%%TITLE%% – riverbed map and 3D</title>
-<meta name="claude:search" content="Riverbed of a river confluence, built from the Service public de Wallonie bathymetry survey measured every 50 cm. A home screen offers two views: a zoomable map of depth differences with optional contour lines every 0.5 m, and an explorable 3D scene of the riverbed where you fly over, dive under water or take an automatic tour. Light map on white, dark blue-green underwater 3D; bathymetry viewer, depth chart, virtual dive, relief model.">
+<meta name="claude:search" content="Riverbed of a river confluence, built from the Service public de Wallonie bathymetry survey measured every 50 cm. A home screen offers two views: a zoomable map of depth differences with optional contour lines every 0.5 m, and an explorable 3D scene of the riverbed where you fly over, dive under water or take an automatic tour, with flow layers such as streamlines coloured by speed. Light map on white, dark blue-green underwater 3D; bathymetry viewer, depth chart, virtual dive, relief model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -74,7 +74,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
     <p data-t="homeLead">What lies under the water, as measured by the Service public de Wallonie. Pick a view.</p>
     <div id="homeBtns">
       <a id="goGuide" href="#guide"><span class="gi" aria-hidden="true">?</span><span class="gt"><b data-t="homeGuide">How to use this page</b><small data-t="homeGuideSub">Map, 3D, layers, settings: what each one is for</small></span></a>
-      <a id="goRegl" href="#regl"><span class="gi" aria-hidden="true">§</span><span class="gt"><b data-t="homeRegl">Fishing rules</b><small data-t="homeReglSub">What is allowed and what is not</small></span></a>
+      <a id="goRegl" href="#regl"><span class="gi" aria-hidden="true">§</span><span class="gt"><b data-t="homeRegl">Fishing rules</b><small data-t="homeReglSub">Where fishing is banned</small></span></a>
     </div>
   </header>
   <nav id="choices" aria-label="Views" data-ta="views">
@@ -186,7 +186,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 
     <h2 id="g-sortie-fr">Préparer une sortie, pas à pas</h2>
     <ol>
-      <li><b>Relevez le débit du jour</b> de la Sambre à Salzinnes et de la Meuse à Profondeville (bulletin pêche ou alerte crue), puis trouvez la ligne correspondante&nbsp;:
+      <li><b>Relevez le débit du jour</b> de la Sambre à Salzinnes et de la Meuse à Profondeville (bulletin pêche, alerte crue, ou sous «&nbsp;Lignes de courant&nbsp;» dans cette page), puis trouvez la ligne correspondante&nbsp;:
         <div class="tabw"><table>
           <thead><tr><th>Situation</th><th>Sambre à Salzinnes</th><th>Meuse à Profondeville</th><th>Fréquence</th></tr></thead>
           <tbody>
@@ -198,7 +198,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
         </table></div>
         Seuils tirés des débits mesurés depuis 2021. Le niveau de l'eau, lui, ne change presque pas&nbsp;: le bief est tenu par un barrage. Seule la vitesse change d'une situation à l'autre.
       </li>
-      <li><b>Les deux rivières ne tombent pas dans la même ligne&nbsp;?</b> Par exemple, Sambre en crue et Meuse en débit normal. Ce cas n'est pas encore calculé. À la confluence, c'est la Meuse qui mène&nbsp;: elle pousse 4 à 12 fois plus fort que la Sambre. Prenez donc plutôt la ligne de la Meuse, en sachant que près de l'embouchure de la Sambre, le dessin peut s'écarter. C'est un conseil tiré du calcul, pas encore vérifié au bord de l'eau.</li>
+      <li><b>Les deux rivières ne tombent pas dans la même ligne&nbsp;?</b> Par exemple, Sambre en crue et Meuse en débit normal. Ce cas n'est pas calculé pour les couches à situations (les lignes de courant, elles, le calculent&nbsp;: réglez les deux curseurs). À la confluence, c'est la Meuse qui mène&nbsp;: elle pousse 4 à 12 fois plus fort que la Sambre. Prenez donc plutôt la ligne de la Meuse, en sachant que près de l'embouchure de la Sambre, le dessin peut s'écarter. C'est un conseil tiré du calcul, pas encore vérifié au bord de l'eau.</li>
       <li>Sur la carte, ouvrez <b>Couches</b> et choisissez la situation.</li>
       <li>Allumez <b>Carnassiers</b> et <b>Ligne de cisaillement</b>&nbsp;: les nuages rouges montrent les postes les plus probables, les points jaunes la bande où les eaux se frottent.</li>
       <li>Allumez <b>Courant</b>. Cochez la nappe <b>Fond</b> si votre leurre travaille près du fond, <b>Mi-hauteur</b> s'il nage plus haut, <b>Surface</b> pour un leurre de surface.</li>
@@ -215,7 +215,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>3D</b>&nbsp;: le fond en relief, où l'on se déplace.</li>
       <li><b>FR / EN</b>&nbsp;: la langue de toute la page. Le choix est gardé pour la prochaine visite. Ici, dans le mode d'emploi, le bouton en haut à droite fait la même chose.</li>
       <li><b>Mode d'emploi</b>&nbsp;: cette page.</li>
-      <li><b>Réglementation</b>&nbsp;: ce qui est permis et ce qui est interdit. Onglet en préparation.</li>
+      <li><b>Réglementation</b>&nbsp;: où la pêche est interdite, et pourquoi c'est en rouge sur la carte et dans la 3D.</li>
       <li>En bas&nbsp;: la source de chaque donnée.</li>
     </ul>
     <a class="gtop" href="#gtoc-fr">↑ Sommaire</a>
@@ -300,7 +300,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Nappe</b>&nbsp;: trois cases, Surface, Mi-hauteur, Fond, à cocher seules ou ensemble (au départ&nbsp;: Mi-hauteur et Fond). Une case reste toujours cochée.</li>
       <li><b>Courant</b> (tendance).</li>
       <li><b>Ligne de cisaillement</b> (tendance).</li>
-      <li><b>Dessin du courant</b>&nbsp;: traits ou flèches.</li>
+      <li><b>Dessin du courant</b>&nbsp;: traits, flèches ou lignes de courant.</li>
       <li><b>Carnassiers</b> (hypothèse).</li>
       <li><b>Réglementation</b> (officiel)&nbsp;: filtre rouge sur les zones où la pêche est interdite.</li>
       <li><b>Arrivées</b> d'égouts et de bassins d'orage.</li>
@@ -315,12 +315,20 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <h3>Courant (tendance)</h3>
     <p><b>Ce que vous voyez.</b> Des traits fins qui avancent dans le sens de l'eau. Plus ils vont vite, plus ça tire. La légende classe le courant en <b>calme</b>, <b>moyen</b> et <b>ça tire</b>. En <b>violet</b>&nbsp;: contre-courant, l'eau remonte. En <b>vert</b>&nbsp;: zone abritée ou eau morte.</p>
     <p><b>Où sont les traits.</b> Vu de haut, ils se concentrent là où l'eau tourne&nbsp;: confluence, ligne de cisaillement, contre-courants. Près du fond, ils sont partout autour de vous.</p>
-    <p><b>Une seule échelle pour toutes les situations.</b> En grosse crue, le courant va environ 40 fois plus vite qu'en étiage. En étiage, les traits bougent donc à peine&nbsp;: c'est normal.</p>
+    <p><b>Traits et flèches&nbsp;: une seule échelle pour toutes les situations.</b> En grosse crue, le courant va environ 40 fois plus vite qu'en étiage. En étiage, les traits bougent donc à peine&nbsp;: c'est normal.</p>
     <p><b>Nappes.</b> «&nbsp;Mi-hauteur&nbsp;»&nbsp;: le courant au milieu de la colonne d'eau. «&nbsp;Fond&nbsp;»&nbsp;: au ras du fond, à quelques centimètres, là où traîne un leurre posé. Freiné par le frottement, il y va environ deux fois moins vite qu'à mi-hauteur. Dans la 3D, ces traits sont dessinés un peu au-dessus du fond pour rester visibles. «&nbsp;Surface&nbsp;»&nbsp;: tout en haut, environ 10&nbsp;% plus vite qu'à mi-hauteur (même profil de vitesse), dans le même sens. Cochez la nappe où votre leurre travaille, ou plusieurs&nbsp;: chacune a sa teinte (carte&nbsp;: bleu foncé, brun, bleu vif&nbsp;; 3D&nbsp;: pâle, ambre, bleu ciel).</p>
+    <p><b>Lignes de courant (carte et 3D).</b> Allumez Courant, puis choisissez «&nbsp;Lignes de courant&nbsp;» dans «&nbsp;Dessin du courant&nbsp;». Chaque ligne suit une goutte d'eau partie de l'amont du cadre&nbsp;: elle avance avec le courant calculé, monte, descend et part sur les côtés avec l'agitation de l'eau. Chaque ligne est un trajet possible, tiré au hasard&nbsp;: ce qui compte, c'est où les lignes s'agitent et se mélangent. Les lignes ne suivent ni la situation de débit ni les nappes&nbsp;: elles suivent les débits écrits juste en dessous du choix.</p>
+    <p><b>Couleur des lignes.</b> Elle ne dit que la vitesse, du violet (lent) au jaune (rapide), étirée sur les débits affichés&nbsp;: en étiage comme en crue, le jaune est le plus rapide du moment. Un jaune d'étiage va donc bien moins vite qu'un jaune de crue&nbsp;: c'est la jauge qui dit la force. Ces couleurs ne valent que pour les lignes de courant.</p>
+    <p><b>Débits et jauge.</b> Sous le choix du dessin&nbsp;: les débits du dernier relevé (Sambre à Salzinnes, Meuse à Profondeville&nbsp;; relevés horaires du Service public de Wallonie, médiane des 24 dernières heures), écrits dans la page chaque matin, avec leur date. Si une station n'a rien envoyé, sa dernière valeur reste, avec sa date&nbsp;; sans aucun relevé, la page prend les débits habituels (médianes depuis 2021) et le dit. Deux curseurs permettent d'essayer d'autres débits, même une rivière en crue et l'autre basse&nbsp;; le bouton «&nbsp;Aujourd'hui&nbsp;» revient au relevé. Au-delà des débits calculés (Sambre 140&nbsp;m³/s, Meuse 900&nbsp;m³/s), la page montre le plus fort calculé et le dit. La <b>jauge</b>, une barre sous les curseurs, place le plus haut des deux débits parmi ceux relevés depuis 2021&nbsp;: à gauche l'étiage, à droite la grosse crue.</p>
+    <p><b>Kolks.</b> L'eau monte du fond en tournant, puis s'étale en champignon à la surface. Dans la 3D, ce sont les colonnes épaisses&nbsp;; sur la carte, des éclatements de petits traits noirs et blancs. Leur endroit est calculé (ligne de cisaillement forte, au pied d'une cassure du fond)&nbsp;; leur forme est volontairement exagérée et la règle est supposée (Matthes, 1947). <b>Étiage ou crue&nbsp;?</b> Les lignes gardent la même allure (à ces vitesses, la forme de l'écoulement dépend du lit, pas du débit). Ce qui change&nbsp;: les champignons et les kolks n'apparaissent que là où l'eau monte assez vite pour ouvrir la surface, donc surtout en crue, et presque jamais en étiage.</p>
+    <figure>
+      <img src="guide-lignes-fr.jpg" width="780" height="1688" loading="lazy" alt="Carte de la confluence en crue avec les lignes de courant colorées selon la vitesse et les kolks">
+      <figcaption>Lignes de courant en crue (Sambre 90&nbsp;m³/s, Meuse 500&nbsp;m³/s). Les éclatements noirs et blancs marquent les kolks.</figcaption>
+    </figure>
     <p><b>Bouillons (3D, plusieurs nappes cochées).</b> Chaque trait a sa propre hauteur et la change en route&nbsp;: il monte du fond vers la surface, ou redescend, comme l'eau qui le porte. Sa teinte glisse de l'ambre (fond) au pâle (mi-hauteur) puis au bleu ciel (surface), et il penche dans le sens où il monte ou descend. D'où viennent ces mouvements&nbsp;: l'eau monte quand le fond remonte devant elle (calcul)&nbsp;; l'agitation née du frottement sur le fond suit une loi mesurée en rivière (Nezu et Nakagawa, 1993), plus forte près du fond&nbsp;; le rythme des tourbillons vient du modèle de turbulence. En grosse crue, des traits partent du fond et montent haut dans la colonne d'eau&nbsp;; en débit normal, ils montent et descendent peu&nbsp;; en étiage, presque pas. Comme le relief, les pentes des traits sont exagérées 3 fois en hauteur. Avec une seule nappe cochée, chaque trait reste dans sa nappe.</p>
     <p><b>En surface, ça part sur les côtés (supposé).</b> Arrivée en surface, l'eau ne peut plus monter&nbsp;: elle s'étale à plat, comme on le voit sur place. Dans la 3D, un trait qui touche la surface repart de côté, aussi vite qu'il montait, puis ralentit au rythme des tourbillons. Sur la carte et avec la seule nappe Surface, les traits de surface sont poussés de côté avec la force de l'agitation qui arrive d'en dessous&nbsp;: ils zigzaguent un peu plus sur la ligne de cisaillement, là où ça bouillonne. L'écart reste discret, quelques degrés&nbsp;: rien n'est grossi sur la carte. Aucune mesure de cet étalement n'a été trouvée&nbsp;: la page suppose que l'eau garde l'élan qu'elle avait en montant.</p>
     <p><b>Bouillons sur la ligne de cisaillement (supposé).</b> Quand deux rivières de profondeurs différentes se rejoignent, la couche où elles se mélangent se tord et fait remonter l'eau (Best et Roy, 1991&nbsp;; Biron et al., 1996). Ici, d'après le relevé, la Sambre arrive environ 1,1 m moins profonde que la Meuse (4,2 m contre 5,3 m). Mesurée dans une confluence de ce type, l'agitation y monte jusqu'à 50&nbsp;% de la vitesse (De Serres et al., 1999). La page applique cette valeur sur la ligne de cisaillement, d'autant plus que le cisaillement est fort&nbsp;: les traits y montent et descendent nettement plus qu'à côté. Aucune vitesse de remontée n'est publiée&nbsp;: la page n'y pousse donc pas l'eau vers le haut, elle l'agite plus fort.</p>
-    <p><b>Traits ou flèches.</b> Le même courant, dessiné de deux façons. Les traits (par défaut) chargent moins la carte&nbsp;; les flèches montrent mieux le sens. Le choix est gardé.</p>
+    <p><b>Traits, flèches ou lignes de courant.</b> Le même courant, dessiné de trois façons. Les traits (par défaut) chargent moins la carte&nbsp;; les flèches montrent mieux le sens&nbsp;; les lignes de courant montrent les trajets de l'eau et ses vitesses du jour. Le choix est gardé.</p>
     <p><b>Comment c'est calculé.</b> Le calcul part du fond relevé, découpé en mailles de 1,5 m, et des débits de la situation. Il suit un modèle de turbulence reconnu (k-epsilon, Rastogi et Rodi, 1978). Ce modèle tient compte de la turbulence née du frottement sur le fond, mais aussi de celle née de la rencontre des deux courants, qui domine à une confluence. Les nappes viennent de profils de vitesse classiques&nbsp;; près du fond, la spirale du courant suit Engelund (1974).</p>
     <p><b>Limites.</b></p>
     <ul>
@@ -498,6 +506,9 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
         <tr><td>Couleur, grain, lumière, clarté de l'eau</td><td><b>Reconstitués</b></td><td>Pour le rendu seulement&nbsp;; aucun effet sur le relief.</td></tr>
         <tr><td>Courant, ligne de cisaillement, zones</td><td><b>Calculés</b></td><td>Tendance, non calée sur des vitesses mesurées.</td></tr>
         <tr><td>Bouillons de la 3D</td><td><b>Calculés et supposés</b></td><td>Montées dues au fond&nbsp;: calcul. Agitation&nbsp;: loi mesurée en rivière. Plus fort sur la ligne de cisaillement&nbsp;: supposé, d'après des confluences étudiées ailleurs. Étalement en surface&nbsp;: supposé.</td></tr>
+        <tr><td>Lignes de courant</td><td><b>Calculées et supposées</b></td><td>Courant&nbsp;: calcul, pour 20 couples de débits, mélangés selon les débits affichés. Trajets&nbsp;: tirés au hasard avec l'agitation des bouillons. Couleur étirée sur les débits affichés.</td></tr>
+        <tr><td>Kolks</td><td><b>Calculés et supposés</b></td><td>Endroit&nbsp;: calcul (cisaillement et cassure du fond). Forme&nbsp;: exagérée. Règle&nbsp;: supposée (Matthes, 1947).</td></tr>
+        <tr><td>Débits du jour</td><td><b>Mesurés</b></td><td>Relevés horaires du Service public de Wallonie à Salzinnes et Profondeville, médiane des 24 dernières heures, écrits dans la page chaque matin.</td></tr>
         <tr><td>Carnassiers</td><td><b>Hypothèse</b></td><td>Règles écrites et observations, croisées avec le fond et le courant&nbsp;; pas encore vérifiée sur place.</td></tr>
         <tr><td>Point GPS</td><td><b>Calculé</b></td><td>Environ 1 m.</td></tr>
         <tr><td>Arrivées d'égouts et de bassins d'orage</td><td><b>Données publiques</b></td><td>Aucune dans ce cadre.</td></tr>
@@ -585,7 +596,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 
     <h2 id="g-sortie-en">Planning a trip, step by step</h2>
     <ol>
-      <li><b>Check today's flow</b> of the Sambre at Salzinnes and of the Meuse at Profondeville (fishing bulletin or flood alert), then find the matching row:
+      <li><b>Check today's flow</b> of the Sambre at Salzinnes and of the Meuse at Profondeville (fishing bulletin, flood alert, or under “Streamlines” in this page), then find the matching row:
         <div class="tabw"><table>
           <thead><tr><th>Situation</th><th>Sambre at Salzinnes</th><th>Meuse at Profondeville</th><th>How often</th></tr></thead>
           <tbody>
@@ -597,7 +608,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
         </table></div>
         Thresholds taken from flows measured since 2021. The water level hardly changes: the reach is held by a weir. Only the speed changes from one situation to the next.
       </li>
-      <li><b>The two rivers fall in different rows?</b> For example, the Sambre in flood and the Meuse at normal flow. That case is not calculated yet. At the confluence, the Meuse leads: it pushes 4 to 12 times harder than the Sambre. So go by the Meuse's row, knowing that near the mouth of the Sambre the picture may differ. This advice comes from the calculation and has not been checked at the water yet.</li>
+      <li><b>The two rivers fall in different rows?</b> For example, the Sambre in flood and the Meuse at normal flow. That case is not calculated for the layers with flow levels (streamlines do calculate it: set the two sliders). At the confluence, the Meuse leads: it pushes 4 to 12 times harder than the Sambre. So go by the Meuse's row, knowing that near the mouth of the Sambre the picture may differ. This advice comes from the calculation and has not been checked at the water yet.</li>
       <li>On the map, open <b>Layers</b> and pick the situation.</li>
       <li>Turn on <b>Predators</b> and <b>Shear line</b>: the red clouds show the most likely spots, the yellow dots the band where the flows rub.</li>
       <li>Turn on <b>Current</b>. Tick the <b>Bottom</b> layer if your lure works near the bed, <b>Mid-depth</b> if it swims higher, <b>Surface</b> for a topwater lure.</li>
@@ -614,7 +625,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>3D</b>: the riverbed in relief, to move around in.</li>
       <li><b>FR / EN</b>: the language of the whole page. Your choice is kept for next time. Here, in this guide, the button at the top right does the same.</li>
       <li><b>How to use this page</b>: this guide.</li>
-      <li><b>Fishing rules</b>: what is allowed and what is not. Tab being prepared.</li>
+      <li><b>Fishing rules</b>: where fishing is banned, and why it is red on the map and in the 3D view.</li>
       <li>At the bottom: the source of each dataset.</li>
     </ul>
     <a class="gtop" href="#gtoc-en">↑ Contents</a>
@@ -699,7 +710,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Water layer</b>: three boxes, Surface, Mid-depth, Bottom, to tick alone or together (at first: Mid-depth and Bottom). One box always stays ticked.</li>
       <li><b>Current</b> (trend).</li>
       <li><b>Shear line</b> (trend).</li>
-      <li><b>Current drawing</b>: streaks or arrows.</li>
+      <li><b>Current drawing</b>: streaks, arrows or streamlines.</li>
       <li><b>Predators</b> (hypothesis).</li>
       <li><b>Fishing rules</b> (official): a red filter over the areas where fishing is forbidden.</li>
       <li><b>Outlets</b>: sewers and storm basins.</li>
@@ -714,12 +725,20 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <h3>Current (trend)</h3>
     <p><b>What you see.</b> Fine streaks moving with the water. The faster they go, the harder it pulls. The key sorts the current into <b>calm</b>, <b>medium</b> and <b>strong pull</b>. In <b>purple</b>: return current, the water flows back. In <b>green</b>: sheltered or dead water.</p>
     <p><b>Where the streaks are.</b> Seen from high up, they gather where the water turns: the confluence, the shear line, return currents. Near the bed, they are all around you.</p>
-    <p><b>One scale for every situation.</b> In a major flood, the current runs about 40 times faster than at low water. At low water, the streaks barely move: that is expected.</p>
+    <p><b>Streaks and arrows: one scale for every situation.</b> In a major flood, the current runs about 40 times faster than at low water. At low water, the streaks barely move: that is expected.</p>
     <p><b>Water layers.</b> “Mid-depth”: the current in the middle of the water column. “Bottom”: right above the bed, a few centimetres up, where a lure resting on the bottom drags. Held back by friction, it runs about half as fast as at mid-depth. In the 3D view, these streaks are drawn a little above the bed so they stay visible. “Surface”: right at the top, about 10% faster than mid-depth (same speed profile), in the same direction. Tick the layer where your lure works, or several: each has its own colour (map: dark blue, brown, bright blue; 3D: pale, amber, sky blue).</p>
+    <p><b>Streamlines (map and 3D).</b> Turn on Current, then pick “Streamlines” under “Current drawing”. Each line follows a drop of water let loose upstream in the frame: it moves with the calculated current, rises, sinks and drifts sideways with the stirring of the water. Each line is one possible path, drawn at random: what matters is where the lines stir and mix. The lines follow neither the flow level nor the water layers: they follow the flows written just below the choice.</p>
+    <p><b>Colour of the lines.</b> It only shows speed, from purple (slow) to yellow (fast), stretched on the flows shown: at low water as in a flood, yellow is the fastest of the moment. A low-water yellow is therefore much slower than a flood yellow: the gauge gives the strength. These colours only apply to the streamlines.</p>
+    <p><b>Flows and gauge.</b> Below the drawing choice: the flows of the last reading (Sambre at Salzinnes, Meuse at Profondeville; hourly readings of the Walloon public service, median of the last 24 hours), written into the page every morning, with their date. If a station sent nothing, its last value stays, with its date; with no reading at all, the page takes the usual flows (medians since 2021) and says so. Two sliders let you try other flows, even one river in flood and the other low; the “Today” button goes back to the reading. Beyond the calculated flows (Sambre 140&nbsp;m³/s, Meuse 900&nbsp;m³/s), the page shows the highest calculated and says so. The <b>gauge</b>, a bar below the sliders, places the higher of the two flows among those recorded since 2021: low water on the left, major flood on the right.</p>
+    <p><b>Kolks.</b> Water rises from the bed while turning, then spreads like a mushroom at the surface. In the 3D view they are the thick columns; on the map, bursts of short black and white strokes. Their place is calculated (strong shear line, at the foot of a drop in the bed); their shape is deliberately exaggerated and the rule is assumed (Matthes, 1947). <b>Low water or flood?</b> The lines keep the same look (at these speeds the shape of the flow depends on the bed, not on the flow). What changes: mushrooms and kolks only appear where the water rises fast enough to break the surface, so mostly in flood and hardly ever at low water.</p>
+    <figure>
+      <img src="guide-lignes-en.jpg" width="780" height="1688" loading="lazy" alt="Map of the confluence in flood with streamlines coloured by speed and the kolks">
+      <figcaption>Streamlines in flood (Sambre 90&nbsp;m³/s, Meuse 500&nbsp;m³/s). The black and white bursts mark the kolks.</figcaption>
+    </figure>
     <p><b>Boils (3D, several layers ticked).</b> Each streak has its own height and changes it along the way: it rises from the bed towards the surface, or sinks back, like the water carrying it. Its colour shifts from amber (bed) to pale (mid-depth) then sky blue (surface), and it leans the way it rises or sinks. Where these movements come from: water rises when the bed climbs ahead of it (calculation); the stirring caused by friction on the bed follows a law measured in rivers (Nezu and Nakagawa, 1993), stronger near the bed; the rhythm of the eddies comes from the turbulence model. In a big flood, streaks leave the bed and rise high in the water column; at normal flow, they rise and sink a little; at low water, hardly at all. Like the relief, the slopes of the streaks are exaggerated 3 times in height. With a single layer ticked, each streak stays in its layer.</p>
     <p><b>At the surface, it spreads sideways (assumed).</b> Once at the surface, the water cannot rise any more: it spreads out flat, as you see on site. In the 3D view, a streak that reaches the surface moves off sideways, as fast as it was rising, then slows down with the rhythm of the eddies. On the map and with the Surface layer alone, surface streaks are pushed sideways by the stirring coming up from below: they wobble a little more on the shear line, where the water boils. The effect stays small, a few degrees: nothing is enlarged on the map. No measurement of this spreading was found: the page assumes the water keeps the momentum it had while rising.</p>
     <p><b>Boils on the shear line (assumed).</b> When two rivers of different depths meet, the layer where they mix twists and lifts water up (Best and Roy, 1991; Biron et al., 1996). Here, according to the survey, the Sambre arrives about 1.1 m shallower than the Meuse (4.2 m against 5.3 m). Measured at a confluence of this kind, the stirring there reaches up to 50% of the speed (De Serres et al., 1999). The page applies this value on the shear line, more where the shear is stronger: streaks there rise and sink clearly more than nearby. No upwelling speed is published, so the page does not push the water up there; it stirs it harder.</p>
-    <p><b>Streaks or arrows.</b> The same current, drawn two ways. Streaks (the default) clutter the map less; arrows show the direction better. Your choice is kept.</p>
+    <p><b>Streaks, arrows or streamlines.</b> The same current, drawn three ways. Streaks (the default) clutter the map less; arrows show the direction better; streamlines show the paths of the water and its speeds of the day. Your choice is kept.</p>
     <p><b>How it is calculated.</b> The calculation starts from the surveyed bed, cut into 1.5 m cells, and from the flows of the situation. It follows a well-established turbulence model (k-epsilon, Rastogi and Rodi, 1978). This model accounts for turbulence from friction on the bed, and also for turbulence from the two flows meeting, which dominates at a confluence. The water layers come from standard velocity profiles; near the bed, the spiral of the current follows Engelund (1974).</p>
     <p><b>Limits.</b></p>
     <ul>
@@ -897,6 +916,9 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
         <tr><td>Colour, grain, light, water clarity</td><td><b>Reconstructed</b></td><td>For the picture only; no effect on the relief.</td></tr>
         <tr><td>Current, shear line, zones</td><td><b>Calculated</b></td><td>Trend, not calibrated on measured speeds.</td></tr>
         <tr><td>Boils in the 3D view</td><td><b>Calculated and assumed</b></td><td>Rises caused by the bed: calculation. Stirring: law measured in rivers. Stronger on the shear line: assumed, from confluences studied elsewhere. Spreading at the surface: assumed.</td></tr>
+        <tr><td>Streamlines</td><td><b>Calculated and assumed</b></td><td>Current: calculation, for 20 pairs of flows, blended according to the flows shown. Paths: drawn at random with the stirring of the boils. Colour stretched on the flows shown.</td></tr>
+        <tr><td>Kolks</td><td><b>Calculated and assumed</b></td><td>Place: calculation (shear and drop in the bed). Shape: exaggerated. Rule: assumed (Matthes, 1947).</td></tr>
+        <tr><td>Today's flows</td><td><b>Measured</b></td><td>Hourly readings of the Walloon public service at Salzinnes and Profondeville, median of the last 24 hours, written into the page every morning.</td></tr>
         <tr><td>Predators</td><td><b>Hypothesis</b></td><td>Written rules and observations, matched with the bed and the current; not yet checked on site.</td></tr>
         <tr><td>GPS position</td><td><b>Calculated</b></td><td>About 1 m.</td></tr>
         <tr><td>Sewer and storm basin outlets</td><td><b>Public data</b></td><td>None in this area.</td></tr>
@@ -943,8 +965,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 </section>
 <section id="regl" class="view" hidden>
   <div class="gbar"><button type="button" id="reglBack" data-ta="backHome" aria-label="Back to the home screen"><span data-t="home">Home</span></button><b data-t="reglBar">Fishing rules</b><button type="button" id="reglLang"></button></div>
-  <article data-lang="fr" lang="fr"><h1>Réglementation</h1><p class="lead">Cette partie est en préparation.</p></article>
-  <article data-lang="en" lang="en"><h1>Fishing rules</h1><p class="lead">This part is being prepared.</p></article>
+  <article data-lang="fr" lang="fr"><h1>Où la pêche est interdite</h1><p class="lead">Ce qui est en rouge sur la carte et dans la 3D, dit en mots.</p><p>Partout en Wallonie, sans qu'aucun panneau ne soit nécessaire, la pêche est interdite&nbsp;:</p><ul><li>dans les <b>écluses</b>&nbsp;;</li><li>dans les <b>passes à poissons</b> et les autres passages aménagés pour les poissons, et à moins de <b>50&nbsp;m</b> autour, sur toute la largeur de l'eau&nbsp;;</li><li>sur les <b>barrages et déversoirs</b>, et jusqu'à <b>50&nbsp;m en aval</b>, en eaux calmes&nbsp;;</li><li>du haut des <b>ponts et passerelles</b> qui enjambent les voies hydrauliques&nbsp;;</li><li>à moins de <b>50&nbsp;m d'un concours</b>, pendant le concours et les deux heures avant.</li></ul><p>Quelques lieux nommés s'y ajoutent (île Monsin, les noues sauf celles de la Sambre et du Hemlot, les lacs de la Gileppe et d'Eupen, le Ry de Rome), et d'autres zones sont signalées sur place par un panneau.</p><h2>Ici, à la confluence</h2><p>En rouge&nbsp;: les deux ponts routiers sur la Sambre, la passerelle et le pont des Ardennes, d'où l'on ne peut pas pêcher. Aucune écluse, passe à poissons ni barrage dans le cadre&nbsp;; partout ailleurs, la pêche du bord est permise de jour.</p><p class="src">Source&nbsp;: Maison wallonne de la pêche, page «&nbsp;Interdictions&nbsp;», mise à jour du 24&nbsp;juin 2026 (<a href="https://www.maisondelapeche.be/fr/pratiques-interdites">maisondelapeche.be</a>)&nbsp;; ponts&nbsp;: SPW.</p></article>
+  <article data-lang="en" lang="en"><h1>Where fishing is banned</h1><p class="lead">What is red on the map and in the 3D view, put into words.</p><p>Everywhere in Wallonia, with no sign needed, fishing is banned:</p><ul><li>in <b>locks</b>;</li><li>in <b>fish passes</b> and the other ways built for fish, and less than <b>50&nbsp;m</b> around them, across the whole width of the water;</li><li>on <b>weirs and spillways</b>, and up to <b>50&nbsp;m downstream</b>, in slow waters;</li><li>from the top of <b>bridges and footbridges</b> over the waterways;</li><li>less than <b>50&nbsp;m from a competition</b>, while it lasts and for the two hours before.</li></ul><p>A few named places are added (Monsin island, side channels except those of the Sambre and the Hemlot, the Gileppe and Eupen lakes, the Ry de Rome), and other areas are signposted on site.</p><h2>Here, at the confluence</h2><p>In red: the two road bridges over the Sambre, the footbridge and the Pont des Ardennes, which you may not fish from. No lock, fish pass or weir in this area; everywhere else, fishing from the bank is allowed by day.</p><p class="src">Source: Maison wallonne de la pêche, page “Interdictions”, updated 24 June 2026 (<a href="https://www.maisondelapeche.be/fr/pratiques-interdites">maisondelapeche.be</a>); bridges: SPW.</p></article>
 </section>
 <!-- MODE D'EMPLOI : fin -->
 
@@ -1277,6 +1299,22 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 .laypanel .sw{grid-auto-flow:dense}
 .laypanel .sw .dessin{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .laypanel .sw .dessin button{min-height:44px;padding:2px 3px;border-radius:10px;text-align:center;font:600 13.5px/1.1 var(--head);letter-spacing:.02em}
+.laypanel .sw .dessin:has(button:nth-child(3)){grid-template-columns:minmax(40px,auto) minmax(40px,auto) minmax(min-content,1fr)}
+.laypanel .sw .dessin:has(button:nth-child(3)) button{font-size:12.5px;letter-spacing:0}
+[data-key] .lgk{display:inline-flex;justify-content:space-between;min-width:150px;margin-left:6px;padding:1px 7px;border-radius:4px;background:linear-gradient(90deg,#4a03a1,#9c179e,#d6436a,#f2843a,#f0f921);font:600 11px/1.4 var(--head);color:#fff}
+[data-key] .lgk s{text-decoration:none}[data-key] .lgk s+s{color:#1d1405}
+.laypanel .lig{grid-column:1/-1;display:grid;gap:6px;margin:2px 0 8px;font-size:13px;line-height:1.35;color:inherit}
+.laypanel .lig[hidden],.laypanel .lig [hidden]{display:none!important}
+.laypanel .lig .lq{margin:0;font:600 13px/1.2 var(--head);letter-spacing:.04em;color:var(--amber)}
+.laypanel .lig label{display:grid;gap:2px}
+.laypanel .lig input[type=range]{width:100%;min-height:32px;accent-color:#f0a030}
+.laypanel .lig .ltoday{justify-self:start;min-height:36px;padding:0 12px;border-radius:999px;font:600 13px/1 var(--head)}
+.laypanel .lig .lgauge{position:relative;height:8px;margin:6px 4px 0;border-radius:4px;background:linear-gradient(90deg,#3c6fb4,#7fc4a0,#e8c04a,#d9473a)}
+.laypanel .lig .lgauge i{position:absolute;top:-5px;width:5px;height:18px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 0 1.5px #10282c}
+.laypanel .lig .lgl,.laypanel .lig .lnote{margin:0}
+.laypanel .lig .lnote{opacity:.78;font-size:12.5px}
+.laypanel .lig .lkey{display:flex;justify-content:space-between;margin:2px 0 0;padding:3px 8px;border-radius:6px;font:600 12px/1.2 var(--head);color:#fff;background:linear-gradient(90deg,#4a03a1,#9c179e,#d6436a,#f2843a,#f0f921)}
+.laypanel .lig .lkey span{color:#1d1405}
 .laypanel .sw .dessin button[aria-checked="true"]{background:var(--amber);border-color:var(--amber);color:#1d1405}
 .zonepanel .liste{display:grid;grid-template-columns:1fr;gap:5px}
 .zonepanel .liste button,.zonepanel .none{min-height:44px;padding:5px 10px 6px;border-radius:11px;border:1px solid var(--edge);background:transparent;text-align:left;cursor:pointer;touch-action:manipulation;display:grid;gap:1px;align-content:center}
@@ -1343,6 +1381,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="today.js"></script>
 <script>
 "use strict";
 const META = /*META*/;
@@ -1362,7 +1401,7 @@ const TEXT = {
     switchTo: "Switch to English", language: "Language", dateLocale: "en-GB",
     kicker: "Riverbed survey · one point every 50 cm", kickerPlace: " · riverbed survey, one point every 50 cm",
     homeLead: "What lies under the water, as measured by the Service public de Wallonie. Pick a view.",
-    homeRegl: "Fishing rules", homeReglSub: "What is allowed and what is not", reglBar: "Fishing rules",
+    homeRegl: "Fishing rules", homeReglSub: "Where fishing is banned", reglBar: "Fishing rules",
     regTag: "official", regKey: "no fishing",
     homeGuide: "How to use this page", homeGuideSub: "Map, 3D, layers, settings: what each one is for", guideBar: "How to use this page",
     views: "Views", map: "Map",
@@ -1421,7 +1460,7 @@ const TEXT = {
     infoOutT: "Sewer and storm basin outlets: public data", infoGpsT: "GPS position: computed",
     zonesBtn: "Zones", zonesH: "Confluence zones", zoneNone: "No zone", zoneKey: "Zone", zoneSrc: "Zones after Best’s confluence model (1987).",
     zoneAbsent: "not found here", zoneChoose: "Pick a zone to highlight it on the map and in 3D.", zoneShown: n => n + ": highlighted on the map and in 3D.", zoneMissing: (n, s) => n + ": not found in this frame for this flow situation (" + s + ").",
-    nappe: "Water layer", naps: { surface: "Surface", mi: "Mid-depth", fond: "Bottom" }, dessin: "Current drawing", dessins: ["Streaks", "Arrows"], napKey: { mi: "mid-depth", fond: "bottom", surface: "surface" }, cisDense: "denser where the waters rub", cisSlow: "slow side",
+    nappe: "Water layer", naps: { surface: "Surface", mi: "Mid-depth", fond: "Bottom" }, dessin: "Current drawing", dessins: ["Streaks", "Arrows", "Streamlines"], napKey: { mi: "mid-depth", fond: "bottom", surface: "surface" }, cisDense: "denser where the waters rub", cisSlow: "slow side",
     napInfo: "Three layers of water, at the surface, mid-depth and near the bottom, on one scale, so the bottom looks slower. Tick one or more. Arrows move faster where the flow is stronger and turn back in return currents; at the surface, boils push them sideways; no figures are shown.",
     infoGps: "Coordinates are converted from the Belgian Lambert 72 grid of the survey to GPS (WGS 84) with the official seven-parameter formula, stated accurate to about 1 m. Waypoints stay on this device; nothing is sent."
   },
@@ -1429,7 +1468,7 @@ const TEXT = {
     switchTo: "Passer en français", language: "Langue", dateLocale: "fr-BE",
     kicker: "Relevé du fond · un point tous les 50 cm", kickerPlace: " · relevé du fond, un point tous les 50 cm",
     homeLead: "Ce qu'il y a sous l'eau, mesuré par le Service public de Wallonie. Choisissez une vue.",
-    homeRegl: "Réglementation", homeReglSub: "Ce qui est permis et ce qui est interdit", reglBar: "Réglementation",
+    homeRegl: "Réglementation", homeReglSub: "Où la pêche est interdite", reglBar: "Réglementation",
     regTag: "officiel", regKey: "pêche interdite",
     homeGuide: "Mode d'emploi", homeGuideSub: "Carte, 3D, couches, réglages : à quoi sert chaque chose", guideBar: "Mode d'emploi",
     views: "Vues", map: "Carte",
@@ -1488,7 +1527,7 @@ const TEXT = {
     infoOutT: "Arrivées d'égouts et de bassins d'orage : données publiques", infoGpsT: "Point GPS : calculé",
     zonesBtn: "Zones", zonesH: "Zones de confluence", zoneNone: "Aucune zone", zoneKey: "Zone", zoneSrc: "Zones d'après le modèle de confluence de Best (1987).",
     zoneAbsent: "pas trouvée ici", zoneChoose: "Choisissez une zone : elle sera mise en évidence sur la carte et dans la 3D.", zoneShown: n => n + " : mise en évidence sur la carte et dans la 3D.", zoneMissing: (n, s) => n + " : pas trouvée dans ce cadre pour cette situation (" + s + ").",
-    nappe: "Nappe", naps: { surface: "Surface", mi: "Mi-hauteur", fond: "Fond" }, dessin: "Dessin du courant", dessins: ["Traits", "Flèches"], napKey: { mi: "mi-hauteur", fond: "fond", surface: "surface" }, cisDense: "plus dense là où l'eau frotte", cisSlow: "côté lent",
+    nappe: "Nappe", naps: { surface: "Surface", mi: "Mi-hauteur", fond: "Fond" }, dessin: "Dessin du courant", dessins: ["Traits", "Flèches", "Lignes de courant"], napKey: { mi: "mi-hauteur", fond: "fond", surface: "surface" }, cisDense: "plus dense là où l'eau frotte", cisSlow: "côté lent",
     napInfo: "Trois nappes, en surface, à mi-hauteur et près du fond, sur une même échelle : le fond paraît donc plus lent. Cochez-en une ou plusieurs. Les flèches vont plus vite là où le courant est plus fort et se retournent dans les contre-courants ; en surface, les bouillons les poussent de côté ; aucun chiffre n'est affiché.",
     infoGps: "Les coordonnées sont converties de la grille Lambert belge 72 du relevé vers le GPS (WGS 84) par la formule officielle à sept paramètres, donnée à 1 m près environ. Les repères restent dans cet appareil ; rien n'est envoyé."
   }
@@ -2489,8 +2528,8 @@ const LAY = { on: {}, sit: Math.max(0, SITS.indexOf("normal")), ready: false, lo
   tint: new Uint8ClampedArray(W2*H2*4), tinted: false, stamp: 0, zones: {retour: false, abri: false}, raf: 0, t2: 0,
   zoneSel: null, zoneN: 0, zoneGone: false, zoneTint: new Uint8ClampedArray(W2*H2*4), zoneStamp: 0, zt: 0 };
 for(const id of LAYER_IDS) LAY.on[id] = false;                 // everything is off at first
-LAY.dessin = (() => { try{ return localStorage.getItem("riverbed.dessin") === "fleches" ? "fleches" : "traits"; }catch(_){ return "traits"; } })();      // since 14 h 06 (Clément): thin streaks by default, the arrows of the first try on demand, to compare; kept on this device
-function dessinSet(d){ LAY.dessin = d === "fleches" ? "fleches" : "traits"; try{ localStorage.setItem("riverbed.dessin", LAY.dessin); }catch(_){} P2.n = 0; F3.n = 0; layChanged(); }
+LAY.dessin = (() => { try{ const d = localStorage.getItem("riverbed.dessin"); return d === "fleches" || (d === "lignes" && LAYERS.lignes) ? d : "traits"; }catch(_){ return "traits"; } })();      // since 14 h 06 (Clément): thin streaks by default, the arrows of the first try on demand, to compare; kept on this device
+function dessinSet(d){ LAY.dessin = d === "fleches" || (d === "lignes" && LAYERS.lignes) ? d : "traits"; try{ localStorage.setItem("riverbed.dessin", LAY.dessin); }catch(_){} P2.n = 0; F3.n = 0; layChanged(); }
 const PANEL_PARTS = [];                                        // optional blocks of the panels (the situation selector adds itself here)
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const tl = v => v == null ? "" : typeof v === "string" ? v : (v[lang] || v.fr || v.en || "");       // a text that comes with the data, in the current language
@@ -2603,6 +2642,7 @@ function layChanged(){
   layTint(); zoneMask(); layPaint();
   if(MAP.ready){ mapChanged(); layMapDraw(); }
   lay2dKick();
+  if(LIGD){ ligEnsure(); ligPanel(); }
 }
 function outletText(id, short){
   const L = LAYERS[id]; if(L.retenus) return txt("withheld"); if(L.publiable === "oui" && (L.points || []).length) return txt("outletTint");
@@ -2613,7 +2653,7 @@ function layPaint(){                             // switches, notes and keys, in
   for(const b of document.querySelectorAll(".laypanel [role=switch]")){ const id = b.dataset.layer;
     b.firstChild.textContent = txt("lyr")[id]; b.children[1].textContent = id === "courant" || id === "cisaillement" ? txt("trend") : id === "carnassiers" ? txt("hypo") : id === "reglementation" ? txt("regTag") : "";
     b.setAttribute("aria-checked", LAY.on[id] ? "true" : "false"); }
-  for(const b of document.querySelectorAll(".laypanel [data-dessin]")){ const k = b.dataset.dessin === "fleches" ? 1 : 0; b.textContent = txt("dessins")[k]; b.setAttribute("aria-checked", b.dataset.dessin === LAY.dessin ? "true" : "false"); }
+  for(const b of document.querySelectorAll(".laypanel [data-dessin]")){ const k = {traits: 0, fleches: 1, lignes: 2}[b.dataset.dessin] || 0; b.textContent = txt("dessins")[k]; b.setAttribute("aria-checked", b.dataset.dessin === LAY.dessin ? "true" : "false"); }
   for(const b of document.querySelectorAll(".laypanel [data-nappe]")){ b.textContent = txt("naps")[b.dataset.nappe]; b.setAttribute("aria-checked", napsOn().includes(b.dataset.nappe) ? "true" : "false"); }
   for(const id of ["mapLay", "bLay"]) $(id).classList.toggle("on", any);
   for(const part of PANEL_PARTS) part.paint();
@@ -2629,7 +2669,8 @@ function layPaint(){                             // switches, notes and keys, in
   if(LAY.failed) notes += "<p>" + esc(txt("layFail")(LAY.failed)) + "</p>";
   if(LAY.on.courant){ const c = LAYERS.courant, cl = (c.classes && c.classes[lang]) || txt("cls"), ty = (c.types && c.types[lang]) || txt("types");
     notes += '<p data-note="courant"><b>' + esc(txt("lyr").courant) + " · " + esc(txt("trend")) + ".</b> " + esc(tl(c.info || c.methode)) + "</p>";
-    key += '<div data-key="courant"><b>' + esc(txt("lyr").courant) + "</b> · <em>" + esc(txt("trend")) + '</em><span class="cl">' + cl.map((w, k) => '<u><i class="d' + (k + 1) + '"></i>' + esc(w) + "</u>").join("") + "</span>"
+    if(LAYERS.lignes && LAY.dessin === "lignes") key += '<div data-key="courant"><b>' + esc(txt("lyr").courant) + "</b> · <em>" + esc(txt("trend")) + '</em><span class="lgk"><s>' + esc(ligT("slow")) + "</s><s>" + esc(ligT("fast")) + "</s></span></div>";      // streamlines: one ramp, speed only
+    else key += '<div data-key="courant"><b>' + esc(txt("lyr").courant) + "</b> · <em>" + esc(txt("trend")) + '</em><span class="cl">' + cl.map((w, k) => '<u><i class="d' + (k + 1) + '"></i>' + esc(w) + "</u>").join("") + "</span>"
       + (NAPS.length ? '<span class="np">' + NAPUI.filter(n => napsOn().includes(n)).map(n => '<u><i class="' + ({mi: "mi", fond: "fo", surface: "su"})[n] + '"></i>' + esc(txt("napKey")[n]) + "</u>").join("") + "</span>" : "")
       + (LAY.zones.retour || LAY.zones.abri ? '<span class="zn">' + ["retour", "abri"].filter(z => LAY.zones[z]).map(z => '<u><i style="background:rgb(' + TINT[z] + ')"></i>' + esc(ty[z]) + "</u>").join("") + "</span>" : "") + "</div>"; }
   if(LAY.on.cisaillement){ const c = LAYERS.cisaillement;
@@ -2678,7 +2719,7 @@ function layBuildPanels(){
     for(const id of LAYER_IDS){ const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "switch"); b.dataset.layer = id; b.innerHTML = "<b></b><small></small><i></i>";
       b.onclick = () => laySet(id, !LAY.on[id]); P.querySelector(".sw").appendChild(b);
       if(id === "courant"){ const g = document.createElement("div"); g.className = "dessin"; g.setAttribute("role", "group"); g.dataset.ta = "dessin";      // streaks or arrows, right under the current
-        for(const d of ["traits", "fleches"]){ const c = document.createElement("button"); c.type = "button"; c.setAttribute("role", "menuitemradio"); c.dataset.dessin = d; c.onclick = () => dessinSet(d); g.appendChild(c); }
+        for(const d of LAYERS.lignes ? ["traits", "fleches", "lignes"] : ["traits", "fleches"]){ const c = document.createElement("button"); c.type = "button"; c.setAttribute("role", "menuitemradio"); c.dataset.dessin = d; c.onclick = () => dessinSet(d); g.appendChild(c); }
         P.querySelector(".sw").appendChild(g); } }
     P.querySelector(".shut").onclick = () => layOpen(pid, false);
     $(bid).onclick = () => layOpen(pid, P.hidden);
@@ -2782,7 +2823,7 @@ function wetShown(){                             // screen area of the water sho
   return (0.3*n + 0.7*sum)*16*MAP.s*MAP.s;          // fewer arrows away from the confluence: the count follows the same weights
 }
 function lay2dEnsure(){                          // how many dashes and dots, for this view and this situation: many thin dashes, about one for 20 x 20 screen pixels of water, weighted (more near the confluence); clouds that grow slower than the zoom (no solid patch)
-  const flow = !!(LAY.on.courant && LAY.ready && LAY.cur), pred = !!(LAY.on.carnassiers && LAY.ready && LAY.car), shear = !!(LAY.on.cisaillement && LAY.ready && LAY.cis), key = [MAP.cx, MAP.cy, MAP.s, MAP.vw, MAP.vh, LAY.sit].join();
+  const flow = !!(LAY.on.courant && LAY.ready && LAY.cur) && LAY.dessin !== "lignes", pred = !!(LAY.on.carnassiers && LAY.ready && LAY.car), shear = !!(LAY.on.cisaillement && LAY.ready && LAY.cis), key = [MAP.cx, MAP.cy, MAP.s, MAP.vw, MAP.vh, LAY.sit].join();
   if(!flow) P2.n = 0; else { if(P2.wk !== key){ P2.wk = key; P2.wet = wetShown(); } const D = DR2[LAY.dessin], n = clamp(Math.round(P2.wet/D.per), D.min, CAP.c2); if((reducedMotion && P2.key !== key) || P2.nk !== LAY.napSel) P2.n = 0;   // still picture: drawn again for the new view; another water layer: drawn again
     for(let k = P2.n; k < n; k++) p2Spawn(k, true); P2.n = n; P2.key = key; P2.nk = LAY.napSel; }
   if(!pred) D2.n = 0; else { if(D2.key !== key){ d2Table(); if(reducedMotion || D2.sit !== LAY.sit) D2.n = 0; D2.key = key; D2.sit = LAY.sit; }      // a new situation redraws the cloud at once; a new view lets it renew by itself
@@ -2851,6 +2892,7 @@ function layMapDraw(){
         for(let q = 0; q < P2.m; q++){ const o = 12*q; if(L[o] !== nap || L[o+1] !== ty || L[o+2] !== bin) continue; x.moveTo(L[o+4+2*s], L[o+5+2*s]); x.lineTo(L[o+6+2*s], L[o+7+2*s]); any = true; }
         if(any){ x.strokeStyle = "rgba(" + col + "," + (ALPHA2[bin]*TRAIL2[s]).toFixed(3) + ")"; x.lineWidth = WIDE2[bin]*(s ? 0.9 : 1); x.stroke(); } } } }
   else P2.m = 0;
+  lig2d(x);                                      // streamlines: still paths, coloured by speed (section 15)
   const cross = (sx, sy, ink) => { for(const [col, wide] of [["rgba(255,255,255,.92)", 3.6], [ink, 1.3]]){ x.strokeStyle = col; x.lineWidth = wide; x.beginPath(); x.moveTo(sx - 9, sy); x.lineTo(sx + 9, sy); x.moveTo(sx, sy - 9); x.lineTo(sx, sy + 9); x.stroke(); } };
   x.lineCap = "butt";
   if(GPS.p && !GPS.wp) cross((GPS.p.i - MAP.cx)*MAP.s + MAP.vw/2, (GPS.p.j - MAP.cy)*MAP.s + MAP.vh/2, "#b45309");      // the spot just pointed at, while its sheet is open
@@ -2859,7 +2901,7 @@ function layMapDraw(){
       cross(sx, sy, "#191919");
       const name = wpName(w); x.strokeStyle = "rgba(255,255,255,.92)"; x.lineWidth = 3.2; x.strokeText(name, sx + 12, sy - 9); x.fillStyle = "#191919"; x.fillText(name, sx + 12, sy - 9); } }
 }
-const lay2dWanted = () => view === "map" && MAP.ready && LAY.ready && !reducedMotion && !document.hidden && !!(LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || (LAY.zoneSel && LAY.zoneN));
+const lay2dWanted = () => view === "map" && MAP.ready && LAY.ready && !reducedMotion && !document.hidden && !!((LAY.on.courant && LAY.dessin !== "lignes") || LAY.on.carnassiers || LAY.on.cisaillement || (LAY.zoneSel && LAY.zoneN));
 function lay2dKick(){                            // the animation runs only while a moving layer is shown; it stops by itself when the layers go off
   if(window.__TEST__ || LAY.raf || !lay2dWanted()) return;
   LAY.raf = requestAnimationFrame(t => { LAY.raf = 0; if(!lay2dWanted()){ LAY.t2 = 0; return; } const dt = LAY.t2 ? Math.min(0.05, (t - LAY.t2)/1000) : 0; LAY.t2 = t; lay2dStep(dt); lay2dKick(); });
@@ -3132,8 +3174,8 @@ function lay3dFrame(){                           // called before each picture o
   L3.zoneGroup.visible = !!(LAY.zoneSel && LAY.zoneN);
   if(L3.zoneGroup.visible){ if(L3.zoneStamp !== LAY.zoneStamp){ L3.zoneTex.needsUpdate = true; L3.zoneStamp = LAY.zoneStamp; blocksWith(L3.zoneGroup, LAY.zoneTint); }
     if(L3.zoneGroup.children.length) L3.zoneGroup.children[0].material.uniforms.uPulse.value = 0.15 + zoneAlpha(S.time); }
-  L3.flow.visible = flow;
-  if(!flow) F3.n = 0; else {
+  L3.flow.visible = flow && LAY.dessin !== "lignes"; if(LIGD) lig3d(flow && LAY.dessin === "lignes");
+  if(!flow || LAY.dessin === "lignes") F3.n = 0; else {
     if(F3.key !== LAY.napSel){ F3.n = 0; F3.key = LAY.napSel; }          // another water layer: drawn again
     if(L3.dk !== LAY.dessin){ F3.n = 0; L3.dk = LAY.dessin; L3.flow.material = LAY.dessin === "fleches" ? L3.matA : L3.matT; }
     const n = LAY.dessin === "fleches" ? clamp(Math.round(innerWidth*innerHeight/3400*(napsOn().length > 1 ? 1.3 : 1)), 80, 360) : clamp(Math.round(innerWidth*innerHeight/450*(napsOn().length > 1 ? 1.3 : 1)), 300, CAP.c3); for(let k = F3.n; k < n; k++) f3Spawn(k, g, true); F3.n = n;      // many thin streaks, as on the page before
@@ -3299,6 +3341,197 @@ function toolsCut(){                             // on a short screen the settin
   s.style.setProperty("--tw", t.offsetWidth + "px"); s.style.setProperty("--tt", t.offsetTop + "px");
 }
 function layView(){ gpsClose(); layPaint(); lay2dKick(); toolsCut(); setTimeout(toolsCut, 0); }   // called when the view changes
+/* ---------- 15. Streamlines (17/12/2026, Clément): agitated paths and kolks, computed for any pair of flows ---------- */
+// The flow field comes from a grid of calculations (same k-epsilon model as the current layer) for pairs of flows (Sambre, Meuse);
+// the page blends the four nearest pairs, lets water drops drift in it with the stirring of the layer (Nezu and Nakagawa 1993,
+// rhythm 0.3 k/eps, stronger on the shear line: assumed), and draws their paths. Colour = speed only, stretched on the flows shown.
+const LIGD = LAYERS.lignes || null;
+const LIG = { ready: false, loading: null, F: null, h: null, lines: null, kolks: null, vref: 1, q: null, group: null, built: "", busy: 0, timer: 0 };
+const LIGT = { fr: { today: "Aujourd'hui", meuse: "Meuse", sambre: "Sambre", flows: "Débits", force: "Force du courant", forces: ["étiage", "normal", "crue", "grosse crue"],
+    slow: "lent", fast: "rapide", stretched: "Couleurs étirées sur ces débits.", kolk: "Kolks (3D : colonnes épaisses ; carte : éclatements noirs et blancs) : l'eau monte du fond et s'étale en champignon à la surface. Forme exagérée, endroit calculé, règle supposée.",
+    beyond: "Au-delà des débits calculés : le plus fort calculé est montré.", measured: q => "Relevé du " + q, none: "Pas de relevé : débits habituels (médianes depuis 2021).", unit: " m³/s" },
+  en: { today: "Today", meuse: "Meuse", sambre: "Sambre", flows: "Flows", force: "Strength of the current", forces: ["low water", "normal", "high water", "major flood"],
+    slow: "slow", fast: "fast", stretched: "Colours stretched on these flows.", kolk: "Kolks (3D: thick columns; map: black and white bursts): water rises from the bed and spreads like a mushroom at the surface. Shape exaggerated, place calculated, rule assumed.",
+    beyond: "Beyond the calculated flows: the highest calculated is shown.", measured: q => "Reading of " + q, none: "No reading: usual flows (medians since 2021).", unit: " m³/s" } };
+const ligT = k => (LIGT[lang] || LIGT.en)[k];
+const PLASMA = [[0.290,0.012,0.631],[0.467,0.004,0.659],[0.612,0.090,0.620],[0.737,0.208,0.525],[0.839,0.325,0.431],[0.918,0.447,0.341],[0.973,0.580,0.255],[0.992,0.729,0.169],[0.941,0.976,0.129]];
+const plasma = t => { t = clamp(t, 0, 1)*(PLASMA.length - 1); const i = Math.min(PLASMA.length - 2, t | 0), u = t - i, a = PLASMA[i], b = PLASMA[i + 1]; return [a[0] + (b[0] - a[0])*u, a[1] + (b[1] - a[1])*u, a[2] + (b[2] - a[2])*u]; };
+const ligRand = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; };
+const Z0L = Math.pow(21.1*0.030, 6)/30;
+const fProf = (h, z) => { h = Math.max(h, 4*Z0L/Math.max(z, 1e-6)); return Math.max(Math.log(z*h/Z0L), 0)/Math.max(Math.log(h/Z0L) - 1, 1e-6); };
+const ligX = i => -halfX + (4*i + 1.5)*CX, ligZ = j => -halfZ + (4*j + 1.5)*CZ;
+function ligFlows(){                               // the flows shown: chosen by hand, or today's reading, or the usual flows
+  if(LIG.q) return LIG.q;
+  const T = window.TODAY;
+  if(T && T.sambre > 0 && T.meuse > 0) return { sambre: T.sambre, meuse: T.meuse, today: true };
+  return { sambre: LIGD.habituel.sambre, meuse: LIGD.habituel.meuse, today: false };
+}
+function ligLoad(){
+  if(LIG.loading) return LIG.loading;
+  LIG.loading = Promise.all([loadImage(LIGD.png), loadData()]).then(([im, d]) => {
+    const C = LIGD.colonnes, n = LIGD.cas.length, R = Math.ceil(n/C), px = pixels(im, C*W2, R*2*H2), N = W2*H2;
+    LIG.cas = LIGD.cas.map((c, k) => { const cx = (k % C)*W2, cy = Math.floor(k/C)*2*H2, f = { dx: new Float32Array(N), dz: new Float32Array(N), v: new Float32Array(N), wb: new Float32Array(N), tl: new Float32Array(N), s: new Float32Array(N), eau: new Uint8Array(N) };
+      for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ const a = 4*((cy + j)*C*W2 + cx + i), b = 4*((cy + H2 + j)*C*W2 + cx + i), o = j*W2 + i;
+        if(!px[a+2]) continue; f.eau[o] = 1; f.dx[o] = (px[a] - 128)/127; f.dz[o] = (px[a+1] - 128)/127; f.v[o] = (px[a+2] - 1)/254*c.vmax;
+        f.wb[o] = (px[b] - 128)/127*c.wbmax; f.tl[o] = Math.max(0.5, (px[b+1] - 1)/254*60); f.s[o] = px[b+2]/255; }
+      return f; });
+    const h = new Float32Array(N);                 // depth of each 2 m cell, from the surveyed bed
+    for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ let s = 0, m = 0; for(let b = 0; b < 4; b++) for(let a = 0; a < 4; a++){ const jj = 4*j + b, ii = 4*i + a; if(jj < HH && ii < W && d.M[jj*W + ii]){ s += d.H[jj*W + ii]; m++; } } h[j*W2 + i] = m ? Math.max(0.3, -s/m) : 0; }
+    LIG.h = h; LIG.ready = true;
+  });
+  return LIG.loading;
+}
+function ligBlend(q){                              // the four nearest calculated pairs, weighted in log of the flow
+  const at = (arr, x) => { const L = arr.map(Math.log), lx = Math.log(clamp(x, arr[0], arr[arr.length - 1])); let i = 0; while(i < arr.length - 2 && lx > L[i + 1]) i++; return [i, clamp((lx - L[i])/(L[i + 1] - L[i] || 1), 0, 1)]; };
+  const S = LIGD.sambre, M = LIGD.meuse, [is, ts] = at(S, q.sambre), [im, tm] = at(M, q.meuse), nm = M.length;
+  const parts = [[is, im, (1 - ts)*(1 - tm)], [is + 1, im, ts*(1 - tm)], [is, im + 1, (1 - ts)*tm], [is + 1, im + 1, ts*tm]].filter(p => p[2] > 1e-6);
+  const N = W2*H2, F = { dx: new Float32Array(N), dz: new Float32Array(N), v: new Float32Array(N), wb: new Float32Array(N), tl: new Float32Array(N), s: new Float32Array(N), eau: LIG.cas[0].eau };
+  for(const [a, b, w] of parts){ const c = LIG.cas[a*nm + b]; for(let o = 0; o < N; o++){ if(!F.eau[o]) continue; F.dx[o] += w*c.dx[o]; F.dz[o] += w*c.dz[o]; F.v[o] += w*Math.log(c.v[o] + 1e-4); F.wb[o] += w*c.wb[o]; F.tl[o] += w*c.tl[o]; F.s[o] += w*c.s[o]; } }
+  for(let o = 0; o < N; o++){ if(!F.eau[o]) continue; F.v[o] = Math.exp(F.v[o]) - 1e-4; const n = Math.hypot(F.dx[o], F.dz[o]) || 1; F.dx[o] /= n; F.dz[o] /= n; }
+  F.beyond = q.sambre > S[S.length - 1]*1.02 || q.meuse > M[M.length - 1]*1.02;
+  return F;
+}
+function ligBil(a, x, z){
+  let fi = (x + halfX)/(4*CX) - 0.375, fj = (z + halfZ)/(4*CZ) - 0.375; fi = clamp(fi, 0, W2 - 1.001); fj = clamp(fj, 0, H2 - 1.001);
+  const i = fi | 0, j = fj | 0, u = fi - i, v = fj - j, o = j*W2 + i;
+  return (a[o]*(1 - u) + a[o + 1]*u)*(1 - v) + (a[o + W2]*(1 - u) + a[o + W2 + 1]*u)*v;
+}
+function ligPaths(F){                              // water drops let loose at the upstream edges of the frame, carried and stirred
+  const rnd = ligRand(7), gauss = () => { let u = 0, v = 0; while(!u) u = rnd(); v = rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+  const seeds = [];
+  for(let j = 0; j < H2; j++){ if(F.eau[j*W2] && F.dx[j*W2] > 0.2) seeds.push([ligX(0) - 1.4, ligZ(j)]); if(F.eau[j*W2 + W2 - 1] && F.dx[j*W2 + W2 - 1] < -0.2) seeds.push([ligX(W2 - 1) + 1.4, ligZ(j)]); }
+  for(let i = 0; i < W2; i++){ if(F.eau[i] && F.dz[i] > 0.2) seeds.push([ligX(i), ligZ(0) - 1.4]); const o = (H2 - 1)*W2 + i; if(F.eau[o] && F.dz[o] < -0.2) seeds.push([ligX(i), ligZ(H2 - 1) + 1.4]); }
+  const n = LIGD.particules || 360, out = [], caps = [], wetF = F.eau;      // each step moves the drop about 1 m, whatever the flow: the paths cross the whole frame at low water too
+  const eauF = new Float32Array(W2*H2); for(let o = 0; o < eauF.length; o++) eauF[o] = wetF[o];
+  for(let p = 0; p < n && seeds.length; p++){
+    const s0 = seeds[(rnd()*seeds.length) | 0]; let x = s0[0] + (rnd() - 0.5)*2, z = s0[1] + (rnd() - 0.5)*2, ze = 0.08 + 0.87*rnd(), w = 0, ul = 0;
+    const pts = []; let since = 3;
+    for(let step = 0; step < 2600; step++){
+      if(ligBil(eauF, x, z) < 0.5){ if(step > 4) break; }
+      let dx = ligBil(F.dx, x, z), dz = ligBil(F.dz, x, z); const nn = Math.hypot(dx, dz) || 1; dx /= nn; dz /= nn;
+      const h = Math.max(ligBil(LIG.h, x, z), 0.5), vmi = ligBil(F.v, x, z), U = vmi/Math.max(fProf(h, 0.5), 1e-3), us = Math.sqrt(9.81)*0.030*U/Math.pow(h, 1/6);
+      const uh = U*fProf(h, clamp(ze, 0.02, 1)), dt = clamp(1/Math.max(uh, 1e-3), 0.25, 8);
+      const s = ligBil(F.s, x, z), wb = ligBil(F.wb, x, z), T = Math.max(ligBil(F.tl, x, z), 0.5), a = Math.exp(-dt/T), q = Math.sqrt(1 - a*a);
+      const sn2 = Math.pow(1.27*us*Math.exp(-ze), 2), ss2 = Math.pow(0.5*0.55*U*s, 2), sw2 = sn2 + ss2;
+      w = w*a + Math.sqrt(sw2)*q*gauss() + 0.5*(1 + w*w/Math.max(sw2, 1e-12))*(-2*sn2/h)*dt;
+      ul = ul*a + Math.sqrt(Math.pow(1.63*us, 2) + Math.pow(0.4*U*s, 2))*q*gauss();
+      const wz = wb*(1 - ze) + w; ze += wz*dt/h;
+      if(ze < 0.03){ ze = 0.06 - ze; w = Math.abs(w); }
+      if(ze > 0.98){ if(wz > 0.12){ ul += (rnd() < 0.5 ? -1 : 1)*wz; caps.push(x, z); } ze = 1.96 - ze; w = -Math.abs(w); }      // arriving fast at the surface, the water spreads sideways: the cap of the mushroom (assumed)
+      ze = clamp(ze, 0.03, 0.98);
+      x += (uh*dx - ul*dz)*dt; z += (uh*dz + ul*dx)*dt;
+      if(Math.abs(x) > halfX + 2 || Math.abs(z) > halfZ + 2) break;
+      since += Math.hypot(uh, ul)*dt; if(since >= 2.5){ pts.push(x, ze, z, uh); since = 0; }
+    }
+    if(pts.length >= 40) out.push(Float32Array.from(pts));
+  }
+  out.caps = Float32Array.from(caps);
+  return out;
+}
+function ligKolks(F){                              // kolks: strong shear line at the foot of a drop of the bed; drawn exaggerated
+  const N = W2*H2, hz = new Float32Array(N), sm = new Float32Array(N), sc = new Float32Array(N);
+  const box = (src, dst, r) => { for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ let s = 0, m = 0; for(let b = -r; b <= r; b++) for(let a = -r; a <= r; a++){ const jj = j + b, ii = i + a; if(jj < 0 || ii < 0 || jj >= H2 || ii >= W2 || !F.eau[jj*W2 + ii]) continue; s += src[jj*W2 + ii]; m++; } dst[j*W2 + i] = m ? s/m : 0; } };
+  const bed = new Float32Array(N); for(let o = 0; o < N; o++) bed[o] = F.eau[o] ? -LIG.h[o] : 0;
+  box(bed, hz, 1); box(F.s, sm, 2);
+  for(let j = 1; j < H2 - 1; j++) for(let i = 1; i < W2 - 1; i++){ const o = j*W2 + i; if(!F.eau[o]) continue;
+    const gx = (hz[o + 1] - hz[o - 1])/4, gz = (hz[o + W2] - hz[o - W2])/4; sc[o] = Math.max(0, -(gx*F.dx[o] + gz*F.dz[o])); }
+  const casse = new Float32Array(N); for(let j = 2; j < H2 - 2; j++) for(let i = 2; i < W2 - 2; i++){ let m = 0; for(let b = -2; b <= 2; b++) for(let a = -2; a <= 2; a++) m = Math.max(m, sc[(j + b)*W2 + i + a]); casse[j*W2 + i] = m; }
+  const score = new Float32Array(N); for(let j = 20; j < H2 - 20; j++) for(let i = 20; i < W2 - 20; i++){ const o = j*W2 + i; const m = Math.min(sm[o], F.s[o]);      // 40 m from the frame edges, where the flows are set by hand
+    if(F.eau[o] && m > 0.03) score[o] = m*(1 + 8*casse[o]); }      // on the shear line itself, not only next to it
+  const picks = [];
+  for(let k = 0; k < (LIGD.kolks || 4); k++){ let best = 0, bo = -1; for(let o = 0; o < N; o++) if(score[o] > best){ best = score[o]; bo = o; } if(bo < 0) break;
+    picks.push(bo); const i0 = bo % W2, j0 = (bo/W2) | 0; for(let j = Math.max(0, j0 - 20); j <= Math.min(H2 - 1, j0 + 20); j++) for(let i = Math.max(0, i0 - 20); i <= Math.min(W2 - 1, i0 + 20); i++) if((i - i0)**2 + (j - j0)**2 <= 400) score[j*W2 + i] = 0; }
+  const strong = picks.filter(o => { const h = Math.max(LIG.h[o], 0.5), U = F.v[o]/Math.max(fProf(h, 0.5), 1e-3), us = Math.sqrt(9.81)*0.030*U/Math.pow(h, 1/6);
+    return 2*Math.hypot(1.27*us*Math.exp(-0.5), 0.5*0.55*U*F.s[o]) > 0.12; });      // low water: the column cannot reach the surface fast enough, no kolk drawn
+  const rnd = ligRand(3), out = [];
+  for(const o of strong){ const i = o % W2, j = (o/W2) | 0, x0 = ligX(i), z0 = ligZ(j), h = LIG.h[o], hb = -h, dx = F.dx[o], dz = F.dz[o], vmi = F.v[o];
+    for(let b = 0; b < 8; b++){ const ph = 2*Math.PI*b/8 + (rnd() - 0.5)*0.4, pts = [];
+      for(let t = 0; t <= 1.0001; t += 1/69){ const zz = hb + 0.3 + t*(h - 0.7), r = 0.7 + 2.2*Math.pow(t, 1.5), a = ph + 2.2*Math.PI*t, l = 4*t;
+        pts.push(x0 + r*Math.cos(a) + l*dx, (zz - hb)/h, z0 + r*Math.sin(a) + l*dz, vmi*fProf(h, clamp((zz - hb)/h, 0.03, 1))/fProf(h, 0.5)); }
+      const xa = pts[pts.length - 4], za = pts[pts.length - 2], cx = x0 + 4*dx, cz = z0 + 4*dz, ang = Math.atan2(za - cz, xa - cx);
+      for(let k = 1; k < 50; k++){ const t = k/49, R = 2.9 + 9*Math.sin(t*Math.PI/2), yy = -0.4 - h*0.6*Math.pow(Math.max(0, (t - 0.5)/0.5), 1.4), ze = clamp((yy - hb)/h, 0, 1);
+        pts.push(cx + R*Math.cos(ang + 0.6*t) + 3*t*dx, ze, cz + R*Math.sin(ang + 0.6*t) + 3*t*dz, vmi*fProf(h, clamp(ze, 0.03, 1))/fProf(h, 0.5)); }
+      out.push(Float32Array.from(pts)); } }
+  return { lines: out, at: strong.map(o => [ligX(o % W2), ligZ((o/W2) | 0)]) };
+}
+function ligCompute(){                             // flows -> field -> paths and kolks; the colours stretch on the speeds found
+  const q = ligFlows(), key = q.sambre.toFixed(2) + "|" + q.meuse.toFixed(2);
+  if(LIG.key === key) return;
+  const F = ligBlend(q); LIG.F = F; LIG.lines = ligPaths(F); LIG.kolks = ligKolks(F); LIG.key = key; LIG.stamp = (LIG.stamp || 0) + 1;
+  const v = []; for(const L of LIG.lines) for(let k = 3; k < L.length; k += 12) v.push(L[k]); v.sort((a, b) => a - b);
+  LIG.vref = Math.max(1e-3, v.length ? v[Math.min(v.length - 1, Math.floor(0.995*v.length))] : 1);
+}
+function ligWanted(){ return !!(LIGD && LAY.on.courant && LAY.dessin === "lignes"); }
+function ligEnsure(){                              // load once, compute when the flows change, then draw the map and the 3D again
+  if(!ligWanted()) return;
+  if(!LIG.ready){ ligLoad().then(() => { ligEnsure(); }).catch(() => {}); return; }
+  const before = LIG.key; ligCompute();
+  if(LIG.key !== before){ if(MAP.ready) layMapDraw(); if(S.ready && view === "3d" && window.__TEST__) draw(); }
+  ligPanel();
+}
+function ligY(ze, x, z){ const hb = height(x, z); return exagY(hb*(1 - ze)); }
+function lig3d(on){                                // tubes for the paths and the kolks, plus a hair line so the colours show from far away
+  if(!LIG.group){ LIG.group = new THREE.Group(); LIG.group.name = "streamlines"; scene.add(LIG.group); }
+  LIG.group.visible = !!on && !!LIG.lines;
+  if(!LIG.group.visible || LIG.built === LIG.key + "|" + S.exag) return;
+  for(const o of LIG.group.children.slice()){ LIG.group.remove(o); o.geometry.dispose(); o.material.dispose(); }
+  const L = new THREE.Vector3(-0.35, 0.8, 0.45).normalize(), up = new THREE.Vector3(0, 1, 0), H = up.clone().add(L).normalize();
+  const tube = (lines, R, K, pas) => {
+    let nv = 0; for(const P of lines) nv += Math.ceil(P.length/4/pas)*K;
+    const pos = new Float32Array(nv*3), col = new Float32Array(nv*3), idx = new Uint32Array(nv*6); let v = 0, ni = 0;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), t = new THREE.Vector3(), nr = new THREE.Vector3(), bn = new THREE.Vector3(), d = new THREE.Vector3();
+    for(const P of lines){ const m = Math.ceil(P.length/4/pas), n0 = v, pt = k => { const o = 4*Math.min(k*pas, P.length/4 - 1); return [P[o], ligY(P[o + 1], P[o], P[o + 2]), P[o + 2], P[o + 3]]; };
+      for(let k = 0; k < m; k++){ const p = pt(k), p0 = pt(Math.max(0, k - 1)), p1 = pt(Math.min(m - 1, k + 1)); a.set(p0[0], p0[1], p0[2]); b.set(p1[0], p1[1], p1[2]); t.subVectors(b, a).normalize();
+        nr.crossVectors(up, t); if(nr.lengthSq() < 1e-6) nr.set(1, 0, 0); nr.normalize(); bn.crossVectors(t, nr).normalize(); const c = plasma(p[3]/LIG.vref);
+        for(let s = 0; s < K; s++){ const th = 2*Math.PI*s/K; d.copy(nr).multiplyScalar(Math.cos(th)).addScaledVector(bn, Math.sin(th));
+          pos[3*v] = p[0] + R*d.x; pos[3*v + 1] = p[1] + R*d.y; pos[3*v + 2] = p[2] + R*d.z;
+          const sh = 0.8 + 0.3*Math.max(0, d.dot(L)), hl = 0.3*Math.pow(Math.max(0, d.dot(H)), 18); col[3*v] = Math.min(1, c[0]*sh + hl); col[3*v + 1] = Math.min(1, c[1]*sh + hl); col[3*v + 2] = Math.min(1, c[2]*sh + hl); v++; }
+        if(k) for(let s = 0; s < K; s++){ const a0 = n0 + (k - 1)*K + s, a1 = n0 + (k - 1)*K + (s + 1) % K; idx[ni++] = a0; idx[ni++] = a0 + K; idx[ni++] = a1; idx[ni++] = a1; idx[ni++] = a0 + K; idx[ni++] = a1 + K; } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos.subarray(0, 3*v), 3)); g.setAttribute("color", new THREE.BufferAttribute(col.subarray(0, 3*v), 3)); g.setIndex(new THREE.BufferAttribute(idx.subarray(0, ni), 1));
+    const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors: true, transparent: true})); mesh.frustumCulled = false; mesh.renderOrder = 1.55; return mesh; };      // after the water surface, like the streaks: read from above as well as under water
+  const hair = lines => { let n = 0; for(const P of lines) n += Math.ceil(P.length/4/2) - 1; const pos = new Float32Array(n*6), col = new Float32Array(n*6); let v = 0;
+    for(const P of lines){ let prev = null; for(let o = 0; o < P.length; o += 8){ const q = [P[o], ligY(P[o + 1], P[o], P[o + 2]), P[o + 2]], c = plasma(P[o + 3]/LIG.vref);
+      if(prev){ pos.set(prev[0], 3*v); col.set(prev[1], 3*v); v++; pos.set(q, 3*v); col.set(c, 3*v); v++; } prev = [q, c]; } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos.subarray(0, 3*v), 3)); g.setAttribute("color", new THREE.BufferAttribute(col.subarray(0, 3*v), 3));
+    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({vertexColors: true, transparent: true})); l.frustumCulled = false; l.renderOrder = 1.55; return l; };
+  LIG.group.add(tube(LIG.lines, 0.12, 4, 2)); LIG.group.add(hair(LIG.lines)); LIG.group.add(tube(LIG.kolks.lines, 0.3, 8, 1));
+  LIG.built = LIG.key + "|" + S.exag;
+}
+function lig2d(x){                                 // the same paths seen from above, colour = speed; the kolks as bursts of short strokes (never a circle)
+  if(!ligWanted() || !LIG.lines) return;
+  const sx = X => ((X + halfX)/CX - MAP.cx)*MAP.s + MAP.vw/2, sy = Z => ((Z + halfZ)/CZ - MAP.cy)*MAP.s + MAP.vh/2, B = 14, paths = Array.from({length: B}, () => new Path2D());
+  for(const P of LIG.lines) for(let o = 8; o < P.length; o += 8){ const b = Math.min(B - 1, Math.floor(clamp(P[o + 3]/LIG.vref, 0, 0.999)*B)); paths[b].moveTo(sx(P[o - 8]), sy(P[o - 6])); paths[b].lineTo(sx(P[o]), sy(P[o + 2])); }
+  x.lineCap = "round"; x.lineWidth = clamp(0.6 + 0.9*MAP.s, 1, 2.6);
+  paths.forEach((p, b) => { const c = plasma((b + 0.5)/B); x.strokeStyle = "rgba(" + c.map(v => Math.round(255*v)).join(",") + ",0.85)"; x.stroke(p); });
+  for(const [X, Z] of LIG.kolks.at){ const cx = sx(X), cy = sy(Z), r0 = 2*MAP.s/CX*0.5, r1 = 13*MAP.s/CX*0.5;
+    for(const [wide, col] of [[4.2, "rgba(255,255,255,.9)"], [2.2, "rgba(25,25,25,.9)"]]){ x.strokeStyle = col; x.lineWidth = wide; x.beginPath();
+      for(let k = 0; k < 10; k++){ const a = 2*Math.PI*k/10 + 0.2; x.moveTo(cx + Math.max(3, r0)*Math.cos(a), cy + Math.max(3, r0)*Math.sin(a)); x.lineTo(cx + Math.max(12, r1)*Math.cos(a), cy + Math.max(12, r1)*Math.sin(a)); } x.stroke(); } }
+  x.lineCap = "butt";
+}
+function ligForce(q){                              // position on the gauge: the higher of the two rivers, in the measured history (0 = lowest day, 1 = highest)
+  const pc = (arr, v) => { let i = 0; while(i < arr.length - 1 && v > arr[i + 1]) i++; const a = arr[i], b = arr[Math.min(arr.length - 1, i + 1)]; return (i + (b > a ? clamp((v - a)/(b - a), 0, 1) : 0))/(arr.length - 1); };
+  return Math.max(pc(LIGD.quantiles.sambre, q.sambre), pc(LIGD.quantiles.meuse, q.meuse));
+}
+function ligPanel(){                               // flows, today's reading, two sliders and the gauge, under the drawing choice; only for streamlines
+  for(const P of document.querySelectorAll(".laypanel")){ let box = P.querySelector(".lig");
+    if(!box && ligWanted()){ const g = P.querySelector(".dessin"); if(!g) continue; box = document.createElement("div"); box.className = "lig"; g.after(box);
+      box.innerHTML = '<p class="lq"></p><label><span data-r="meuse"></span><input type="range" min="0" max="1000" step="1" data-r="meuse"></label><label><span data-r="sambre"></span><input type="range" min="0" max="1000" step="1" data-r="sambre"></label>'
+        + '<button type="button" class="ltoday"></button><div class="lgauge"><i></i></div><p class="lgl"></p><p class="lkey"><b></b><span></span></p><p class="lnote"></p>';
+      for(const inp of box.querySelectorAll("input")) inp.oninput = () => { const r = inp.dataset.r, A = LIGD[r], t = inp.value/1000, v = Math.exp(Math.log(A[0]*0.8) + t*(Math.log(A[A.length - 1]*1.25) - Math.log(A[0]*0.8)));
+        const q = Object.assign({}, ligFlows()); q[r] = Math.round(v*10)/10; q.today = false; LIG.q = q; ligPanel(); clearTimeout(LIG.timer); LIG.timer = setTimeout(ligEnsure, window.__TEST__ ? 0 : 220); };
+      box.querySelector(".ltoday").onclick = () => { LIG.q = null; ligEnsure(); ligPanel(); }; }
+    if(!ligWanted()){ if(box) box.remove(); continue; }      // gone, not hidden: nothing to reach or to measure when another drawing is chosen
+    const q = ligFlows(), T = window.TODAY, f = n => num(n, n < 10 ? 1 : 0) + ligT("unit");
+    box.querySelector(".lq").textContent = ligT("flows") + (q.today && T ? " · " + ligT("measured")(lang === "fr" ? T.quand : T.quand_en || T.quand) : LIG.q ? "" : " · " + ligT("none"));
+    for(const r of ["meuse", "sambre"]){ const A = LIGD[r], inp = box.querySelector('input[data-r="' + r + '"]'), t = (Math.log(q[r]) - Math.log(A[0]*0.8))/(Math.log(A[A.length - 1]*1.25) - Math.log(A[0]*0.8));
+      if(document.activeElement !== inp) inp.value = Math.round(clamp(t, 0, 1)*1000); box.querySelector('span[data-r="' + r + '"]').textContent = ligT(r) + " : " + f(q[r]); }
+    const b = box.querySelector(".ltoday"); b.textContent = ligT("today"); b.hidden = !window.TODAY || !LIG.q;
+    const k = ligForce(q); box.querySelector(".lgauge i").style.left = (100*k).toFixed(1) + "%";
+    box.querySelector(".lgl").textContent = ligT("force") + " : " + ligT("forces")[k < 0.1 ? 0 : k < 0.9 ? 1 : k < 0.99 ? 2 : 3];
+    box.querySelector(".lkey b").textContent = ligT("slow"); box.querySelector(".lkey span").textContent = ligT("fast");
+    box.querySelector(".lnote").textContent = ligT("stretched") + " " + ligT("kolk") + (LIG.F && LIG.F.beyond ? " " + ligT("beyond") : ""); }
+}
+
 function layStart(){
   wpLoad(); if(WP.list.length) LAY.on.reperes = true;           // a waypoint kept earlier is shown again
   layBuildPanels(); gpsBind();

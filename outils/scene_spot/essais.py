@@ -2312,15 +2312,16 @@ def v2_traits_ou_fleches_choix_retenu_sur_la_carte_et_dans_la_3d(nav):
         p.js("__lay__.dessin('traits')")
         vus[locale[:2]] = (sous, depart, l_traits, l_fleches, apres, trois, retenu, p.erreurs)
         p.fermer()
-    mots = {"fr": ["Traits", "Flèches"], "en": ["Streaks", "Arrows"]}
+    # 17/12/2026, 22 h 59 (oracle « lignes de courant et débit du jour ») : un troisième choix, « Lignes de courant », s'ajoute aux deux autres.
+    mots = {"fr": ["Traits", "Flèches", "Lignes de courant"], "en": ["Streaks", "Arrows", "Streamlines"]}
     for langue, (sous, depart, l_traits, l_fleches, apres, trois, retenu, erreurs) in vus.items():
-        t, f = mots[langue]
+        t, f, l = mots[langue]
         assert sous, "%s : le choix n'est pas sous la couche Courant" % langue
-        assert depart == ([["traits", t, "true"], ["fleches", f, "false"]], "traits"), "%s : au départ %s" % (langue, depart)
-        assert apres == ([["traits", t, "false"], ["fleches", f, "true"]], "fleches"), "%s : après le choix %s" % (langue, apres)
+        assert depart == ([["traits", t, "true"], ["fleches", f, "false"], ["lignes", l, "false"]], "traits"), "%s : au départ %s" % (langue, depart)
+        assert apres == ([["traits", t, "false"], ["fleches", f, "true"], ["lignes", l, "false"]], "fleches"), "%s : après le choix %s" % (langue, apres)
         assert l_traits and l_fleches and np.median(l_traits) <= 31 and np.median(l_fleches) >= 28 and np.median(l_fleches) > 1.2*np.median(l_traits), \
             "%s : longueurs médianes traits %.1f, flèches %.1f px" % (langue, np.median(l_traits) if l_traits else 0, np.median(l_fleches) if l_fleches else 0)
-        assert trois == ([["traits", t, "false"], ["fleches", f, "true"]], "fleches"), "%s : 3D %s" % (langue, trois)
+        assert trois == ([["traits", t, "false"], ["fleches", f, "true"], ["lignes", l, "false"]], "fleches"), "%s : 3D %s" % (langue, trois)
         assert retenu[1] == "fleches" and ["fleches", f, "true"] in retenu[0], "%s : après rechargement %s" % (langue, retenu)
         assert erreurs == [], erreurs
 
@@ -2797,10 +2798,12 @@ def v2_cisaillement_nuage_de_points_plus_dense_ou_ca_frotte_cote_lent_en_evidenc
 
 
 @essai
-def accueil_onglet_reglementation_vide_a_developper(nav):
-    """17/12/2026, Clément : « un onglet réglementation dans l'artefact. Mais juste l'onglet, on le développera ensemble »."""
+def accueil_onglet_reglementation_ou_la_peche_est_interdite(nav):
+    """17/12/2026, Clément : « un onglet réglementation dans l'artefact. Mais juste l'onglet, on le développera ensemble ».
+    Rempli le 17/12/2026 vers 23 h (Clément) : seulement les endroits où la pêche est interdite, d'après la Maison wallonne de la pêche,
+    pour expliquer en mots ce qui est rouge ; ni espèces, ni périodes, ni types d'eau."""
     vus = {}
-    for locale, titre in (("fr-BE", "Réglementation"), ("en-GB", "Fishing rules")):
+    for locale, titre, h1 in (("fr-BE", "Réglementation", "Où la pêche est interdite"), ("en-GB", "Fishing rules", "Where fishing is banned")):
         p = Page(nav, locale=locale, vue="")
         lien = (p.pg.is_visible("#goRegl"), p.texte("#goRegl") if p.js("!!document.getElementById('goRegl')") else "")
         if not lien[0]:
@@ -2809,19 +2812,24 @@ def accueil_onglet_reglementation_vide_a_developper(nav):
             continue
         p.pg.click("#goRegl")
         vu = p.js("""(() => { const v = document.getElementById('regl'), a = [...v.querySelectorAll('article')].filter(x => x.offsetParent !== null);
-                    return [!v.hidden, location.hash, a.map(x => x.dataset.lang), a[0] ? a[0].querySelector('h1').textContent.trim() : '', a[0] ? a[0].innerText.length : 0]; })()""")
+                    return [!v.hidden, location.hash, a.map(x => x.dataset.lang), a[0] ? a[0].querySelector('h1').textContent.trim() : '', a[0] ? a[0].innerText.length : 0,
+                      a[0] ? a[0].innerText : '', a[0] ? [...a[0].querySelectorAll('a[href]')].map(l => l.href) : []]; })()""")
         p.pg.click("#reglLang")
         autre = p.js("[document.documentElement.lang, [...document.querySelectorAll('#regl article')].filter(x => x.offsetParent !== null).map(x => x.dataset.lang)]")
         p.pg.click("#reglBack")
         retour = p.js("!document.getElementById('home').hidden && document.getElementById('regl').hidden")
-        vus[locale] = (lien, vu, autre, retour, titre, p.erreurs)
+        vus[locale] = (lien, vu, autre, retour, titre, h1, p.erreurs)
         p.fermer()
     for locale, v in vus.items():
         assert len(v) > 1, "%s : pas de lien vers l'onglet Réglementation sur l'accueil (%s)" % (locale, v[0])
-        lien, vu, autre, retour, titre, erreurs = v
+        lien, vu, autre, retour, titre, h1, erreurs = v
         code = locale[:2]
         assert titre in lien[1], "%s : lien %r" % (locale, lien)
-        assert vu[0] and vu[1] == "#regl" and vu[2] == [code] and vu[3] == titre and 20 < vu[4] < 600, "%s : onglet %s" % (locale, vu)
+        assert vu[0] and vu[1] == "#regl" and vu[2] == [code] and vu[3] == h1 and vu[4] > 600, "%s : onglet %s" % (locale, vu[:5])
+        assert any("maisondelapeche.be" in l for l in vu[6]), "%s : source absente %s" % (locale, vu[6])
+        assert "Ardennes" in vu[5], "%s : les ponts de la confluence ne sont pas nommés" % locale
+        interdits = ("espèce", "fermeture", "eaux vives", "eaux mixtes") if code == "fr" else ("species", "closed season", "fast water", "mixed water")
+        assert not any(m in vu[5].lower() for m in interdits), "%s : l'onglet parle d'autre chose que des endroits interdits" % locale
         assert autre[0] != code and autre[1] == [autre[0]] and retour and erreurs == [], "%s : langue %s, retour %s, erreurs %s" % (locale, autre, retour, erreurs)
 
 
@@ -3191,6 +3199,238 @@ def v2_ancien_format_sans_nappes_ni_zones_rien_ne_casse(nav):
     assert len(t) >= 20 and all(x[8] == "" for x in t), "ancien format, carte : %d flèches, nappes %s" % (len(t), {x[8] for x in t})
     assert len(trois[1]) >= 20 and all(0.05 <= h <= 1.5 for h in trois[1]), "ancien format, 3D : flèches près du fond attendues : %s" % [round(h, 2) for h in trois[1][:8]]
     assert erreurs == [], erreurs
+
+
+# ---------------------------------------------------------------- lignes de courant (oracle du 17/12/2026, 22 h 59)
+
+def lignes_pretes(p):
+    p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
+
+
+@essai
+def lignes_choix_sur_la_carte_et_dans_la_3d_sans_couche_nouvelle(nav):
+    # Examen 2 et 3 : « Lignes de courant » est un dessin de la couche Courant, pas une couche ; carte 2D et 3D.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p)
+    avant = p.js("[...document.querySelectorAll('#mapPanel [data-layer]')].map(b => b.dataset.layer)")
+    allume(p, "map", "courant", ferme=False)
+    p.pg.click("#mapPanel [data-dessin=lignes]")
+    lignes_pretes(p)
+    apres = p.js("[...document.querySelectorAll('#mapPanel [data-layer]')].map(b => b.dataset.layer)")
+    boite = p.js("(() => { const b = document.querySelector('#mapPanel .lig'); return b && !b.hidden && b.offsetHeight > 40; })()")
+    encre = p.js("__lay__.encre()")
+    p.pg.click("#mapPanel .shut"); p.pg.click("#mapDive"); p.attendre("3d"); p.avance(0.2)
+    vu3d = p.js("!!(LIG.group && LIG.group.visible && LIG.group.children.length >= 3)")
+    trois = p.js("[...document.querySelectorAll('#divePanel [data-dessin]')].map(b => [b.dataset.dessin, b.getAttribute('aria-checked')])")
+    p.js("__lay__.dessin && __lay__.dessin('traits')")
+    err = p.erreurs; p.fermer()
+    assert avant == apres, "liste des couches changée : %s -> %s" % (avant, apres)
+    assert boite, "le bloc des débits n'apparaît pas sous le choix"
+    assert encre > 2000, "rien n'est dessiné sur la carte (%d pixels)" % encre
+    assert vu3d, "les lignes ne sont pas dans la 3D"
+    assert ["lignes", "true"] in trois, "3D : choix %s" % trois
+    assert err == [], err
+
+
+@essai
+def lignes_couleur_etiree_sur_les_debits_affiches(nav):
+    # Examen 4 et 5 : la couleur ne suit que la vitesse ; la plus vive va au plus rapide des débits affichés, en étiage comme en crue ; légende sans chiffre.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    res = {}
+    for nom, q in (("etiage", [6, 25]), ("crue", [140, 700])):
+        p.js("q => { LIG.q = {sambre: q[0], meuse: q[1], today: false}; ligEnsure(); }", q)
+        res[nom] = p.js("(() => { const v = []; for(const L of LIG.lines) for(let k = 3; k < L.length; k += 4) v.push(L[k]); v.sort((a, b) => a - b); return [v[Math.floor(0.995*v.length)], LIG.vref, v[Math.floor(0.5*v.length)]]; })()")
+    cle = p.texte("#mapKey [data-key=courant]") if p.pg.is_visible("#mapKey") else ""
+    p.fermer()
+    import re
+    for nom, (v995, vref, v50) in res.items():
+        assert abs(v995 - vref) <= 0.02*vref + 1e-6, "%s : référence de couleur %.4f, plus rapide %.4f" % (nom, vref, v995)
+    assert res["crue"][2] > 8*res["etiage"][2], "vitesses médianes étiage %.3f, crue %.3f" % (res["etiage"][2], res["crue"][2])
+    assert not re.search(r"\d", cle), "chiffre dans la légende du courant : %r" % cle
+
+
+@essai
+def lignes_debit_double_vitesses_a_peu_pres_doublees(nav):
+    # Examen 7 : doubler les deux débits double à peu près les vitesses (même dessin, autre force).
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    m = []
+    for q in ([15, 100], [30, 200]):
+        p.js("q => { LIG.q = {sambre: q[0], meuse: q[1], today: false}; ligEnsure(); }", q)
+        m.append(p.js("(() => { let s = 0, n = 0; const F = LIG.F; for(let o = 0; o < F.v.length; o++) if(F.eau[o]){ s += F.v[o]; n++; } return s/n; })()"))
+    p.fermer()
+    assert 1.6 <= m[1]/m[0] <= 2.4, "rapport des vitesses moyennes %.2f" % (m[1]/m[0])
+
+
+@essai
+def lignes_jauge_a_gauche_en_etiage_a_droite_en_grosse_crue(nav):
+    # Examen 6 : la jauge vient de l'historique mesuré.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    pos = []
+    for q in ([5, 20], [150, 800]):
+        p.js("q => { LIG.q = {sambre: q[0], meuse: q[1], today: false}; ligEnsure(); ligPanel(); }", q)
+        pos.append(p.js("parseFloat(document.querySelector('#mapPanel .lgauge i').style.left)"))
+    p.fermer()
+    assert pos[0] < 15 and pos[1] > 95, "positions de la jauge %s" % pos
+
+
+@essai
+def lignes_crue_plus_de_champignons_et_de_kolks_qu_en_etiage(nav):
+    # Examen 8, revu : à ces vitesses la forme des lignes dépend du lit, pas du débit (même allure en étiage et en crue, écrit dans le mode d'emploi).
+    # Ce qui change avec le débit : l'eau monte assez vite pour ouvrir la surface (champignons, kolks) surtout en crue.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    r = {}
+    for nom, q in (("etiage", [6, 25]), ("crue", [140, 700])):
+        p.js("q => { LIG.q = {sambre: q[0], meuse: q[1], today: false}; ligEnsure(); }", q)
+        r[nom] = p.js("""(() => { let s = 0, n = 0; for(const L of LIG.lines){ let a = 1, b = 0; for(let k = 1; k < L.length; k += 4){ a = Math.min(a, L[k]); b = Math.max(b, L[k]); } s += b - a; n++; }
+          return {champignons: LIG.lines.caps.length/2, kolks: LIG.kolks.at.length, etendue: s/n}; })()""")
+    p.fermer()
+    assert r["crue"]["champignons"] >= 3*max(1, r["etiage"]["champignons"]), r
+    assert r["crue"]["kolks"] >= 2 and r["etiage"]["kolks"] < r["crue"]["kolks"], r
+    assert r["crue"]["etendue"] > 0.35 and r["etiage"]["etendue"] > 0.35, r
+
+
+@essai
+def lignes_champignons_serres_sur_la_ligne_de_cisaillement(nav):
+    # Examen 9 : en crue, les champignons sont au moins deux fois plus serrés sur la ligne de cisaillement (cisaillement >= 0,3 du plus fort) qu'ailleurs.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    p.js("LIG.q = {sambre: 140, meuse: 700, today: false}; ligEnsure();")
+    r = p.js("""(() => { const F = LIG.F, C = LIG.lines.caps; let aS = 0, aA = 0, nS = 0, nA = 0;
+      for(let o = 0; o < F.s.length; o++) if(F.eau[o]){ if(F.s[o] >= 0.3) aS++; else aA++; }
+      for(let k = 0; k < C.length; k += 2){ if(ligBil(F.s, C[k], C[k + 1]) >= 0.3) nS++; else nA++; }
+      return [nS, aS, nA, aA]; })()""")
+    p.fermer()
+    nS, aS, nA, aA = r
+    assert aS > 0 and nS + nA >= 8, r
+    assert nS/aS >= 2*nA/max(aA, 1), "champignons : %d sur %d mailles de cisaillement, %d sur %d ailleurs" % tuple(r)
+
+
+@essai
+def lignes_kolks_sur_le_cisaillement_et_sans_cercle_sur_la_carte(nav):
+    # Examen 9, 11 et 12 : kolks à des endroits calculés (cisaillement fort) ; éclatements de traits, aucun cercle.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    p.js("LIG.q = {sambre: 140, meuse: 700, today: false}; ligEnsure();")
+    k = p.js("(() => { const F = LIG.F; return LIG.kolks.at.map(([x, z]) => ligBil(F.s, x, z)); })()")
+    moy = p.js("(() => { const F = LIG.F; let s = 0, n = 0; for(let o = 0; o < F.s.length; o++) if(F.eau[o]){ s += F.s[o]; n++; } return s/n; })()")
+    arcs = p.js("(() => { let n = 0; const c = document.createElement('canvas').getContext('2d'), o = c.arc; CanvasRenderingContext2D.prototype.arc = function(){ n++; return o.apply(this, arguments); }; layMapDraw(); CanvasRenderingContext2D.prototype.arc = o; return n; })()")
+    p.fermer()
+    assert len(k) >= 2 and min(k) > 2*moy, "cisaillement aux kolks %s, moyenne %.3f" % (k, moy)
+    assert arcs == 0, "%d arcs (cercles) tracés sur la carte" % arcs
+
+
+@essai
+def lignes_debits_du_jour_affiches_avec_leur_heure(nav):
+    # Examen 13 : la page s'ouvre sur les débits du jour (today.js), heure du relevé affichée ; « Aujourd'hui » y revient.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    T = p.js("window.TODAY"); q = p.js("ligFlows()"); txt = p.texte("#mapPanel .lig .lq")
+    p.js("LIG.q = {sambre: 40, meuse: 300, today: false}; ligEnsure(); ligPanel();")
+    vis = p.js("!document.querySelector('#mapPanel .ltoday').hidden")
+    p.pg.click("#mapPanel .ltoday"); q2 = p.js("ligFlows()")
+    p.fermer()
+    assert T and T.get("quand"), "today.js absent ou vide : %s" % T
+    assert q["today"] and abs(q["meuse"] - T["meuse"]) < 1e-6 and abs(q["sambre"] - T["sambre"]) < 1e-6, q
+    assert T["quand"] in txt, "heure du relevé absente : %r" % txt
+    assert vis and q2["today"], "bouton Aujourd'hui : %s %s" % (vis, q2)
+
+
+@essai
+def lignes_au_dela_de_la_grille_la_page_le_dit(nav):
+    # Examen 16 (piège) : Meuse à 1 200 m³/s, au-delà de la grille calculée.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    p.js("LIG.q = {sambre: 15, meuse: 1200, today: false}; ligEnsure(); ligPanel();")
+    note = p.texte("#mapPanel .lig .lnote"); p.fermer()
+    assert "Au-delà des débits calculés" in note, note
+
+
+@essai
+def lignes_cas_mixte_la_ligne_de_rencontre_se_deplace(nav):
+    # Examen 18 (piège) : Sambre en crue, Meuse basse : la part de l'eau qui vient de la Sambre et la vitesse dans la Sambre changent le dessin.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    d = []
+    for q in ([140, 25], [6, 700]):
+        p.js("q => { LIG.q = {sambre: q[0], meuse: q[1], today: false}; ligEnsure(); }", q)
+        d.append(p.js("(() => { const F = LIG.F, o = []; for(let k = 0; k < F.dx.length; k += 37) if(F.eau[k]) o.push(Math.atan2(F.dz[k], F.dx[k])); return o; })()"))
+    p.fermer()
+    import math
+    diff = [abs(math.atan2(math.sin(a - b), math.cos(a - b))) for a, b in zip(*d)]
+    assert max(diff) > 0.15, "le dessin du courant ne change pas entre les deux cas mixtes (écart max %.3f rad)" % max(diff)
+
+
+
+@essai
+def lignes_vitesses_coherentes_avec_le_debit(nav):
+    # Examen 7 bis : la vitesse moyenne colle au débit. Ce qui entre et sort par les bords du cadre (vitesse moyennée sur la hauteur × profondeur)
+    # vaut Sambre + Meuse à 15 % près, sur un couple calculé et sur un couple mélangé.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    res = []
+    for q in ([15, 180], [30, 300]):
+        p.js("q => { LIG.q = {sambre: q[0], meuse: q[1], today: false}; ligEnsure(); }", q)
+        res.append(p.js("""(() => { const F = LIG.F, h = LIG.h, dl = [4*CZ, 4*CX]; let ent = 0, sor = 0;
+          const bord = (o, nx, nz, d) => { if(!F.eau[o]) return; const U = F.v[o]/Math.max(fProf(Math.max(h[o], 0.5), 0.5), 1e-3), un = -(F.dx[o]*nx + F.dz[o]*nz)*U*h[o]*d; if(un > 0) ent += un; else sor -= un; };
+          for(let j = 0; j < H2; j++){ bord(j*W2, -1, 0, dl[0]); bord(j*W2 + W2 - 1, 1, 0, dl[0]); }
+          for(let i = 0; i < W2; i++){ bord(i, 0, -1, dl[1]); bord((H2 - 1)*W2 + i, 0, 1, dl[1]); }
+          return [ent, sor]; })()"""))
+    p.fermer()
+    for q, (ent, sor) in zip(([15, 180], [30, 300]), res):
+        Q = sum(q)
+        assert abs(ent - Q) <= 0.15*Q and abs(sor - Q) <= 0.15*Q, "débits %s : entre %.0f, sort %.0f m³/s (attendu %d)" % (q, ent, sor, Q)
+
+
+
+@essai
+def lignes_sans_releve_du_jour_debits_habituels_annonces(nav):
+    # Examen 14 (piège) : une station muette ou today.js absent -> débits habituels (médianes mesurées), et la page le dit.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    p.js("window.TODAY = {sambre: 0, meuse: 92, quand: '?'}; LIG.q = null; ligEnsure(); ligPanel();")
+    q = p.js("ligFlows()"); h = p.js("LAYERS.lignes.habituel"); txt = p.texte("#mapPanel .lig .lq"); err = p.erreurs
+    p.fermer()
+    assert not q["today"] and q["sambre"] == h["sambre"] and q["meuse"] == h["meuse"], q
+    assert "Pas de relevé" in txt, txt
+    assert err == [], err
+
+
+@essai
+def lignes_textes_en_anglais_sans_francais(nav):
+    # Examen 17 : panneau en anglais pour une page anglaise.
+    p = Page(nav, locale="en-GB", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    t = p.texte("#mapPanel .lig"); b = p.texte("#mapPanel [data-dessin=lignes]"); p.fermer()
+    assert b == "Streamlines", b
+    for mot in ("Flows", "Strength of the current", "slow", "fast", "Colours stretched"):
+        assert mot in t, "%r absent : %r" % (mot, t)
+    for mot in ("Débits", "Force", "étirées", "lent", "rapide", "Relevé"):
+        assert mot not in t, "%r en anglais : %r" % (mot, t)
+
+
+@essai
+def lignes_restent_entre_le_fond_et_la_surface(nav):
+    # Examen 19 : chaque point des lignes est entre le fond relevé et la surface, à la même exagération que la 3D.
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="3d")
+    p.js("__lay__.set('courant', true); dessinSet('lignes');"); lignes_pretes(p); p.avance(0.2)
+    n = p.js("""(() => { let mal = 0, tot = 0; for(const L of LIG.lines) for(let o = 0; o < L.length; o += 40){ const x = L[o], z = L[o + 2], y = ligY(L[o + 1], x, z), f = exagY(height(x, z)); tot++;
+      if(y < f - 0.05 || y > 0.05) mal++; } return [mal, tot]; })()""")
+    p.fermer()
+    assert n[1] > 500 and n[0] <= 0.01*n[1], "%d points hors de l'eau sur %d" % tuple(n)
+
+
+@essai
+def lignes_plafond_pour_le_telephone(nav):
+    # Examen 15 : nombre de lignes et de sommets plafonné (fluidité sur téléphone).
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="3d")
+    p.js("__lay__.set('courant', true); dessinSet('lignes');"); lignes_pretes(p); p.avance(0.2)
+    n = p.js("(() => { let v = 0; LIG.group.traverse(o => { if(o.geometry) v += o.geometry.attributes.position.count; }); return [LIG.lines.length, v]; })()")
+    p.fermer()
+    assert n[0] <= 400 and n[1] <= 900000, "lignes %d, sommets %d" % tuple(n)
 
 
 if __name__ == "__main__":

@@ -148,6 +148,24 @@ def gps(nav, locale, code):
     return erreurs
 
 
+def lignes(nav, locale, code):
+    # 17/12/2026 : lignes de courant sur la carte, en crue (débits fixés pour une image stable).
+    p = page(nav, locale, "map")
+    essais.exige(p)
+    allume(p, "map", "courant", ferme=False)
+    p.pg.click("#mapPanel [data-dessin=lignes]")
+    p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
+    p.js("LIG.q = {sambre: 90, meuse: 500, today: false}; ligEnsure(); ligPanel();")
+    p.pg.click("#mapPanel .shut")
+    p.pg.click("#mapHide")
+    vers_confluence(p, 2.4)
+    p.pg.wait_for_timeout(300)
+    photo(p, "lignes", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
 def trois_d(nav, locale, code):
     p = page(nav, locale, "3d")
     p.pg.click("#bTop")
@@ -175,7 +193,7 @@ def trois_d_couches(nav, locale, code):
     return erreurs
 
 
-PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches}
+PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "lignes": lignes}
 
 if __name__ == "__main__":
     total = []
