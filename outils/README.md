@@ -147,6 +147,13 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
 - **Recalcul** : `hydro.py` puis `carnassiers.py` (commandes du haut de chaque fichier ; `donnees.py` pour `ponts.geojson`).
   Étiage, normal et crue retombent sur les mêmes champs (zones, cisaillement et carnassiers identiques au pixel) ; seule
   l'échelle commune des vitesses change (v_max 2,48 -> 2,08 m/s), puisque la grosse crue est plus faible qu'avant.
+- **Le soir même** : grosse crue calculée à 1 000 m³/s (Meuse ; Sambre 131,14 x 1000 / 700 = 187,34). v_max 2,78 m/s.
+- **Lignes de courant** : toucher une situation place ses débits calculés sur les deux curseurs (`META.layers.lignes.situations`,
+  écrit par `lignes_page.py`) ; « Aujourd'hui » ramène au relevé. Grille étendue à Sambre 190 et Meuse 1 000 m³/s (30 couples) :
+  `couches/grille_debits.py` pour les 10 couples nouveaux seulement, puis `scene_spot/lignes_etendre.py`, qui garde au pixel
+  près les 20 tuiles déjà publiées. Les couples Sambre 190 + Meuse basse sont longs (Meuse 20 : environ 40 min).
+- Essai `v3_bouillons_plus_forts_sur_la_ligne_de_cisaillement` : à 1 000 m³/s, le contraste est à la limite (une fois sur
+  trois 1,43 au lieu de 1,5) : tout est plus agité, la ligne de cisaillement ressort moins.
 - **Page** : mot écrit sous la jauge des lignes de courant tiré des mêmes seuils (`META.layers.lignes.seuils`, écrit par
   `scene_spot/lignes_page.py`) ; tableau des situations du mode d'emploi à jour.
 

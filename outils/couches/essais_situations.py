@@ -59,12 +59,12 @@ def test_grosse_crue_meuse_700_et_sambre_aussi_rare(tab):
     assert g["meuse"]["seuil"] == "≥ 700 m³/s" and g["sambre"]["seuil"] == "≥ 131,1 m³/s" and g["sambre"]["seuil_en"] == "≥ 131.1 m³/s"
 
 
-def test_grosse_crue_calculee_a_750_et_sambre_par_regle_de_trois(tab):
-    """18/12/2026, Clément : la grosse crue est calculée à 750 m³/s pour la Meuse ; la Sambre par règle de trois."""
+def test_grosse_crue_calculee_a_1000_et_sambre_par_regle_de_trois(tab):
+    """18/12/2026, Clément : la grosse crue est calculée à 1 000 m³/s pour la Meuse ; la Sambre par règle de trois."""
     g = tab["situations"][3]
-    assert g["meuse"]["debit_m3s"] == 750.0
-    assert abs(g["sambre"]["debit_m3s"] - round(tab["rivieres"]["sambre"]["grosse_crue_m3s"] * 750 / 700, 2)) < 1e-9
-    assert abs(g["sambre"]["debit_m3s"] - 140.51) < 0.01
+    assert g["meuse"]["debit_m3s"] == 1000.0
+    assert abs(g["sambre"]["debit_m3s"] - round(tab["rivieres"]["sambre"]["grosse_crue_m3s"] * 1000 / 700, 2)) < 1e-9
+    assert abs(g["sambre"]["debit_m3s"] - 187.34) < 0.01
     c = tab["situations"][2]
     assert c["meuse"]["debit_m3s"] == 522.68 and c["sambre"]["debit_m3s"] == 80.58      # crue : débits d'avant, gardés par Clément
 

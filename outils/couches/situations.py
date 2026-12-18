@@ -15,7 +15,7 @@ Les centiles sont calculés par rivière sur data/historique.csv (une ligne par 
   de Namur). Un centile est toujours un débit réellement mesuré un jour donné (méthode « higher » : première valeur
   mesurée à ce rang ou au-dessus, sans interpolation).
 Débit représentatif d'une situation = médiane des jours mesurés de la classe (classes disjointes : la crue s'arrête
-où commence la grosse crue), sauf choix de Clément (DEBITS_CHOISIS : grosse crue à 750 m³/s pour la Meuse, Sambre par
+où commence la grosse crue), sauf choix de Clément (DEBITS_CHOISIS : grosse crue à 1 000 m³/s pour la Meuse, Sambre par
 règle de trois ; crue gardée aux débits d'avant le 18/12/2026). C'est ce débit que courant.py et hydro.py reçoivent.
 
 --sambre / --meuse : classe un débit donné, rivière par rivière (cas mixtes possibles plus tard).
@@ -40,10 +40,11 @@ CENTILES = (10, 50, 90, 99)
 GROSSE_CRUE = {"riviere": "meuse", "debit_m3s": 700.0}   # Clément, 18/12/2026 ; les autres rivières : le débit aussi rare
 # Débit calculé pour une situation, quand Clément le choisit au lieu de la médiane de la classe : la rivière nommée prend
 # ce débit, les autres la règle de trois sur la paire de seuils de grosse crue (Clément, 18/12/2026 : grosse crue calculée
-# à 750 m³/s pour la Meuse, « ça met vraiment en évidence les tourbillons » ; Sambre 131,14 x 750 / 700 = 140,51 m³/s).
+# d'abord à 750 m³/s, « ça met vraiment en évidence les tourbillons », puis à 1 000 m³/s pour la Meuse, le soir même ;
+# Sambre 131,14 x 1000 / 700 = 187,34 m³/s ; le plus fort débit mesuré depuis nov. 2021 : Meuse 1 111 m³/s, 05/01/2024).
 # Crue : Clément garde les débits calculés avant le 18/12/2026 (médiane de l'ancienne classe 90-99 %), Meuse 522,68 et
 # Sambre 80,58 m³/s, plutôt que la nouvelle médiane (512,16 et 79,24) ; ils restent dans la classe crue.
-DEBITS_CHOISIS = {"grosse_crue": {"riviere": "meuse", "debit_m3s": 750.0},
+DEBITS_CHOISIS = {"grosse_crue": {"riviere": "meuse", "debit_m3s": 1000.0},
                   "crue": {"debits": {"meuse": 522.68, "sambre": 80.58}}}
 NIVEAU_DEFAUT_M_DNG = 78.71  # niveau retenu par scene_spot.py pour la confluence
 ECART_NIVEAU_QUI_COMPTE_M = 0.25  # en dessous, le niveau ne distingue pas les situations
