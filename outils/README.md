@@ -165,10 +165,12 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
   La page ne peut rien télécharger d'ailleurs (sécurité de l'artefact) : une tâche planifiée du matin relance `today.py`
   et republie seulement `today.js` (mode patch). Sans relevé utilisable, la page prend les débits habituels et le dit.
 - **Essais** : `essais.py lignes_` (15 essais, dont continuité du débit à 15 % sur les bords du cadre). L'essai
-  `v2_traits_ou_fleches...` attend maintenant trois choix (changement validé par Clément) ; l'essai de l'onglet Réglementation
+  `v2_traits_ou_lignes...` (ancien `v2_traits_ou_fleches...`) attend les deux choix Traits et Lignes de courant ; l'essai de l'onglet Réglementation
   attend l'onglet rempli. Deux essais tirent leurs traits au hasard et échouent parfois, sur la page publiée avant comme après :
   `v3_nappes_cases_surface...` et `v3_bouillons_s_etalent...` (les relancer seuls).
 - **Mode d'emploi** : paragraphe « Lignes de courant (carte et 3D) » / « Streamlines (map and 3D) » et capture
   `guide-lignes-fr.jpg` / `guide-lignes-en.jpg` (`captures_guide.py SITE vendor lignes`). Onglet Réglementation rempli :
   seulement les endroits où la pêche est interdite (source Maison wallonne de la pêche, mise à jour du 24/06/2026).
-
+- **18/12/2026, vers 4 h 40 — « Flèches » retiré** (Clément, « c'est déjà très très très bien ainsi ») : quand la page a des
+  lignes de courant, le choix est « Traits · Lignes de courant ». Sans lignes (autres spots), « Traits · Flèches » comme avant.
+  Un ancien choix « fleches » retenu dans l'appareil revient aux traits. Le code des flèches reste dans le gabarit.

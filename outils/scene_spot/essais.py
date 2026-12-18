@@ -2282,10 +2282,10 @@ def v2_traits_du_courant_fins_et_lisibles_sans_exces_sur_iphone(nav):
 
 
 @essai
-def v2_traits_ou_fleches_choix_retenu_sur_la_carte_et_dans_la_3d(nav):
-    # Clément, 17/12, 14 h 06 : les traits fins restent par défaut ; un choix « Traits / Flèches » sous la couche Courant ramène les flèches
-    # du premier essai (avec pointe, 24 à 44 px sur la carte) pour comparer. Même choix sur la carte et dans la 3D, retenu dans l'appareil.
-    import numpy as np
+def v2_traits_ou_lignes_choix_retenu_sur_la_carte_et_dans_la_3d(nav):
+    # Clément, 17/12, 14 h 06 : les traits fins restent par défaut, avec un choix sous la couche Courant, même choix sur la carte et dans la 3D,
+    # retenu dans l'appareil. 17/12, 22 h 59 : « Lignes de courant » s'ajoute. 18/12, vers 4 h 40 : « Flèches » est retiré (Clément).
+    # Un ancien choix « fleches » retenu dans l'appareil revient aux traits.
     vus = {}
     for locale in ("fr-BE", "en-GB"):
         p = Page(nav, locale=locale, taille=(390, 844), vue="map")
@@ -2294,36 +2294,35 @@ def v2_traits_ou_fleches_choix_retenu_sur_la_carte_et_dans_la_3d(nav):
         lire = lambda sel: p.js("s => [...document.querySelectorAll(s + ' [data-dessin]')].map(b => [b.dataset.dessin, b.textContent.trim(), b.getAttribute('aria-checked')])", sel)
         sous = p.js("(() => { const c = document.querySelector('#mapPanel [data-layer=courant]'), g = document.querySelector('#mapPanel [data-dessin]'); return !!(c && g) && !!(c.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) && g.closest('.sw') === c.parentElement; })()")
         depart = (lire("#mapPanel"), p.js("__lay__.etat().dessin"))
-        p.js("__lay__.pas2d(0.5)")
-        l_traits = [t[6] for t in p.js("__lay__.traits2d()")]
-        p.pg.click("#mapPanel [data-dessin=fleches]")
-        p.js("__lay__.pas2d(0.5)")
-        l_fleches = [t[6] for t in p.js("__lay__.traits2d()")]
+        p.pg.click("#mapPanel [data-dessin=lignes]")
         apres = (lire("#mapPanel"), p.js("__lay__.etat().dessin"))
         p.pg.click("#mapPanel .shut")
         p.pg.click("#mapDive")
         p.attendre("3d")
+        p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
         p.avance(0.3)
-        trois = (lire("#divePanel"), p.js("__lay__.etat().dessin3d"))
+        trois = (lire("#divePanel"), p.js("__lay__.etat().dessin"), p.js("!!(LIG.group && LIG.group.visible)"))
         p.pg.goto("about:blank")
-        p.ouvrir()                                                     # nouvelle ouverture de la carte : le choix est retenu
+        p.ouvrir()                                                     # nouvelle ouverture : le choix est retenu
         exige(p)
-        retenu = (lire("#divePanel") or lire("#mapPanel"), p.js("__lay__.etat().dessin"))
-        p.js("__lay__.dessin('traits')")
-        vus[locale[:2]] = (sous, depart, l_traits, l_fleches, apres, trois, retenu, p.erreurs)
+        retenu = p.js("__lay__.etat().dessin")
+        p.js("localStorage.setItem('riverbed.dessin', 'fleches')")
+        p.pg.goto("about:blank")
+        p.ouvrir()
+        ancien = p.js("__lay__.etat().dessin")
+        vus[locale[:2]] = (sous, depart, apres, trois, retenu, ancien, p.erreurs)
         p.fermer()
-    # 17/12/2026, 22 h 59 (oracle « lignes de courant et débit du jour ») : un troisième choix, « Lignes de courant », s'ajoute aux deux autres.
-    mots = {"fr": ["Traits", "Flèches", "Lignes de courant"], "en": ["Streaks", "Arrows", "Streamlines"]}
-    for langue, (sous, depart, l_traits, l_fleches, apres, trois, retenu, erreurs) in vus.items():
-        t, f, l = mots[langue]
+    mots = {"fr": ["Traits", "Lignes de courant"], "en": ["Streaks", "Streamlines"]}
+    for langue, (sous, depart, apres, trois, retenu, ancien, erreurs) in vus.items():
+        t, l = mots[langue]
         assert sous, "%s : le choix n'est pas sous la couche Courant" % langue
-        assert depart == ([["traits", t, "true"], ["fleches", f, "false"], ["lignes", l, "false"]], "traits"), "%s : au départ %s" % (langue, depart)
-        assert apres == ([["traits", t, "false"], ["fleches", f, "true"], ["lignes", l, "false"]], "fleches"), "%s : après le choix %s" % (langue, apres)
-        assert l_traits and l_fleches and np.median(l_traits) <= 31 and np.median(l_fleches) >= 28 and np.median(l_fleches) > 1.2*np.median(l_traits), \
-            "%s : longueurs médianes traits %.1f, flèches %.1f px" % (langue, np.median(l_traits) if l_traits else 0, np.median(l_fleches) if l_fleches else 0)
-        assert trois == ([["traits", t, "false"], ["fleches", f, "true"], ["lignes", l, "false"]], "fleches"), "%s : 3D %s" % (langue, trois)
-        assert retenu[1] == "fleches" and ["fleches", f, "true"] in retenu[0], "%s : après rechargement %s" % (langue, retenu)
+        assert depart == ([["traits", t, "true"], ["lignes", l, "false"]], "traits"), "%s : au départ %s" % (langue, depart)
+        assert apres == ([["traits", t, "false"], ["lignes", l, "true"]], "lignes"), "%s : après le choix %s" % (langue, apres)
+        assert trois == ([["traits", t, "false"], ["lignes", l, "true"]], "lignes", True), "%s : 3D %s" % (langue, trois)
+        assert retenu == "lignes" and ancien == "traits", "%s : après rechargement %s, ancien choix flèches -> %s" % (langue, retenu, ancien)
         assert erreurs == [], erreurs
+
+
 
 
 @essai
