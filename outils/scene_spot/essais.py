@@ -2826,7 +2826,7 @@ def accueil_onglet_reglementation_ou_la_peche_est_interdite(nav):
         assert titre in lien[1], "%s : lien %r" % (locale, lien)
         assert vu[0] and vu[1] == "#regl" and vu[2] == [code] and vu[3] == h1 and vu[4] > 600, "%s : onglet %s" % (locale, vu[:5])
         assert any("maisondelapeche.be" in l for l in vu[6]), "%s : source absente %s" % (locale, vu[6])
-        assert "Ardennes" in vu[5], "%s : les ponts de la confluence ne sont pas nommés" % locale
+        assert "Ardennes" not in vu[5] and "confluence" not in vu[5].lower(), "%s : l'onglet doit rester général (18/12, Clément : « ce sera une map entière »)" % locale
         interdits = ("espèce", "fermeture", "eaux vives", "eaux mixtes") if code == "fr" else ("species", "closed season", "fast water", "mixed water")
         assert not any(m in vu[5].lower() for m in interdits), "%s : l'onglet parle d'autre chose que des endroits interdits" % locale
         assert autre[0] != code and autre[1] == [autre[0]] and retour and erreurs == [], "%s : langue %s, retour %s, erreurs %s" % (locale, autre, retour, erreurs)

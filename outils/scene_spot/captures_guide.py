@@ -193,7 +193,61 @@ def trois_d_couches(nav, locale, code):
     return erreurs
 
 
-PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "lignes": lignes}
+
+# 18/12/2026, Clément : « montrer un visuel avec chaque couche ». Une image par couche, seule allumée, commandes cachées ; même cadrage partout.
+CLIP_COUCHE = {"x": 0, "y": 150, "width": 390, "height": 470}
+
+
+def couche_seule(nav, locale, code, nom, ids, sit=None, k=2.4, avant=None):
+    p = page(nav, locale, "map")
+    essais.exige(p)
+    if sit:
+        situation(p, "map", sit)
+    if ids:
+        allume(p, "map", *ids)
+    if avant:
+        avant(p)
+    p.pg.click("#mapHide")
+    vers_confluence(p, k)
+    p.js("__lay__.pas2d(0.4)")
+    p.pg.wait_for_timeout(300)
+    photo(p, nom, code, clip=CLIP_COUCHE)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def couche_courant(nav, locale, code):
+    return couche_seule(nav, locale, code, "couche-courant", ["courant"], "crue")
+
+
+def couche_cisaillement(nav, locale, code):
+    return couche_seule(nav, locale, code, "couche-cisaillement", ["cisaillement"], "crue")
+
+
+def couche_carnassiers(nav, locale, code):
+    return couche_seule(nav, locale, code, "couche-carnassiers", ["carnassiers"], "crue")
+
+
+def couche_reglementation(nav, locale, code):
+    return couche_seule(nav, locale, code, "couche-reglementation", ["reglementation"], None, k=1.5)
+
+
+def couche_reperes(nav, locale, code):
+    def garder(p):
+        vers_confluence(p, 2.4)
+        x, y = p.js("""(() => { for(const [x, y] of [[230, 430], [260, 470], [200, 520], [150, 300], [110, 330]]){ const e = document.elementFromPoint(x, y);
+            if(e && ['mapGl', 'mapLayCv', 'mapOver'].includes(e.id) && __map__.probe) return [x, y]; } return [230, 430]; })()""")
+        appui_long(p, x, y)
+        p.pg.click("#gpsKeep")
+        p.pg.fill("#gpsName", "Mon poste" if code == "fr" else "My spot")
+        p.pg.click("#gpsShut")
+        p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+    return couche_seule(nav, locale, code, "couche-reperes", [], None, avant=garder)
+
+
+PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "lignes": lignes, "couche-courant": couche_courant, "couche-cisaillement": couche_cisaillement,
+        "couche-carnassiers": couche_carnassiers, "couche-reglementation": couche_reglementation, "couche-reperes": couche_reperes}
 
 if __name__ == "__main__":
     total = []

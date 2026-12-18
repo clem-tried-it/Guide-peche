@@ -74,7 +74,8 @@ commentaires `MODE D'EMPLOI : début` et `MODE D'EMPLOI : fin` du gabarit (vue `
 toute nouvelle version de la page le met à jour dans la même publication. Ses captures annotées (`guide-*-fr.jpg`,
 `guide-*-en.jpg`, à publier avec la page) se refont après chaque changement visible :
 
-    python3 -I scene_spot/captures_guide.py SITE vendor [carte couches crue zones gps 3d 3d-couches lignes]
+    python3 -I scene_spot/captures_guide.py SITE vendor [carte couches crue zones gps 3d 3d-couches lignes couche-courant couche-cisaillement
+        couche-carnassiers couche-reglementation couche-reperes]
 
 Les numéros posés sur les captures doivent suivre les listes numérotées du mode d'emploi. Les chiffres du texte
 (seuils de débit, règles, parts du nuage) viennent de `META.layers` et des rapports des couches : les relire quand
@@ -174,3 +175,6 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
 - **18/12/2026, vers 4 h 40 — « Flèches » retiré** (Clément, « c'est déjà très très très bien ainsi ») : quand la page a des
   lignes de courant, le choix est « Traits · Lignes de courant ». Sans lignes (autres spots), « Traits · Flèches » comme avant.
   Un ancien choix « fleches » retenu dans l'appareil revient aux traits. Le code des flèches reste dans le gabarit.
+- **18/12/2026, vers 5 h** (Clément) : onglet Réglementation général, sans partie « ici, à la confluence » (la page couvrira
+  ensuite toute la carte) ; mode d'emploi écrit pour tout coin de rivière, la confluence de Namur servant d'exemple ; une image par
+  couche (`guide-couche-*.jpg`, 780 x 940) ; lignes de courant : débits du jour par défaut, réglables à la main, mis en avant.
