@@ -324,6 +324,37 @@ def trois_d_gps(nav, locale, code):
     return erreurs
 
 
+# 18/12/2026, Clément : « précisez les réglages dans le manuel afin que mes potes puissent chipoter ». Réglages des lignes de
+# courant, curseurs posés sur Meuse 750 / Sambre 140,5 (les tourbillons y ressortent le mieux, d'après Clément).
+def _reglages(nav, locale, code, vue, nom):
+    p = page(nav, locale, vue, (390, 1100))
+    essais.exige(p)
+    allume(p, vue, "courant", ferme=False)
+    P = "#mapPanel" if vue == "map" else "#divePanel"
+    p.pg.click(P + " [data-dessin=lignes]")
+    p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
+    p.js("LIG.q = {sambre: 140.5, meuse: 750, today: false}; ligEnsure(); ligPanel();")
+    p.pg.wait_for_timeout(800)
+    r = p.js("""s => { const a = document.querySelector(s).getBoundingClientRect(), b = document.querySelector(s + ' .lig .lkey').getBoundingClientRect();
+        return [a.left, a.top, a.width, b.bottom - a.top]; }""", P)
+    # repères à droite ou au milieu : à gauche, ils cacheraient le début des textes (« Meuse », « Force du courant »…)
+    photo(p, nom, code, [(P + " [role=radio][data-sit]", 1, "tl", False), (P + " [data-dessin=lignes]", 2, "tl"), (P + " .lig .lq", 3, "tr"),
+                         (P + " .lig label:nth-of-type(1)", 4, "tr"), (P + " .lig label:nth-of-type(2)", 5, "tr"), (P + " .lig .ltoday", 6, "r"),
+                         (P + " .lig .lgauge", 7, "tl"), (P + " .lig .lgl", 8, "tr"), (P + " .lig .lkey", 9, "c")],
+          clip={"x": max(0, r[0] - 34), "y": max(0, r[1] - 8), "width": min(390 - max(0, r[0] - 34), r[2] + 42), "height": min(1100 - max(0, r[1] - 8), r[3] + 12)})
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def reglages(nav, locale, code):
+    return _reglages(nav, locale, code, "map", "reglages")
+
+
+def trois_d_reglages(nav, locale, code):
+    return _reglages(nav, locale, code, "3d", "3d-reglages")
+
+
 # 18/12/2026, Clément : « montrer un visuel avec chaque couche ». Une image par couche, seule allumée, commandes cachées ; même cadrage partout.
 CLIP_COUCHE = {"x": 0, "y": 150, "width": 390, "height": 470}
 
@@ -378,7 +409,7 @@ def couche_reperes(nav, locale, code):
 
 PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "3d-intro": trois_d_intro, "3d-bouillons": trois_d_bouillons,
         "3d-panneau": trois_d_panneau, "3d-cisaillement": trois_d_cisaillement, "3d-lignes": trois_d_lignes, "3d-zones": trois_d_zones,
-        "3d-reglementation": trois_d_reglementation, "3d-gps": trois_d_gps, "lignes": lignes, "couche-courant": couche_courant, "couche-cisaillement": couche_cisaillement,
+        "3d-reglementation": trois_d_reglementation, "3d-gps": trois_d_gps, "reglages": reglages, "3d-reglages": trois_d_reglages, "lignes": lignes, "couche-courant": couche_courant, "couche-cisaillement": couche_cisaillement,
         "couche-carnassiers": couche_carnassiers, "couche-reglementation": couche_reglementation, "couche-reperes": couche_reperes}
 
 if __name__ == "__main__":
