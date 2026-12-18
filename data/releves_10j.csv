@@ -1,5 +1,4 @@
 Date,Landelies,Chatelet,Salzinnes,Chooz,Profondeville,Temp_Namur,Pluie_Sambre,Pluie_Meuse,Etat_Landelies,Etat_Chooz
-2026-12-07 02:00,4.88,5.53,21.53,41.09,52.37,4.9,0.0,0.0,normal,normal
 2026-12-07 03:00,4.71,6.07,2.08,41.42,53.84,4.9,0.0,0.0,,
 2026-12-07 04:00,4.53,5.74,2.56,41.37,53.73,4.9,0.0,0.0,normal,normal
 2026-12-07 05:00,4.28,7.41,1.87,41.04,53.64,4.9,0.0,0.0,normal,normal
@@ -239,3 +238,4 @@ Date,Landelies,Chatelet,Salzinnes,Chooz,Profondeville,Temp_Namur,Pluie_Sambre,Pl
 2026-12-17 22:00,9.69,11.23,0.65,69.05,,6.5,0.01,0.02,normal,normal
 2026-12-17 23:00,9.57,13.99,23.04,66.15,85.21,6.5,0.04,0.16,normal,normal
 2026-12-18 00:00,9.47,4.57,26.6,64.96,,6.5,0.05,0.1,normal,normal
+2026-12-18 03:00,,,,,90.53,,,,normal,normal
