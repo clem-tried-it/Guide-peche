@@ -224,6 +224,106 @@ def trois_d_bouillons(nav, locale, code):
     return erreurs
 
 
+# 18/12/2026, Clément : « mode d'emploi de la 3D complet, sans renvoi vers la carte ». Les captures de la 3D qui doublent celles de la carte.
+def vue_pointe(p, dx=60, eyes=40, pitch=-0.55):
+    """La pointe de la confluence vue depuis l'aval de la Meuse, de haut (même cadrage que « 3d-couches »)."""
+    st = p.js("META.tour.stops[1]")
+    p.js("([i, j, dx, e, pt]) => { __t.pose(__t.wx(i) + dx, __t.wz(j), e, 1.5708); __scene__.S.pitch = pt; }", [st["i"], st["j"], dx, eyes, pitch])
+
+
+def trois_d_panneau(nav, locale, code):
+    p = page(nav, locale, "3d", (390, 1100))
+    essais.exige(p)
+    allume(p, "3d", "courant", ferme=False)
+    r = p.js("(() => { const r = document.getElementById('divePanel').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+    photo(p, "3d-panneau", code, [("#divePanel [role=radio][data-sit]", 1, "tl", False), ("#divePanel [data-nappe]", 2, "tl", False),
+                                  ("#divePanel [role=switch][data-layer=courant]", 3, "tl"), ("#divePanel [role=switch][data-layer=cisaillement]", 4, "tl"),
+                                  ("#divePanel [data-dessin]", 5, "tl", False), ("#divePanel [role=switch][data-layer=carnassiers]", 6, "tl"),
+                                  ("#divePanel [role=switch][data-layer=reglementation]", 7, "tl"),
+                                  ("#divePanel [role=switch][data-layer=egouts]", 8, "tl"), ("#divePanel [role=switch][data-layer=bassins]", 8, "tl"),
+                                  ("#divePanel [role=switch][data-layer=reperes]", 9, "tl")],
+          clip={"x": max(0, r[0] - 34), "y": max(0, r[1] - 8), "width": min(390 - max(0, r[0] - 34), r[2] + 42), "height": min(1100 - max(0, r[1] - 8), r[3] + 16)})
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def trois_d_cisaillement(nav, locale, code):
+    p = page(nav, locale, "3d")
+    essais.exige(p)
+    situation(p, "3d", "crue")
+    allume(p, "3d", "cisaillement")
+    p.pg.click("#bHide")
+    vue_pointe(p)
+    p.avance(1.5)
+    photo(p, "3d-cisaillement", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def trois_d_lignes(nav, locale, code):
+    p = page(nav, locale, "3d")
+    essais.exige(p)
+    allume(p, "3d", "courant", ferme=False)
+    p.pg.click("#divePanel [data-dessin=lignes]")
+    p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
+    p.js("LIG.q = {sambre: 90, meuse: 500, today: false}; ligEnsure(); ligPanel();")
+    p.pg.click("#divePanel .shut")
+    p.pg.click("#bHide")
+    vue_pointe(p)
+    p.avance(2)
+    photo(p, "3d-lignes", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def trois_d_zones(nav, locale, code):
+    p = page(nav, locale, "3d")
+    essais.exige(p)
+    p.pg.click("#bZones")
+    p.pg.click("#diveZonesP [data-zone=cisaillement]")
+    p.pg.wait_for_timeout(300)
+    photo(p, "3d-zones-liste", code, [("#diveZonesP [role=radio][data-sit], #diveZonesP [data-sit]", 1, "tl", False), ("#diveZonesP [data-zone=cisaillement]", 2, "tl")])
+    p.pg.click("#diveZonesP .shut")
+    p.pg.click("#bHide")
+    vue_pointe(p)
+    p.avance(1)
+    photo(p, "3d-zones", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def trois_d_reglementation(nav, locale, code):
+    p = page(nav, locale, "3d")
+    essais.exige(p)
+    allume(p, "3d", "reglementation")
+    p.pg.click("#bHide")
+    p.js("() => { __t.pose(__t.wx(340) + 70, __t.wz(262), 35, 1.5708); __scene__.S.pitch = -0.5; }")
+    p.avance(1)
+    photo(p, "3d-reglementation", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def trois_d_gps(nav, locale, code):
+    p = page(nav, locale, "3d")
+    essais.exige(p)
+    vue_pointe(p)
+    p.avance(1)
+    x, y = p.js("""(() => { for(const [x, y] of [[195, 470], [170, 520], [220, 430], [150, 600]]){ const e = document.elementFromPoint(x, y);
+        if(e && e.id === 'gl') return [x, y]; } return [195, 470]; })()""")
+    appui_long(p, x, y)
+    p.pg.wait_for_timeout(400)
+    photo(p, "3d-gps", code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
 # 18/12/2026, Clément : « montrer un visuel avec chaque couche ». Une image par couche, seule allumée, commandes cachées ; même cadrage partout.
 CLIP_COUCHE = {"x": 0, "y": 150, "width": 390, "height": 470}
 
@@ -276,7 +376,9 @@ def couche_reperes(nav, locale, code):
     return couche_seule(nav, locale, code, "couche-reperes", [], None, avant=garder)
 
 
-PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "3d-intro": trois_d_intro, "3d-bouillons": trois_d_bouillons, "lignes": lignes, "couche-courant": couche_courant, "couche-cisaillement": couche_cisaillement,
+PLAN = {"carte": carte, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "3d-intro": trois_d_intro, "3d-bouillons": trois_d_bouillons,
+        "3d-panneau": trois_d_panneau, "3d-cisaillement": trois_d_cisaillement, "3d-lignes": trois_d_lignes, "3d-zones": trois_d_zones,
+        "3d-reglementation": trois_d_reglementation, "3d-gps": trois_d_gps, "lignes": lignes, "couche-courant": couche_courant, "couche-cisaillement": couche_cisaillement,
         "couche-carnassiers": couche_carnassiers, "couche-reglementation": couche_reglementation, "couche-reperes": couche_reperes}
 
 if __name__ == "__main__":
