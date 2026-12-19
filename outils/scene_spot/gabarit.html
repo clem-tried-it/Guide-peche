@@ -358,7 +358,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <p><b>Pourquoi c'est important.</b> C'est la zone de chasse. La nourriture passe dans le courant&nbsp;; le poisson attend côté calme, collé à la limite, et sort pour taper. C'est là qu'il faut présenter le leurre&nbsp;: juste côté calme, au ras du courant. Plus le débit monte, plus la ligne se marque.</p>
 
     <h3>Carnassiers (hypothèse)</h3>
-    <p><b>Ce que vous voyez.</b> Un nuage de points rouges, plus dense là où plusieurs règles se recoupent. Touchez une zone&nbsp;: la page affiche la règle qui l'a placée et sa source. Juste sous le bouton, «&nbsp;Points / Poissons&nbsp;»&nbsp;: les points rouges peuvent laisser la place à des poissons, aux mêmes endroits et avec la même densité. Le choix est gardé sur l'appareil.</p>
+    <p><b>Ce que vous voyez.</b> Un nuage de points rouges, plus dense là où plusieurs règles se recoupent. Touchez une zone&nbsp;: la page affiche la règle qui l'a placée et sa source. Juste sous le bouton, «&nbsp;Points / Poissons&nbsp;»&nbsp;: avec «&nbsp;Poissons&nbsp;», le nuage laisse la place à sept grands poissons, posés aux endroits où il est le plus dense&nbsp;; chacun reste une demi-minute avant d'aller ailleurs. Le choix est gardé sur l'appareil.</p>
     <figure>
       <img src="guide-couche-carnassiers-fr.jpg" width="780" height="940" loading="lazy" alt="Couche Carnassiers en crue, nuage rouge">
       <figcaption>Carnassiers en crue&nbsp;: le nuage rouge est le plus dense là où les règles se recoupent.</figcaption>
@@ -790,7 +790,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <p><b>Why it matters.</b> This is the feeding band. Food drifts along in the current; fish wait on the calm side, right against the edge, and dart out to strike. That is where to present the lure: just on the calm side, skimming the current. The higher the flow, the clearer the line.</p>
 
     <h3>Predators (hypothesis)</h3>
-    <p><b>What you see.</b> A cloud of red dots, denser where several rules overlap. Tap an area: the page shows the rule that placed it and its source. Just below the button, “Dots / Fish”: the red dots can give way to fish, in the same places and with the same density. The choice is kept on this device.</p>
+    <p><b>What you see.</b> A cloud of red dots, denser where several rules overlap. Tap an area: the page shows the rule that placed it and its source. Just below the button, “Dots / Fish”: with “Fish”, the cloud gives way to seven big fish, placed where it is densest; each stays about half a minute before moving elsewhere. The choice is kept on this device.</p>
     <figure>
       <img src="guide-couche-carnassiers-en.jpg" width="780" height="940" loading="lazy" alt="Predators layer in flood, red cloud">
       <figcaption>Predators in flood: the red cloud is densest where the rules overlap.</figcaption>
@@ -3523,14 +3523,49 @@ for(const id of LAYER_IDS) LAY.on[id] = false;                 // everything is 
 LAY.dessin = (() => { try{ const d = localStorage.getItem("riverbed.dessin"); return LAYERS.lignes ? (d === "lignes" ? d : "traits") : (d === "fleches" ? d : "traits"); }catch(_){ return "traits"; } })();      // since 14 h 06 (the author): thin streaks by default, the arrows of the first try on demand, to compare; kept on this device
 function dessinSet(d){ LAY.dessin = LAYERS.lignes ? (d === "lignes" ? d : "traits") : (d === "fleches" ? d : "traits");      // 18/12/2026 (the author): with streamlines, the arrows are withdrawn
   try{ localStorage.setItem("riverbed.dessin", LAY.dessin); }catch(_){} P2.n = 0; F3.n = 0; layChanged(); }
-// Poissons (19/12/2026, Rik via Clément) : la couche Carnassiers peut dessiner des montages de poissons au lieu des points rouges ; mêmes endroits, même densité ; choix gardé sur l'appareil
-const FISH = { n: 23, cols: 6, rows: 4, cell: 128, img: null, ok: false, tex: null };
+// Poissons (19/12/2026, Rik via Clément) : à la place du nuage rouge, 7 grands montages différents aux endroits les plus denses, chacun gardé 25 à 40 s ; choix gardé sur l'appareil
+const FISH = { n: 23, cols: 6, rows: 4, cell: 128, N: 7, img: null, ok: false, tex: null, f2: [] };
 LAY.poissons = (() => { try{ return localStorage.getItem("riverbed.poissons") === "1"; }catch(_){ return false; } })();
 function fishLoad(){ if(FISH.img) return; const im = FISH.img = new Image();
   im.onload = () => { FISH.ok = true; if(window.THREE){ const t = FISH.tex = new THREE.Texture(im); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; } layChanged(); };
   im.src = "poissons.png"; }
-function poissonsSet(on){ LAY.poissons = !!on; try{ localStorage.setItem("riverbed.poissons", on ? "1" : "0"); }catch(_){} if(on) fishLoad(); layChanged(); }
+function poissonsSet(on){ LAY.poissons = !!on; try{ localStorage.setItem("riverbed.poissons", on ? "1" : "0"); }catch(_){} FISH.f2 = []; if(on) fishLoad(); layChanged(); }
 if(LAY.poissons) fishLoad();
+const fishSize = (w, h) => clamp(0.3*Math.min(w, h), 100, 180);      // CSS pixels on screen, whatever the zoom
+function fishPick(n, taken){ let i; do { i = (Math.random()*FISH.n) | 0; } while(taken.includes(i) && taken.length < FISH.n); return i; }      // a montage not already shown
+function fish2d(x){                              // map: the montages at the densest places in view
+  const now = performance.now()/1000, size = fishSize(MAP.vw, MAP.vh), C = FISH.cell, d = LAY.car, base = 4*LAY.sit*H2*W2, cm = LAY.carMax || 255;
+  const seen = f => { const sx = L2X(f.u), sy = L2Y(f.v); return sx > -size/2 && sx < MAP.vw + size/2 && sy > -size/2 && sy < MAP.vh + size/2; };
+  for(let s = 0; s < FISH.N; s++){ let f = FISH.f2[s];
+    if(f && (now - f.born > f.life || !seen(f))) f = FISH.f2[s] = null;
+    if(!f && D2.total > 0){ let best = null;
+      for(let t = 0; t < 16; t++){ const q = pick(D2, D2.total), u = (q % W2) + 0.5, v = ((q/W2) | 0) + 0.5, w = d[base + 4*q]/cm;
+        if(FISH.f2.some(o => o && Math.hypot(L2X(o.u) - L2X(u), L2Y(o.v) - L2Y(v)) < 0.7*size)) continue;
+        if(!best || w > best.w) best = {u, v, w}; }
+      if(best) f = FISH.f2[s] = {u: best.u, v: best.v, i: fishPick(FISH.N, FISH.f2.filter(Boolean).map(o => o.i)), born: now + (FISH.f2.length ? 0 : 0.2*s), life: 25 + 15*Math.random()}; }
+    if(!f) continue; const age = now - f.born, a = Math.min(1, age/1.2, (f.life - age)/1.2); if(a <= 0) continue;
+    x.globalAlpha = a; x.drawImage(FISH.img, (f.i % FISH.cols)*C, ((f.i/FISH.cols) | 0)*C, C, C, L2X(f.u) - size/2, L2Y(f.v) - size/2, size, size); }
+  x.globalAlpha = 1;
+}
+function fish3d(on, g){                          // 3D: the same montages, facing the camera, the same size on screen, drawn over everything
+  if(!L3.fish){ if(!on || !FISH.tex) return; L3.fish = [];
+    for(let s = 0; s < FISH.N; s++){ const t = FISH.tex.clone(); t.repeat.set(1/FISH.cols, 1/FISH.rows); t.needsUpdate = true;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false, opacity: 0}));
+      sp.renderOrder = 20; sp.visible = false; sp.frustumCulled = false; scene.add(sp); L3.fish.push({sp, f: null}); } }
+  const T = performance.now()/1000, P = L3.dots.geometry.attributes.position.array, A = L3.dots.geometry.attributes.aRel.array, n = D3.n || 0;
+  const sc = 2*fishSize(innerWidth, innerHeight)/innerHeight/camera.projectionMatrix.elements[5], sep = Math.max(4, 0.2*g.R);
+  for(const o of L3.fish){ let f = o.f;
+    if(!on){ o.sp.visible = false; continue; }
+    if(f && (T - f.born > f.life || Math.hypot(f.x - g.x, f.z - g.z) > 1.1*g.R)) f = o.f = null;
+    if(!f && n > 0){ let best = null;
+      for(let t = 0; t < 16; t++){ const k = (Math.random()*n) | 0; if(P[3*k+1] < -9000) continue;
+        if(L3.fish.some(q => q.f && Math.hypot(q.f.x - P[3*k], q.f.z - P[3*k+2]) < sep)) continue;
+        if(!best || A[k] > best.w) best = {x: P[3*k], y: P[3*k+1], z: P[3*k+2], w: A[k]}; }
+      if(best){ const i = fishPick(FISH.N, L3.fish.filter(q => q.f).map(q => q.f.i)); f = o.f = Object.assign(best, {i, born: T, life: 25 + 15*Math.random()});
+        o.sp.material.map.offset.set((i % FISH.cols)/FISH.cols, 1 - (((i/FISH.cols) | 0) + 1)/FISH.rows); o.sp.position.set(best.x, best.y + 0.6, best.z); } }
+    if(!f){ o.sp.visible = false; continue; }
+    const age = T - f.born; o.sp.material.opacity = clamp(Math.min(age/1.2, (f.life - age)/1.2), 0, 1); o.sp.scale.set(sc, sc, 1); o.sp.visible = o.sp.material.opacity > 0; }
+}
 const PANEL_PARTS = [];                                        // optional blocks of the panels (the situation selector adds itself here)
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const tl = v => v == null ? "" : typeof v === "string" ? v : (v[lang] || v.fr || v.en || "");       // a text that comes with the data, in the current language
@@ -3873,10 +3908,9 @@ function layMapDraw(){
   if(S2.n){ const z = dotZoom();
     for(let k = 0; k < S2.n; k++){ const a = s2Alpha(k); if(a <= 0.01) continue; const r = S2.r[k]*z; x.globalAlpha = a; x.drawImage(LAY.cisDot, L2X(S2.u[k]) - r, L2Y(S2.v[k]) - r, 2*r, 2*r); }
     x.globalAlpha = 1; }
-  if(D2.n){ const z = dotZoom(), fish = LAY.poissons && FISH.ok, C = FISH.cell;
-    for(let k = 0; k < D2.n; k++){ if(fish && k % 3) continue; const a = d2Alpha(k)*(0.3 + 0.7*Math.pow(D2.rel[k], 0.8)); if(a <= 0.01) continue; const r = D2.r[k]*z*1.35;
-      if(fish){ const s = clamp(6.4*r, 30, 64), i = k % FISH.n; x.globalAlpha = Math.min(1, 1.6*a); x.drawImage(FISH.img, (i % FISH.cols)*C, ((i/FISH.cols) | 0)*C, C, C, L2X(D2.u[k]) - s/2, L2Y(D2.v[k]) - s/2, s, s); continue; }      // a fish montage instead of the dot
-      x.globalAlpha = 0.92*a; x.drawImage(LAY.dot, L2X(D2.u[k]) - r, L2Y(D2.v[k]) - r, 2*r, 2*r); }
+  if(D2.n && LAY.poissons && FISH.ok) fish2d(x);      // the montages instead of the red dots
+  else if(D2.n){ const z = dotZoom();
+    for(let k = 0; k < D2.n; k++){ const a = d2Alpha(k)*(0.3 + 0.7*Math.pow(D2.rel[k], 0.8)); if(a <= 0.01) continue; const r = D2.r[k]*z*1.35; x.globalAlpha = 0.92*a; x.drawImage(LAY.dot, L2X(D2.u[k]) - r, L2Y(D2.v[k]) - r, 2*r, 2*r); }
     x.globalAlpha = 1; }
   if(P2.n && LAY.dessin === "fleches"){ p2Lines(); const L = P2.line; x.lineCap = "round"; x.lineJoin = "round";          // the arrows of the first try, to compare
     const groups = []; for(let nap = 0; nap < 4; nap++) for(let ty = 0; ty < 2; ty++) for(let bin = 0; bin < 4; bin++){ let any = false; for(let q = 0; q < P2.m && !any; q++){ const o = 12*q; any = L[o] === nap && L[o+1] === ty && L[o+2] === bin; } if(any) groups.push([nap, ty, bin]); }
@@ -3999,14 +4033,11 @@ void main(){ if(underUi()) discard; float w = vT > 0.62 ? (1.0 - vT)/0.38 : 0.42
   vec3 mi = mix(vec3(0.9, 0.99, 1.0), vec3(0.85, 0.6, 1.0), back), c = fo >= 0.0 ? mix(mi, mix(vec3(1.0, 0.74, 0.33), vec3(1.0, 0.5, 0.85), back), fo) : mix(mi, mix(vec3(0.53, 0.83, 1.0), vec3(0.64, 0.56, 1.0), back), -fo);
   c = mix(vec3(0.02, 0.06, 0.08), c, 1.0 - smoothstep(w - 0.2, w - 0.12, s));      // a dark rim: it reads on the green water and on the light bed
   gl_FragColor = vec4(c, a); }`;
-const DOT3_VS = `attribute vec2 aLife; attribute float aRel; uniform float uNow; uniform float uSize; uniform vec2 uLim; uniform float uStill; uniform float uFish; varying float vA; varying float vD; varying float vI;
+const DOT3_VS = `attribute vec2 aLife; attribute float aRel; uniform float uNow; uniform float uSize; uniform vec2 uLim; uniform float uStill; uniform float uFish; varying float vA; varying float vD;
 void main(){ float age = uNow - aLife.x, k = 0.5 + 0.5*aRel; vA = mix(clamp(min(age/0.6, (aLife.y - age)/1.0), 0.0, 1.0), 0.85, uStill)*(0.35 + 0.65*aRel);      // big and opaque where the density is strong
-  vec4 mv = viewMatrix*vec4(position, 1.0); vD = -mv.z; gl_PointSize = clamp(uSize*k/max(-mv.z, 0.2), uLim.x*k, uLim.y); gl_Position = projectionMatrix*mv;
-  vI = mod(floor(aLife.x*97.0), 23.0); if(uFish > 0.5){ gl_PointSize *= 2.6; if(mod(floor(aLife.x*131.0), 3.0) > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); } }`;      // fish: one point in three, bigger
-const DOT3_FS = MASK_GL + `uniform float uUnder; uniform float uDens; uniform float uFish; uniform sampler2D uAtlas; varying float vA; varying float vD; varying float vI;
-void main(){ if(underUi()) discard;
-  if(uFish > 0.5){ vec2 c = vec2(mod(vI, 6.0), floor(vI/6.0)); vec4 t = texture2D(uAtlas, vec2((c.x + gl_PointCoord.x)/6.0, 1.0 - (c.y + gl_PointCoord.y)/4.0)); float f = t.a*clamp(vA*1.8, 0.0, 1.0); if(uUnder > 0.5) f *= exp(-uDens*vD*0.25); if(f < 0.05) discard; gl_FragColor = vec4(t.rgb, f); return; }      // a fish montage instead of the dot
-  float r = length(gl_PointCoord - 0.5), a = vA*smoothstep(0.5, 0.4, r); if(uUnder > 0.5) a *= exp(-uDens*vD*0.25); if(a < 0.01) discard;      // seen from far through the water
+  vec4 mv = viewMatrix*vec4(position, 1.0); vD = -mv.z; gl_PointSize = clamp(uSize*k/max(-mv.z, 0.2), uLim.x*k, uLim.y); gl_Position = projectionMatrix*mv; if(uFish > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`;      // fish on: the points stay (the montages are placed on them) but are not drawn
+const DOT3_FS = MASK_GL + `uniform float uUnder; uniform float uDens; varying float vA; varying float vD;
+void main(){ if(underUi()) discard; float r = length(gl_PointCoord - 0.5), a = vA*smoothstep(0.5, 0.4, r); if(uUnder > 0.5) a *= exp(-uDens*vD*0.25); if(a < 0.01) discard;      // seen from far through the water
   gl_FragColor = vec4(mix(vec3(0.42, 0.0, 0.0), vec3(1.0, 0.2, 0.12), smoothstep(0.43, 0.3, r)), a); }`;
 const CIS3_VS = `attribute vec2 aLife; attribute float aSlow; attribute float aRel; uniform float uNow; uniform float uSize; uniform vec2 uLim; uniform float uStill; varying float vA; varying float vD; varying float vSlow;
 void main(){ float age = uNow - aLife.x, k = 0.6 + 0.4*aRel; vA = mix(clamp(min(age/0.5, (aLife.y - age)/0.8), 0.0, 1.0), 0.9, uStill)*(0.4 + 0.6*aRel); vSlow = aSlow;
@@ -4051,7 +4082,7 @@ function layBuild3d(){
   L3.matT = L3.flow.material; L3.matA = new THREE.ShaderMaterial({uniforms: Object.assign({}, UM, {uRes: {value: new THREE.Vector2(1, 1)}, uHalf: {value: 7}, uPx: {value: 1}, uUnder: U.uUnder, uDens: U.uDens}),
     vertexShader: ARROW_VS, fragmentShader: ARROW_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide});      // the arrows of the first try, on demand
   L3.flow.name = "courant"; L3.flow.renderOrder = 1.55;          // drawn after the water surface, like the dots: read from above as well as under water (hidden by the bed in front of them)
-  L3.dots = pointsOf(CAP.k3, [["position", 3], ["aLife", 2], ["aRel", 1]], DOT3_VS, DOT3_FS, {uFish: {value: 0}, uAtlas: {value: null}}, 1.5, "carnassiers");          // drawn after the water: the clouds read through it
+  L3.dots = pointsOf(CAP.k3, [["position", 3], ["aLife", 2], ["aRel", 1]], DOT3_VS, DOT3_FS, {uFish: {value: 0}}, 1.5, "carnassiers");          // drawn after the water: the clouds read through it
   L3.cis = pointsOf(CAPS.m3, [["position", 3], ["aLife", 2], ["aSlow", 1], ["aRel", 1]], CIS3_VS, CIS3_FS, {}, 1.6, "cisaillement");
   L3.marks = new THREE.Group(); L3.marks.name = "reperes";
   L3.pin = crossSprite("", "#ffb347"); L3.pin.name = "point";               // the spot just pointed at, while its sheet is open
@@ -4195,7 +4226,7 @@ function lay3dFrame(){                           // called before each picture o
         const sp = spd3(qOf(F.b))*g.scale*h; F3.x[k] = x + F.x*sp; F3.z[k] = z + F.z*sp; if(VER && LAY.ver){ f3Rise(k, x, z, h*g.scale); const fl = h*g.scale*9/VER.v_max_m_s; F3.x[k] += F3.lx[k]*fl; F3.z[k] += F3.lz[k]*fl; } } }      // boils: the water that reached the surface drifts sideways        // faster where the current is stronger; the bottom, on the same scale, moves slower
     f3Write(g, ratio); const u = L3.flow.material.uniforms; u.uRes.value.set(size.x/2, size.y/2); if(LAY.dessin === "fleches"){ u.uHalf.value = 9*ratio; u.uPx.value = scaleY; } else { u.uLim.value.set(1.15*ratio, 1.75*ratio); u.uMax.value = 30*ratio; }      // 2.3 to 3.5 CSS pixels wide, at most 30 long
   }
-  { const u = L3.dots.material.uniforms; u.uFish.value = LAY.poissons && FISH.ok && FISH.tex ? 1 : 0; if(FISH.tex && u.uAtlas.value !== FISH.tex) u.uAtlas.value = FISH.tex; }
+  { const fish = pred && LAY.poissons && FISH.ok && !!FISH.tex; L3.dots.material.uniforms.uFish.value = fish ? 1 : 0; fish3d(fish, g); }
   cloud3d(L3.dots, D3, d3Spawn, pred, LAY.car, 2.2, 4.5, CAP.k3, now, 0.4*scaleY, [9*ratio, 24*ratio]);       // in the strong places, dots never smaller than 9 CSS pixels
   cloud3d(L3.cis, C3, c3Spawn, shear, LAY.cis, 2.4, 3.5, CAPS.m3, now, 0.3*scaleY, [7.5*ratio, 18*ratio]);
   L3.ratio = ratio; uiMask(size);

@@ -203,8 +203,9 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
 ## Changements du 19/12/2026 — couche Carnassiers : « Points / Poissons » (Rik, via Clément)
 
 Sous l'interrupteur Carnassiers, un choix « Points / Poissons » (« Dots / Fish »), gardé sur l'appareil
-(`riverbed.poissons`). « Poissons » remplace un point rouge sur trois par un montage de poisson, plus grand, aux mêmes
-endroits et avec la même densité, sur la carte (canvas) et dans la 3D (mêmes points, texturés par une planche).
+(`riverbed.poissons`). « Poissons » cache le nuage rouge et montre 7 grands montages différents (100 à 180 px à l'écran, quel que soit le
+zoom), posés aux endroits les plus denses du nuage ; chacun reste 25 à 40 s puis va ailleurs. Carte : canvas ;
+3D : 7 sprites face à la caméra, dessinés par-dessus tout (version 2, même jour : « beaucoup trop petits »).
 La planche `poissons.png` (6 × 4 cases de 128 px, 23 montages avec le visage d'un ami, accord donné le 19/12/2026)
 n'est **pas** dans ce dépôt public : pour une nouvelle page, la copier depuis les fichiers de la page de la confluence
 (outil Artifact, `files: {"poissons.png": {"artifact": "<adresse de la confluence>", "path": "poissons.png"}}`).
