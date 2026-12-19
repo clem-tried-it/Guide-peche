@@ -199,3 +199,13 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
 - **18/12/2026, vers 5 h** (Clément) : onglet Réglementation général, sans partie « ici, à la confluence » (la page couvrira
   ensuite toute la carte) ; mode d'emploi écrit pour tout coin de rivière, la confluence de Namur servant d'exemple ; une image par
   couche (`guide-couche-*.jpg`, 780 x 940) ; lignes de courant : débits du jour par défaut, réglables à la main, mis en avant.
+
+## Changements du 19/12/2026 — couche Carnassiers : « Points / Poissons » (Rik, via Clément)
+
+Sous l'interrupteur Carnassiers, un choix « Points / Poissons » (« Dots / Fish »), gardé sur l'appareil
+(`riverbed.poissons`). « Poissons » remplace un point rouge sur trois par un montage de poisson, plus grand, aux mêmes
+endroits et avec la même densité, sur la carte (canvas) et dans la 3D (mêmes points, texturés par une planche).
+La planche `poissons.png` (6 × 4 cases de 128 px, 23 montages avec le visage d'un ami, accord donné le 19/12/2026)
+n'est **pas** dans ce dépôt public : pour une nouvelle page, la copier depuis les fichiers de la page de la confluence
+(outil Artifact, `files: {"poissons.png": {"artifact": "<adresse de la confluence>", "path": "poissons.png"}}`).
+Sans ce fichier, le choix « Poissons » garde simplement les points.
