@@ -107,7 +107,8 @@ footer a{color:var(--amber)}
 
 <script>
 (() => {
-const TOPIC = "https://ntfy.sh/guide-peche-spots-cf122c4b";           // Clément's phone (ntfy app, channel guide-peche-spots-cf122c4b)
+const TG_API = "https://api.telegram.org/bot9073917215:AAGCGBj7C7_VmVz46tiNo3tMcBE3Ntx2JIE";                // Clément's Telegram bot « Guide pêche demandes »; revoke with /revoke in @BotFather
+const TG_CHAT = "7951516738";                                           // Clément's chat with the bot
 const LISTE = "https://claude.ai/artifact/27rw3ejACQHExXgxr8a7Dg";      // the shared request list; the request travels in the link (#/…) for Clément to approve
 const T = {
   fr: { kicker: "Guide pêche · Wallonie", title: "Demander un spot",
@@ -220,15 +221,21 @@ async function envoyer() {
   const t = ligne(), nom = clean($("nom").value).slice(0, 60), prenom = clean($("prenom").value).slice(0, 30);
   store.set("gps.prenom", prenom);
   busy = true; check(); say(L.sending, "wait"); $("secours").hidden = true;
-  const url = TOPIC + "?title=" + encodeURIComponent(L.ntfyT + nom + " (" + prenom + ")") + "&tags=fish&click=" + encodeURIComponent(LISTE + "#/" + encodeURIComponent(t));
+  /* ntfy.sh refuses any publish coming from a web page (Origin, Referer, Sec-Fetch-Site: cross-site): the request goes to Clément's
+     Telegram bot instead, which accepts it from a page. Form-encoded body = no preflight; Telegram answers {"ok":true} when delivered. */
+  const maps = "https://www.google.com/maps/search/?api=1&query=" + pt.lat.toFixed(6) + "," + pt.lon.toFixed(6);
+  const f = new URLSearchParams({ chat_id: TG_CHAT, disable_web_page_preview: "true",
+    text: "🎣 " + L.ntfyT + nom + " (" + prenom + ")\n\n" + t,
+    reply_markup: JSON.stringify({ inline_keyboard: [[{ text: "➕ Ajouter à la file", url: LISTE + "#/" + encodeURIComponent(t) }], [{ text: "📍 Voir le point", url: maps }]] }) });
   let ok = false;
   for (let essai = 0; essai < 2 && !ok; essai++) {
     if (essai) await new Promise(r => setTimeout(r, 1500));
     const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 20000);
     try {
-      const r = await fetch(url, { method: "POST", body: t, signal: ac.signal });
+      const r = await fetch(TG_API + "/sendMessage", { method: "POST", body: f, signal: ac.signal });
       const j = await r.json().catch(() => null);
-      ok = r.ok && j && j.event === "message";
+      ok = !!(j && j.ok === true);
+      if (j && j.ok === false && r.status !== 429 && r.status < 500) essai = 2;     // refused for good (bad token, bot blocked): no retry
     } catch (e) { ok = false; }
     clearTimeout(timer);
   }
