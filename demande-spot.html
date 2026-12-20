@@ -58,6 +58,27 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .cond{margin:14px 0 0;font-size:14px;color:var(--mist)}
 footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mist);display:grid;gap:6px}
 footer a{color:var(--amber)}
+.liste h2{margin:34px 0 4px;font:600 26px/1.1 var(--head)}
+.liste h2 small{font:500 16px var(--text);color:var(--mist);margin-left:6px}
+.state{margin:6px 0 0;color:var(--mist);font-size:15px}
+.liste ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.liste ol li{display:flex;gap:14px;padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.liste li.moi{border-color:var(--amber)}
+.b{flex:1;display:grid;gap:4px}
+.n{flex:none;font:700 30px/1 var(--head);color:var(--amber);min-width:1.1em;text-align:center}
+.nom{font:600 20px/1.15 var(--head);letter-spacing:.02em;overflow-wrap:anywhere}
+.qui{font-size:14px;color:var(--mist)}
+.co{font-size:15px;font-variant-numeric:tabular-nums}.co a{color:var(--foam)}
+.note{font-size:15px;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font:600 13px/1.4 var(--head);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);color:var(--mist)}
+.chip[data-e=cours]{border-color:var(--amber);color:var(--amber)}
+.chip[data-e=prete]{background:var(--amber);border-color:var(--amber);color:var(--abyss)}
+.chip[data-e=manque]{border-color:var(--coral);color:var(--coral)}
+.chip[data-e=moi]{border-style:dashed;border-color:var(--amber);color:var(--amber)}
+.rem{font-size:14px;color:var(--mist);overflow-wrap:anywhere}
+.row a.btn{min-height:36px;padding:0 12px;font-size:13px;border-color:var(--amber);color:var(--amber)}
+#maj{margin:12px 0 0;font-size:13px;color:var(--mist)}
 </style>
 </head>
 <body>
@@ -99,8 +120,17 @@ footer a{color:var(--amber)}
   </section>
 
   <p class="cond" data-t="cond"></p>
+
+  <section class="liste" aria-live="polite">
+    <h2><span data-t="fileT">File d'attente</span><small id="nb"></small></h2>
+    <p class="state" id="st" data-t="loading">Chargement de la file…</p>
+    <ol id="file"></ol>
+    <div id="sFaits" hidden><h2 data-t="faitsT">Pages prêtes</h2><ol id="faits"></ol></div>
+    <div id="sManque" hidden><h2 data-t="manqueT">Pas de relevé à cet endroit</h2><ol id="manque"></ol></div>
+    <p id="maj" hidden></p>
+  </section>
+
   <footer>
-    <span><a href="https://claude.ai/artifact/27rw3ejACQHExXgxr8a7Dg" target="_blank" rel="noopener" data-t="fileL">Voir la file d'attente</a></span>
     <span><a href="https://claude.ai/artifact/RsBfkHDnHRJpjii7AioagA" target="_blank" rel="noopener" data-t="backL">Voir la page de la confluence de Namur</a></span>
   </footer>
 </div></main>
@@ -124,7 +154,12 @@ const T = {
     sending: "Envoi…", failed: "L'envoi n'a pas marché (réseau). Réessayez, ou copiez ce texte et envoyez-le à Clément par message.",
     copy: "Copier", copied: "Copié : collez-le dans un message à Clément.",
     okT: "C'est envoyé", okP: "Clément a reçu votre demande sur son téléphone. Il la mettra dans la file d'attente ; la page sera faite dans l'ordre de la file.",
-    again: "Demander un autre spot", fileL: "Voir la file d'attente", backL: "Voir la page de la confluence de Namur",
+    again: "Demander un autre spot", backL: "Voir la page de la confluence de Namur",
+    fileT: "File d'attente", faitsT: "Pages prêtes", manqueT: "Pas de relevé à cet endroit", loading: "Chargement de la file…",
+    empty: "Personne n'attend encore : la première demande sera la vôtre.", noList: "La file ne s'affiche pas pour l'instant (réseau).",
+    e: { moi: "envoyée, à approuver", attente: "en attente", cours: "en cours", prete: "prête", manque: "pas de relevé" },
+    by: "demandé par ", on: " le ", open: "Ouvrir la page", n1: " demande", nN: " demandes", loc: "fr-BE",
+    maj: d => "File recopiée de la liste de Clément le " + d + ". Une demande envoyée d'ici apparaît chez vous tout de suite, chez les autres après son approbation.",
     ntfyT: "Demande de spot : ", N: "N", E: "E", S: "S", W: "O" },
   en: { kicker: "Fishing guide · Wallonia", title: "Request a spot",
     lead: "<p><b>Guide pêche</b> is a fishing-spot analysis tool designed by Clément. For a given point, it combines the shape of the bed, the current, predator behaviour and the regulations into a <b>map + 3D</b> page.</p><ul><li><b>Bathymetry</b>: the bed surveyed cell by cell (50 cm), shown as if the water were drained. Holes, drop-offs, ledges and lone humps stand out by how far they depart from the usual bed of the reach.</li><li><b>Hydraulics</b>: a current model computed on that bed, from surface to bottom and for several flows. It locates fast seams, the shear line, back-eddies and slack water. On canals and lakes, with no measured flow, this layer is absent.</li><li><b>Biology</b>: rules drawn from predator behaviour (holding at the edge of the current, sheltered by drop-offs, along the shear line) mark the likely holding spots. They still need confirming by catch reports.</li><li><b>Regulations</b>: the areas where fishing is banned (locks, fish passes, below weirs, bridges), from the official mapping.</li></ul><p>Fill in the form: the request goes straight to Clément's phone.</p>",
@@ -139,7 +174,12 @@ const T = {
     sending: "Sending…", failed: "Sending didn't work (network). Try again, or copy this text and send it to Clément in a message.",
     copy: "Copy", copied: "Copied: paste it into a message to Clément.",
     okT: "Sent", okP: "Clément got your request on his phone. He will put it in the waiting list; pages are made in queue order.",
-    again: "Request another spot", fileL: "See the waiting list", backL: "See the Namur confluence page",
+    again: "Request another spot", backL: "See the Namur confluence page",
+    fileT: "Waiting list", faitsT: "Pages ready", manqueT: "No survey at this place", loading: "Loading the list…",
+    empty: "Nobody is waiting yet: the first request will be yours.", noList: "The list can't be shown right now (network).",
+    e: { moi: "sent, awaiting approval", attente: "waiting", cours: "in progress", prete: "ready", manque: "no survey" },
+    by: "asked by ", on: " on ", open: "Open the page", n1: " request", nN: " requests", loc: "en-GB",
+    maj: d => "List copied from Clément's queue on " + d + ". A request sent from here shows for you at once, for others once approved.",
     ntfyT: "Demande de spot : ", N: "N", E: "E", S: "S", W: "W" }
 };
 const $ = id => document.getElementById(id);
@@ -242,6 +282,8 @@ async function envoyer() {
   busy = false;
   if (ok) {
     store.set("gps.envoye", JSON.stringify({ t, quand: Date.now() }));
+    const mes = mesEnvois(); mes.push({ nom, prenom, note: clean($("note").value).slice(0, 300), lat: +pt.lat.toFixed(6), lon: +pt.lon.toFixed(6), cree: new Date().toISOString() });
+    store.set("gps.mes", JSON.stringify(mes.slice(-10))); renderFile();
     $("f").hidden = true; $("ok").hidden = false; $("okTxt").textContent = t; say("");
     try { $("ok").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
   } else {
@@ -254,6 +296,51 @@ $("again").onclick = () => { $("gps").value = ""; $("nom").value = ""; $("note")
 $("gps").addEventListener("input", showPoint);
 for (const id of ["nom", "prenom"]) $(id).addEventListener("input", () => { check(); say(""); });
 
+/* the waiting list, right under the form: a public copy of Clément's queue (file.json on this branch, refreshed by Claude);
+   the visitor's own recent sends are added until the copy holds them */
+const FILE_URL = "https://raw.githubusercontent.com/clem-tried-it/Guide-peche/formulaire/file.json";
+let fileData = null, fileErr = false;
+function mesEnvois() { try { const a = JSON.parse(store.get("gps.mes") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+const memeDemande = (a, b) => String(a.nom) === String(b.nom) && Math.abs(Number(a.lat) - Number(b.lat)) < 1e-5 && Math.abs(Number(a.lon) - Number(b.lon)) < 1e-5;
+function carte(i, n) {
+  const L = T[lang], li = el("li", i.etat === "moi" ? "moi" : null), bx = el("div", "b");
+  const lat = Number(i.lat), lon = Number(i.lon), d = i.cree ? new Date(i.cree) : null;
+  li.append(el("div", "n", String(n)), bx);
+  bx.append(el("div", "nom", String(i.nom || "?")));
+  bx.append(el("div", "qui", L.by + String(i.prenom || "?") + (d && !isNaN(d) ? L.on + d.toLocaleDateString(L.loc, { day: "numeric", month: "long" }) : "")));
+  if (isFinite(lat) && isFinite(lon)) { const c = el("div", "co"); const a = el("a", null, ptText(lat, lon)); a.href = "https://www.google.com/maps/search/?api=1&query=" + lat.toFixed(6) + "," + lon.toFixed(6); a.target = "_blank"; a.rel = "noopener"; c.append(a); bx.append(c); }
+  if (i.note) bx.append(el("div", "note", String(i.note)));
+  const e = L.e[i.etat] ? i.etat : "attente", row = el("div", "row"), chip = el("span", "chip", L.e[e]); chip.dataset.e = e; row.append(chip);
+  if (e === "prete" && typeof i.lien === "string" && i.lien.startsWith("https://")) row.append(link(i.lien, L.open));
+  bx.append(row);
+  if (i.remarque) bx.append(el("div", "rem", String(i.remarque)));
+  return li;
+}
+function renderFile() {
+  const L = T[lang], items = fileData && Array.isArray(fileData.demandes) ? fileData.demandes : [];
+  const ordre = (a, b) => String(a.cree).localeCompare(String(b.cree));
+  const enFile = items.filter(i => i.etat === "attente" || i.etat === "cours").sort(ordre);
+  const miens = mesEnvois().filter(m => Date.now() - Date.parse(m.cree) < 14 * 864e5 && !items.some(i => memeDemande(i, m))).map(m => Object.assign({}, m, { etat: "moi" }));
+  const faits = items.filter(i => i.etat === "prete").sort(ordre), manque = items.filter(i => i.etat === "manque").sort(ordre);
+  $("file").replaceChildren(...enFile.map((i, k) => carte(i, k + 1)), ...miens.map(i => carte(i, "·")));
+  $("faits").replaceChildren(...faits.map(i => carte(i, "·"))); $("manque").replaceChildren(...manque.map(i => carte(i, "·")));
+  $("sFaits").hidden = !faits.length; $("sManque").hidden = !manque.length;
+  const n = enFile.length + miens.length; $("nb").textContent = fileData || miens.length ? "· " + n + (n === 1 ? L.n1 : L.nN) : "";
+  const st = $("st");
+  if (!fileData && !fileErr && !miens.length) { st.hidden = false; st.textContent = L.loading; }
+  else if (fileErr && !miens.length) { st.hidden = false; st.textContent = L.noList; }
+  else if (!n) { st.hidden = false; st.textContent = L.empty; }
+  else st.hidden = true;
+  const m = fileData && fileData.maj ? new Date(fileData.maj) : null;
+  $("maj").hidden = !(m && !isNaN(m));
+  if (m && !isNaN(m)) $("maj").textContent = L.maj(m.toLocaleDateString(L.loc, { day: "numeric", month: "long" }) + ", " + m.toLocaleTimeString(L.loc, { hour: "2-digit", minute: "2-digit" }));
+}
+async function chargerFile() {
+  try { const r = await fetch(FILE_URL + "?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (!r.ok) throw new Error(r.status); fileData = await r.json(); }
+  catch (e) { fileErr = true; }
+  renderFile();
+}
+
 function applyLang() {
   const L = T[lang];
   document.documentElement.lang = lang;
@@ -262,7 +349,7 @@ function applyLang() {
   for (const n of document.querySelectorAll("[data-tp]")) n.placeholder = L[n.dataset.tp];
   $("lfr").setAttribute("aria-pressed", lang === "fr"); $("len").setAttribute("aria-pressed", lang === "en");
   $("langs").setAttribute("aria-label", lang === "fr" ? "Langue" : "Language");
-  showPoint(); say("");
+  showPoint(); say(""); renderFile();
 }
 for (const b of document.querySelectorAll("#langs button")) b.onclick = () => { lang = b.dataset.lang; store.set("gps.lang", lang); applyLang(); };
 
@@ -272,6 +359,7 @@ if (q.get("gps")) $("gps").value = q.get("gps");
 if (q.get("nom")) $("nom").value = q.get("nom");
 if (q.get("note")) $("note").value = q.get("note");
 applyLang();
+chargerFile();
 if (q.get("envoi") === "1") {
   /* a reload must not send twice: the address cannot always be rewritten (htmlpreview), so the page also remembers its last send for 30 min */
   try { history.replaceState(null, "", location.pathname + location.search + (q.get("lang") ? "#lang=" + q.get("lang") : "")); } catch (e) {}
