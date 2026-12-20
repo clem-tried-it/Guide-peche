@@ -143,7 +143,9 @@ const T = {
 };
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-const q = new URLSearchParams(location.search);
+/* fields can arrive after # (the page may be served through htmlpreview.github.io, whose ?… holds the file address), or after ? elsewhere */
+const q = new URLSearchParams(location.hash.slice(1));
+if (!location.search.startsWith("?http")) for (const [k, v] of new URLSearchParams(location.search)) if (!q.has(k)) q.set(k, v);
 let lang = q.get("lang") || store.get("gps.lang") || ((navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en");
 if (!T[lang]) lang = "fr";
 let pt = null, busy = false;
@@ -256,14 +258,14 @@ function applyLang() {
 }
 for (const b of document.querySelectorAll("#langs button")) b.onclick = () => { lang = b.dataset.lang; store.set("gps.lang", lang); applyLang(); };
 
-/* fields can arrive in the link (from the request list): ?gps=…&nom=…&prenom=…&note=…; with envoi=1 the request is sent at once */
+/* fields can arrive in the link (from the request list): #gps=…&nom=…&prenom=…&note=…; with envoi=1 the request is sent at once */
 $("prenom").value = q.get("prenom") || store.get("gps.prenom") || "";
 if (q.get("gps")) $("gps").value = q.get("gps");
 if (q.get("nom")) $("nom").value = q.get("nom");
 if (q.get("note")) $("note").value = q.get("note");
 applyLang();
 if (q.get("envoi") === "1") {
-  try { history.replaceState(null, "", location.pathname + (q.get("lang") ? "?lang=" + q.get("lang") : "")); } catch (e) {}  // a reload must not send twice
+  try { history.replaceState(null, "", location.pathname + location.search + (q.get("lang") ? "#lang=" + q.get("lang") : "")); } catch (e) {}  // a reload must not send twice
   if (!missing().length) envoyer();
 }
 })();
