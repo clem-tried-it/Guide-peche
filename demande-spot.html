@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Demander un spot · Guide pêche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Same underwater palette as the confluence page and the request list. */
+:root{--abyss:#06181c;--panel:#0b2c31;--foam:#e9f4f0;--mist:rgba(233,244,240,.7);--line:rgba(233,244,240,.2);--amber:#ffb347;--coral:#ff9f8f;
+  --head:"Barlow Condensed","Arial Narrow",sans-serif;--text:"Barlow","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--abyss);color:var(--foam);font:16px/1.5 var(--text);overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+header{padding-top:calc(env(safe-area-inset-top,0px) + clamp(20px,4vh,40px));padding-bottom:22px;background:radial-gradient(120% 90% at 50% 0%,#12464c 0%,#0a2a30 45%,var(--abyss) 100%)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.kicker{margin:0;font:600 13px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+#langs{flex:none;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+#langs button{min-width:48px;min-height:40px;border:0;background:transparent;color:var(--mist);font:600 14px/1 var(--head);letter-spacing:.1em;cursor:pointer}
+#langs button[aria-pressed=true]{background:var(--amber);color:var(--abyss)}
+h1{margin:12px 0 8px;font:600 clamp(36px,7vw,56px)/1.02 var(--head)}
+.lead{margin:0;color:var(--mist);max-width:62ch}
+.lead b{color:var(--foam);font-weight:600}
+.lead p{margin:0 0 10px}.lead p:last-child{margin:0;color:var(--foam)}
+.lead ul{margin:0 0 12px;padding-left:18px;display:grid;gap:7px;font-size:15px}
+.lead li::marker{color:var(--amber)}
+main{padding-bottom:48px}
+form,#ok{margin:4px 0 0;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel);display:grid;gap:14px}
+label{display:block;margin:0 0 6px;font:600 15px/1.2 var(--head);letter-spacing:.06em;text-transform:uppercase}
+.help{margin:6px 0 0;font-size:14px;color:var(--mist)}
+input,textarea{width:100%;font:16px/1.4 var(--text);color:var(--foam);background:rgba(6,24,28,.65);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+textarea{min-height:74px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#gps{font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+@media (max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+#lu{margin-top:10px;padding:12px 14px;border-radius:12px;border:1px dashed var(--line);font-size:15px}
+#lu[data-s=ok]{border:1px solid var(--amber);background:rgba(255,179,71,.08)}
+#lu[data-s=err]{border:1px solid var(--coral);color:var(--coral)}
+#lu .pt{display:block;font:600 22px/1.2 var(--head);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(6,24,28,.5);color:var(--foam);font:600 15px/1 var(--head);letter-spacing:.06em;text-decoration:none;cursor:pointer}
+#send,#again{min-height:54px;border:0;background:var(--amber);color:var(--abyss);font:700 20px/1 var(--head);letter-spacing:.06em;border-radius:14px;width:100%;cursor:pointer}
+#send:disabled{opacity:.45;cursor:not-allowed}
+#msg{margin:0;font-size:15px}
+#msg[data-s=err]{color:var(--coral)}#msg[data-s=wait]{color:var(--mist)}
+#secours{display:grid;gap:10px}
+#secours textarea{font-size:15px;min-height:64px}
+#ok{border-color:var(--amber)}
+#ok h2{margin:0;font:600 28px/1.1 var(--head);color:var(--amber)}
+#ok p{margin:0}
+#okTxt{font-size:14px;color:var(--mist);overflow-wrap:anywhere}
+.cond{margin:14px 0 0;font-size:14px;color:var(--mist)}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mist);display:grid;gap:6px}
+footer a{color:var(--amber)}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <p class="kicker" data-t="kicker">Guide pêche · Wallonie</p>
+    <div id="langs" role="group" aria-label="Langue"><button type="button" id="lfr" data-lang="fr" aria-pressed="true">FR</button><button type="button" id="len" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+  <h1 data-t="title">Demander un spot</h1>
+  <div class="lead" data-t="lead" data-html="1"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <form id="f" novalidate>
+    <div>
+      <label for="gps" data-t="gpsL">Point GPS</label>
+      <input id="gps" name="gps" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="50.462161, 4.870035">
+      <p class="help" data-t="gpsH"></p>
+      <div id="lu" data-s="" aria-live="polite" hidden></div>
+    </div>
+    <div class="two">
+      <div><label for="nom" data-t="nomL">Nom de l'endroit</label><input id="nom" maxlength="60" autocomplete="off" data-tp="nomP"></div>
+      <div><label for="prenom" data-t="preL">Votre prénom</label><input id="prenom" maxlength="30" autocomplete="given-name"></div>
+    </div>
+    <div><label for="note" data-t="noteL">Ce que vous y pêchez (facultatif)</label><textarea id="note" maxlength="300" data-tp="noteP"></textarea></div>
+    <button type="submit" id="send" disabled data-t="send">Envoyer à Clément</button>
+    <p id="msg" data-s="" aria-live="polite"></p>
+    <div id="secours" hidden>
+      <textarea id="secoursTxt" readonly rows="2"></textarea>
+      <button type="button" class="btn" id="copier" data-t="copy">Copier</button>
+    </div>
+  </form>
+
+  <section id="ok" hidden aria-live="polite">
+    <h2 data-t="okT">C'est envoyé</h2>
+    <p data-t="okP"></p>
+    <p id="okTxt"></p>
+    <button type="button" id="again" data-t="again">Demander un autre spot</button>
+  </section>
+
+  <p class="cond" data-t="cond"></p>
+  <footer>
+    <span><a href="https://claude.ai/artifact/27rw3ejACQHExXgxr8a7Dg" target="_blank" rel="noopener" data-t="fileL">Voir la file d'attente</a></span>
+    <span><a href="https://claude.ai/artifact/RsBfkHDnHRJpjii7AioagA" target="_blank" rel="noopener" data-t="backL">Voir la page de la confluence de Namur</a></span>
+  </footer>
+</div></main>
+
+<script>
+(() => {
+const TOPIC = "https://ntfy.sh/guide-peche-spots-cf122c4b";           // Clément's phone (ntfy app, channel guide-peche-spots-cf122c4b)
+const LISTE = "https://claude.ai/artifact/27rw3ejACQHExXgxr8a7Dg";      // the shared request list; the request travels in the link (#/…) for Clément to approve
+const T = {
+  fr: { kicker: "Guide pêche · Wallonie", title: "Demander un spot",
+    lead: "<p><b>Guide pêche</b> est un outil d'analyse de poste conçu par Clément. Pour un point donné, il croise le relief du fond, le courant, le comportement des carnassiers et la réglementation, et en fait une page <b>carte + 3D</b>.</p><ul><li><b>Bathymétrie</b> : le fond relevé maille par maille (50 cm), rendu comme si l'eau était retirée. Fosses, cassures, bordures et reliefs isolés ressortent par leur écart au fond habituel du secteur.</li><li><b>Hydraulique</b> : un modèle de courant calculé sur ce relief, de la surface au fond et pour plusieurs débits. Il situe les veines rapides, la ligne de cisaillement, les contre-courants et les zones calmes. Sur les canaux et les lacs, sans débit mesuré, cette couche est absente.</li><li><b>Biologie</b> : des règles tirées du comportement des carnassiers (tenue en bordure de courant, à l'abri des cassures, le long du cisaillement) désignent les postes probables. Elles restent à confirmer par les retours de pêche.</li><li><b>Réglementation</b> : les zones où la pêche est interdite (écluses, passes à poissons, aval des barrages, ponts), d'après la cartographie officielle.</li></ul><p>Remplissez le formulaire : la demande part directement sur le téléphone de Clément.</p>",
+    gpsL: "Point GPS", gpsH: "Dans Google Maps : appui long sur l'endroit, puis copiez les deux nombres qui s'affichent et collez-les ici.",
+    nomL: "Nom de l'endroit", nomP: "écluse de Marcinelle, rive gauche", preL: "Votre prénom",
+    noteL: "Ce que vous y pêchez (facultatif)", noteP: "sandre en hiver, depuis la berge", send: "Envoyer à Clément",
+    cond: "Possible sur les voies navigables (Meuse, Sambre, canaux, Escaut, Lys, Dendre…) et sur cinq lacs (Eau d'Heure, Gileppe, Eupen, Nisramont, Ry de Rome), là où le fond a été relevé. Ailleurs, la demande restera « pas de relevé ».",
+    lu: "Point lu", inWal: "en Wallonie", outWal: "Ce point est hors de Wallonie : le relevé du fond ne couvre que la Wallonie.",
+    swapQ: "Latitude et longitude inversées ?", swap: "Inverser", noRead: "Je ne lis pas deux nombres. Exemple : 50.462161, 4.870035",
+    check: "Vérifiez que c'est le bon endroit :", gmaps: "Google Maps", plans: "Plans (iPhone)",
+    need: "Il manque : ", needNom: "le nom de l'endroit", needPre: "votre prénom", needGps: "un point GPS valable",
+    sending: "Envoi…", failed: "L'envoi n'a pas marché (réseau). Réessayez, ou copiez ce texte et envoyez-le à Clément par message.",
+    copy: "Copier", copied: "Copié : collez-le dans un message à Clément.",
+    okT: "C'est envoyé", okP: "Clément a reçu votre demande sur son téléphone. Il la mettra dans la file d'attente ; la page sera faite dans l'ordre de la file.",
+    again: "Demander un autre spot", fileL: "Voir la file d'attente", backL: "Voir la page de la confluence de Namur",
+    ntfyT: "Demande de spot : ", N: "N", E: "E", S: "S", W: "O" },
+  en: { kicker: "Fishing guide · Wallonia", title: "Request a spot",
+    lead: "<p><b>Guide pêche</b> is a fishing-spot analysis tool designed by Clément. For a given point, it combines the shape of the bed, the current, predator behaviour and the regulations into a <b>map + 3D</b> page.</p><ul><li><b>Bathymetry</b>: the bed surveyed cell by cell (50 cm), shown as if the water were drained. Holes, drop-offs, ledges and lone humps stand out by how far they depart from the usual bed of the reach.</li><li><b>Hydraulics</b>: a current model computed on that bed, from surface to bottom and for several flows. It locates fast seams, the shear line, back-eddies and slack water. On canals and lakes, with no measured flow, this layer is absent.</li><li><b>Biology</b>: rules drawn from predator behaviour (holding at the edge of the current, sheltered by drop-offs, along the shear line) mark the likely holding spots. They still need confirming by catch reports.</li><li><b>Regulations</b>: the areas where fishing is banned (locks, fish passes, below weirs, bridges), from the official mapping.</li></ul><p>Fill in the form: the request goes straight to Clément's phone.</p>",
+    gpsL: "GPS point", gpsH: "In Google Maps: long-press the place, then copy the two numbers that appear and paste them here.",
+    nomL: "Name of the place", nomP: "Marcinelle lock, left bank", preL: "Your first name",
+    noteL: "What you fish there (optional)", noteP: "zander in winter, from the bank", send: "Send to Clément",
+    cond: "Possible on the navigable waterways (Meuse, Sambre, canals, Scheldt, Lys, Dender…) and on five lakes (Eau d'Heure, Gileppe, Eupen, Nisramont, Ry de Rome), where the bed has been surveyed. Elsewhere the request will stay \"no survey\".",
+    lu: "Point read", inWal: "in Wallonia", outWal: "This point is outside Wallonia: the bed survey only covers Wallonia.",
+    swapQ: "Latitude and longitude swapped?", swap: "Swap", noRead: "I can't read two numbers. Example: 50.462161, 4.870035",
+    check: "Check it is the right place:", gmaps: "Google Maps", plans: "Apple Maps",
+    need: "Missing: ", needNom: "the name of the place", needPre: "your first name", needGps: "a valid GPS point",
+    sending: "Sending…", failed: "Sending didn't work (network). Try again, or copy this text and send it to Clément in a message.",
+    copy: "Copy", copied: "Copied: paste it into a message to Clément.",
+    okT: "Sent", okP: "Clément got your request on his phone. He will put it in the waiting list; pages are made in queue order.",
+    again: "Request another spot", fileL: "See the waiting list", backL: "See the Namur confluence page",
+    ntfyT: "Demande de spot : ", N: "N", E: "E", S: "S", W: "W" }
+};
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const q = new URLSearchParams(location.search);
+let lang = q.get("lang") || store.get("gps.lang") || ((navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en");
+if (!T[lang]) lang = "fr";
+let pt = null, busy = false;
+
+/* reading a GPS point: decimal (dot or comma) or degrees-minutes-seconds — same reader as the request list */
+function parse(s) {
+  s = (s || "").trim();
+  if (!s) return null;
+  const dms = [...s.matchAll(/(-?\d+(?:[.,]\d+)?)\s*°\s*(?:(\d+(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:["″”]|'')\s*)?([NSEWO])?/gi)];
+  const num = x => parseFloat(String(x).replace(",", "."));
+  let v;
+  if (dms.length === 2) {
+    v = dms.map(m => { let d = Math.abs(num(m[1])) + (m[2] ? num(m[2]) / 60 : 0) + (m[3] ? num(m[3]) / 3600 : 0);
+      if (m[1].startsWith("-") || /[SWO]/i.test(m[4] || "")) d = -d; return d; });
+  } else {
+    const t = s.includes(".") ? s.match(/-?\d+(?:\.\d+)?/g) : s.match(/-?\d+(?:,\d+)?/g);
+    if (!t || t.length !== 2) return { err: "noRead" };
+    v = t.map(num);
+  }
+  const [a, b] = v;
+  if (!isFinite(a) || !isFinite(b) || Math.abs(a) > 90 || Math.abs(b) > 180) return { err: "noRead" };
+  return { lat: a, lon: b };
+}
+const inWal = (lat, lon) => lat >= 49.45 && lat <= 50.86 && lon >= 2.80 && lon <= 6.45;
+const fmt = (x, d) => (lang === "fr" ? x.toFixed(d).replace(".", ",") : x.toFixed(d));
+const ptText = (lat, lon) => fmt(Math.abs(lat), 6) + "° " + (lat < 0 ? T[lang].S : T[lang].N) + " · " + fmt(Math.abs(lon), 6) + "° " + (lon < 0 ? T[lang].W : T[lang].E);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function link(href, text) { const a = el("a", "btn", text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+
+function showPoint() {
+  const L = T[lang], box = $("lu"), r = parse($("gps").value);
+  box.replaceChildren(); pt = null; box.dataset.s = "";
+  if (!r) { box.hidden = true; return check(); }
+  box.hidden = false;
+  if (r.err) { box.dataset.s = "err"; box.textContent = L[r.err]; return check(); }
+  if (!inWal(r.lat, r.lon)) {
+    box.dataset.s = "err";
+    if (inWal(r.lon, r.lat)) {
+      box.append(el("span", null, L.swapQ + " "));
+      const b = el("button", "btn", L.swap); b.type = "button";
+      b.onclick = () => { $("gps").value = r.lon.toFixed(6) + ", " + r.lat.toFixed(6); showPoint(); };
+      box.append(b);
+    } else box.textContent = L.outWal;
+    return check();
+  }
+  pt = r; box.dataset.s = "ok";
+  box.append(el("span", null, L.lu + " (" + L.inWal + ") :"), el("span", "pt", ptText(r.lat, r.lon)), el("span", null, L.check));
+  const ls = el("div", "links");
+  const c = r.lat.toFixed(6) + "," + r.lon.toFixed(6);
+  ls.append(link("https://www.google.com/maps/search/?api=1&query=" + c, L.gmaps), link("https://maps.apple.com/?ll=" + c + "&q=" + c, L.plans));
+  box.append(ls);
+  check();
+}
+function missing() {
+  const L = T[lang], m = [];
+  if (!pt) m.push(L.needGps);
+  if (!$("nom").value.trim()) m.push(L.needNom);
+  if (!$("prenom").value.trim()) m.push(L.needPre);
+  return m;
+}
+function check() { $("send").disabled = busy || missing().length > 0; }
+function say(text, s) { $("msg").textContent = text || ""; $("msg").dataset.s = s || ""; }
+const clean = s => String(s || "").replace(/[|\n\r]/g, "/").trim();
+function ligne() {
+  return "#spot | " + [clean($("nom").value).slice(0, 60), pt.lat.toFixed(6) + ", " + pt.lon.toFixed(6), clean($("prenom").value).slice(0, 30), clean($("note").value).slice(0, 300)].join(" | ");
+}
+
+/* one tap: the request goes to ntfy, and the page says "sent" only when ntfy has confirmed it */
+async function envoyer() {
+  const L = T[lang], m = missing();
+  if (m.length) return say(L.need + m.join(", ") + ".", "err");
+  const t = ligne(), nom = clean($("nom").value).slice(0, 60), prenom = clean($("prenom").value).slice(0, 30);
+  store.set("gps.prenom", prenom);
+  busy = true; check(); say(L.sending, "wait"); $("secours").hidden = true;
+  const url = TOPIC + "?title=" + encodeURIComponent(L.ntfyT + nom + " (" + prenom + ")") + "&tags=fish&click=" + encodeURIComponent(LISTE + "#/" + encodeURIComponent(t));
+  let ok = false;
+  for (let essai = 0; essai < 2 && !ok; essai++) {
+    if (essai) await new Promise(r => setTimeout(r, 1500));
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 20000);
+    try {
+      const r = await fetch(url, { method: "POST", body: t, signal: ac.signal });
+      const j = await r.json().catch(() => null);
+      ok = r.ok && j && j.event === "message";
+    } catch (e) { ok = false; }
+    clearTimeout(timer);
+  }
+  busy = false;
+  if (ok) {
+    $("f").hidden = true; $("ok").hidden = false; $("okTxt").textContent = t; say("");
+    try { $("ok").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+  } else {
+    say(L.failed, "err"); $("secoursTxt").value = t; $("secours").hidden = false; check();
+  }
+}
+$("f").addEventListener("submit", ev => { ev.preventDefault(); if (!busy) envoyer(); });
+$("copier").onclick = async () => { const t = $("secoursTxt"); try { await navigator.clipboard.writeText(t.value); say(T[lang].copied, "err"); } catch (e) { t.focus(); t.select(); } };
+$("again").onclick = () => { $("gps").value = ""; $("nom").value = ""; $("note").value = ""; showPoint(); $("ok").hidden = true; $("f").hidden = false; $("gps").focus(); };
+$("gps").addEventListener("input", showPoint);
+for (const id of ["nom", "prenom"]) $(id).addEventListener("input", () => { check(); say(""); });
+
+function applyLang() {
+  const L = T[lang];
+  document.documentElement.lang = lang;
+  document.title = L.title + " · Guide pêche";
+  for (const n of document.querySelectorAll("[data-t]")) { const v = L[n.dataset.t]; if (typeof v !== "string") continue; if (n.dataset.html) n.innerHTML = v; else n.textContent = v; }
+  for (const n of document.querySelectorAll("[data-tp]")) n.placeholder = L[n.dataset.tp];
+  $("lfr").setAttribute("aria-pressed", lang === "fr"); $("len").setAttribute("aria-pressed", lang === "en");
+  $("langs").setAttribute("aria-label", lang === "fr" ? "Langue" : "Language");
+  showPoint(); say("");
+}
+for (const b of document.querySelectorAll("#langs button")) b.onclick = () => { lang = b.dataset.lang; store.set("gps.lang", lang); applyLang(); };
+
+/* fields can arrive in the link (from the request list): ?gps=…&nom=…&prenom=…&note=…; with envoi=1 the request is sent at once */
+$("prenom").value = q.get("prenom") || store.get("gps.prenom") || "";
+if (q.get("gps")) $("gps").value = q.get("gps");
+if (q.get("nom")) $("nom").value = q.get("nom");
+if (q.get("note")) $("note").value = q.get("note");
+applyLang();
+if (q.get("envoi") === "1") {
+  try { history.replaceState(null, "", location.pathname + (q.get("lang") ? "?lang=" + q.get("lang") : "")); } catch (e) {}  // a reload must not send twice
+  if (!missing().length) envoyer();
+}
+})();
+</script>
+</body>
+</html>
