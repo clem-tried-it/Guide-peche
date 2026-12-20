@@ -241,6 +241,7 @@ async function envoyer() {
   }
   busy = false;
   if (ok) {
+    store.set("gps.envoye", JSON.stringify({ t, quand: Date.now() }));
     $("f").hidden = true; $("ok").hidden = false; $("okTxt").textContent = t; say("");
     try { $("ok").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
   } else {
@@ -272,8 +273,13 @@ if (q.get("nom")) $("nom").value = q.get("nom");
 if (q.get("note")) $("note").value = q.get("note");
 applyLang();
 if (q.get("envoi") === "1") {
-  try { history.replaceState(null, "", location.pathname + location.search + (q.get("lang") ? "#lang=" + q.get("lang") : "")); } catch (e) {}  // a reload must not send twice
-  if (!missing().length) envoyer();
+  /* a reload must not send twice: the address cannot always be rewritten (htmlpreview), so the page also remembers its last send for 30 min */
+  try { history.replaceState(null, "", location.pathname + location.search + (q.get("lang") ? "#lang=" + q.get("lang") : "")); } catch (e) {}
+  if (!missing().length) {
+    let deja = null; try { deja = JSON.parse(store.get("gps.envoye") || "null"); } catch (e) {}
+    if (deja && deja.t === ligne() && Date.now() - deja.quand < 30 * 60 * 1000) { $("f").hidden = true; $("ok").hidden = false; $("okTxt").textContent = deja.t; }
+    else envoyer();
+  }
 }
 })();
 </script>
