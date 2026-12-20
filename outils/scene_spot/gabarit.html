@@ -91,7 +91,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offs
       <div id="langs" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
     </div>
     <h1 id="homeTitle">%%TITLE%%</h1>
-    <p data-t="homeLead">What lies under the water, as measured by the Service public de Wallonie. Pick a view.</p>
+    <p data-t="homeLead">Guide pêche, a fishing-spot analysis tool designed by Clément. It combines the shape of the bed, the current at today's flow, predator behaviour and the fishing rules, on a map and in 3D. Pick a view.</p>
     <div id="homeBtns">
       <a id="goGuide" href="#guide"><span class="gi" aria-hidden="true">?</span><span class="gt"><b data-t="homeGuide">How to use this page</b><small data-t="homeGuideSub">Map, 3D, layers, settings: what each one is for</small></span></a>
       <a id="goRegl" href="#regl"><span class="gi" aria-hidden="true">§</span><span class="gt"><b data-t="homeRegl">Fishing rules</b><small data-t="homeReglSub">Where fishing is banned</small></span></a>
@@ -2382,7 +2382,7 @@ const TEXT = {
   en: {
     switchTo: "Switch to English", language: "Language", dateLocale: "en-GB",
     kicker: "Riverbed survey · one point every 50 cm", kickerPlace: " · riverbed survey, one point every 50 cm",
-    homeLead: "What lies under the water, as measured by the Service public de Wallonie. Pick a view.",
+    homeLead: "Guide pêche, a fishing-spot analysis tool designed by Clément. It combines the shape of the bed, the current at today's flow, predator behaviour and the fishing rules, on a map and in 3D. Pick a view.",  // canal or lake: no measured flow, adapt the current part
     homeRegl: "Fishing rules", homeReglSub: "Where fishing is banned", reglBar: "Fishing rules",
     homeAsk: "Request a spot", homeAskSub: "A GPS point, the waiting list",
     regTag: "official", regKey: "no fishing",
@@ -2450,7 +2450,7 @@ const TEXT = {
   fr: {
     switchTo: "Passer en français", language: "Langue", dateLocale: "fr-BE",
     kicker: "Relevé du fond · un point tous les 50 cm", kickerPlace: " · relevé du fond, un point tous les 50 cm",
-    homeLead: "Ce qu'il y a sous l'eau, mesuré par le Service public de Wallonie. Choisissez une vue.",
+    homeLead: "Guide pêche, outil d'analyse de poste conçu par Clément. Il croise le relief du fond, le courant selon le débit du jour, le comportement des carnassiers et la réglementation, sur une carte et en 3D. Choisissez une vue.",  // canal ou lac : pas de débit mesuré, adapter la partie courant
     homeRegl: "Réglementation", homeReglSub: "Où la pêche est interdite", reglBar: "Réglementation",
     homeAsk: "Demander un spot", homeAskSub: "Un point GPS, la file d'attente",
     regTag: "officiel", regKey: "pêche interdite",
