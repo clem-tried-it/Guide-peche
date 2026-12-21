@@ -1,6 +1,6 @@
 # Vérification des estimations émises avec les alertes
 
-Mis à jour le 21/12/2026 13:01. 10 alerte(s) journalisée(s), 123 estimation(s) déjà comparée(s) au débit réel.
+Mis à jour le 22/12/2026 00:01. 10 alerte(s) journalisée(s), 124 estimation(s) déjà comparée(s) au débit réel.
 
 Erreur = écart entre le débit estimé et le débit moyen observé le jour visé. « Débit constant » = ce qu'aurait donné l'hypothèse « le débit ne bouge pas ». Le modèle n'est utile que s'il fait mieux.
 
@@ -9,7 +9,7 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 | Horizon | Cas | Erreur médiane modèle | Erreur médiane « débit constant » | Biais médian | Dans la fourchette |
 |---|---|---|---|---|---|
 | J+1 | 8 | 27 % | 52 % | -16 % | 2/7 |
-| J+2 à J+3 | 16 | 25 % | 74 % | -20 % | 7/14 |
+| J+2 à J+3 | 17 | 25 % | 73 % | -21 % | 7/15 |
 | J+4 à J+7 | 32 | 23 % | 82 % | -11 % | 14/28 |
 | J+8 à J+14 | 53 | 62 % | 52 % | +62 % | 11/47 |
 
