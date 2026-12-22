@@ -61,7 +61,7 @@ Chrome sans écran, rendu logiciel, aucune requête extérieure. Préparer un do
 
     mkdir -p vendor/fonts
     curl -o vendor/three.r128.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
-    curl -A "Mozilla/5.0 Chrome/130" -o vendor/fonts/fonts.css "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Schibsted+Grotesk:wght@400;600;800&display=swap"
+    curl -A "Mozilla/5.0 Chrome/130" -o vendor/fonts/fonts.css "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap"
     (cd vendor/fonts && for u in $(grep -o "https://fonts.gstatic.com[^)]*" fonts.css | sort -u); do curl -sO "$u"; done)
 
     python3 -I scene_spot/captures.py SITE plan.json SORTIE vendor
@@ -70,9 +70,10 @@ Chrome sans écran, rendu logiciel, aucune requête extérieure. Préparer un do
 
 `captures.py` : dans le plan, `"locale": "fr-BE"` ouvre la page en français (anglais sans cela).
 
-`essais.py` : 34 essais de comportement avec de vrais gestes (souris, clavier, clics), horloge avancée à la main.
+`essais.py` : 124 essais de comportement avec de vrais gestes (souris, clavier, clics), horloge avancée à la main. Un bouton rangé
+dans un tiroir fermé se clique comme les autres : `Page.clic` ouvre d'abord le tiroir.
 Manette (vitesse à petite et à pleine course, quais), regard (chaque axe s'inverse seul), visite (eau retirable, durée,
-arrêts), bouton « … » qui cache tout (3D, carte, navigation gardée), langues (langue de l'appareil, boutons, nombres,
+arrêts), « Tout cacher » (3D, carte, navigation gardée), langues (langue de l'appareil, boutons, nombres,
 aucun mot anglais en français), mise en page sur téléphone (390 x 844 debout, 844 x 390 couché, 320 x 568 pour les petits écrans).
 Les points d'essai en tête de fichier sont ceux de la confluence : les rechoisir pour un autre spot. Avant de toucher
 aux textes : `essais.py SITE vendor --textes reference.json` relève tous les textes anglais, puis
@@ -84,7 +85,7 @@ commentaires `MODE D'EMPLOI : début` et `MODE D'EMPLOI : fin` du gabarit (vue `
 toute nouvelle version de la page le met à jour dans la même publication. Ses captures annotées (`guide-*-fr.jpg`,
 `guide-*-en.jpg`, à publier avec la page) se refont après chaque changement visible :
 
-    python3 -I scene_spot/captures_guide.py SITE vendor [carte couches crue zones gps 3d 3d-couches lignes couche-courant couche-cisaillement
+    python3 -I scene_spot/captures_guide.py SITE vendor [carte fosses coupe 3d-fosses couches crue zones gps 3d 3d-couches lignes couche-courant couche-cisaillement
         couche-carnassiers couche-reglementation couche-reperes]
 
 Les numéros posés sur les captures doivent suivre les listes numérotées du mode d'emploi. Les chiffres du texte
@@ -223,3 +224,37 @@ La planche `poissons.png` (6 × 4 cases de 128 px, 23 montages avec le visage d'
 n'est **pas** dans ce dépôt public : pour une nouvelle page, la copier depuis les fichiers de la page de la confluence
 (outil Artifact, `files: {"poissons.png": {"artifact": "<adresse de la confluence>", "path": "poissons.png"}}`).
 Sans ce fichier, le choix « Poissons » garde simplement les points.
+
+## Changements du 22/12/2026, soir (demandes de Clément)
+
+- **Un seul style, moitié moins de boutons.** Carte, 3D, tiroirs, fiche GPS, mode d'emploi et réglementation portent l'habillage de
+  l'accueil « Rivière vidée » : une police (Schibsted Grotesk), un accent (`--accent`), des aplats sans arrondi. Une barre en haut
+  (retour, titre, Carte | 3D), un bandeau en bas (`.dock`), un tiroir posé dessus (`.laypanel`, un seul ouvert à la fois, `layOpen`).
+  Carte : Fosses, Coupe, Couches, Plus. 3D : Fosses, Visite, Couches, Plus, et la rangée de l'eau. Les réglages rares (lignes de niveau,
+  tout cacher, lampe, inverser X et Y, vue d'ensemble, au fond, sources, mode d'emploi, langue) sont dans « Plus » ; « Zones » est dans
+  « Couches ». Un réglage propre à une couche n'apparaît que quand elle est allumée (`data-si`). « … » ne sert plus qu'à revenir de
+  « Tout cacher ». Les identifiants des boutons gardés n'ont pas changé.
+- **L'eau en trois boutons, avec une descente** (section 7a du gabarit) : Claire, Teintée, Vide. La surface descend de l'eau pleine
+  jusque sous le point le plus creux en 2,5 s (`WATER_T`), et remonte de même. Seule la hauteur de la surface change (`uLevel`), jamais
+  le relief. État : `S.want` (bouton), `S.tone` (couleur), `S.level` (mètres descendus), `S.water` (0, 1, ou 2 une fois à sec, comme avant).
+  Un script qui veut l'eau vide tout de suite : `S.want = 2; __scene__.waterRest(); __scene__.setWater();` (et non plus `S.water = 2`).
+  Aux bouts du cadre, un mur d'eau (`wallMesh`) ferme la vue quand le lit est vide.
+- **Carte ↔ 3D** (section 7b) : la 3D s'ouvre à la verticale de ce que montre la carte, au même cadrage (`mapCam`), la carte fond
+  par-dessus, puis la caméra tombe : au point choisi (fosse, coupe, point touché, milieu de l'écran si la carte est zoomée sur l'eau), à
+  2,5 m du fond, ou penchée sur la rivière si toute la carte est montrée. Au retour, la carte se centre là où on était, avec une flèche.
+- **Détecteur de fosses** (section 16, `pitsFind`) : calculé dans la page à partir de `bed.png`, donc sans rien à préparer pour un nouveau
+  spot. Trois règles (`PITR`) : au moins 20 % plus creux que le fond habituel du cadre et jamais moins de 50 cm ; au moins 50 m² ; fermée, il
+  faut remonter d'au moins 50 cm pour en sortir. Ouverte d'un côté : « creux », gardé dans la liste (choix de Clément). Contrôles :
+  l'essai `fosses_memes_que_celles_refaites_a_part_sur_le_releve` les refait avec scipy ; lancé sur le relevé entier, il retrouve la
+  fosse de Huy (46 m de la rive, 4,0 m sous le fond habituel), celle d'Yvoir (53 m de la rive), et les creux connus de Thuin et de Blaton.
+  Sur la carte : le vrai contour (trait plein, pointillé pour un creux), numéro et profondeur, ni cercle ni marqueur. En 3D : la rivière se
+  vide et l'eau ne reste que dans les fosses, chacune à son vrai niveau.
+- **Coupe d'une rive à l'autre** (`cutBest`, `cutMake`) : la traversée la plus courte par le point touché, bouts à tirer, profil lu tous
+  les 25 cm entre des mailles mesurées, point le plus profond, plus forte cassure sur 4 m, distances à la rive (bord du relevé).
+- **Mode d'emploi** à jour en français et en anglais, avec quatre captures nouvelles : `fosses`, `fosse`, `coupe`, `3d-fosses`.
+- **Bout de la rivière en 3D** : une bande pâle marquait la fin du relevé (défaut d'origine : on voyait le ciel à travers l'eau, là où le
+  fond s'arrête). Le mur d'eau du bord du cadre est maintenant toujours là ; plein, il a exactement la teinte de l'eau d'à côté.
+- **Essais** : suite complète relancée. Restent en échec, comme avant ce soir : `accueil_onglet_reglementation_ou...` (l'onglet cite « zone
+  d'eaux vives », une règle vraie : c'est l'essai ou le texte qu'il faudra trancher) et, une fois sur trois environ,
+  `v3_bouillons_plus_forts_sur_la_ligne_de_cisaillement...` et `v3_nappes_cases_surface...` (tirages au hasard).
+- Un gros îlot sec de moins de 400 m² au milieu de l'eau (pile, trou du relevé) ne compte pas comme une rive (`landOf`).

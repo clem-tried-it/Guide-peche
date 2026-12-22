@@ -44,7 +44,7 @@ with sync_playwright() as p:
     an=json.load(open(ANALYSE))
     R['15_reperes']={'cercles_carte':len(an['cercles']),'reperes_3d':len(meta['markers']),'memes_positions':all(abs(m['ci']-c['i'])<0.011 and abs(m['cj']-c['j'])<0.011 for m,c in zip(meta['markers'],an['cercles'])),'etiquettes':[l['v'] for l in meta['labels']]}
     # 11. commandes de la 3D
-    R['11_commandes']=pg.evaluate("[...document.querySelectorAll('#tools button, #lift button, #hud nav button, #intro button, #info button')].map(b=>b.innerText.trim().replace(/\\s+/g,' '))")
+    R['11_commandes']=pg.evaluate("[...document.querySelectorAll('#diveHead button, #diveDock button, #eau button, #tools button, #lift button, #intro button, #info button')].map(b=>b.innerText.trim().replace(/\\s+/g,' '))")
     R['11_autres']=pg.evaluate("({stick:!!document.getElementById('stick'), mini:!!document.getElementById('mini'), credit:document.getElementById('credit').innerText})")
     # 16. tour : départ, arrêt au toucher, reprise, fin
     R['16_tour']=pg.evaluate("""(()=>{const s=window.__scene__, o={}; s.tourStart(); o.lance=s.TOUR.on; s.skip(4);

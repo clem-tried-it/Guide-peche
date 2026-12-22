@@ -52,7 +52,7 @@ OUTILS = r"""window.__g = {
     return {w, h, px: btoa(s)}; },
   pose: (x, z, eyes, pitch, yaw) => { const s = __scene__; if(s.TOUR.on) s.tourStop(false); s.goTo({x, z, eyes, yaw: yaw || 0, pitch}, 0); return s.S.y; },
   paire: () => { if(!__g.grain(true)) return null; const avec = __g.image(); __g.grain(false); const sans = __g.image(); __g.grain(true); return {avec, sans}; },
-  eau: n => { const s = __scene__; s.S.water = n; s.setWater(); },                       // 0 claire, 1 trouble, 2 retirée
+  eau: n => { const s = __scene__; s.S.want = n; s.waterRest(); s.setWater(); },             // 0 claire, 1 teintée, 2 vide (sans la descente)
   uni: (nom, v) => { const u = __scene__.U[nom]; if(!u) return null; if(v !== undefined) u.value = v; return u.value; }
 };"""
 

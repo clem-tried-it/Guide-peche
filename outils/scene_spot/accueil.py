@@ -34,7 +34,7 @@ CHOIX = r"""() => { const s = __scene__, M = s.META, eau = (i, j) => i >= 0 && j
   vues.sort((p, q) => q[0] - p[0]); if(!vues.length) return null;
   const un = vues[0], deux = vues.find(v => Math.cos(v[3] - un[3]) < 0.5) || un;
   return [un, deux].map(v => [v[1], v[2], 40, v[3], -0.13]); }"""
-POSE = r"""([i, j, yeux, cap, regard]) => { const s = __scene__, M = s.META; s.S.water = 2; s.setWater();
+POSE = r"""([i, j, yeux, cap, regard]) => { const s = __scene__, M = s.META; s.S.want = 2; s.waterRest(); s.setWater();
   s.goTo({x: (i - (M.w - 1)/2)*M.cellX, z: (j - (M.h - 1)/2)*M.cellZ, eyes: yeux, yaw: cap, pitch: regard}, 0); s.S.pitch = regard; s.step(0.05); s.draw(); }"""
 NU = """(id) => { const v = document.getElementById(id), g = [...v.querySelectorAll('canvas')].filter(c => c.getBoundingClientRect().width > innerWidth*0.9);
   for(const e of v.querySelectorAll('*')) if(!g.some(c => e === c || e.contains(c))) e.style.setProperty('display', 'none', 'important'); }"""
