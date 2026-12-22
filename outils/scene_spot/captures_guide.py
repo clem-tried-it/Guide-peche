@@ -103,9 +103,9 @@ def bandeau(*boutons):
 def reperes_panneau(P):
     """Les dix repères du tiroir « Couches », dans l'ordre de la liste du mode d'emploi."""
     L = P + " [role=switch][data-layer=%s]"
-    return [(L % "courant", 1, "tr", False, 20), (L % "cisaillement", 2, "tr", False, 20), (L % "carnassiers", 3, "tr", False, 20), (L % "reglementation", 4, "tr", False, 20),
-            (L % "egouts", 5, "tr", False, 20), (L % "bassins", 5, "tr", False, 20), (L % "reperes", 6, "tr", False, 20), (P + " .vers", 7, "tr", False, 20),
-            (P + " [role=radio][data-sit]", 8, "tl", False, 20), (P + " [data-dessin]", 9, "tl", False, 20), (P + " [data-nappe]", 10, "tl", False, 20)]
+    return [(L % "courant", 1, "tr", False, 20), (L % "cisaillement", 2, "tr", False, 20), (L % "reglementation", 3, "tr", False, 20),
+            (L % "egouts", 4, "tr", False, 20), (L % "bassins", 4, "tr", False, 20), (L % "reperes", 5, "tr", False, 20), (P + " .vers", 6, "tr", False, 20),
+            (P + " [role=radio][data-sit]", 7, "tl", False, 20), (P + " [data-dessin]", 8, "tl", False, 20), (P + " [data-nappe]", 9, "tl", False, 20)]
 
 
 def fosses(nav, locale, code):
@@ -171,7 +171,7 @@ def crue(nav, locale, code):
     essais.exige(p)
     situation(p, "map", "crue")
     allume(p, "map", "courant", "cisaillement", "carnassiers")
-    p.pg.click("#mapBare")
+    p.pg.click("#mapHide")
     vers_confluence(p, 2.6)
     p.js("__lay__.pas2d(0.4)")
     p.pg.wait_for_timeout(300)
@@ -189,7 +189,7 @@ def zones(nav, locale, code):
     p.pg.wait_for_timeout(200)
     photo(p, "zones-liste", code, [("#mapZonesP [role=radio][data-sit], #mapZonesP [data-sit]", 1, "tl", False), ("#mapZonesP [data-zone=cisaillement]", 2, "tr")])
     p.pg.click("#mapZonesP .shut")
-    p.pg.click("#mapBare")
+    p.pg.click("#mapHide")
     vers_confluence(p, 2.0)
     p.pg.wait_for_timeout(300)
     photo(p, "zones", code)
@@ -221,7 +221,7 @@ def lignes(nav, locale, code):
     p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
     p.js("LIG.q = {sambre: 90, meuse: 500, today: false}; ligEnsure(); ligPanel();")
     p.pg.click("#mapPanel .shut")
-    p.pg.click("#mapBare")
+    p.pg.click("#mapHide")
     vers_confluence(p, 2.4)
     p.pg.wait_for_timeout(300)
     photo(p, "lignes", code)
@@ -237,7 +237,7 @@ def trois_d(nav, locale, code):
     p.pg.click("#diveMoreP .shut") if p.pg.is_visible("#diveMoreP") else None
     p.avance(0.5)
     photo(p, "3d", code, [("#bHome", 1, "angle", False, 20), ("#diveHead .bascule", 2, "l"), ("#hud", 3, "br", False), ("#mini", 4, "b"), ("#stick", 5, "tr", False), ("#lift", 6, "l"),
-                          ("#eau", 7, "tl"), *bandeau(("#bPits", 8), ("#bTour", 9), ("#bLay", 10), ("#bMore", 11))])
+                          ("#eau", 7, "tl"), *bandeau(("#bPits", 8), ("#bLay", 9), ("#bMore", 10))])
     erreurs = p.erreurs
     p.fermer()
     return erreurs
@@ -248,7 +248,7 @@ def trois_d_couches(nav, locale, code):
     essais.exige(p)
     situation(p, "3d", "crue")
     allume(p, "3d", "courant", "carnassiers")
-    p.pg.click("#bBare")
+    p.pg.click("#bHide")
     st = p.js("META.tour.stops[1]")      # la pointe, vue depuis l'aval de la Meuse, 40 m au-dessus du fond
     p.js("([i, j]) => { __t.pose(__t.wx(i) + 60, __t.wz(j), 40, 1.5708); __scene__.S.pitch = -0.55; }", [st["i"], st["j"]])
     p.avance(1.5)
@@ -279,7 +279,7 @@ def trois_d_bouillons(nav, locale, code):
     essais.nappes(p, "#divePanel", ["surface", "mi", "fond"])
     p.pg.click("#divePanel .shut")
     p.pg.wait_for_function("__lay__.pret()", timeout=60000)
-    p.pg.click("#bBare")
+    p.pg.click("#bHide")
     st = p.js("META.tour.stops[1]")      # la pointe, vue de côté depuis l'aval de la Meuse, plus bas que pour « 3d-couches »
     p.js("([i, j]) => { __t.pose(__t.wx(i) + 45, __t.wz(j), 14, 1.5708); __scene__.S.pitch = -0.30; }", [st["i"], st["j"]])
     p.avance(3)
@@ -312,7 +312,7 @@ def trois_d_cisaillement(nav, locale, code):
     essais.exige(p)
     situation(p, "3d", "crue")
     allume(p, "3d", "cisaillement")
-    p.pg.click("#bBare")
+    p.pg.click("#bHide")
     vue_pointe(p)
     p.avance(1.5)
     photo(p, "3d-cisaillement", code)
@@ -329,7 +329,7 @@ def trois_d_lignes(nav, locale, code):
     p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
     p.js("LIG.q = {sambre: 90, meuse: 500, today: false}; ligEnsure(); ligPanel();")
     p.pg.click("#divePanel .shut")
-    p.pg.click("#bBare")
+    p.pg.click("#bHide")
     vue_pointe(p)
     p.avance(2)
     photo(p, "3d-lignes", code)
@@ -346,7 +346,7 @@ def trois_d_zones(nav, locale, code):
     p.pg.wait_for_timeout(300)
     photo(p, "3d-zones-liste", code, [("#diveZonesP [role=radio][data-sit], #diveZonesP [data-sit]", 1, "tl", False), ("#diveZonesP [data-zone=cisaillement]", 2, "tr")])
     p.pg.click("#diveZonesP .shut")
-    p.pg.click("#bBare")
+    p.pg.click("#bHide")
     vue_pointe(p)
     p.avance(1)
     photo(p, "3d-zones", code)
@@ -359,7 +359,7 @@ def trois_d_reglementation(nav, locale, code):
     p = page(nav, locale, "3d")
     essais.exige(p)
     allume(p, "3d", "reglementation")
-    p.pg.click("#bBare")
+    p.pg.click("#bHide")
     p.js("() => { __t.pose(__t.wx(340) + 70, __t.wz(262), 35, 1.5708); __scene__.S.pitch = -0.5; }")
     p.avance(1)
     photo(p, "3d-reglementation", code)
@@ -427,7 +427,7 @@ def couche_seule(nav, locale, code, nom, ids, sit=None, k=2.4, avant=None):
         allume(p, "map", *ids)
     if avant:
         avant(p)
-    p.pg.click("#mapBare")
+    p.pg.click("#mapHide")
     vers_confluence(p, k)
     p.js("__lay__.pas2d(0.4)")
     p.pg.wait_for_timeout(300)

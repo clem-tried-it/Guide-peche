@@ -258,3 +258,14 @@ Sans ce fichier, le choix « Poissons » garde simplement les points.
   d'eaux vives », une règle vraie : c'est l'essai ou le texte qu'il faudra trancher) et, une fois sur trois environ,
   `v3_bouillons_plus_forts_sur_la_ligne_de_cisaillement...` et `v3_nappes_cases_surface...` (tirages au hasard).
 - Un gros îlot sec de moins de 400 m² au milieu de l'eau (pile, trou du relevé) ne compte pas comme une rive (`landOf`).
+
+## Changements du 22/12/2026, 20 h 50 à 21 h 10 (Clément, en essayant la page sur son iPhone)
+
+- **La visite part à l'ouverture de la 3D** (`tourAuto`), sauf si un endroit est choisi sur la carte ou si les fosses sont affichées ; l'eau descend, tout
+  le reste de l'écran disparaît (classe `visite`), un toucher rend la main. Relancée par « Plus », « Visite ». Le cadre d'entrée ne s'affiche plus.
+  Dans les essais (`__TEST__`), elle ne part seule que si `window.__VISITE__` est posé.
+- **Œil barré** toujours à l'écran (`#mapHide`, `#bHide`) : cache tout, puis ramène tout. Remplace « … » et « Tout cacher » dans « Plus ».
+- « Zones de confluence » devient « Zones d'intérêt » ; l'interrupteur Carnassiers y est rangé (il reste dans « Couches » s'il n'y a pas de zones).
+- Fiche d'une fosse : sa profondeur sous le fond habituel, cotée sur le profil. « Fond sous vous » devient « Fond » ; « Bouger » retiré.
+- Accueil : mode d'emploi, réglementation et demande de spot entre la description et les deux cartes.
+- **Bande vide dans le courant en 3D** : le masque des encadrés (`uiMask`) comptait un encadré invisible. Il ignore maintenant ce qui est transparent.
