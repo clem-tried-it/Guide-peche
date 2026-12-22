@@ -184,7 +184,8 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
 - **Débit du jour** — `scene_spot/today.py` écrit `today.js` (`window.TODAY`) : moyenne des 24 dernières heures de la
   série horaire du SPW (`data/releves_10j.csv` en secours), Sambre à Salzinnes, Meuse à Profondeville, au moins 18 heures sur 24.
   Si Profondeville n'a pas assez de relevés, la Meuse est prise à Lustin, puis Waulsort, Chooz, Tailfer (ordre de leur accord
-  mesuré avec Profondeville, détaillé dans le script), sans correction, et le texte affiché nomme la station. Une station
+  mesuré avec Profondeville, détaillé dans le script), sans correction, et le texte affiché nomme la station. Pour la
+  Sambre, le secours est Châtelet (choix de Clément, environ 40 % sous Salzinnes en médiane : nommée aussi). Une station
   muette garde sa dernière valeur, avec sa date dans le texte affiché.
   La page ne peut rien télécharger d'ailleurs (sécurité de l'artefact) : une tâche planifiée du matin relance `today.py`
   et republie seulement `today.js` (mode patch). Sans relevé utilisable, la page prend les débits habituels et le dit.

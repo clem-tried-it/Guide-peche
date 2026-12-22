@@ -27,6 +27,12 @@ autres stations de débit horaire de la Meuse en amont de Namur, dans l'ordre de
 La valeur écrite est celle mesurée à la station de secours, sans correction, et la ligne affichée la nomme.
 Écartées : Amay, Huy, Liège (en aval de Namur, elles comptent la Sambre) ; Namur, Dinant, Anseremme (pas de débit
 horaire au SPW).
+
+Station de secours pour la Sambre (décision de Clément du 22/12/2026, prise en connaissant l'écart) : Châtelet, si
+Salzinnes n'a pas 18 heures sur 24. Écart mesuré à Salzinnes (moyennes journalières, même période) : -39 % en médiane,
+de -70 à -4 % (110 jours) : la page affiche alors une Sambre nettement plus faible qu'à Namur, et la ligne le dit en
+nommant Châtelet. Les autres stations de la Sambre sont plus loin encore : Landelies US -32 % (de -64 à +74 %),
+Landelies -65 %, Solre -67 % ; elles ne sont pas prises.
 """
 import csv, json, sys, urllib.request
 from datetime import datetime, timedelta
@@ -34,9 +40,10 @@ from datetime import datetime, timedelta
 KIWIS = ("https://hydrometrie.wallonie.be/services/KiWIS/KiWIS?service=kisters&type=queryServices"
          "&request=getTimeseriesValues&datasource=0&format=json&ts_id={ts}&from={de}&to={a}")
 # Par rivière : la station de référence d'abord (mêmes séries que debits.py), puis les secours, dans l'ordre.
-STATIONS = {"sambre": [("Salzinnes", "247060010")],
-            "meuse": [("Profondeville", "347684010"), ("Lustin", "347774010"), ("Waulsort", "251113010"),
-                      ("Chooz", "301632010"), ("Tailfer", "367453010")]}
+# (nom affiché, série SPW, colonne du fichier de relevés ou None)
+STATIONS = {"sambre": [("Salzinnes", "247060010", "Salzinnes"), ("Châtelet", "247553010", "Chatelet")],
+            "meuse": [("Profondeville", "347684010", "Profondeville"), ("Lustin", "347774010", None),
+                      ("Waulsort", "251113010", None), ("Chooz", "301632010", "Chooz"), ("Tailfer", "367453010", None)]}
 RIVIERE = {"sambre": "Sambre", "meuse": "Meuse"}
 MIN_H = 18
 FMT = "%Y-%m-%d %H:%M"
@@ -80,8 +87,8 @@ def moyenne_24h(serie):
 
 def premiere_station(k, chemin, maintenant):
     """(moyenne, fin, heures, source, station) de la première station de la rivière k qui a MIN_H heures sur 24."""
-    for nom, ts in STATIONS[k]:
-        for src, lire in (("SPW", lambda: spw(ts, maintenant)), ("relevés", lambda: releves(chemin, nom))):
+    for nom, ts, col in STATIONS[k]:
+        for src, lire in (("SPW", lambda: spw(ts, maintenant)), ("relevés", lambda: releves(chemin, col) if col else [])):
             m = moyenne_24h(lire())
             if m is not None:
                 return m + (src, nom)
@@ -97,7 +104,7 @@ def main():
         m = premiere_station(k, chemin, maintenant)
         if m is None:
             sys.exit("PAS_ASSEZ_DE_DONNEES : %s (%s), moins de %d heures sur 24 au SPW comme dans les relevés"
-                     % (k, ", ".join(n for n, _ in STATIONS[k]), MIN_H))
+                     % (k, ", ".join(s[0] for s in STATIONS[k]), MIN_H))
         dernier[k] = m
     t = max(v[1] for v in dernier.values())
     T = {"sambre": dernier["sambre"][0], "meuse": dernier["meuse"][0], "date": t.strftime(FMT),
