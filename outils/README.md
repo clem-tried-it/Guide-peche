@@ -181,8 +181,10 @@ contre sa maille, les repères contre les cercles de la carte, les lignes de niv
   au pied d'une cassure du fond (score cisaillement x (1 + 8 x cassure)), à plus de 40 m des bords du cadre, et seulement là où
   l'eau peut monter à plus de 12 cm/s (même seuil que les champignons : aucun en étiage) ; dessinés exagérés ; sur la carte,
   en éclatement de traits, jamais en cercle. Jauge « force du courant » : position du plus haut des deux débits dans l'historique mesuré.
-- **Débit du jour** — `scene_spot/today.py` écrit `today.js` (`window.TODAY`) : médiane des 24 dernières heures de
-  `data/releves_10j.csv` (Sambre à Salzinnes, Meuse à Profondeville ; la valeur horaire de Salzinnes saute trop). Une station
+- **Débit du jour** — `scene_spot/today.py` écrit `today.js` (`window.TODAY`) : moyenne des 24 dernières heures de la
+  série horaire du SPW (`data/releves_10j.csv` en secours), Sambre à Salzinnes, Meuse à Profondeville, au moins 18 heures sur 24.
+  Si Profondeville n'a pas assez de relevés, la Meuse est prise à Lustin, puis Waulsort, Chooz, Tailfer (ordre de leur accord
+  mesuré avec Profondeville, détaillé dans le script), sans correction, et le texte affiché nomme la station. Une station
   muette garde sa dernière valeur, avec sa date dans le texte affiché.
   La page ne peut rien télécharger d'ailleurs (sécurité de l'artefact) : une tâche planifiée du matin relance `today.py`
   et republie seulement `today.js` (mode patch). Sans relevé utilisable, la page prend les débits habituels et le dit.

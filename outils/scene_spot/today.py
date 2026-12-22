@@ -15,13 +15,29 @@ Règle (décidée par Clément le 19/12/2026) :
   publie rien et la page garde la valeur de la veille, avec sa date.
 L'heure affichée est celle de la valeur la plus récente des deux ; une station en retard de plus de 3 h garde sa
 dernière valeur, avec sa date (oracle du 17/12, examen 17).
+
+Stations de secours pour la Meuse (demande de Clément du 22/12/2026, après une panne de Profondeville : 4 heures sur 24
+au SPW, Lustin et Waulsort muettes en même temps) : si Profondeville n'a pas 18 heures sur 24, le script essaie les
+autres stations de débit horaire de la Meuse en amont de Namur, dans l'ordre de leur accord mesuré avec Profondeville
+(moyennes journalières du 01/09 au 21/12/2026, écart à Profondeville) :
+  Lustin   +9 % en médiane, de -3 à +19 % (110 jours) ;
+  Waulsort -5 %, de -27 à +23 % (109 jours ; en amont de la Lesse) ;
+  Chooz    -6 %, de -32 à +29 % (110 jours ; frontière, en amont de la Lesse) ;
+  Tailfer  +6 %, de -56 à +24 % (13 jours seulement : série coupée du 08/09 au 13/12/2026).
+La valeur écrite est celle mesurée à la station de secours, sans correction, et la ligne affichée la nomme.
+Écartées : Amay, Huy, Liège (en aval de Namur, elles comptent la Sambre) ; Namur, Dinant, Anseremme (pas de débit
+horaire au SPW).
 """
 import csv, json, sys, urllib.request
 from datetime import datetime, timedelta
 
 KIWIS = ("https://hydrometrie.wallonie.be/services/KiWIS/KiWIS?service=kisters&type=queryServices"
          "&request=getTimeseriesValues&datasource=0&format=json&ts_id={ts}&from={de}&to={a}")
-STATIONS = {"sambre": ("Salzinnes", "247060010"), "meuse": ("Profondeville", "347684010")}  # mêmes séries que debits.py
+# Par rivière : la station de référence d'abord (mêmes séries que debits.py), puis les secours, dans l'ordre.
+STATIONS = {"sambre": [("Salzinnes", "247060010")],
+            "meuse": [("Profondeville", "347684010"), ("Lustin", "347774010"), ("Waulsort", "251113010"),
+                      ("Chooz", "301632010"), ("Tailfer", "367453010")]}
+RIVIERE = {"sambre": "Sambre", "meuse": "Meuse"}
 MIN_H = 18
 FMT = "%Y-%m-%d %H:%M"
 
@@ -62,28 +78,50 @@ def moyenne_24h(serie):
     return round(sum(par_heure.values()) / len(par_heure), 1), fin, len(par_heure)
 
 
+def premiere_station(k, chemin, maintenant):
+    """(moyenne, fin, heures, source, station) de la première station de la rivière k qui a MIN_H heures sur 24."""
+    for nom, ts in STATIONS[k]:
+        for src, lire in (("SPW", lambda: spw(ts, maintenant)), ("relevés", lambda: releves(chemin, nom))):
+            m = moyenne_24h(lire())
+            if m is not None:
+                return m + (src, nom)
+        print("%s (%s) : moins de %d heures sur 24, station suivante" % (k, nom, MIN_H), file=sys.stderr)
+    return None
+
+
 def main():
     chemin, sortie = sys.argv[1:3]
     maintenant = datetime.now()
     dernier = {}
-    for k, (nom, ts) in STATIONS.items():
-        m = moyenne_24h(spw(ts, maintenant)); src = "SPW"
-        if m is None:
-            m = moyenne_24h(releves(chemin, nom)); src = "relevés"
+    for k in STATIONS:
+        m = premiere_station(k, chemin, maintenant)
         if m is None:
             sys.exit("PAS_ASSEZ_DE_DONNEES : %s (%s), moins de %d heures sur 24 au SPW comme dans les relevés"
-                     % (k, nom, MIN_H))
-        dernier[k] = m + (src,)
+                     % (k, ", ".join(n for n, _ in STATIONS[k]), MIN_H))
+        dernier[k] = m
     t = max(v[1] for v in dernier.values())
     T = {"sambre": dernier["sambre"][0], "meuse": dernier["meuse"][0], "date": t.strftime(FMT),
          "quand": t.strftime("%d/%m/%Y, %H h"), "quand_en": t.strftime("%d/%m/%Y, %H:00"),
-         "stations": {k: v[0] for k, v in STATIONS.items()}, "regle": "moyenne des 24 h",
+         "stations": {k: v[4] for k, v in dernier.items()}, "regle": "moyenne des 24 h",
          "heures": {k: v[2] for k, v in dernier.items()}, "source": {k: v[3] for k, v in dernier.items()}}
-    k, v = min(dernier.items(), key=lambda kv: kv[1][1])
-    if t - v[1] > timedelta(hours=3):        # une station muette : sa dernière valeur connue, avec sa date
-        nom = {"sambre": "Sambre", "meuse": "Meuse"}[k]
-        T["quand"] += " (%s : %s)" % (nom, v[1].strftime("%d/%m/%Y, %H h"))
-        T["quand_en"] += " (%s: %s)" % (nom, v[1].strftime("%d/%m/%Y, %H:00"))
+    fr, en = [], []
+    for k, v in dernier.items():
+        ref, nom = STATIONS[k][0][0], v[4]
+        retard = t - v[1] > timedelta(hours=3)    # une station muette : sa dernière valeur connue, avec sa date
+        if nom != ref:                            # station de secours : la ligne affichée la nomme
+            le_fr = " le " + v[1].strftime("%d/%m/%Y, %H h") if retard else ""
+            le_en = " on " + v[1].strftime("%d/%m/%Y, %H:00") if retard else ""
+            f = "%s à %s%s, %s sans relevé suffisant" % (RIVIERE[k], nom, le_fr, ref)
+            e = "%s at %s%s, not enough readings at %s" % (RIVIERE[k], nom, le_en, ref)
+        elif retard:
+            f = "%s : %s" % (RIVIERE[k], v[1].strftime("%d/%m/%Y, %H h"))
+            e = "%s: %s" % (RIVIERE[k], v[1].strftime("%d/%m/%Y, %H:00"))
+        else:
+            continue
+        fr.append(f); en.append(e)
+    if fr:
+        T["quand"] += " (" + " ; ".join(fr) + ")"
+        T["quand_en"] += " (" + "; ".join(en) + ")"
     with open(sortie, "w", encoding="utf-8") as fh:
         fh.write("window.TODAY = " + json.dumps(T, ensure_ascii=False) + ";\n")
     print(T)
