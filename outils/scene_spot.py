@@ -457,6 +457,10 @@ def ecrire_page(meta, a, cache):
     open(os.path.join(a.sortie, "index.html"), "w", encoding="utf-8").write(page)
     json.dump(meta, open(os.path.join(cache, "meta.json"), "w"), ensure_ascii=False, indent=1)
 
+    manque = [n for n in ("accueil-riviere.jpg", "accueil-3d.jpg", "accueil-carte.jpg") if not os.path.isfile(os.path.join(a.sortie, n))]
+    if manque:
+        print("  ATTENTION : images d'accueil absentes (" + ", ".join(manque) + ") : lancer scene_spot/accueil.py avant de publier")
+
     total = 0
     for f in sorted(os.listdir(a.sortie)):
         p = os.path.join(a.sortie, f)

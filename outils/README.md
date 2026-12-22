@@ -45,13 +45,23 @@ non recontrôlé au pixel près ce jour-là). Depuis le 14/12/2026 elle sort aus
   les noms propres au spot viennent des arguments, ceux en `-fr` vont dans `META.fr`). `--apercu-3d` est une capture de la
   page elle-même : générer une première fois sans, capturer, puis relancer.
 
+**Accueil « Rivière vidée » (style choisi par l'auteur le 22/12/2026, à garder tel quel).** Le gabarit reprend la page de la
+confluence en ligne ce jour-là : accueil, photo aérienne assombrie sur la carte (`photo.jpg`) et en 3D. L'accueil a besoin de trois
+images propres à chaque spot, à refaire après `scene_spot.py` et avant de publier, puis à regarder (`vendor` : section 3) :
+
+    python3 -I scene_spot/accueil.py SITE vendor
+
+Il écrit `accueil-riviere.jpg`, `accueil-3d.jpg` et `accueil-carte.jpg`. La caméra se pose seule ; `--riviere`, `--vue3d` et `--carte`
+imposent un cadrage. `home-map.jpg` et `home-3d.jpg` ne sont plus affichées par l'accueil. Pour la confluence et Thuin, ne jamais
+republier depuis le gabarit : repartir de la page en ligne, dont les images d'accueil ont été cadrées à la main.
+
 ## 3. Captures, essais et contrôles — `scene_spot/captures.py`, `scene_spot/essais.py`, `scene_spot/examen.py`
 
 Chrome sans écran, rendu logiciel, aucune requête extérieure. Préparer un dossier `vendor` :
 
     mkdir -p vendor/fonts
     curl -o vendor/three.r128.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
-    curl -A "Mozilla/5.0 Chrome/130" -o vendor/fonts/fonts.css "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap"
+    curl -A "Mozilla/5.0 Chrome/130" -o vendor/fonts/fonts.css "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Schibsted+Grotesk:wght@400;600;800&display=swap"
     (cd vendor/fonts && for u in $(grep -o "https://fonts.gstatic.com[^)]*" fonts.css | sort -u); do curl -sO "$u"; done)
 
     python3 -I scene_spot/captures.py SITE plan.json SORTIE vendor
