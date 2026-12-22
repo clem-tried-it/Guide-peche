@@ -60,7 +60,7 @@ OUTILS = r"""window.__t = {
   pose: (x, z, eyes, yaw) => { const s = __scene__; if(s.TOUR.on) s.tourStop(false); s.goTo({x, z, eyes, yaw, pitch: -0.06}, 0); },
   etat: () => { const S = __scene__.S, d = __t.dims(), i = Math.round((S.x + d.hx)/d.cx), j = Math.round((S.z + d.hz)/d.cz);
     return {x: S.x, z: S.z, y: S.y, eyes: S.eyes, yaw: S.yaw, pitch: S.pitch, water: S.water, time: S.time, tour: __scene__.TOUR.on, i, j, eau: __scene__.alt(i, j) !== null}; },
-  titre: () => { const c = document.getElementById('caption'); return c.classList.contains('show') ? c.children[0].textContent : ''; }
+  titre: () => { const c = document.getElementById('titre'); return !c.hidden && +c.children[0].style.opacity > 0.5 ? c.children[0].textContent : ''; }
 };"""
 
 
@@ -276,80 +276,212 @@ def inverser_x_est_retenu_au_rechargement(nav):
 
 # ---------------------------------------------------------------- visite
 
-@essai
-def visite_l_eau_se_retire_sans_arreter_la_visite(nav):
-    p = Page(nav)
-    p.pg.click("#bTour")
-    p.avance(5)                                # la rivière se vide au départ de la visite (Clément, 22/12/2026)
-    a = p.etat()
-    p.avance(20)
-    b = p.etat()
-    p.fermer()
-    assert a["tour"] and a["water"] == 2, "3 s après l'appui : visite en cours = %s, eau = %s (2 = retirée)" % (a["tour"], a["water"])
-    assert b["tour"] and b["water"] == 2, "20 s plus tard : visite en cours = %s, eau = %s" % (b["tour"], b["water"])
+def meta_page():
+    """Les données de la page, lues dans index.html."""
+    t = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+    return json.JSONDecoder().raw_decode(t[t.index("const META = ") + 13:])[0]
+
+
+META_PAGE = meta_page()
+
+DEROULE = """async mode => {
+  await layLoad(); __scene__.tourStart(mode); const vu = [], P = PIT.list || []; let garde = 1e9, dehors = [];
+  for(let n = 0; n < 6000 && TOUR.on; n++){ S.time += 0.05; advance(0.05); if(!TOUR.on) break; const s = TOUR.list[TOUR.k];
+    garde = Math.min(garde, S.y - exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))));
+    vu.push({ t: n*0.05, k: TOUR.k, chap: s.chap, regle: s.rule || 0, fosse: s.pit || 0, nom: TOUR.a > 0 ? TOUR.name : "", a: TOUR.a, ligne: TOUR.b > 0.5 ? TOUR.line : "", u: TOUR.t - s.go, sit: SITS[LAY.sit], couches: Object.keys(LAY.on).filter(i => LAY.on[i]), teinte: TOUR.tint ? TOUR.tint.cells.length : 0, glow: TOUR.glow,
+      niveau: S.level, eau: S.want, bas: P.map(p => surfaceAt(wx(p.i), wz(p.j)) < exagY(height(wx(p.i), wz(p.j))) ? 1 : 0), plein: P.map(p => Math.abs(surfaceAt(wx(p.i), wz(p.j)) + p.lev*S.exag) < 0.01 ? 1 : 0) }); }
+  return { vu, garde, on: TOUR.on, fosses: P.map(p => [p.n, p.closed]), fin: { want: S.want, level: S.level, lev: LOW.map(q => q.low) } };
+}"""
+
+
+def zones_du_releve():
+    """Ce que les images de la page disent des zones, lu ici sans passer par la page : (clé, bouge ou non) dans l'ordre de la visite."""
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+    L = META_PAGE["layers"]
+    z = np.array(Image.open(os.path.join(SITE, L["courant"]["zones"])).convert("RGB")).astype(int)
+    h, w = L["h2"], L["w2"]
+    code = {"stagnation": 40, "deviation": 80, "decollement": 120, "vitesse_max": 160, "cisaillement": 200, "recuperation": 240}
+    trouvee = {q["cle"]: q["trouvee"] for q in L["courant"]["zones_best"]}
+
+    def masque(cle, sit):
+        k = L["situations"].index(sit)
+        P = z[k*h:(k + 1)*h]
+        if cle == "abri":
+            M = (P[..., 0] > 0) & (P[..., 1] > 191)
+        elif cle == "retour":
+            M = (P[..., 0] > 0) & (P[..., 1] > 63) & (P[..., 1] <= 191)
+        else:
+            M = (P[..., 2] > 0) & (abs(P[..., 2] - code[cle]) < 20) if trouvee[cle][sit] else np.zeros((h, w), bool)
+        if not M.any():
+            return M
+        lab, n = ndimage.label(ndimage.maximum_filter(M, 4), np.ones((3, 3)))      # 4 pixels au plus entre deux morceaux
+        t = [(M & (lab == i)).sum() for i in range(1, n + 1)]
+        return M & (lab == 1 + int(np.argmax(t)))
+    vues = []
+    for cle in ("stagnation", "abri", "deviation", "retour", "vitesse_max", "decollement", "recuperation", "cisaillement"):
+        a, b, c = (masque(cle, s) for s in ("normal", "crue", "grosse_crue"))
+        if max(a.sum(), b.sum(), c.sum()) >= 8:
+            vues.append((cle, min((a & c).sum()/max(1, (a | c).sum()), (a & b).sum()/max(1, (a | b).sum()))))
+    return vues
+
+
+NOMS_ZONES = {"abri": "Zones de calme", "retour": "Contre-courants"}
 
 
 @essai
-def visite_lancee_a_sec_reste_a_sec(nav):
-    p = Page(nav)
-    p.eau("vide")
-    p.pg.click("#bTour")
-    p.avance(3)
-    e = p.etat()
+def visite_presente_fosses_zones_carnassiers_puis_courant(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    r = p.js(DEROULE, "")
     p.fermer()
-    assert e["tour"] and e["water"] == 2, "visite en cours = %s, eau = %s (2 = retirée)" % (e["tour"], e["water"])
+    vu, noms = r["vu"], []
+    for v in vu:
+        if v["nom"] and (not noms or noms[-1] != v["nom"]):
+            noms.append(v["nom"])
+    zones = zones_du_releve()
+    tous = {q["cle"]: q["nom"]["fr"] for q in META_PAGE["layers"]["courant"]["zones_best"]}
+    voulu = [META_PAGE["fr"]["title"]] + ["Fosse %d" % n for n, ferme in r["fosses"] if ferme][:5] + [NOMS_ZONES.get(c) or tous[c] for c, _ in zones] + ["Carnassiers", "Courant"]
+    assert noms == voulu, "%s\nattendu %s" % (noms, voulu)
+    assert 60 <= vu[-1]["t"] <= 120, "durée %.1f s" % vu[-1]["t"]
+    assert r["garde"] > 1.9, "la caméra passe à %.2f m du fond" % r["garde"]
+    assert not r["on"] and r["fin"]["want"] == 0 and r["fin"]["level"] < 0.01, "à la fin, l'eau n'est pas revenue : %s" % r["fin"]
+    # le courant est le seul moment où l'eau est là ; les carnassiers passent les trois débits
+    sits = lambda nom: list(dict.fromkeys(v["sit"] for v in vu if v["nom"] == nom and v["a"] > 0.9))
+    assert sits("Carnassiers") == ["normal", "crue", "grosse_crue"] and sits("Courant") == ["normal", "crue", "grosse_crue"], (sits("Carnassiers"), sits("Courant"))
+    assert all(v["niveau"] > 5 for v in vu if v["t"] > 4 and v["nom"] not in ("Courant", "Carnassiers", "")), "la rivière n'est pas vide pendant les fosses et les zones"
+    # « au même endroit en grosse crue » n'est dit que si c'est vrai dans les données
+    for cle, meme in zones:
+        dit = any("au même endroit" in v["ligne"] for v in vu if v["nom"] == (NOMS_ZONES.get(cle) or tous[cle]))
+        assert dit == (meme > 0.7), "%s : la page dit « au même endroit » = %s, recouvrement mesuré %.2f" % (cle, dit, meme)
 
 
 @essai
-def visite_a_sec_n_annonce_pas_une_plongee_sous_l_eau(nav):
-    p = Page(nav)
-    p.eau("vide")
-    p.pg.click("#bTour")
-    titres = set()
-    for _ in range(60):
-        p.avance(0.5)
-        titres.add(p.js("__t.titre()"))
+def visite_un_nom_a_disparu_avant_que_le_suivant_apparaisse(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    vu = p.js(DEROULE, "")["vu"]
     p.fermer()
-    assert "Going under" not in titres, "sans eau, la visite affiche « Going under » ; titres vus : %s" % sorted(titres)
-    assert "Going down" in titres, "titres vus : %s" % sorted(titres)
+    fins = [(a["t"], b["t"]) for a, b in zip(vu, vu[1:]) if a["nom"] and not b["nom"]]
+    trous = []
+    for t, _ in fins:
+        suite = [v["t"] for v in vu if v["t"] > t and v["nom"]]
+        if suite:
+            trous.append(suite[0] - t)
+    assert len(trous) >= 8 and all(0.2 <= x <= 1.3 for x in trous), "temps sans nom entre deux noms : %s" % [round(x, 2) for x in trous]
+    monte = max(b["a"] - a["a"] for a, b in zip(vu, vu[1:]))
+    assert monte < 0.12, "un nom surgit d'un coup (+%.2f en 0,05 s)" % monte
 
 
 @essai
-def visite_toucher_la_scene_rend_la_main(nav):
-    p = Page(nav)
-    p.pg.click("#bTour")
-    p.avance(3)
-    avant = p.etat()["tour"]
-    p.pg.mouse.click(*REGARD)
-    apres = p.etat()["tour"]
+def visite_chaque_fosse_se_vide_seule_une_fois_la_camera_devant(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    r = p.js(DEROULE, "")
     p.fermer()
-    assert avant and not apres, "visite en cours avant le toucher = %s, après = %s" % (avant, apres)
+    vu, rang = r["vu"], {n: i for i, (n, _) in enumerate(r["fosses"])}
+    for n in [n for n, ferme in r["fosses"] if ferme][:5]:
+        i, la = rang[n], [v for v in vu if v["fosse"] == n]
+        arrive = [v for v in la if 0 <= v["u"] <= 0.25]
+        assert arrive and all(v["plein"][i] for v in arrive), "fosse %d : déjà en train de se vider à l'arrivée" % n
+        assert la[-1]["bas"][i], "fosse %d : encore de l'eau au départ" % n
+        assert [v for v in la if v["u"] > 0 and v["bas"][i]][0]["u"] <= 2.8, "fosse %d : vide trop tard" % n
+        autres = [j for j in range(len(rang)) if j != i]
+        fin = la[-1]
+        assert all(fin["plein"][j] for j in autres), "fosse %d : d'autres fosses se vident avec elle : %s" % (n, fin["plein"])
+    zones = [v for v in vu if not v["fosse"] and v["teinte"] and v["u"] > 0]
+    assert zones and all(all(v["plein"]) for v in zones[20:]), "les fosses n'ont pas retrouvé leur eau après leur présentation"
 
 
 @essai
-def visite_un_peu_plus_rapide_et_complete(nav):
-    # Avant : 79 s. Demandé : « un petit peu plus vite ». Elle doit toujours survoler, plonger, passer par les trois arrêts et rendre la main.
-    p = Page(nav)
-    arrets = p.js("__scene__.META.tour.stops.map(s => s.name)")
+def visite_toucher_la_scene_rend_la_main_et_les_couches(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    p.js("() => { LAY.on.carnassiers = true; LAY.sit = 2; LAY.zoneSel = 'cisaillement'; layChanged(); }")
+    lit = "JSON.stringify([LAY.on, LAY.sit, LAY.zoneSel, LAY.dessin])"
+    avant = p.js(lit)
     p.pg.click("#bTour")
-    t0 = p.etat()["time"]
-    titres, bas, yeux = set(), 0.0, []
-    for _ in range(400):
-        p.avance(0.5)
-        e = p.etat()
-        titres.add(p.js("__t.titre()"))
-        bas = min(bas, e["y"])
-        if e["y"] < -3 and e["tour"]:
-            yeux.append(e["eyes"])
-        if not e["tour"]:
-            break
-    duree = p.etat()["time"] - t0
-    fin = p.js("__t.titre()")
+    p.avance(12)
+    pendant = p.etat()["tour"]
+    p.pg.mouse.click(200, 400)
+    p.avance(4)
+    apres, e, niveau = p.js(lit), p.etat(), p.js("S.want")
     p.fermer()
-    assert 50 <= duree <= 70, "durée %.1f s, attendu entre 50 et 70 s (79 s avant)" % duree
-    assert bas < -5, "la visite n'a pas plongé : point le plus bas %.1f m" % bas
-    assert all(n in titres for n in arrets), "arrêts non annoncés : %s" % [n for n in arrets if n not in titres]
-    assert yeux and min(yeux) > 1.2, "sous l'eau, la caméra descend à %.2f m du fond" % min(yeux)
+    assert pendant and not e["tour"], (pendant, e["tour"])
+    assert avant == apres, "couches changées par la visite : %s -> %s" % (avant, apres)
+    assert e["water"] == 2 and niveau == 2, "la rivière vidée ne reste pas vide : %s" % e["water"]
+
+
+@essai
+def visite_sans_couches_ni_fosse_se_termine_sans_erreur(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    r = p.js("""() => { LAY.failed = "essai"; PIT.list = []; __scene__.tourStart(""); let n = 0; while(TOUR.on && n < 3000){ S.time += 0.05; advance(0.05); n++; }
+      const a = [TOUR.on, n*0.05]; __scene__.tourStart("ana"); n = 0; while(TOUR.on && n < 3000){ S.time += 0.05; advance(0.05); n++; } return a.concat([TOUR.on, n*0.05]); }""")
+    erreurs = p.erreurs
+    p.fermer()
+    assert not r[0] and 3 < r[1] < 20 and not r[2] and 3 < r[3] < 20, r
+    assert erreurs == [], erreurs
+
+
+@essai
+def analyse_passe_chaque_debit_et_ses_places_les_plus_fortes(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    r = p.js(DEROULE, "ana")
+    p.fermer()
+    import numpy as np
+    from PIL import Image
+    L = META_PAGE["layers"]
+    car, h = np.array(Image.open(os.path.join(SITE, L["carnassiers"]["png"])).convert("RGB")).astype(int), L["h2"]
+    regles = {g["id"]: g for g in L["carnassiers"]["regles"]}
+    vu, scen = r["vu"], []
+    for v in vu:
+        if v["chap"] is not None and v["chap"] >= 0 and v["u"] > 1 and v["regle"]:
+            if not scen or scen[-1][0] != v["sit"]:
+                scen.append((v["sit"], []))
+            if v["regle"] not in scen[-1][1]:
+                scen[-1][1].append(v["regle"])
+    assert [s for s, _ in scen] == L["situations"], scen
+    for s, ids in scen:
+        P = car[L["situations"].index(s)*h:][:h]
+        assert 1 <= len(ids) <= 3 and all(s in regles[i]["situations"] for i in ids), (s, ids)
+        fortes = [P[..., 0][P[..., 1] == i].max() for i in ids]
+        assert fortes == sorted(fortes, reverse=True) and fortes[0] == P[..., 0].max(), "%s : %s ne commence pas par la place la plus forte" % (s, ids)
+    dits = {v["ligne"].replace("\u00a0", " ") for v in vu if v["regle"] and v["ligne"]}
+    voulu = {regles[i]["explique"]["fr"] for _, ids in scen for i in ids}
+    assert voulu <= dits, "explications non dites : %s" % (voulu - dits)
+    assert 60 <= vu[-1]["t"] <= 150 and r["garde"] > 1.9, (vu[-1]["t"], r["garde"])
+
+
+@essai
+def analyse_boutons_debit_suivant_precedent_et_croix(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    p.js("layLoad()")
+    p.pg.wait_for_function("LAY.ready")
+    p.pg.click("#bAna")
+    p.avance(8)
+    noms = [p.texte("#anName")]
+    for b in ("#anNext", "#anNext", "#anPrev"):
+        p.pg.click(b)
+        p.avance(4)
+        noms.append(p.texte("#anName"))
+    taille = p.js("[...document.querySelectorAll('#analyse button')].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); })")
+    p.pg.click("#anStop")
+    e, barre, dock = p.etat()["tour"], p.pg.is_visible("#analyse"), p.pg.is_visible("#diveDock")
+    p.fermer()
+    assert noms == ["Étiage", "Débit normal", "Crue", "Débit normal"], noms
+    assert min(taille) >= 44, "boutons trop petits pour le doigt : %s" % taille
+    assert not e and not barre and dock, (e, barre, dock)
+
+
+@essai
+def visite_moins_d_animations_ne_part_pas_seule_et_reste_lisible(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    p.pg.emulate_media(reduced_motion="reduce")
+    p.js("window.__VISITE__ = true")
+    p.ouvrir()
+    seule = p.js("TOUR.on")
+    r = p.js(DEROULE, "")
+    p.fermer()
+    assert not seule, "la visite part seule alors que l'appareil demande moins d'animations"
+    noms = [v["nom"] for v in r["vu"] if v["nom"]]
+    assert "Fosse 1" in noms and "Courant" in noms and not r["on"], sorted(set(noms))
 
 
 # ---------------------------------------------------------------- tout cacher (bouton « … »)
@@ -442,12 +574,12 @@ def visite_plein_ecran_puis_tout_revient(nav):
     p.pg.click("#bTour")
     p.avance(5)
     p.pg.wait_for_timeout(700)
-    pendant, a = p.js(vus), p.etat()
+    pendant, a, vide = p.js(vus), p.etat(), p.js("S.level >= dryLevel() - 1e-6")
     p.pg.mouse.click(200, 700)
     p.pg.wait_for_timeout(700)
     apres, b = p.js(vus), p.etat()
     p.fermer()
-    assert a["tour"] and a["water"] == 2 and pendant == [], "pendant la visite, encore à l'écran : %s, eau %s" % (pendant, a["water"])
+    assert a["tour"] and vide and set(pendant) <= {"titre"}, "pendant la visite, encore à l'écran : %s, eau %s" % (pendant, a["water"])
     assert not b["tour"] and "diveDock" in apres and "stick" in apres, "après un toucher : %s" % apres
 
 
@@ -526,8 +658,8 @@ RELEVE = r"""() => { const vus = new Set(), racine = document.documentElement;
   for(const a of ['aria-label', 'alt', 'title']) for(const e of document.querySelectorAll('[' + a + ']')) if(!autreLangue(e)) ajoute(e.getAttribute(a));
   return [...vus]; }"""
 BOUTONS = "[...document.querySelectorAll('#diveDock button, #eau button, #tools button')].map(b => (b.querySelector('b') || b).textContent.replace(/\\s+/g, ' ').trim())"
-BOUTONS_EN = ["Clear", "Tinted", "Empty", "Tour", "Overview", "On the bed", "Lamp", "Invert X", "Invert Y", "Sources & limits", "How to use this page", "Français", "Pits", "Layers", "More"]
-BOUTONS_FR = ["Claire", "Teintée", "Vide", "Visite", "Vue d'ensemble", "Au fond", "Lampe", "Inverser X", "Inverser Y", "Sources et limites", "Mode d'emploi", "English", "Fosses", "Couches", "Plus"]
+BOUTONS_EN = ["Clear", "Tinted", "Empty", "Tour", "Automatic analysis", "Overview", "On the bed", "Lamp", "Invert X", "Invert Y", "Sources & limits", "How to use this page", "Français", "Pits", "Layers", "More"]
+BOUTONS_FR = ["Claire", "Teintée", "Vide", "Visite", "Analyse automatique", "Vue d'ensemble", "Au fond", "Lampe", "Inverser X", "Inverser Y", "Sources et limites", "Mode d'emploi", "English", "Fosses", "Couches", "Plus"]
 GRADUATIONS_EN = "≤ −1.5 m−1.0 m−0.5 m0.0 m+0.5 m+1.0 m≥ +1.5 m"
 GRADUATIONS_FR = "≤ −1,5 m−1,0 m−0,5 m0,0 m+0,5 m+1,0 m≥ +1,5 m"
 # Mots anglais qui n'existent pas en français : aucun ne doit rester quand la page est en français.
@@ -692,13 +824,14 @@ def francais_aucun_mot_anglais_ne_reste(nav):
 def langue_changee_pendant_la_visite_sans_l_arreter(nav):
     p = Page(nav, locale="en-GB")
     p.pg.click("#bTour")
-    p.avance(4)
+    p.js("layLoad()")
+    p.avance(10.5)
     p.js("document.getElementById('bLang').click()")
-    p.avance(1)
+    p.avance(1.8)
     e, bouton, titre = p.etat(), p.texte("#bTour"), p.js("__t.titre()")
     p.fermer()
     assert e["tour"], "la visite s'est arrêtée au changement de langue"
-    assert (bouton, titre) == ("Visitesurvol, puis plongée", "Confluence Sambre–Meuse"), "bouton et titre pendant la visite : %r, %r" % (bouton, titre)
+    assert (bouton, titre) == ("Visiteles lieux, un par un", "Fosse 1"), "bouton et titre pendant la visite : %r, %r" % (bouton, titre)
 
 
 @essai

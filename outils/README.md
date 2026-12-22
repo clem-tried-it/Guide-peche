@@ -269,3 +269,20 @@ Sans ce fichier, le choix « Poissons » garde simplement les points.
 - Fiche d'une fosse : sa profondeur sous le fond habituel, cotée sur le profil. « Fond sous vous » devient « Fond » ; « Bouger » retiré.
 - Accueil : mode d'emploi, réglementation et demande de spot entre la description et les deux cartes.
 - **Bande vide dans le courant en 3D** : le masque des encadrés (`uiMask`) comptait un encadré invisible. Il ignore maintenant ce qui est transparent.
+
+## Changements du 22/12/2026, 21 h 40 à 22 h 50 — la visite présente les lieux, l'analyse rejoue les débits (décisions de Clément)
+
+- **La visite remplace une vidéo de présentation** (`visite.js` dans la section 8 du gabarit). Tout est tiré des données de la page (`META`, images des
+  couches, relevé) : aucun parcours écrit à la main, `META.tour.path` ne sert plus. Ordre : lieu, fosses fermées (cinq au plus, sinon deux creux), zones
+  présentes, carnassiers, courant avec l'eau qui revient. À Namur : 90 s. Une page sans couche présente seulement ses fosses (28 s).
+- **Chaque fosse se vide seule**, quand la caméra est devant (`poolSet`, `LOW`, uniformes `uPoolSel` et `uPoolLow` ; le numéro de la fosse est dans le canal alpha
+  de `uPool`), puis reprend son eau au départ. Le bleu du fond vidé suit la profondeur mesurée (`pitDepths`).
+- **Zones et débits** : la page compare la zone en débit normal, en crue et en grosse crue. Recouvrement de plus de 70 % : une seule vue, et « au même endroit en grosse
+  crue ». Sinon : débit par débit. À Namur, 98 à 100 % en crue et 83 à 90 % en grosse crue pour les quatre zones de Best.
+- **Où se place la caméra** (`aimAt`) : au plus près, tout le lieu dans l'image au-dessus du nom, sans berge devant, sans demi-tour inutile. Même calcul en
+  portrait et en paysage.
+- **Les noms** (`#titre`) apparaissent en fondu, sans cadre, et disparaissent environ une seconde avant le suivant.
+- **Analyse automatique** (menu « Plus ») : pour chaque débit, les trois places les plus fortes de la couche Carnassiers (une par règle, la plus grande tache), et la
+  phrase `explique` de la règle. Ces phrases sont dans `couches/regles.json` ; elles redisent le passage cité, rien de plus. Bouton caché sans couche Carnassiers.
+- Les couches, le débit et la zone choisis par l'utilisateur sont remis comme avant à la fin ou au premier toucher.
+- Essais : huit nouveaux (`visite_…`, `analyse_…`), dont un qui relit les zones dans l'image sans passer par la page.

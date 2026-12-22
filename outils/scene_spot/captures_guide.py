@@ -259,6 +259,28 @@ def trois_d_couches(nav, locale, code):
 
 
 
+def _visite(nav, locale, code, mode, nom, secondes):
+    """Un moment de la visite ou de l'analyse automatique, comme à l'écran (22/12/2026)."""
+    p = page(nav, locale, "3d")
+    p.js("layLoad()")
+    p.pg.wait_for_function("LAY.ready", timeout=60000)
+    p.js("m => __scene__.tourStart(m)", mode)
+    for _ in range(int(secondes)):
+        p.avance(1)
+    photo(p, nom, code)
+    erreurs = p.erreurs
+    p.fermer()
+    return erreurs
+
+
+def trois_d_visite(nav, locale, code):
+    return _visite(nav, locale, code, "", "3d-visite", 12)
+
+
+def trois_d_analyse(nav, locale, code):
+    return _visite(nav, locale, code, "ana", "3d-analyse", 23)
+
+
 def trois_d_intro(nav, locale, code):
     """Le cadre d'entrée de la 3D, tel qu'il s'ouvre (mode d'emploi de la 3D, 18/12/2026)."""
     p = page(nav, locale, "3d")
@@ -466,7 +488,7 @@ def couche_reperes(nav, locale, code):
     return couche_seule(nav, locale, code, "couche-reperes", [], None, avant=garder)
 
 
-PLAN = {"carte": carte, "fosses": fosses, "coupe": coupe, "3d-fosses": trois_d_fosses, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "3d-intro": trois_d_intro, "3d-bouillons": trois_d_bouillons,
+PLAN = {"carte": carte, "fosses": fosses, "coupe": coupe, "3d-fosses": trois_d_fosses, "3d-visite": trois_d_visite, "3d-analyse": trois_d_analyse, "couches": couches, "crue": crue, "zones": zones, "gps": gps, "3d": trois_d, "3d-couches": trois_d_couches, "3d-intro": trois_d_intro, "3d-bouillons": trois_d_bouillons,
         "3d-panneau": trois_d_panneau, "3d-cisaillement": trois_d_cisaillement, "3d-lignes": trois_d_lignes, "3d-zones": trois_d_zones,
         "3d-reglementation": trois_d_reglementation, "3d-gps": trois_d_gps, "reglages": reglages, "3d-reglages": trois_d_reglages, "lignes": lignes, "couche-courant": couche_courant, "couche-cisaillement": couche_cisaillement,
         "couche-carnassiers": couche_carnassiers, "couche-reglementation": couche_reglementation, "couche-reperes": couche_reperes}

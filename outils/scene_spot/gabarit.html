@@ -1135,6 +1135,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
         <li><a href="#g3-ecran-fr">L'écran de la 3D</a></li>
         <li><a href="#g3-bouger-fr">Se déplacer</a></li>
         <li><a href="#g3-visite-fr">La visite</a></li>
+        <li><a href="#g3-analyse-fr">L'analyse automatique</a></li>
         <li><a href="#g3-voir-fr">Bien voir le fond</a></li>
         <li><a href="#g3-fosses-fr">Les fosses</a></li>
         <li><a href="#g3-couches-fr">Les couches</a></li>
@@ -1200,7 +1201,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <h2 id="g3-entree-fr">En entrant dans la 3D</h2>
     <p>Deux entrées&nbsp;: depuis la <b>carte</b>, ou depuis l'accueil.</p>
     <p><b>Depuis la carte</b>, touchez <b>3D</b>&nbsp;: la vue s'ouvre exactement au-dessus de ce que montre la carte, puis elle descend. Carte zoomée sur l'eau, ou <b>Plonger ici</b> sur un point touché&nbsp;: elle plonge jusqu'à 2,5&nbsp;m du fond, tournée vers la plus longue étendue d'eau libre. Touchez l'écran pour l'arrêter où vous voulez. Au retour, la carte se recentre là où vous étiez.</p>
-    <p><b>Depuis l'accueil</b>, touchez <b>3D</b>&nbsp;: la rivière se vide et la visite part toute seule. Touchez l'écran&nbsp;: elle s'arrête et vous avez les commandes. De la carte entière, sans endroit choisi, la visite part aussi.</p>
+    <p><b>Depuis l'accueil</b>, touchez <b>3D</b>&nbsp;: la rivière se vide et la visite vous présente l'endroit. Touchez l'écran&nbsp;: elle s'arrête et vous avez les commandes. De la carte entière, sans endroit choisi, la visite part aussi.</p>
     <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
 
     <h2 id="g3-ecran-fr">L'écran de la 3D</h2>
@@ -1218,7 +1219,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>L'eau</b>&nbsp;: <b>Claire</b>, <b>Teintée</b> ou <b>Vide</b>. «&nbsp;Vide&nbsp;»&nbsp;: la rivière descend et disparaît en 2 à 3 secondes, le fond reste à sec. C'est le meilleur réglage pour lire le relief. «&nbsp;Claire&nbsp;» ou «&nbsp;Teintée&nbsp;» la fait remonter. «&nbsp;Teintée&nbsp;» se rapproche de la réalité, avec 3 à 4 m de visibilité.</li>
       <li><b>Fosses</b>&nbsp;: la rivière se vide et l'eau ne reste que dans les fosses (voir <a href="#g3-fosses-fr">Les fosses</a>).</li>
       <li><b>Couches</b>&nbsp;: courant, ligne de cisaillement, réglementation, zones d'intérêt avec les carnassiers (voir <a href="#g3-couches-fr">Les couches</a>).</li>
-      <li><b>Plus</b>&nbsp;: <b>Visite</b>, <b>Vue d'ensemble</b> et <b>Au fond</b>, deux points de vue tout faits&nbsp;; <b>Lampe</b>, qui éclaire le fond devant vous quand l'eau est sombre&nbsp;; <b>Inverser X</b> et <b>Inverser Y</b>, si le regard part dans le mauvais sens quand vous glissez le doigt&nbsp;; Sources et limites, Mode d'emploi et la langue.</li>
+      <li><b>Plus</b>&nbsp;: <b>Visite</b>, <b>Analyse automatique</b>, <b>Vue d'ensemble</b> et <b>Au fond</b>, deux points de vue tout faits&nbsp;; <b>Lampe</b>, qui éclaire le fond devant vous quand l'eau est sombre&nbsp;; <b>Inverser X</b> et <b>Inverser Y</b>, si le regard part dans le mauvais sens quand vous glissez le doigt&nbsp;; Sources et limites, Mode d'emploi et la langue.</li>
     </ol>
     <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
 
@@ -1237,9 +1238,34 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
 
     <h2 id="g3-visite-fr">La visite</h2>
-    <p>La visite part à l'ouverture de la 3D. <b>Plus</b>, puis <b>Visite</b>, la relance&nbsp;: un survol puis une plongée, environ une minute, avec trois arrêts&nbsp;: le chenal de la Meuse en aval de la pointe, devant la pointe, puis la fosse le long de la rive gauche de la Meuse. La rivière se vide au départ et tout le reste de l'écran disparaît.</p>
+    <p>La 3D s'ouvre sur la visite&nbsp;: la page présente l'endroit toute seule, en une à deux minutes. La rivière se vide, seules les fosses gardent leur eau, et tout le reste de l'écran disparaît. Un nom apparaît pour chaque chose montrée. Dans l'ordre&nbsp;:</p>
+    <figure>
+      <img src="guide-3d-visite-fr.jpg" width="780" height="1688" loading="lazy" alt="La fosse 1 vidée pendant la visite, son fond en bleu, son nom affiché">
+      <figcaption>La fosse 1 vient de se vider&nbsp;: le bleu marque le plus profond.</figcaption>
+    </figure>
     <ul>
-      <li><b>Touchez l'écran</b> pour reprendre la main, là où vous êtes.</li>
+      <li><b>Les fosses</b>, une par une. Chacune est pleine à votre arrivée, puis se vide devant vous. Le bleu qui apparaît au fond est plus fort là où c'est le plus profond.</li>
+      <li><b>Les zones trouvées ici</b>, et seulement celles-là&nbsp;: en débit normal, puis en grosse crue. Si une zone ne bouge pas, la page le dit&nbsp;; si elle bouge, elle passe débit par débit.</li>
+      <li><b>Les carnassiers</b>, une hypothèse&nbsp;: débit normal, crue, grosse crue.</li>
+      <li><b>Le courant</b>, en dernier, quand l'eau revient.</li>
+    </ul>
+    <ul>
+      <li><b>Touchez l'écran</b> pour prendre la main, là où vous êtes. Vos couches reviennent comme avant la visite.</li>
+      <li><b>Plus</b>, puis <b>Visite</b>, la relance.</li>
+      <li>Vous avez choisi un endroit sur la carte, ou les fosses sont affichées&nbsp;: la 3D y va directement, sans visite. Elle ne part pas non plus seule si votre appareil demande moins d'animations.</li>
+    </ul>
+    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+
+    <h2 id="g3-analyse-fr">L'analyse automatique</h2>
+    <p><b>Plus</b>, puis <b>Analyse automatique</b>&nbsp;: la page passe les débits un par un, de l'étiage à la grosse crue, en deux minutes environ. À chaque débit, elle s'arrête aux endroits où la couche Carnassiers est la plus forte, trois au plus, et dit en une phrase pourquoi l'endroit compte.</p>
+    <figure>
+      <img src="guide-3d-analyse-fr.jpg" width="780" height="1688" loading="lazy" alt="L'analyse automatique arrêtée sur un endroit, avec sa phrase et les flèches de débit">
+      <figcaption>À l'étiage, le côté lent de la ligne de cisaillement.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Les deux flèches</b> du bas passent au débit précédent ou suivant. <b>La croix</b>, ou un toucher sur la scène, arrête l'analyse.</li>
+      <li><b>En rose</b>, l'endroit dont parle la phrase. <b>En rouge</b>, les carnassiers. Les traits clairs et orange sont le courant.</li>
+      <li>Chaque phrase reprend une <a href="#g3-regles-fr">règle des carnassiers</a>, avec les mêmes sources. Ce sont des hypothèses, pas des poissons vus.</li>
     </ul>
     <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
 
@@ -1586,6 +1612,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
         <li><a href="#g3-ecran-en">The 3D screen</a></li>
         <li><a href="#g3-bouger-en">Moving around</a></li>
         <li><a href="#g3-visite-en">The tour</a></li>
+        <li><a href="#g3-analyse-en">The automatic analysis</a></li>
         <li><a href="#g3-voir-en">Seeing the bed well</a></li>
         <li><a href="#g3-fosses-en">The pits</a></li>
         <li><a href="#g3-couches-en">The layers</a></li>
@@ -1651,7 +1678,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <h2 id="g3-entree-en">Opening the 3D view</h2>
     <p>Two ways in: from the <b>map</b>, or from the home screen.</p>
     <p><b>From the map</b>, tap <b>3D</b>: the view opens exactly above what the map shows, then goes down. Map zoomed on the water, or <b>Dive here</b> on a point you tapped: it dives to 2.5&nbsp;m above the bed, facing the longest stretch of open water. Touch the screen to stop it where you like. When you go back, the map is centred on where you were.</p>
-    <p><b>From the home screen</b>, tap <b>3D</b>: the river empties and the tour sets off on its own. Touch the screen: it stops and you have the controls. From the whole map, with no spot chosen, the tour sets off too.</p>
+    <p><b>From the home screen</b>, tap <b>3D</b>: the river empties and the tour shows you the place. Touch the screen: it stops and you have the controls. From the whole map, with no spot chosen, the tour sets off too.</p>
     <a class="gtop" href="#gtoc3-en">↑ Contents</a>
 
     <h2 id="g3-ecran-en">The 3D screen</h2>
@@ -1669,7 +1696,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>The water</b>: <b>Clear</b>, <b>Tinted</b> or <b>Empty</b>. “Empty”: the river goes down and disappears in 2 to 3 seconds, and the bed stays dry. It is the best setting to read the relief. “Clear” or “Tinted” brings it back up. “Tinted” is closer to reality, with 3 to 4 m of visibility.</li>
       <li><b>Pits</b>: the river runs out and the water stays in the pits only (see <a href="#g3-fosses-en">The pits</a>).</li>
       <li><b>Layers</b>: current, shear line, fishing rules, zones of interest with the predators (see <a href="#g3-couches-en">The layers</a>).</li>
-      <li><b>More</b>: <b>Tour</b>, <b>Overview</b> and <b>On the bed</b>, two ready-made viewpoints; <b>Lamp</b>, which lights up the bed in front of you when the water is dark; <b>Invert X</b> and <b>Invert Y</b>, if the view turns the wrong way when you drag a finger; Sources &amp; limits, How to use this page and the language.</li>
+      <li><b>More</b>: <b>Tour</b>, <b>Automatic analysis</b>, <b>Overview</b> and <b>On the bed</b>, two ready-made viewpoints; <b>Lamp</b>, which lights up the bed in front of you when the water is dark; <b>Invert X</b> and <b>Invert Y</b>, if the view turns the wrong way when you drag a finger; Sources &amp; limits, How to use this page and the language.</li>
     </ol>
     <a class="gtop" href="#gtoc3-en">↑ Contents</a>
 
@@ -1688,9 +1715,34 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <a class="gtop" href="#gtoc3-en">↑ Contents</a>
 
     <h2 id="g3-visite-en">The tour</h2>
-    <p>The tour sets off when the 3D view opens. <b>More</b>, then <b>Tour</b>, starts it again: a fly-over, then a dive, about one minute, with three stops: the Meuse channel downstream of the point, off the point, then the pit along the left bank of the Meuse. The river empties as it starts and everything else on the screen disappears.</p>
+    <p>The 3D view opens with the tour: the page shows the place on its own, in one to two minutes. The river empties, only the pits keep their water, and everything else on the screen disappears. A name appears for each thing shown. In order:</p>
+    <figure>
+      <img src="guide-3d-visite-en.jpg" width="780" height="1688" loading="lazy" alt="Pit 1 drained during the tour, its bottom in blue, its name on screen">
+      <figcaption>Pit 1 has just drained: the blue marks its deepest part.</figcaption>
+    </figure>
     <ul>
-      <li><b>Touch the screen</b> to take over, where you are.</li>
+      <li><b>The pits</b>, one by one. Each is full as you arrive, then drains in front of you. The blue that appears at the bottom is stronger where it is deepest.</li>
+      <li><b>The zones found here</b>, and only those: in normal flow, then in a major flood. If a zone does not move, the page says so; if it moves, it is shown flow by flow.</li>
+      <li><b>The predators</b>, a hypothesis: normal flow, flood, major flood.</li>
+      <li><b>The current</b>, last, as the water comes back.</li>
+    </ul>
+    <ul>
+      <li><b>Touch the screen</b> to take over, where you are. Your layers come back as they were before the tour.</li>
+      <li><b>More</b>, then <b>Tour</b>, starts it again.</li>
+      <li>If you picked a spot on the map, or if the pits are on, the 3D view goes straight there, with no tour. It does not start by itself either if your device asks for less motion.</li>
+    </ul>
+    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+
+    <h2 id="g3-analyse-en">The automatic analysis</h2>
+    <p><b>More</b>, then <b>Automatic analysis</b>: the page goes through the flows one by one, from low water to a major flood, in about two minutes. At each flow it stops where the Predators layer is strongest, three places at most, and says in one sentence why the place matters.</p>
+    <figure>
+      <img src="guide-3d-analyse-en.jpg" width="780" height="1688" loading="lazy" alt="The automatic analysis stopped at a place, with its sentence and the flow arrows">
+      <figcaption>In low water, the slow side of the shear line.</figcaption>
+    </figure>
+    <ul>
+      <li><b>The two arrows</b> at the bottom go to the previous or next flow. <b>The cross</b>, or a touch on the scene, ends the analysis.</li>
+      <li><b>In pink</b>, the place the sentence is about. <b>In red</b>, the predators. The pale and orange streaks are the current.</li>
+      <li>Each sentence comes from one of <a href="#g3-regles-en">the predator rules</a>, with the same sources. These are hypotheses, not fish that were seen.</li>
     </ul>
     <a class="gtop" href="#gtoc3-en">↑ Contents</a>
 
@@ -2196,6 +2248,25 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 #lift button svg{display:block;margin:0 auto 3px;color:var(--accent)}
 #lift button.held{background:var(--accent);color:var(--on)} #lift button.held svg{color:var(--on)}
 #credit{position:absolute;z-index:3;left:50%;bottom:calc(var(--dock) + 60px);transform:translateX(-50%);font:400 min(10.5px,2.45vw)/1.2 var(--ui);color:var(--ink);white-space:nowrap;pointer-events:none;text-shadow:0 0 3px #000,0 1px 2px #000}
+#titre{position:absolute;z-index:7;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 13vh);padding:0 20px;text-align:center;pointer-events:none;color:#fff;text-shadow:0 0 34px rgba(10,8,5,.75),0 1px 14px rgba(10,8,5,.75),0 1px 2px rgba(10,8,5,.6)}
+#titre[hidden],#analyse[hidden]{display:none}
+#titre b{display:block;font:800 clamp(34px,10.2vw,64px)/1.02 var(--ui);letter-spacing:-.022em;text-wrap:balance}
+#titre span{display:block;min-height:1.35em;max-width:34em;margin:10px auto 0;font:600 clamp(16px,4.3vw,20px)/1.35 var(--ui);text-wrap:balance}
+#analyse{position:absolute;z-index:8;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);display:grid;grid-template-columns:52px minmax(0,1fr) 52px 52px;align-items:stretch;background:rgba(21,18,14,.95);border-top:1px solid var(--rule)}
+#analyse button{padding:0;border:0;background:none;color:var(--accent);display:grid;place-items:center;cursor:pointer}
+#analyse button svg{width:22px;height:22px}
+#anStop{color:var(--soft)!important;border-left:1px solid var(--rule)!important}
+#anSay{align-self:center;min-width:0;text-align:center;font:600 15px/1.2 var(--ui);color:#fff}
+#anPips{display:flex;justify-content:center;gap:5px;margin-top:8px}
+#anPips i{width:22px;height:3px;background:var(--rule)}
+#anPips i.vu{background:var(--mute)}
+#anPips i.la{background:var(--accent)}
+#dive.analyse{overflow:hidden}
+#dive.analyse #titre{bottom:calc(env(safe-area-inset-bottom) + 58px + 6vh)}
+#dive.analyse #titre b{font-size:clamp(27px,7.4vw,46px);line-height:1.06}
+#dive.analyse #titre::before{content:"";opacity:var(--a,0);position:absolute;z-index:-1;left:0;right:0;top:-46px;bottom:-240px;background:linear-gradient(rgba(14,11,8,0),rgba(14,11,8,.66) 80px,rgba(14,11,8,.74) 170px)}
+@media (min-width:760px){#analyse{left:50%;right:auto;bottom:16px;width:420px;transform:translateX(-50%);border:1px solid var(--rule)}#titre{bottom:12vh}}
+@media (orientation:landscape) and (max-height:520px){#titre{bottom:8vh}#titre b,#dive.analyse #titre b{font-size:30px}#titre span{margin-top:4px;font-size:15px}#analyse{left:0;right:0;bottom:0;width:auto;height:calc(48px + env(safe-area-inset-bottom));transform:none;border-width:1px 0 0}#anPips{margin-top:5px}#dive.analyse #titre{bottom:calc(env(safe-area-inset-bottom) + 58px)}}
 #caption{position:absolute;z-index:3;left:50%;bottom:calc(var(--dock) + 242px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:11px 16px 12px;text-align:center;pointer-events:none;transition:opacity .5s;opacity:0}
 #caption.show{opacity:1}
 #caption b{display:block;font:800 19px/1.15 var(--ui);letter-spacing:-.02em;color:#fff;text-wrap:balance}
@@ -2223,7 +2294,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 #wait[hidden]{display:none}
 #attend{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 18px;background:rgba(21,18,14,.94);font:600 15px/1.3 var(--ui);color:#fff;pointer-events:none}      /* the map stays on screen while the 3D is being built */
 #attend[hidden]{display:none}
-#dive.visite > :not(#gl):not(canvas){opacity:0!important;pointer-events:none!important;transition:opacity .45s} #hud,#side,#stick,#lift,#credit{transition:opacity .45s} #dive.chute #hud,#dive.chute #side,#dive.chute #stick,#dive.chute #lift,#dive.chute #credit{opacity:0}
+#dive.visite > :not(#gl):not(canvas):not(#titre):not(#analyse){opacity:0!important;pointer-events:none!important;transition:opacity .45s} #hud,#side,#stick,#lift,#credit{transition:opacity .45s} #dive.chute #hud,#dive.chute #side,#dive.chute #stick,#dive.chute #lift,#dive.chute #credit{opacity:0}
 #dive.bare #diveHead,#dive.bare #hud,#dive.bare #side,#dive.bare #eau,#dive.bare .dock,#dive.bare .laypanel,#dive.bare #caption,#dive.bare #credit,#dive.bare #diveRead,#dive.bare .card{display:none}
 #dive.bare #stick,#dive.bare #lift{bottom:26px} #dive .nu{right:27px;bottom:calc(var(--dock) + 218px);transition:opacity .45s} #dive.bare .nu{bottom:166px} #dive.chute .nu{opacity:0;pointer-events:none}
 @media (min-width:760px) and (min-height:521px){
@@ -2278,6 +2349,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <header><h2 data-t="more">More</h2><button class="shut" type="button" aria-label="Close" data-ta="close">×</button></header>
     <div class="sw" id="tools" role="group" aria-label="View settings" data-ta="toolsAria">
       <button id="bTour" type="button"><b data-t="tour">Tour</b><small data-t="tourS">a flight, then a dive</small></button>
+      <button id="bAna" type="button"><b data-t="ana">Automatic analysis</b><small data-t="anaS">each flow, place by place</small></button>
       <button id="bTop" type="button"><b data-t="top">Overview</b><small data-t="topS">from high up</small></button>
       <button id="bBed" type="button"><b data-t="onBed">On the bed</b><small data-t="onBedS">right below you</small></button>
       <button id="bLamp" type="button" role="switch" aria-checked="false"><b data-t="lamp">Lamp</b><i></i></button>
@@ -2294,6 +2366,13 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <button id="bMore" type="button" aria-expanded="false" aria-controls="diveMoreP"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span data-t="more">More</span></button>
   </nav>
   <button id="bHide" class="nu" type="button" aria-label="Hide all"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.8"/><path class="barre" d="M4.500 3.500l15 17"/></svg></button>
+  <div id="titre" hidden aria-live="polite"><b></b><span></span></div>
+  <div id="analyse" hidden role="group" aria-label="Automatic analysis" data-ta="ana">
+    <button id="anPrev" type="button" aria-label="Previous flow" data-ta="anaPrev"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 3.500 6 10l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div id="anSay"><span id="anName"></span><div id="anPips" aria-hidden="true"></div></div>
+    <button id="anNext" type="button" aria-label="Next flow" data-ta="anaNext"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.500 3.500 14 10l-6.500 6.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="anStop" type="button" aria-label="Leave the analysis" data-ta="anaStop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
   <div id="caption" class="glass" role="status"><b></b><span></span><em data-t="tourHint">Tour · touch anywhere to take over</em></div>
   <div id="credit" data-t="credit">Data: Service public de Wallonie (SPW), CC BY 4.0</div>
   <div id="wait" data-t="wait">Loading the riverbed…</div>
@@ -2589,7 +2668,19 @@ const TEXT = {
     hintS: "Stick to move, finger to look, double-tap to go to a spot.",
     infoPitsT: "Pits and cross-sections: read from the survey",
     infoPits: d => "A pit is an area of at least 50 m², more than " + d + " m below the usual bed of the frame (20% of the usual depth, never less than 50 cm), and closed: one has to climb at least 50 cm to get out of it, on every side. Open on one side, it is a hollow. Depths are those of the survey; the greatest is the mean of 9 cells (1.5 m). Distances start from the edge of the survey, which follows the bank to within about a metre. A cross-section reads the survey every 25 cm, always between measured cells. None of this says whether fish are there.",
-    tourS: "a flight, then a dive",
+    tourS: "the places, one by one",
+    zl: { stagnation: "the water almost stops", abri: "out of the current", deviation: "each river bends to make room for the other", retour: "the water runs back upstream", vitesse_max: "the water runs fastest here", decollement: "the current leaves the bank", recuperation: "the current evens out again", cisaillement: "fast water rubs against slow water" },
+    zn: { abri: "Slack water", retour: "Back eddies" },
+    tourGuess: s => "hypothesis, " + s.toLowerCase(),
+    tourSame: "the same place in a major flood",
+    tourPit: (d, u) => d + " deep, " + u + " below the usual bed",
+    tourTouch: "touch the screen to take over",
+    anaStop: "Leave the analysis",
+    anaNext: "Next flow",
+    anaPrev: "Previous flow",
+    anaSay: "Each flow, place by place. Hypotheses, not measurements.",
+    anaS: "each flow, place by place",
+    ana: "Automatic analysis",
     infoGps: "Coordinates are converted from the Belgian Lambert 72 grid of the survey to GPS (WGS 84) with the official seven-parameter formula, stated accurate to about 1 m. Waypoints stay on this device; nothing is sent."
   },
   fr: {
@@ -2701,7 +2792,19 @@ const TEXT = {
     hintS: "Manette pour avancer, doigt pour regarder, toucher deux fois pour aller à un endroit.",
     infoPitsT: "Fosses et coupes : lues dans le relevé",
     infoPits: d => "Une fosse est une zone d'au moins 50 m², à plus de " + d + " m sous le fond habituel du cadre (20 % de la profondeur habituelle, jamais moins de 50 cm), fermée : il faut remonter d'au moins 50 cm pour en sortir, de tous les côtés. Ouverte d'un côté, c'est un creux. Les profondeurs sont celles du relevé ; la plus grande est la moyenne de 9 mailles (1,5 m). Les distances partent du bord du relevé, qui suit la rive à un mètre près environ. Une coupe lit le relevé tous les 25 cm, toujours entre des mailles mesurées. Rien de tout cela ne dit si le poisson y est.",
-    tourS: "survol, puis plongée",
+    tourS: "les lieux, un par un",
+    zl: { stagnation: "l'eau s'arrête presque", abri: "à l'abri du courant", deviation: "chaque rivière tourne pour laisser passer l'autre", retour: "l'eau remonte vers l'amont", vitesse_max: "l'eau va le plus vite ici", decollement: "le courant quitte la berge", recuperation: "le courant se remet d'aplomb", cisaillement: "l'eau rapide frotte l'eau lente" },
+    zn: { abri: "Zones de calme", retour: "Contre-courants" },
+    tourGuess: s => "hypothèse, " + s.toLowerCase(),
+    tourSame: "au même endroit en grosse crue",
+    tourPit: (d, u) => d + " de fond, " + u + " sous le fond habituel",
+    tourTouch: "touchez l'écran pour prendre la main",
+    anaStop: "Quitter l'analyse",
+    anaNext: "Débit suivant",
+    anaPrev: "Débit précédent",
+    anaSay: "Chaque débit, lieu par lieu. Des hypothèses, pas des mesures.",
+    anaS: "chaque débit, lieu par lieu",
+    ana: "Analyse automatique",
     infoGps: "Les coordonnées sont converties de la grille Lambert belge 72 du relevé vers le GPS (WGS 84) par la formule officielle à sept paramètres, donnée à 1 m près environ. Les repères restent dans cet appareil ; rien n'est envoyé."
   }
 };
@@ -3019,10 +3122,11 @@ const COMMON = `
 uniform vec3 uCam; uniform vec3 uAim; uniform float uTime; uniform vec3 uSun; uniform vec3 uSunW;
 uniform float uUnder; uniform float uWater; uniform vec3 uFog; uniform float uDens; uniform vec3 uExt;
 uniform vec3 uHorizon; uniform vec3 uZenith; uniform vec2 uHalf; uniform float uLamp; uniform float uShaft; uniform vec3 uBody; uniform vec3 uBodyExt; uniform vec3 uBodyFog; uniform float uBodyD;
-uniform float uLevel; uniform float uMapK; uniform float uExag; uniform highp sampler2D uPool; uniform vec4 uPoolBox; uniform float uPoolOn; uniform float uPoolDrop;
+uniform float uLevel; uniform float uMapK; uniform float uExag; uniform highp sampler2D uPool; uniform vec4 uPoolBox; uniform float uPoolOn; uniform float uPoolDrop; uniform vec2 uPoolSel; uniform vec2 uPoolLow;
 float haze(float d){ return exp(-0.0011*(1.0 - uMapK)*d); }      // uMapK: 1 while the 3D takes the place of the map (no haze, dark rim, as on the map), 0 the rest of the time
+float poolLow(float n){ return (abs(n - uPoolSel.x) < 0.5 ? uPoolLow.x : 0.0) + (abs(n - uPoolSel.y) < 0.5 ? uPoolLow.y : 0.0); }      // one pit going dry on its own
 float poolY(vec2 q){                             // surface of the water kept in the pit at this spot, as drawn; far below where there is none
-  if(uPoolOn < 0.5) return -1e5; vec4 t = texture2D(uPool, (q - uPoolBox.xy)*uPoolBox.zw); return t.b < 0.5 ? -1e5 : -((floor(t.r*255.0 + 0.5)*256.0 + floor(t.g*255.0 + 0.5))/1000.0 + uPoolDrop)*uExag;
+  if(uPoolOn < 0.5) return -1e5; vec4 t = texture2D(uPool, (q - uPoolBox.xy)*uPoolBox.zw); return t.b < 0.5 ? -1e5 : -((floor(t.r*255.0 + 0.5)*256.0 + floor(t.g*255.0 + 0.5))/1000.0 + uPoolDrop + poolLow(floor(t.a*255.0 + 0.5)))*uExag;
 }
 float surfaceY(vec2 q){ return max(uLevel, poolY(q)); }                        // uLevel: height of the surface as drawn, 0 = the usual level
 float hash(vec2 p){ vec3 q = fract(vec3(p.x, p.y, p.x + p.y)*vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 31.32); return fract((q.x + q.y)*q.z); }
@@ -3233,7 +3337,7 @@ void main(){
   }
   gl_FragColor = vec4(finish(col), 1.0);
 }`;
-const POOL_VS = `uniform float uExag; uniform float uPoolDrop; varying vec3 vPos; void main(){ vPos = vec3(position.x, -(position.y + uPoolDrop)*uExag, position.z); gl_Position = projectionMatrix*viewMatrix*vec4(vPos, 1.0); }`;      // position.y: depth at which the pit overflows (m)
+const POOL_VS = `attribute float aPit; uniform float uExag; uniform float uPoolDrop; uniform vec2 uPoolSel; uniform vec2 uPoolLow; varying vec3 vPos; void main(){ float low = (abs(aPit - uPoolSel.x) < 0.5 ? uPoolLow.x : 0.0) + (abs(aPit - uPoolSel.y) < 0.5 ? uPoolLow.y : 0.0); vPos = vec3(position.x, -(position.y + uPoolDrop + low)*uExag, position.z); gl_Position = projectionMatrix*viewMatrix*vec4(vPos, 1.0); }`;      // position.y: depth at which the pit overflows (m)
 const WALL_FS = COMMON + `varying vec3 vPos; void main(){      // the river held back at the edges of the survey while it is empty: the same opaque water as around the frame
   vec3 Vv = vPos - uCam; float dist = length(Vv); vec3 V = Vv/dist; if(uUnder > 0.5) discard;
   float k = uWater < 0.5 ? 1.0 : smoothstep(0.0, 1.5, -uLevel);      // river full: exactly the water around it, so that a slanting view past the end of the survey finds water and not the sky
@@ -3352,7 +3456,7 @@ function buildScene(d){
     uPhoto:{value:null}, uPhotoOn:{value:0}, uPhotoBox:{value:new THREE.Vector4(-W*CX/2 - ph.left, -HH*CZ/2 - ph.top, 1/ph.width, 1/ph.height)},
     uAround:{value:null}, uAroundBox:{value:new THREE.Vector4(-W*CX/2 - ar.left*CX, -HH*CZ/2 - ar.top*CZ, 1/(ar.w*CX), 1/(ar.h*CZ))},
     uLightHD:{value:null}, uLightHDOn:{value:0}, uLight2:{value:null}, uLight2On:{value:0},     // optional light files: without them the light at the vertices (light.png) does
-    uLevel:{value:0}, uMapK:{value:0}, uPool:{value:null}, uPoolOn:{value:0}, uPoolDrop:{value:0}, uKind:{value:0}, uPoolBox:{value:new THREE.Vector4(-halfX - 0.5*CX, -halfZ - 0.5*CZ, 1/(PW*PCX), 1/(PH*PCZ))},
+    uLevel:{value:0}, uMapK:{value:0}, uPool:{value:null}, uPoolOn:{value:0}, uPoolDrop:{value:0}, uPoolSel:{value:new THREE.Vector2(0, 0)}, uPoolLow:{value:new THREE.Vector2(0, 0)}, uKind:{value:0}, uPoolBox:{value:new THREE.Vector4(-halfX - 0.5*CX, -halfZ - 0.5*CZ, 1/(PW*PCX), 1/(PH*PCZ))},
     uLightBox:{value:new THREE.Vector4(-halfX - 0.51*CX, -halfZ - 0.51*CZ, 1/(W*CX), 1/(HH*CZ))}   // metres -> lightHD.png, whose pixel centres are 0.26 and 0.76 cell after each vertex
   };
 
@@ -3578,30 +3682,43 @@ function waterTo(want){                          // one of the three water butto
 function waterPlan(){                            // from where the surface is now to where it has to go
   const dry = dryLevel(), l1 = S.want === 2 ? dry : 0; if(S.want < 2 && S.level < 0.01 && S.tone !== S.want){ S.tone = S.want; }      // full river: the water changes colour, nothing moves
   else if(S.want < 2) S.tone = S.want;
-  if(S.level < 0.01) S.pool = 0; let p1 = PIT.on ? 0 : l1 === 0 ? S.pool : poolDry(); if(PIT.on) poolBuild();
+  const keep = PIT.on || TOUR.keep; if(S.level < 0.01){ S.pool = 0; poolFill(); } let p1 = keep ? 0 : l1 === 0 ? S.pool : poolDry(); if(keep) poolBuild();
   const far = Math.max(Math.abs(l1 - S.level)/dry, 0.5*Math.abs(p1 - S.pool)/poolDry());
   S.move = { t: 0, l0: S.level, l1, p0: S.pool, p1, dur: Math.max(0.7, WATER_T*far) }; if(far < 1e-6) S.move = null;
   if(reducedMotion && S.move){ S.level = l1; S.pool = p1; S.move = null; } waterState();
 }
-function waterRest(){ S.level = S.want === 2 ? dryLevel() : 0; if(S.want < 2) S.tone = S.want; S.pool = PIT.on ? 0 : poolDry(); S.move = null; S.mix = S.tone; waterState(); }      // the 3D is not on screen: straight to the end
+function waterRest(){ S.level = S.want === 2 ? dryLevel() : 0; if(S.want < 2) S.tone = S.want; S.pool = PIT.on ? 0 : poolDry(); poolFill(); S.move = null; S.mix = S.tone; waterState(); }      // the 3D is not on screen: straight to the end
 function waterState(){ const dry = S.level >= dryLevel() - 1e-6; S.water = dry && !(PIT.R && S.pool < poolDry() - 1e-6 && PIT.list.length) ? 2 : S.tone; }
+/* One pit can be emptied alone (the tour: it drains in front of the viewer): two at most move at the same time, one going down, the one before coming back. low: metres lost by that pit on top of S.pool */
+const LOW = [0, 1].map(() => ({ n: 0, low: 0, a: 0, b: 0, t: 1, dur: 1 }));
+const poolLow = n => { let v = 0; for(const q of LOW) if(q.n === n) v = q.low; return v; };
+function poolFill(){ for(const q of LOW){ q.n = 0; q.low = q.a = q.b = 0; q.t = 1; } }
+function poolSet(n, dry, dur){                   // pit n goes dry (1) or gets its water back (0) in dur seconds
+  const p = PIT.list && PIT.list[n - 1]; if(!p) return; let q = LOW.find(v => v.n === n) || LOW.find(v => !v.n || (v.t >= 1 && !v.b)) || LOW[0]; if(q.n !== n){ q.n = n; q.low = 0; }
+  q.a = q.low; q.b = dry ? p.deep - p.lev + 0.4 : 0; q.t = 0; q.dur = dur; if(reducedMotion){ q.low = q.b; q.t = 1; }
+}
+function poolStep(dt){
+  for(const q of LOW) if(q.n && q.t < 1){ q.t = Math.min(1, q.t + dt/q.dur); q.low = q.a + (q.b - q.a)*(0.5 - 0.5*Math.cos(Math.PI*q.t)); if(q.t >= 1 && !q.b) q.n = 0; }
+  if(!TOUR.on && LOW.some(q => q.n)){ if(PIT.on){ for(const q of LOW) if(q.n && q.b) poolSet(q.n, 0, 0.8); } else if(!S.move) poolFill(); }      // the tour is over: every pit follows the river again
+}
 function waterStep(dt){
+  poolStep(dt);
   const m = S.move; if(m){ m.t += dt/m.dur; const k = m.t >= 1 ? 1 : 0.5 - 0.5*Math.cos(Math.PI*m.t); S.level = m.l0 + (m.l1 - m.l0)*k; S.pool = m.p0 + (m.p1 - m.p0)*k; if(m.t >= 1) S.move = null; waterState(); }
   const to = S.tone; if(S.mix !== to) S.mix = reducedMotion || S.level > 0.01 ? to : S.mix + clamp(to - S.mix, -dt/0.7, dt/0.7);
 }
 const mixed = () => { const a = WATERS[0], b = WATERS[1], k = S.mix, f = (p, q) => p.map((v, i) => v + (q[i] - v)*k); return { fog: f(a.fog, b.fog), dens: a.dens + (b.dens - a.dens)*k, ext: f(a.ext, b.ext), dust: a.dust + (b.dust - a.dust)*k, shaft: a.shaft + (b.shaft - a.shaft)*k }; };
 function poolAt(x, z){ const R = PIT.R; if(!R || !PIT.poolId) return null; const i = Math.floor((x + halfX)/PCX + 0.25), j = Math.floor((z + halfZ)/PCZ + 0.25); if(i < 0 || j < 0 || i >= PW || j >= PH) return null; const n = PIT.poolId[j*PW + i]; return n ? PIT.list[n - 1] : null; }
 function surfaceAt(x, z){                        // height of the water surface at a spot, as drawn; far below everything where it is dry
-  if(S.water === 2) return -1e6; const p = S.pool < poolDry() - 1e-6 ? poolAt(x, z) : null; return Math.max(-S.level*S.exag, p ? -(p.lev + S.pool)*S.exag : -1e6);
+  if(S.water === 2) return -1e6; const p = S.pool < poolDry() - 1e-6 ? poolAt(x, z) : null; return Math.max(-S.level*S.exag, p ? -(p.lev + S.pool + poolLow(p.n))*S.exag : -1e6);
 }
 function poolBuild(){                            // the water kept in the pits: which squares belong to which pit (3 m wider than the pit, the bed itself draws the shore), and one sheet of water per pit
   if(L3.pool || !PIT.list || !PIT.list.length || !scene) return; const id = PIT.poolId = new Uint8Array(PW*PH), t = new Uint8Array(PW*PH*4), quad = [];
   for(const p of PIT.list){ for(const o of p.cells){ const i = o % PW, j = (o/PW) | 0; for(let b = Math.max(0, j - 3); b <= Math.min(PH - 1, j + 3); b++) for(let a = Math.max(0, i - 3); a <= Math.min(PW - 1, i + 3); a++){ const q = b*PW + a; if(!id[q] || PIT.R.lab[q] === p.id) id[q] = p.n; } } }
-  for(let o = 0; o < id.length; o++){ const p = id[o] && PIT.list[id[o] - 1]; if(!p) continue; const mm = Math.round(p.lev*1000); t[4*o] = mm >> 8; t[4*o+1] = mm & 255; t[4*o+2] = 255; t[4*o+3] = 255; }
+  for(let o = 0; o < id.length; o++){ const p = id[o] && PIT.list[id[o] - 1]; if(!p) continue; const mm = Math.round(p.lev*1000); t[4*o] = mm >> 8; t[4*o+1] = mm & 255; t[4*o+2] = 255; t[4*o+3] = p.n; }
   const tex = new THREE.DataTexture(t, PW, PH, THREE.RGBAFormat); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true; U.uPool.value = tex; U.uPoolOn.value = 1;
-  const pos = [], idx = []; for(const p of PIT.list){ let i0 = 1e9, i1 = 0, j0 = 1e9, j1 = 0; for(const o of p.cells){ const i = o % PW, j = (o/PW) | 0; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); }
-    const x0 = (i0 - 4)*PCX - halfX, x1 = (i1 + 5)*PCX - halfX, z0 = (j0 - 4)*PCZ - halfZ, z1 = (j1 + 5)*PCZ - halfZ, v = pos.length/3; pos.push(x0, p.lev, z0, x1, p.lev, z0, x0, p.lev, z1, x1, p.lev, z1); idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx);
+  const pos = [], num = [], idx = []; for(const p of PIT.list){ let i0 = 1e9, i1 = 0, j0 = 1e9, j1 = 0; for(const o of p.cells){ const i = o % PW, j = (o/PW) | 0; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); }
+    const x0 = (i0 - 4)*PCX - halfX, x1 = (i1 + 5)*PCX - halfX, z0 = (j0 - 4)*PCZ - halfZ, z1 = (j1 + 5)*PCZ - halfZ, v = pos.length/3; pos.push(x0, p.lev, z0, x1, p.lev, z0, x0, p.lev, z1, x1, p.lev, z1); num.push(p.n, p.n, p.n, p.n); idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("aPit", new THREE.BufferAttribute(new Float32Array(num), 1)); g.setIndex(idx);
   L3.pool = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: Object.assign({}, U, { uKind: { value: 2 } }), vertexShader: POOL_VS, fragmentShader: WATER_FS, transparent: true, depthWrite: false, side: THREE.DoubleSide })); L3.pool.name = "fosses"; L3.pool.renderOrder = 1; L3.pool.frustumCulled = false; scene.add(L3.pool);
 }
 /* ---------- 7b. From the map to the 3D and back: the 3D opens on exactly what the map shows, then falls to the spot ---------- */
@@ -3637,7 +3754,7 @@ function hintOnce(){                             // the first time only: how to 
 }
 function meltGo(){                               // the map fades over the 3D, drawn from the same place
   const M = $("map"), to = melt; melt = null; $("attend").hidden = true; if(view !== "3d"){ M.classList.remove("part"); M.hidden = view !== "map"; return; }
-  if(!to || to.i === undefined){ if(!reducedMotion && ROUTE && !PIT.on && !(window.__TEST__ && !window.__VISITE__)){ const a = mapCam(); hands(); Object.assign(S, { x: a.x, z: a.z, y: a.y, yaw: a.yaw, pitch: a.pitch, mapK: 0 }); S.ground = exagY(height(S.x, S.z)); S.eyes = Math.max(0.4, S.y - S.ground); } if(!tourAuto()) plunge(to); } else plunge(to); if(PIT.on) { S.level = 0; S.pool = 0; S.want = 2; waterPlan(); } draw(); hud();
+  if(!to || to.i === undefined){ if(!reducedMotion && !PIT.on && !(window.__TEST__ && !window.__VISITE__)){ const a = mapCam(); hands(); Object.assign(S, { x: a.x, z: a.z, y: a.y, yaw: a.yaw, pitch: a.pitch, mapK: 0 }); S.ground = exagY(height(S.x, S.z)); S.eyes = Math.max(0.4, S.y - S.ground); } if(!tourAuto()) plunge(to); } else plunge(to); if(PIT.on) { S.level = 0; S.pool = 0; S.want = 2; waterPlan(); } draw(); hud();
   requestAnimationFrame(() => M.classList.add("efface")); clearTimeout(meltGo.t); meltGo.t = setTimeout(() => { M.classList.remove("part", "efface"); M.hidden = view !== "map"; }, reducedMotion ? 30 : 700);
 }
 function mapBack(){                              // back on the map: centred where the 3D was, with an arrow the way it looked; the camera climbs while the map comes in
@@ -3648,74 +3765,162 @@ function mapBack(){                              // back on the map: centred whe
 }
 function riseStep(dt){ const r = rise, a = r.a, b = mapCam(); r.t = Math.min(1, r.t + dt/0.5); const k = smooth(r.t); S.x = a.x + (b.x - a.x)*k; S.z = a.z + (b.z - a.z)*k; S.y = Math.exp(Math.log(a.y + 40) + (Math.log(b.y + 40) - Math.log(a.y + 40))*k) - 40; S.yaw = a.yaw + turn(0, a.yaw)*k; S.pitch = a.pitch + (b.pitch - a.pitch)*k; S.mapK = k; S.ground = exagY(height(S.x, S.z)); S.eyes = Math.max(0.4, S.y - S.ground); }
 
-/* ---------- 8. 3D: tour (fly over, then dive, on its own) ---------- */
-const TOUR = { on:false, t:0, s:0, hold:0 }, ROUTE = META.tour ? META.tour.path : null, T_IN = 3, T_OVER = 15, T_DIVE = 7, TOUR_PACE = 1.3;   // the whole tour runs at 1.3 times the pace it was written for
-function routeAt(s){
-  const n = ROUTE.length/2, f = clamp(s/1.5, 0, n - 1.001), k = Math.floor(f), a = f - k;
-  return [ROUTE[2*k]*(1-a) + ROUTE[2*k+2]*a, ROUTE[2*k+1]*(1-a) + ROUTE[2*k+3]*a];
-}
-function caption(title, text, last){
+/* ---------- 8. 3D: the tour (the author, 22 Dec 2026: it presents the place on its own, it is the video of the page) and the automatic analysis ---------- */
+// The tour: the river runs out, then the pits (each one full until the camera stands in front of it), every zone found here, the predators, the current last, with the water back.
+// The analysis: the same machine, one flow after the other, on the strongest places of the predator layer, each with its reason. Both are written from the data of the page: nothing is set by hand, any spot gets its own.
+const TOUR = { on: false, mode: "", keep: false, list: [], k: 0, t: 0, tint: null, glow: 0, a: 0, b: 0, name: "", line: "", from: null, prev: null, back: null, full: false };
+const tourShow = ["stagnation", "abri", "deviation", "retour", "vitesse_max", "decollement", "recuperation", "cisaillement"];      // the zones, in the order they are told
+const sitOf = id => SITS.indexOf(id), fine = v => lang === "fr" ? String(v).replace(/ ([:;?!])/g, "\u00a0$1") : String(v), quint = u => { u = clamp(u, 0, 1); return u*u*u*(u*(6*u - 15) + 10); };
+function caption(title, text, last){             // the first hint, once
   const c = $("caption"); if(!title){ c.classList.remove("show"); return; }
   c.firstElementChild.textContent = title; c.children[1].textContent = text; c.lastElementChild.hidden = !!last; c.classList.add("show");
 }
-function stopText(st, k){
-  const names = META[lang] && META[lang].stops, name = (names && names[k]) || st.name;
-  if(st.type === "cluster") return [name || txt("cluster")(st.n), txt("clusterText")(st.n) + (st.d ? txt("about")(num(st.d, 1)) : "")];
-  return [name || txt(k === 0 ? "deepest" : "hollow"), txt("hollowText")(num(-st.v, 1), num(st.d, 1))];
-}
-function tourOpening(){ caption(named("title"), txt("flying")(Math.round(W*CX), Math.round(HH*CZ))); }
-function paintTour(){ const b = $("bTour"); b.firstElementChild.textContent = txt("tour"); }
+function paintTour(){ $("bTour").firstElementChild.textContent = txt("tour"); $("bAna").firstElementChild.textContent = txt("ana"); if(TOUR.on && TOUR.mode === "ana") anaPaint(); }
 REPAINT.push(paintTour);
-function over(u){                                // one position of the fly-over: an arc around the middle of the frame, coming down
-  const e = smooth(u), a = TOUR.a0 + (TOUR.yawEnd - TOUR.a0)*e, R = 215 - 85*e, Y = 165 - 105*e;
-  return { x: TOUR.c[0] + R*Math.sin(a), z: TOUR.c[1] + R*Math.cos(a), y: Y, yaw: a, pitch: 0.06 - Math.atan2(Y, R) };
+
+/* What there is here: cells of the layers (one every 2 m), grouped */
+function cellsOf(sit, test){ const base = 4*sit*H2*W2, out = []; for(let p = 0; p < W2*H2; p++) if(test(base + 4*p)) out.push(p); return out; }
+function biggest(list, gap){                     // the largest group, pieces less than `gap` cells apart counting as one
+  const on = new Uint8Array(W2*H2); for(const p of list) on[p] = 1; let best = [];
+  for(const p0 of list){ if(on[p0] !== 1) continue; const q = [p0]; on[p0] = 2;
+    for(let h = 0; h < q.length; h++){ const i = q[h] % W2, j = (q[h]/W2) | 0; for(let b = Math.max(0, j - gap); b <= Math.min(H2 - 1, j + gap); b++) for(let a = Math.max(0, i - gap); a <= Math.min(W2 - 1, i + gap); a++){ const r = b*W2 + a; if(on[r] === 1){ on[r] = 2; q.push(r); } } }
+    if(q.length > best.length) best = q; }
+  return best;
 }
+function overlap(a, b){ const s = new Set(a); let n = 0; for(const p of b) if(s.has(p)) n++; return n/Math.max(1, a.length + b.length - n); }      // 1: the same place, 0: elsewhere
+function zoneCells(cle, sit){
+  const z = LAY.zon; if(!z || sit < 0) return [];
+  if(cle === "abri") return cellsOf(sit, o => z[o] && z[o+1] > 191); if(cle === "retour") return cellsOf(sit, o => z[o] && z[o+1] > 63 && z[o+1] <= 191);
+  const c = ZCODE[cle], q = ZONES.find(v => v.cle === cle); return !q || (q.trouvee && q.trouvee[SITS[sit]] === false) ? [] : cellsOf(sit, o => z[o+2] && Math.abs(z[o+2] - c) < 20);
+}
+const spotOf = p => [UX(p % W2 + 0.5), VZ(((p/W2) | 0) + 0.5)];
+
+/* Where the camera stands to have these cells in the picture: the nearest place, along their length on a narrow screen, not hidden by a bank, without turning round for nothing */
+function aimAt(cells, o){
+  o = o || {}; const all = cells.map(spotOf), n = all.length, P = []; for(let a = 0; a < 12; a++){ const c = Math.cos(a*Math.PI/6), s = Math.sin(a*Math.PI/6); let m = -1e9, q = null; for(const p of all){ const v = p[0]*c + p[1]*s; if(v > m){ m = v; q = p; } } P.push(q); }
+  for(let k = 0; k < 40; k++) P.push(all[Math.floor(k*n/40)]);
+  let gx = 0, gz = 0, gy = 0; for(const p of P){ gx += p[0]/P.length; gz += p[1]/P.length; p.y = exagY(height(p[0], p[1])); gy += p.y/P.length; }
+  const lean = o.lean || 0.66, sp = Math.sin(lean), cp = Math.cos(lean), tv = Math.tan(camera.fov*Math.PI/360), th = tv*camera.aspect, tall = innerHeight > innerWidth, lo = tall ? -0.42 : -0.36, hi = tall ? 0.70 : 0.78, least = o.least || 30, most = o.most || 330, now = o.yaw === undefined ? S.yaw : o.yaw; let best = null;
+  for(let a = 0; a < 24; a++){ const yaw = a*Math.PI/12, fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw), Q = P.map(p => [(p[0] - gx)*rx + (p[1] - gz)*rz, (p[0] - gx)*fx + (p[1] - gz)*fz, p.y - gy]);
+    const rm = (Math.min(...Q.map(q => q[0])) + Math.max(...Q.map(q => q[0])))/2;
+    const fit = D => { for(let s = -5; s <= 5; s++){ const f0 = s*0.09*D; let ok = true; for(const q of Q){ const f = q[1] - f0 + D*cp, y = q[2] - D*sp, zc = f*cp - y*sp, yc = y*cp + f*sp; if(zc < 3 || Math.abs(q[0] - rm) > 0.88*zc*th || yc < lo*zc*tv || yc > hi*zc*tv){ ok = false; break; } } if(ok) return f0; } return null; };
+    let a0 = least, b0 = most, f0 = fit(a0); if(f0 === null){ f0 = fit(b0); if(f0 === null) f0 = 0; else for(let k = 0; k < 8; k++){ const m = Math.sqrt(a0*b0), v = fit(m); if(v === null) a0 = m; else { b0 = m; f0 = v; } } } else b0 = a0;
+    const D = b0, cx = gx + rx*rm + fx*f0, cz = gz + rz*rm + fz*f0, x = cx - fx*D*cp, z = cz - fz*D*cp; let hid = 0;
+    for(const p of P) for(const t of [4, 8, 12, 16, 22, 30]){ const qx = p[0] - fx*t, qz = p[1] - fz*t; if(!(Math.abs(qx) < halfX && Math.abs(qz) < halfZ && inWater(qx, qz)) && p.y + t*sp/cp < 2){ hid++; break; } }
+    const away = Math.max(0, Math.abs(x) - halfX - 60, Math.abs(z) - halfZ - 60)/100, note = D*(1 + 0.22*Math.abs(turn(yaw, now))/Math.PI)*(1 + 4*hid/P.length)*(1 + away)*(Math.abs(x) < halfX && Math.abs(z) < halfZ && !inWater(x, z) && gy + D*sp < 16 ? 1.6 : 1);
+    if(!best || note < best.note) best = { note, x, z, y: Math.max(5, gy + D*sp), yaw, pitch: -lean, cx, cz }; }
+  return best;
+}
+function pitCells(p){ const s = new Set(); for(const o of p.cells) s.add(((o/PW) >> 1)*W2 + ((o % PW) >> 1)); return [...s]; }
+function pitDepths(p){                           // the bed of a drained pit, coloured as on the map: nothing at its edge, full blue at its deepest
+  const c = pitCells(p); return { cells: c, w: c.map(q => { const [x, z] = spotOf(q); return Math.round(255*Math.pow(clamp((-height(x, z) - p.lev)/Math.max(0.2, p.deep - p.lev), 0, 1), 0.8)); }) };
+}
+function waterCells(){ const out = []; for(let j = 0; j < H2; j += 3) for(let i = 0; i < W2; i += 3){ const x = UX(i + 0.5), z = VZ(j + 0.5); if(Math.abs(x) < halfX && Math.abs(z) < halfZ && inWater(x, z)) out.push(j*W2 + i); } return out; }
+function living(v, t){                           // a view that never stands still: it turns slowly around what it shows
+  const w = reducedMotion ? 0 : (v.w || 0.022)*t, c = Math.cos(w), s = Math.sin(w), dx = v.x - v.cx, dz = v.z - v.cz; return { x: v.cx + dx*c + dz*s, z: v.cz - dx*s + dz*c, y: v.y, yaw: v.yaw + w, pitch: v.pitch };
+}
+
+/* The script, written from the data. go: seconds to get there; phases: what is said once there, for how long, at which flow */
+const flowName = id => txt("sits")[sitOf(id)], three = ["normal", "crue", "grosse_crue"];
+function tourOpen(){ return { go: 5.6, name: () => named("title"), say: [{ d: 0.9, line: () => txt("tourTouch") }], view: () => aimAt(waterCells(), { lean: 0.80, most: 300 }) }; }
+function tourPits(){ if(!PIT.list) return []; const shut = PIT.list.filter(p => p.closed).slice(0, 5), L = shut.length ? shut : PIT.list.slice(0, 2);
+  return L.map((p, k) => ({ low: pitDepths(p), p, k })).map(({ low, p, k }) => ({ go: k ? 2.7 : 3.2, pit: p.n, name: () => pitName(p), say: [{ d: 4.3, tint: low.cells, w: low.w, ink: [14, 84, 168], line: () => txt("tourPit")(m1(p.deep), m1(p.under)) }], view: () => aimAt(low.cells, { lean: 0.60, least: 34 }) })); }
+function tourZones(){
+  const out = [], n = sitOf("normal"), g = sitOf("grosse_crue"), c = sitOf("crue"); if(!LAY.ready || n < 0) return out;
+  for(const cle of tourShow){ const q = ZONES.find(v => v.cle === cle), at = {}; for(const id of three) at[id] = biggest(zoneCells(cle, sitOf(id)), 4); if(Math.max(...three.map(id => at[id].length)) < 8) continue;
+    const still = overlap(at.normal, at.grosse_crue) > 0.7 && overlap(at.normal, at.crue) > 0.7, ink = TINT[cle] || COL.zone, hint = () => txt("zl")[cle] || (q ? tl(q.explique) : "");      // the same place at every flow: said once, then shown in the big flood; else flow by flow
+    out.push({ go: 2.4, key: cle, still, name: () => q ? tl(q.nom) : txt("zn")[cle], view: () => aimAt([].concat(...three.map(id => at[id]))), say: still ? [{ d: 2.5, sit: n, tint: at.normal, ink, line: hint }, { d: 1.7, sit: g, tint: at.grosse_crue, ink, line: () => txt("tourSame") }]
+      : three.filter(id => at[id].length || id === "normal").map(id => ({ d: 1.9, sit: sitOf(id), tint: at[id], ink, line: () => flowName(id).toLowerCase() })) }); }
+  return out;
+}
+function strong(sit, part){ const d = LAY.car, base = 4*sit*H2*W2; let m = 0; if(!d) return []; for(let p = 0; p < W2*H2; p++) m = Math.max(m, d[base + 4*p]); return m ? cellsOf(sit, o => d[o] >= part*m) : []; }      // the densest places of the predator layer
+function tourFish(){
+  if(!LAY.ready || !LAY.car) return []; const at = three.filter(id => sitOf(id) >= 0).map(id => [id, strong(sitOf(id), 0.6)]).filter(q => q[1].length); if(!at.length) return [];
+  return [{ go: 2.7, on: ["carnassiers"], name: () => txt("lyr").carnassiers, view: () => aimAt([].concat(...at.map(q => q[1]))), say: at.map(q => ({ d: 2.6, sit: sitOf(q[0]), line: () => txt("tourGuess")(flowName(q[0])) })) }];
+}
+function tourFlow(){
+  if(!LAY.ready || !LAY.cur) return []; const n = Math.max(0, sitOf("normal")), zone = [].concat(zoneCells("cisaillement", n), zoneCells("deviation", n)), cells = zone.length > 60 ? biggest(zone, 6) : waterCells();
+  return [{ go: 3.4, water: true, on: ["courant"], name: () => txt("lyr").courant, view: () => aimAt(cells, { lean: 0.60, most: 310 }), say: three.filter(id => sitOf(id) >= 0).map(id => ({ d: 2.7, sit: sitOf(id), line: () => flowName(id).toLowerCase() })) }];
+}
+function anaRules(sit){                          // the strongest places at this flow, one per rule: where the rule marks the most, on its largest patch
+  const d = LAY.car, R = (LAYERS.carnassiers && LAYERS.carnassiers.regles) || [], base = 4*sit*H2*W2, by = {}; if(!d) return [];
+  for(let p = 0; p < W2*H2; p++){ const o = base + 4*p; if(d[o]) (by[d[o+1]] || (by[d[o+1]] = [])).push(p); }
+  return Object.keys(by).map(id => { const c = biggest(by[id], 2); let m = 0, s = 0; for(const p of c){ m = Math.max(m, d[base + 4*p]); s += d[base + 4*p]; } return { r: R.find(g => g.id === +id), c, m, s }; }).filter(q => q.r && q.c.length >= 6).sort((a, b) => b.m - a.m || b.s - a.s).slice(0, 3);
+}
+function anaScript(){
+  const out = []; if(!LAY.ready || !LAY.car) return out;
+  SITS.forEach((id, sit) => { const L = anaRules(sit); if(!L.length) return; const rule = (CUR.situations || []).find(q => q.id === id), on = ["carnassiers", "courant"], chap = out.length ? out[out.length - 1].chap + 1 : 0;
+    out.push({ chap, sit, go: 2.6, on, name: () => txt("sits")[sit], say: [{ d: 3.6, sit, line: () => rule ? fine(tl(rule.regle)) : "" }], view: () => aimAt([].concat(...L.map(q => q.c))) });
+    for(const q of L) out.push({ chap, sit, go: 2.4, on, rule: q.r.id, name: () => fine(tl(q.r.titre).split(",")[0]), say: [{ d: 5.2, sit, tint: q.c, ink: COL.zone, line: () => fine(tl(q.r.explique)) }], view: () => aimAt(q.c, { lean: 0.60 }) }); });
+  return out;
+}
+const stepTime = s => (reducedMotion ? 0 : s.go) + s.say.reduce((a, q) => a + q.d, 0);
+const tourTime = () => TOUR.list.reduce((a, s) => a + stepTime(s), 0);
+
+/* Running it */
 function tourAuto(){                             // opening the 3D sets the tour off, unless a spot was chosen on the map; any touch ends it
-  if(!ROUTE || reducedMotion || PIT.on || (window.__TEST__ && !window.__VISITE__)) return false; tourStart(); return TOUR.on;
+  if(reducedMotion || PIT.on || (window.__TEST__ && !window.__VISITE__)) return false; tourStart(); return TOUR.on;
 }
-function tourStart(){
-  if(!ROUTE || !S.ready) return;
-  $("intro").hidden = true; $("info").hidden = true; hands(); for(const id of SHEETS.dive) layOpen(id, false);
-  const p0 = routeAt(0), p1 = routeAt(12), yawEnd = Math.atan2(p0[0] - p1[0], p0[1] - p1[1]);   // heading of the first metres under water
-  Object.assign(TOUR, { on:true, t:0, s:0, hold:0, c:[wx(META.start.i), wz(META.start.j)], yawEnd, a0:yawEnd - 2.2, look:yawEnd,
-    from:{x:S.x, z:S.z, y:S.y, yaw:S.yaw, pitch:S.pitch}, gy:exagY(height(p0[0], p0[1])) + 2 });
-  $("bTour").classList.add("on"); $("dive").classList.add("visite"); $("dive").classList.remove("bare"); paintBare(); paintTour(); waterTo(2);      // nothing but the river, and it runs out as the tour sets off
-  tourOpening();
+function tourStart(mode){
+  if(!S.ready) return; if(TOUR.on) tourStop(false);
+  $("intro").hidden = true; $("info").hidden = true; hands(); caption(); for(const id of SHEETS.dive) layOpen(id, false); pitsReady();
+  const back = { on: Object.assign({}, LAY.on), sit: LAY.sit, zone: LAY.zoneSel, draw: LAY.dessin, water: S.want };
+  Object.assign(TOUR, { on: true, mode: mode === "ana" ? "ana" : "tour", keep: true, k: 0, t: 0, tint: null, glow: 0, a: 0, b: 0, name: "", line: "", prev: null, from: { x: S.x, z: S.z, y: S.y, yaw: S.yaw, pitch: S.pitch }, back, full: false });
+  if(PIT.on){ PIT.on = false; PIT.sel = 0; S.back = undefined; pitPaint(); }
+  for(const id in LAY.on) LAY.on[id] = false; LAY.zoneSel = null; LAY.dessin = "traits"; LAY.sit = Math.max(0, sitOf("normal")); layChanged(); layLoad();
+  $("dive").classList.add("visite"); $("dive").classList.remove("bare"); paintBare(); paintTour();
+  S.want = 2; paintWater(); waterPlan();         // nothing but the river, and it runs out; the pits keep their water
+  if(TOUR.mode === "ana"){ TOUR.list = [Object.assign(tourOpen(), { go: 3, chap: -1, name: () => txt("ana"), say: [{ d: 2.6, line: () => txt("anaSay") }] })]; $("analyse").hidden = false; $("dive").classList.add("analyse"); anaPaint(); }
+  else TOUR.list = [tourOpen()].concat(tourPits());
+}
+function tourGrow(){                             // the rest of the script, once the layers are here (or never, if this page has none)
+  if(TOUR.full) return true; if((LAYERS.courant || LAYERS.carnassiers) && !LAY.ready && !LAY.failed) return false; TOUR.full = true;
+  TOUR.list = TOUR.list.concat(TOUR.mode === "ana" ? anaScript() : tourZones().concat(tourFish(), tourFlow())); if(TOUR.mode === "ana") anaPaint(); return true;
 }
 function tourStop(finished){
-  if(!TOUR.on) return;
-  TOUR.on = false; S.ground = exagY(height(S.x, S.z)); S.eyes = clamp(S.y - S.ground, 0.4, 260);
-  $("bTour").classList.remove("on"); $("dive").classList.remove("visite"); paintTour();
-  caption();
+  if(!TOUR.on) return; const b = TOUR.back; Object.assign(TOUR, { on: false, keep: false, tint: null, glow: 0, a: 0, b: 0, name: "", line: "", list: [], prev: null });
+  S.ground = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))); S.eyes = clamp(S.y - S.ground, 0.4, 260); S.yaw = turn(S.yaw, 0);
+  for(const id in LAY.on) LAY.on[id] = !!b.on[id]; LAY.sit = b.sit; LAY.zoneSel = b.zone; LAY.dessin = b.draw; layChanged();      // the layers as they were before
+  if(S.want === 2) waterPlan(); titlePaint(); $("analyse").hidden = true; $("dive").classList.remove("visite", "analyse"); paintTour();
 }
+function titlePaint(){ const T = $("titre"), a = quint(TOUR.a), b = quint(TOUR.b), h = T.firstElementChild, s = T.lastElementChild; T.hidden = !(a > 0.004);
+  h.style.opacity = a.toFixed(3); h.style.filter = a > 0.98 ? "none" : "blur(" + (9*(1 - a)).toFixed(1) + "px)"; h.style.letterSpacing = (0.05*(1 - a) - 0.022).toFixed(4) + "em"; s.style.opacity = Math.min(a, b).toFixed(3); T.style.setProperty("--a", a.toFixed(3)); }
+function titleStep(dt, name, line){              // the name appears, stays, and is gone before the next one comes; the line under it may change alone
+  const T = $("titre"), up = reducedMotion ? 1 : dt/0.9, down = reducedMotion ? 1 : dt/0.65;
+  if(name !== TOUR.name){ TOUR.a = Math.max(0, TOUR.a - down); if(TOUR.a <= 0){ TOUR.name = name; TOUR.line = line; TOUR.b = 0; T.firstElementChild.textContent = name; T.lastElementChild.textContent = line; } }
+  else if(name){ TOUR.a = Math.min(1, TOUR.a + up); if(line !== TOUR.line){ TOUR.b = Math.max(0, TOUR.b - 2.2*down); if(TOUR.b <= 0){ TOUR.line = line; T.lastElementChild.textContent = line; } } else if(TOUR.a > 0.45) TOUR.b = Math.min(1, TOUR.b + 1.3*up); }
+  titlePaint();
+}
+function tintShow(cells, ink){ TOUR.tint = cells && cells.length ? { cells, ink } : null; zoneMask(); }
+function tourLay(s){ let same = true; for(const id in LAY.on){ const on = !!(s.on && s.on.includes(id)); if(LAY.on[id] !== on){ LAY.on[id] = on; same = false; } } return !same; }
 function tourStep(dt){
-  dt *= TOUR_PACE; TOUR.t += dt; const t = TOUR.t; let p;
-  if(t < T_IN + T_OVER){
-    const o = over(t/(T_IN + T_OVER)), k = smooth(clamp(t/T_IN, 0, 1)), f = TOUR.from;       // leaves from wherever the camera was
-    p = { x: f.x + (o.x - f.x)*k, z: f.z + (o.z - f.z)*k, y: f.y + (o.y - f.y)*k, yaw: f.yaw + turn(o.yaw, f.yaw)*k, pitch: f.pitch + (o.pitch - f.pitch)*k };
-    tourOpening();
-  }else if(t < T_IN + T_OVER + T_DIVE){
-    const u = (t - T_IN - T_OVER)/T_DIVE, e = smooth(u), o = over(1), a = routeAt(0);
-    p = { x: o.x + (a[0] - o.x)*e, z: o.z + (a[1] - o.z)*e, y: o.y + (TOUR.gy - o.y)*e, yaw: o.yaw,
-      pitch: u < 0.5 ? o.pitch + (-1.0 - o.pitch)*smooth(u*2) : -1.0 + 0.9*smooth(u*2 - 1) };
-    if(u > 0.12) caption(txt(S.water === 2 ? "goingDown" : "goingUnder"), txt("half")(num(META.depthMedian, 1), num(META.depthMax, 1)));
-  }else{
-    const stops = META.tour.stops, end = META.tour.length; let near = null, gap = 1e9, idx = 0;
-    stops.forEach((st, k) => { const g = Math.abs(st.s - TOUR.s); if(g < gap){ gap = g; near = st; idx = k; } });
-    const v = 1.8 + 5.4*smooth(clamp((gap - 3)/18, 0, 1));                                   // slows down at each stop
-    if(TOUR.s < end) TOUR.s = Math.min(end, TOUR.s + v*dt); else TOUR.hold += dt;
-    const a = routeAt(TOUR.s), b = routeAt(Math.min(end, TOUR.s + 8));
-    let want = end - TOUR.s > 2 ? Math.atan2(a[0] - b[0], a[1] - b[1]) : TOUR.look;
-    if(near.type === "cluster" && gap < 24){ const fx = wx(near.i) - a[0], fz = wz(near.j) - a[1]; if(Math.hypot(fx, fz) > 5) want = Math.atan2(-fx, -fz); }
-    TOUR.look += turn(want, TOUR.look)*Math.min(1, dt*1.5);
-    const g = Math.max(height(a[0], a[1]), height(...routeAt(Math.min(end, TOUR.s + 3))), height(...routeAt(Math.min(end, TOUR.s + 6))));
-    TOUR.gy += (exagY(g) + 2 - TOUR.gy)*Math.min(1, dt*2.5);
-    p = { x: a[0], z: a[1], y: TOUR.gy, yaw: TOUR.look, pitch: -0.10 };
-    if(gap < 20) caption(...stopText(near, idx)); else caption();
-    if(TOUR.hold > 3.2){ Object.assign(S, p); tourStop(true); return; }
-  }
-  S.x = p.x; S.z = p.z; S.y = p.y; S.yaw = p.yaw; S.pitch = p.pitch;
-  S.ground = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))); S.eyes = Math.max(0.4, S.y - S.ground);
+  let s = TOUR.list[TOUR.k]; const go = reducedMotion ? 0 : s.go, end = stepTime(s), next = TOUR.list[TOUR.k + 1];
+  if(!s.v){ s.v = s.view(); s.v.w = (TOUR.k % 2 ? -1 : 1)*(s.pit ? 0.05 : 0.022); s.f = -1; s.age = 0; if(TOUR.prev && TOUR.prev.pit) poolSet(TOUR.prev.pit, 0, 2.6); }
+  if(!TOUR.full && TOUR.t > 1.2 && TOUR.k >= TOUR.list.length - 1 && !tourGrow() && TOUR.t + dt >= end){ s.age += dt; dt = 0; }      // the layers are still on their way: the picture lives on, the script waits
+  TOUR.t += dt; const t = TOUR.t, lead = Math.max(0, go - 0.55), P = TOUR.prev;
+  // the camera: from one living view to the next
+  const k = go ? quint(t/go) : 1, b = living(s.v, t - go + s.age), a = P ? living(P.v, P.left + t) : TOUR.from, far = Math.hypot(b.x - a.x, b.z - a.z);
+  S.x = a.x + (b.x - a.x)*k; S.z = a.z + (b.z - a.z)*k; S.yaw = a.yaw + turn(b.yaw, a.yaw)*k; S.pitch = a.pitch + (b.pitch - a.pitch)*k; S.y = a.y + (b.y - a.y)*k + Math.sin(Math.PI*k)*clamp(0.10*far, 0, 16)*(P ? 1 : 0);
+  S.ground = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))); S.y = Math.max(S.y, S.ground + 2.2); S.eyes = Math.max(0.4, S.y - S.ground);
+  // what is shown: the colour, the layers and the flow change on the way, the pit drains once the camera is there
+  let f = 0, u = t - go; while(f < s.say.length - 1 && u >= s.say[f].d){ u -= s.say[f].d; f++; }
+  if(t >= go*0.55 && f !== s.f){ const q = s.say[f], sit = q.sit === undefined ? LAY.sit : q.sit, other = LAY.sit !== sit; if(s.f < 0) TOUR.glow = 0; s.f = f; LAY.sit = sit; TOUR.tint = q.tint && q.tint.length ? { cells: q.tint, ink: q.ink, w: q.w } : null; if(tourLay(s) || (other && s.on)) layChanged(); else zoneMask(); }
+  if(s.water && !s.wet && t >= go*0.3){ s.wet = true; waterTo(TOUR.back.water === 1 ? 1 : 0); }
+  if(s.pit && !s.dry && t >= go + 0.3){ s.dry = true; poolSet(s.pit, 1, 2.1); }
+  const want = s.f >= 0 && TOUR.tint && (!s.pit || t >= go + 0.9) ? 1 : 0, leave = s.f < 0 ? 0 : want; TOUR.glow = reducedMotion ? leave : TOUR.glow + clamp(leave - TOUR.glow, -dt/0.55, dt/0.7);
+  if(TOUR.tint) TOUR.tint.k = s.pit ? 0.62 : TOUR.tint.cells.length > 400 ? 0.46 : 0.66;      // a wide zone lets the bed show through
+  // the name: gone about a second before the next one
+  const bye = next ? 0 : 0.7, was = P ? P.name() : ""; if(t < lead - 1.1 && P) titleStep(dt, was, P.say[P.say.length - 1].line()); else if(t < lead || t > end - bye) titleStep(dt, "", ""); else titleStep(dt, s.name(), s.say[f].line());
+  if(t >= end){ if(!next){ tourStop(true); return; } s.left = t - go + s.age; TOUR.prev = s; TOUR.k++; TOUR.t = 0; if(TOUR.mode === "ana" && TOUR.list[TOUR.k].chap !== s.chap) anaPaint(); }
+}
+
+/* The analysis: its bar */
+const anaChap = () => { const s = TOUR.list[TOUR.k]; return s ? s.chap : -1; };
+function anaPaint(){ const n = TOUR.list.length ? TOUR.list[TOUR.list.length - 1].chap + 1 : 0, c = anaChap(), at = TOUR.list.find(q => q.chap === Math.max(0, c));
+  $("anName").textContent = c < 0 || !at ? txt("ana") : txt("sits")[at.sit]; $("anPips").innerHTML = Array.from({ length: n }, (_, k) => '<i class="' + (k < c ? "vu" : k === c ? "la" : "") + '"></i>').join(""); }
+function anaGo(way){                             // another flow: from wherever the camera is
+  if(!TOUR.on || !tourGrow()) return; const c = Math.max(way > 0 ? -1 : 0, anaChap()) + way, last = TOUR.list[TOUR.list.length - 1].chap, k = TOUR.list.findIndex(q => q.chap === clamp(c, 0, last)); if(k < 0) return; if(c > last){ tourStop(true); return; }
+  const s = TOUR.list[k]; TOUR.from = { x: S.x, z: S.z, y: S.y, yaw: S.yaw, pitch: S.pitch }; for(const q of TOUR.list) q.v = null; TOUR.prev = null; TOUR.k = k; TOUR.t = 0; anaPaint();
 }
 
 /* ---------- 9. 3D: picture, readouts ---------- */
@@ -3742,7 +3947,7 @@ function draw(){
   camera.position.set(S.x, S.y, S.z); camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
   camera.getWorldDirection(U.uAim.value);
   U.uCam.value.copy(camera.position); U.uTime.value = S.time; U.uUnder.value = under ? 1 : 0;
-  U.uLevel.value = S.water === 2 ? 0 : -S.level*S.exag; U.uPoolDrop.value = S.pool; U.uPoolOn.value = L3.pool && S.water !== 2 ? 1 : 0; U.uMapK.value = S.mapK;
+  U.uLevel.value = S.water === 2 ? 0 : -S.level*S.exag; U.uPoolDrop.value = S.pool; U.uPoolSel.value.set(LOW[0].n, LOW[1].n); U.uPoolLow.value.set(LOW[0].low, LOW[1].low); U.uPoolOn.value = L3.pool && S.water !== 2 ? 1 : 0; U.uMapK.value = S.mapK;
   const lum = under ? Math.max(0.3, Math.exp(-0.5*w.ext[1]*(y0 - S.y))) : 1;
   U.uFog.value.set(w.fog[0]*lum, w.fog[1]*lum, w.fog[2]*lum); U.uDens.value = w.dens;
   U.uLamp.value = S.lamp ? 1 : 0; U.uBedY.value = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ)));
@@ -3773,7 +3978,7 @@ function frame(){
 /* ---------- 10. 3D: controls ---------- */
 function bind(){
   const cv = $("gl"); let look = null;
-  $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#bTour, #eau, #bLang, #bHide, #bMore, #diveMoreP .shut")) tourStop(false); }, true);   // any touch hands the controls back, except on the settings that only change what is shown
+  $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#analyse, #bTour, #eau, #bLang, #bHide, #bMore, #diveMoreP .shut")) tourStop(false); }, true);   // any touch hands the controls back, except on the settings that only change what is shown
   let lastTap = null;
   cv.addEventListener("pointerdown", e => { if(look) return; look = {id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, t0:performance.now(), moved:false}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
   cv.addEventListener("pointermove", e => { if(!look || e.pointerId !== look.id || LP.fired) return;
@@ -3803,12 +4008,12 @@ function bind(){
     b.addEventListener("keydown", e => { if(e.key === " " || e.key === "Enter"){ cmd.lift = dir; e.preventDefault(); } }); b.addEventListener("keyup", off);
   }
   addEventListener("keydown", e => { if(view !== "3d") return; if(e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return;
-    if(TOUR.on) tourStop(false); keys.add(e.key.toLowerCase()); if(e.key.startsWith("Arrow") || e.key === " ") e.preventDefault(); });
+    if(TOUR.on && !(e.target.closest && e.target.closest("#analyse") && e.key === "Tab")) tourStop(false); keys.add(e.key.toLowerCase()); if(e.key.startsWith("Arrow") || e.key === " ") e.preventDefault(); });
   addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
   addEventListener("blur", () => keys.clear());
   document.addEventListener("gesturestart", e => e.preventDefault());
 
-  $("bTour").onclick = () => tourStart();
+  $("bTour").onclick = () => tourStart(); $("bAna").onclick = () => tourStart("ana"); $("anPrev").onclick = () => anaGo(-1); $("anNext").onclick = () => anaGo(1); $("anStop").onclick = () => tourStop(false);
   $("bTop").onclick = () => { layOpen("diveMoreP", false); goTo(PLACES.top(), 1.6); };
   $("bBed").onclick = () => { layOpen("diveMoreP", false); goTo(PLACES.bed(), 1.6); };
   ["bClear", "bTint", "bEmpty"].forEach((id, k) => { $(id).onclick = () => waterTo(k); });
@@ -3817,7 +4022,7 @@ function bind(){
     $(id).onclick = () => { S[key] = !S[key]; paintToggles(); try{ localStorage.setItem("riverbed.invert" + axis, S[key] ? "1" : "0"); }catch(_){} };
   }
   $("bLamp").onclick = () => { S.lamp = !S.lamp; paintToggles(); };
-  paintToggles();
+  paintToggles(); $("bAna").hidden = !(LAYERS.carnassiers && CUR.zones);      // no predator layer here: nothing to analyse
   $("bHide").onclick = () => {      // only the scene, the stick and the arrows stay; the same button brings everything back
     if($("dive").classList.toggle("bare")){ $("intro").hidden = true; $("info").hidden = true; for(const id of SHEETS.dive) layOpen(id, false); }
     paintBare();
@@ -3943,7 +4148,7 @@ function curAt(u, v, out, nap){                  // current at one spot (layer p
 }
 function layTint(){                              // soft tints: return currents and sheltered water of the current layer, outlets. No outline, no marker.
   const t = LAY.tint; t.fill(0); let any = false; LAY.zones.retour = LAY.zones.abri = false;
-  if(LAY.on.courant && LAY.ready && LAY.zon){ const z = LAY.zon, base = 4*LAY.sit*H2*W2;
+  if(LAY.on.courant && !TOUR.on && LAY.ready && LAY.zon){ const z = LAY.zon, base = 4*LAY.sit*H2*W2;      // the tour names one thing at a time
     for(let p = 0; p < W2*H2; p++){ const g = z[base + 4*p + 1]; if(g < 64 || !z[base + 4*p]) continue; const kind = g > 191 ? "abri" : "retour", c = TINT[kind];
       LAY.zones[kind] = true; t[4*p] = c[0]; t[4*p+1] = c[1]; t[4*p+2] = c[2]; t[4*p+3] = kind === "retour" ? 160 : 96; any = true; }
     if(LAY.zones.retour) for(let p = 0; p < W2*H2; p++){ if(t[4*p+3]) continue; const i = p % W2, j = (p/W2) | 0;       // return currents are often thin bands: a one-pixel rim makes them readable at the opening zoom
@@ -3978,17 +4183,21 @@ function layFocus(){                            // where to look first, 0 to 1 p
 }
 const zoomed = () => MAP.fit > 0 ? clamp((MAP.s/MAP.fit - 1)/(FOCUS_ZOOM - 1), 0, 1) : 0;      // 0 at the opening zoom of the map, 1 zoomed in FOCUS_ZOOM times
 const near3d = () => clamp((40 - S.eyes)/34, 0, 1);              // 0 from high up, 1 close to the bed
+function zoneRim(t){                              // a very small zone (stagnation at the tip): a soft rim of 3 pixels so that it can be seen
+  const core = Uint8Array.from({length: W2*H2}, (_, p) => t[4*p+3] === 255 ? 1 : 0);
+      for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ const p = j*W2 + i; if(core[p]) continue; let d = 9;
+        for(let b = -3; b <= 3; b++) for(let a = -3; a <= 3; a++){ const x = i + a, y = j + b; if(x >= 0 && y >= 0 && x < W2 && y < H2 && core[y*W2 + x]) d = Math.min(d, Math.hypot(a, b)); }
+        if(d <= 3.2) t[4*p+3] = Math.round(150*(1 - d/4)); }
+}
 function zoneMask(){                             // the zone of interest chosen in "Zones", for the chosen situation: a tint that pulses gently. Absent from the data: nothing is drawn, the sheet says so.
   const t = LAY.zoneTint, c = COL.zone; t.fill(0); LAY.zoneN = 0; LAY.zoneGone = false;
+  if(TOUR.tint){ const k = TOUR.tint.ink; for(let p = 0; p < W2*H2; p++){ t[4*p] = k[0]; t[4*p+1] = k[1]; t[4*p+2] = k[2]; } TOUR.tint.cells.forEach((p, n) => { t[4*p+3] = TOUR.tint.w ? TOUR.tint.w[n] : 255; }); if(!TOUR.tint.w && TOUR.tint.cells.length < 80) zoneRim(t); LAY.zoneStamp++; return; }      // the tour lights up what it is talking about
   const z = ZONES.find(q => q.cle === LAY.zoneSel);
   if(z && LAY.ready && LAY.zon){ const code = ZCODE[z.cle], base = 4*LAY.sit*H2*W2;
     if(!(z.trouvee && z.trouvee[SITS[LAY.sit]] === false) && code)
       for(let p = 0; p < W2*H2; p++){ const b = LAY.zon[base + 4*p + 2]; t[4*p] = c[0]; t[4*p+1] = c[1]; t[4*p+2] = c[2]; if(b && Math.abs(b - code) < 20){ t[4*p+3] = 255; LAY.zoneN++; } }
     LAY.zoneGone = !LAY.zoneN;
-    if(LAY.zoneN && LAY.zoneN < 80){ const core = Uint8Array.from({length: W2*H2}, (_, p) => t[4*p+3] === 255 ? 1 : 0);      // a very small zone (stagnation at the tip): a soft rim of 3 pixels so that it can be seen
-      for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ const p = j*W2 + i; if(core[p]) continue; let d = 9;
-        for(let b = -3; b <= 3; b++) for(let a = -3; a <= 3; a++){ const x = i + a, y = j + b; if(x >= 0 && y >= 0 && x < W2 && y < H2 && core[y*W2 + x]) d = Math.min(d, Math.hypot(a, b)); }
-        if(d <= 3.2) t[4*p+3] = Math.round(150*(1 - d/4)); } } }
+    if(LAY.zoneN && LAY.zoneN < 80) zoneRim(t); }
   if(LAY.zoneJump && LAY.ready && LAY.zon){ LAY.zoneJump = false; if(LAY.zoneN) zoneCenter(); }
   LAY.zoneStamp++;
 }
@@ -4560,9 +4769,9 @@ function lay3dFrame(){                           // called before each picture o
   const size = renderer.getDrawingBufferSize(L3.v2), ratio = size.y/Math.max(1, window.innerHeight), scaleY = camera.projectionMatrix.elements[5]*size.y/2;   // pixels per metre at one metre
   L3.tintGroup.visible = !!LAY.tinted;
   if(LAY.tinted && L3.tintStamp !== LAY.stamp){ L3.tintTex.needsUpdate = true; L3.tintStamp = LAY.stamp; blocksWith(L3.tintGroup, LAY.tint); }
-  L3.zoneGroup.visible = !!(LAY.zoneSel && LAY.zoneN);
+  L3.zoneGroup.visible = !!(TOUR.tint || (LAY.zoneSel && LAY.zoneN));
   if(L3.zoneGroup.visible){ if(L3.zoneStamp !== LAY.zoneStamp){ L3.zoneTex.needsUpdate = true; L3.zoneStamp = LAY.zoneStamp; blocksWith(L3.zoneGroup, LAY.zoneTint); }
-    if(L3.zoneGroup.children.length) L3.zoneGroup.children[0].material.uniforms.uPulse.value = 0.15 + zoneAlpha(S.time); }
+    if(L3.zoneGroup.children.length) L3.zoneGroup.children[0].material.uniforms.uPulse.value = TOUR.tint ? TOUR.glow*(TOUR.tint.k || 0.5)*(1 + 0.12*Math.sin(S.time*3.5)) : 0.15 + zoneAlpha(S.time); }
   L3.flow.visible = flow && LAY.dessin !== "lignes"; if(LIGD) lig3d(flow && LAY.dessin === "lignes");
   if(!flow || LAY.dessin === "lignes") F3.n = 0; else {
     if(F3.key !== LAY.napSel){ F3.n = 0; F3.key = LAY.napSel; }          // another water layer: drawn again
@@ -5270,7 +5479,7 @@ async function diveOpen(){
   $("wait").hidden = true; S.ready = true; if(melt && view === "3d") meltGo(); else { melt = null; $("attend").hidden = true; if(view === "3d") tourAuto(); if(PIT.on){ S.level = 0; S.pool = 0; waterPlan(); } }
   draw(); hud();
   const tick = dt => { S.time += reducedMotion ? 0 : dt; advance(dt); draw(); };
-  if(window.__TEST__){ window.__scene__ = { S, U, TOUR, PLACES, META, renderer, waterTo, waterRest, surfaceAt, plunge, mapCam, corridor, PIT, get fall(){ return fall; }, draw, hud, goTo, goToTap, setWater, height, frame, tourStart, tourStop, exact, cells: bedGroup.userData.cells,
+  if(window.__TEST__){ window.__scene__ = { S, U, TOUR, LOW, tourTime, anaGo, anaRules, zoneCells, overlap, PLACES, META, renderer, waterTo, waterRest, surfaceAt, plunge, mapCam, corridor, PIT, get fall(){ return fall; }, draw, hud, goTo, goToTap, setWater, height, frame, tourStart, tourStop, exact, cells: bedGroup.userData.cells,
     audit: () => { let worst = 0, verts = 0;      // every vertex of the bed against the decoded survey cell it stands for
       for(const m of bedGroup.children){ const p = m.geometry.attributes.position.array;
         for(let v = 0; v < p.length; v += 3){ const i = Math.round((p[v] + halfX)/CX), j = Math.round((p[v+2] + halfZ)/CZ); worst = Math.max(worst, Math.abs(p[v+1] - Hs[j*W + i])); verts++; } }
@@ -5281,7 +5490,7 @@ async function diveOpen(){
   const loop = t => {
     requestAnimationFrame(loop);
     if(document.hidden || (view !== "3d" && !rise)){ before = t; return; }
-    const raw = (t - before)/1000, dt = Math.min(0.05, raw); before = t;
+    const raw = (t - before)/1000, dt = clamp(raw, 0, 0.05); before = t;      // the first picture can carry a time a little before the start
     tick(dt);
     hudT += dt; if(hudT > 0.12){ hudT = 0; hud(); }
     frames++; if(raw > 0.034) slow++;           // too slow: lower the pixel density, step by step

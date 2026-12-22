@@ -238,7 +238,11 @@
      }
     ]
    },
-   "note_17_12": "lit aussi la ligne de cisaillement (contrat V2), sa partie franche (force relative d'au moins 0,6 : environ la moitié la plus forte de la bande) ; limitée à la zone de la confluence (hiérarchie de Clément)"
+   "note_17_12": "lit aussi la ligne de cisaillement (contrat V2), sa partie franche (force relative d'au moins 0,6 : environ la moitié la plus forte de la bande) ; limitée à la zone de la confluence (hiérarchie de Clément)",
+   "explique": {
+    "fr": "Au bord du courant, côté calme : il attend ce que l'eau amène.",
+    "en": "On the edge of the current, on the calm side: it waits for what the water brings."
+   }
   },
   {
    "id": 2,
@@ -320,7 +324,11 @@
      "contre_courant"
     ]
    },
-   "note_17_12": "contre-courants du calcul et bulles au fond derrière une cassure (nouveaux types), plus le décollement de Best ; dans la zone de la confluence (ceux des berges : règle 19)"
+   "note_17_12": "contre-courants du calcul et bulles au fond derrière une cassure (nouveaux types), plus le décollement de Best ; dans la zone de la confluence (ceux des berges : règle 19)",
+   "explique": {
+    "fr": "Quand l'eau monte, le poisson se regroupe dans les contre-courants et les zones calmes.",
+    "en": "As the river rises, fish gather in back eddies and slack water."
+   }
   },
   {
    "id": 3,
@@ -381,6 +389,10 @@
    "poids_avant_17_12": {
     "crue": 2,
     "grosse_crue": 3
+   },
+   "explique": {
+    "fr": "Derrière un obstacle, l'eau reste calme : un refuge dès le début de la montée.",
+    "en": "Behind an obstacle the water stays calm: a shelter as soon as the river rises."
    }
   },
   {
@@ -452,7 +464,11 @@
     }
    ],
    "verifie_le": "2026-12-17",
-   "famille": "confluence"
+   "famille": "confluence",
+   "explique": {
+    "fr": "Juste après la pointe, les deux courants se rencontrent : du calme, et plusieurs profondeurs au même endroit.",
+    "en": "Just below the point the two currents meet: slack water, and several depths in one place."
+   }
   },
   {
    "id": 5,
@@ -520,7 +536,11 @@
    ],
    "verifie_le": "2026-12-17",
    "famille": "berge",
-   "poids_avant_17_12": 2
+   "poids_avant_17_12": 2,
+   "explique": {
+    "fr": "Quand le débit monte, le poisson se rapproche du bord, là où l'eau reste calme.",
+    "en": "As the flow rises, fish move closer to the bank, where the water stays calm."
+   }
   },
   {
    "id": 6,
@@ -563,7 +583,11 @@
    ],
    "verifie_le": "2026-12-17",
    "famille": "berge",
-   "poids_avant_17_12": 2
+   "poids_avant_17_12": 2,
+   "explique": {
+    "fr": "En grosse crue, il se colle à la berge.",
+    "en": "In a big flood, fish hold tight against the bank."
+   }
   },
   {
    "id": 7,
@@ -615,7 +639,11 @@
    ],
    "verifie_le": "2026-12-17",
    "famille": "berge",
-   "poids_avant_17_12": 2
+   "poids_avant_17_12": 2,
+   "explique": {
+    "fr": "Les petits poissons restent dans le chenal, le prédateur se tient sur la pente.",
+    "en": "Small fish stay in the channel, the predator holds on the slope."
+   }
   },
   {
    "id": 8,
@@ -669,7 +697,11 @@
    ],
    "verifie_le": "2026-12-17",
    "famille": "berge",
-   "poids_avant_17_12": 1
+   "poids_avant_17_12": 1,
+   "explique": {
+    "fr": "En eau basse, il se tient au bord du chenal, au pied de la pente.",
+    "en": "In low water, it holds along the channel edge, at the foot of the slope."
+   }
   },
   {
    "id": 9,
@@ -719,7 +751,11 @@
    ],
    "verifie_le": "2026-12-17",
    "famille": "berge",
-   "poids_avant_17_12": 1
+   "poids_avant_17_12": 1,
+   "explique": {
+    "fr": "En eau basse, une berge qui a du fond à son pied est un poste.",
+    "en": "In low water, a bank with depth at its foot is a holding spot."
+   }
   },
   {
    "id": 10,
@@ -782,7 +818,11 @@
    ],
    "verifie_le": "2026-12-17",
    "famille": "berge",
-   "poids_avant_17_12": 2
+   "poids_avant_17_12": 2,
+   "explique": {
+    "fr": "Hors crue, l'ombre du pont et ses piles rassemblent le poisson.",
+    "en": "Outside floods, the shade of the bridge and its piers gather fish."
+   }
   },
   {
    "id": 11,
@@ -817,7 +857,11 @@
    "poids": 1,
    "a_verifier": false,
    "famille": "berge",
-   "poids_avant_17_12": 1
+   "poids_avant_17_12": 1,
+   "explique": {
+    "fr": "En eau froide, il se tient près des creux, autour ou dedans.",
+    "en": "In cold water, it stays near the hollows, around or inside them."
+   }
   },
   {
    "id": 12,
@@ -879,7 +923,11 @@
    ],
    "verifie_le": "2026-12-17",
    "famille": "berge",
-   "poids_avant_17_12": 1
+   "poids_avant_17_12": 1,
+   "explique": {
+    "fr": "Peu d'eau, près du bord, hors du courant : un coin calme.",
+    "en": "Shallow, near the bank, out of the current: a quiet corner."
+   }
   },
   {
    "id": 13,
@@ -961,7 +1009,11 @@
    "poids": 1,
    "a_verifier": false,
    "famille": "berge",
-   "poids_avant_17_12": 1
+   "poids_avant_17_12": 1,
+   "explique": {
+    "fr": "Au début de la montée, l'eau claire se mélange à l'eau trouble : un poste majeur.",
+    "en": "As the river starts to rise, clear water mixes with murky water: a prime spot."
+   }
   },
   {
    "id": 15,
@@ -1009,7 +1061,11 @@
    "poids": 1,
    "a_verifier": false,
    "famille": "berge",
-   "poids_avant_17_12": 2
+   "poids_avant_17_12": 2,
+   "explique": {
+    "fr": "Quand la crue dure, il quitte la bordure pour une pente à l'abri du courant.",
+    "en": "When the flood lasts, it leaves the bank for a slope sheltered from the current."
+   }
   },
   {
    "id": 16,
@@ -1120,7 +1176,11 @@
     "crue": 5,
     "grosse_crue": 5
    },
-   "note_17_12": "collé au bord du courant : côté lent de la bande, à moins de 4 m de son côté rapide"
+   "note_17_12": "collé au bord du courant : côté lent de la bande, à moins de 4 m de son côté rapide",
+   "explique": {
+    "fr": "Il se colle du côté lent, contre le courant rapide, et prend ce qui passe.",
+    "en": "It holds on the slow side, right against the fast current, and takes what drifts past."
+   }
   },
   {
    "id": 18,
@@ -1180,7 +1240,11 @@
      }
     ]
    },
-   "poids": 7
+   "poids": 7,
+   "explique": {
+    "fr": "Vu par l'auteur en grosses crues : c'est dans ces remous que les poissons se mettent.",
+    "en": "Seen by the author in big floods: these eddies are where the fish hold."
+   }
   },
   {
    "id": 19,
@@ -1231,6 +1295,10 @@
    "si_vide": {
     "fr": "Contre-courants : la couche Courant n'en trace aucun dans ce cadre.",
     "en": "Back eddies: the flow layer draws none in this area."
+   },
+   "explique": {
+    "fr": "Le long de la berge, l'eau remonte : un poste au début de la montée.",
+    "en": "Along the bank the water runs back upstream: a holding spot as the river starts to rise."
    }
   }
  ],

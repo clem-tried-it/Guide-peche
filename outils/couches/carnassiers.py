@@ -518,6 +518,8 @@ def _meta(res, regles, infos):
             inactives.append(ligne)
             continue
         ligne["zones_ici"] = bool(res["masques"][r["id"]].any())
+        if r.get("explique"):                      # la phrase dite par l'analyse automatique de la 3D
+            ligne["explique"] = r["explique"]
         liste.append(ligne)
         if not ligne["zones_ici"]:
             vide = r.get("si_vide") or msg.get(r.get("si_vide_message", ""))
