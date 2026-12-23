@@ -73,7 +73,7 @@ def photo(niv):
         planches(f"p{m}", S, lambda k: st[O[k]][..., ::-1], W, n, 62 if m < 32 else 74, False); json.dump({"m": m, "c": d["c"], "g": d["g"], "n": n, "paves": [S[k] for k in O]}, open(f"{CACHE}/idx_p{m}.json", "w"))
 def index():
     r = {"x0": X0, "y0": Y0, "photo": [], "fond": []}
-    for a, k, L in (("p", "photo", (256, 128, 64, 32, 16, 8, 4, 2)), ("f", "fond", (16, 8, 4, 2, 1))):
+    for a, k, L in (("p", "photo", (256, 128, 64, 32, 16, 8, 4, 2, 1)), ("f", "fond", (16, 8, 4, 2, 1))):
         for m in L:
             f = f"{CACHE}/idx_{a}{m}.json"
             if os.path.isfile(f): d = json.load(open(f)); r[k].append(dict(nom=f"{a}{m}", m=m, c=d["c"], g=d["g"], n=d["n"], **({"lac": d["lac"]} if "lac" in d else {}), p=[x for q in d["paves"] for x in q]))
@@ -82,5 +82,5 @@ def index():
 if __name__ == "__main__":
     q = sys.argv[1]
     if q == "fond": fond()
-    if q == "photo": photo([int(x) for x in sys.argv[2:]] or (256, 128, 64, 32, 16, 8, 4, 2))
+    if q == "photo": photo([int(x) for x in sys.argv[2:]] or (256, 128, 64, 32, 16, 8, 4, 2, 1))
     index()
