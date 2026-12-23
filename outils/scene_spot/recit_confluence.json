@@ -1,0 +1,26 @@
+{
+ "etiage": {
+  "intro": {"fr": "En basses eaux, le courant faiblit et le relief devient déterminant.", "en": "In low water the current fades, and the relief decides."},
+  "4": {"fr": "La rencontre des deux rivières réunit une zone calme et plusieurs profondeurs.", "en": "Where the two rivers meet, slack water and several depths sit side by side."},
+  "17": {"fr": "Le carnassier se poste en eau lente, au contact du courant, et intercepte ce qui dérive.", "en": "The predator holds in slow water, touching the current, and picks off what drifts past."},
+  "8": {"fr": "Le poisson se tient au pied de la pente, en bordure du chenal.", "en": "Fish hold at the foot of the slope, along the edge of the channel."}
+ },
+ "normal": {
+  "intro": {"fr": "La situation la plus courante : huit jours sur dix.", "en": "The most common situation: eight days in ten."},
+  "17": {"fr": "Le poste principal à ce débit. Présentez le leurre côté calme, au ras de la limite.", "en": "The main spot at this flow. Work the lure on the calm side, right along the edge."},
+  "4": {"fr": "Un secteur calme, à proximité immédiate du courant.", "en": "A calm area, right next to the current."},
+  "10": {"fr": "L'ombre du tablier et les piles concentrent le poisson.", "en": "The shade of the deck and the piers gather fish."}
+ },
+ "crue": {
+  "intro": {"fr": "Le courant se renforce. Le poisson délaisse le chenal et gagne les zones calmes.", "en": "The current builds. Fish leave the channel for the calm areas."},
+  "18": {"fr": "L'auteur l'a constaté lors de grosses crues : le poisson se regroupe dans ces remous.", "en": "The author has seen it in big floods: fish gather in these eddies."},
+  "4": {"fr": "Elle conserve une zone abritée malgré la hausse du débit.", "en": "It keeps a sheltered area even as the flow rises."},
+  "1": {"fr": "En bordure du courant, côté calme, le carnassier attend les proies entraînées par l'eau.", "en": "Along the current, on the calm side, the predator waits for prey carried by the water."}
+ },
+ "grosse_crue": {
+  "intro": {"fr": "Le chenal devient intenable. Le poisson se replie dans les secteurs les plus abrités.", "en": "The channel becomes untenable. Fish fall back to the most sheltered areas."},
+  "18": {"fr": "Les remous gagnent en étendue et deviennent le poste prioritaire.", "en": "The eddies spread and become the first place to try."},
+  "4": {"fr": "Un abri maintenu, au contact d'un courant puissant.", "en": "Still a shelter, touching a powerful current."},
+  "1": {"fr": "Prospectez le côté calme. Prudence : berges glissantes et bois à la dérive.", "en": "Search the calm side. Take care: slippery banks and drifting wood."}
+ }
+}

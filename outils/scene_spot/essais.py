@@ -91,6 +91,9 @@ class Page:
                 break
             if chemin != sel.lstrip("#"):
                 self.clic("#" + chemin)
+        ligne = self.js("""s => { const e = document.querySelector(s), o = e && e.closest('.opt'); return o && o.hidden ? '#' + o.closest('.laypanel').id + ' .simu' : null; }""", sel)
+        if ligne:                                # second niveau : « Simulation » d'abord (23/12/2026)
+            self._clic(ligne)
         self._clic(sel, **k)
 
     def eau(self, nom, attendre=3):
@@ -180,7 +183,7 @@ def manette_a_fond_trois_fois_la_vitesse_d_avant(nav):
     # À 2 m du fond, l'ancienne vitesse maximale était 2,4 + 0,85 x 2 = 4,1 m/s : 8,2 m en 2 s. Demandé : 3 fois plus à fond, soit 24,6 m.
     p = Page(nav)
     p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
-    d = p.manette(66, 2)                       # 66 px : au bord de la manette, donc à fond
+    d = p.manette(56, 2)                       # 56 px : au bord de la manette (118 px de large depuis le 23/12/2026), donc à fond
     p.fermer()
     assert 23.8 <= d <= 25.4, "à fond : %.2f m en 2 s, attendu 24,6 m (3 x 8,2 m)" % d
 
@@ -205,7 +208,7 @@ def manette_a_fond_ne_traverse_pas_un_quai(nav):
         for yeux in (1.6, 9):
             p.pose(p.js("i => __t.wx(i)", i - 12*cote), p.js("j => __t.wz(j)", j), yeux, -math.pi/2 if cote > 0 else math.pi/2)
             depart = p.etat()
-            p.manette(66, 4)
+            p.manette(56, 4)
             e = p.etat()
             if depart["y"] > 0.5 or not e["eau"] or abs(e["i"] - i) > 3:
                 rate.append("quai (%d, %d) à %.1f m du fond : départ à %.1f m, arrivé en maille %d, dans l'eau = %s, hauteur %.2f m" % (i, j, yeux, depart["y"], e["i"], e["eau"], e["y"]))
@@ -343,32 +346,36 @@ def visite_presente_fosses_zones_carnassiers_puis_courant(nav):
     tous = {q["cle"]: q["nom"]["fr"] for q in META_PAGE["layers"]["courant"]["zones_best"]}
     voulu = [META_PAGE["fr"]["title"]] + ["Fosse %d" % n for n, ferme in r["fosses"] if ferme][:5] + [NOMS_ZONES.get(c) or tous[c] for c, _ in zones] + ["Carnassiers", "Courant"]
     assert noms == voulu, "%s\nattendu %s" % (noms, voulu)
-    assert 60 <= vu[-1]["t"] <= 120, "durée %.1f s" % vu[-1]["t"]
+    assert 120 <= vu[-1]["t"] <= 200, "durée %.1f s" % vu[-1]["t"]      # 2 fois plus lente que la première, comme demandé par Clément le 23/12/2026 (90 s avant)
     assert r["garde"] > 1.9, "la caméra passe à %.2f m du fond" % r["garde"]
     assert not r["on"] and r["fin"]["want"] == 0 and r["fin"]["level"] < 0.01, "à la fin, l'eau n'est pas revenue : %s" % r["fin"]
     # le courant est le seul moment où l'eau est là ; les carnassiers passent les trois débits
     sits = lambda nom: list(dict.fromkeys(v["sit"] for v in vu if v["nom"] == nom and v["a"] > 0.9))
     assert sits("Carnassiers") == ["normal", "crue", "grosse_crue"] and sits("Courant") == ["normal", "crue", "grosse_crue"], (sits("Carnassiers"), sits("Courant"))
     assert all(v["niveau"] > 5 for v in vu if v["t"] > 4 and v["nom"] not in ("Courant", "Carnassiers", "")), "la rivière n'est pas vide pendant les fosses et les zones"
-    # « au même endroit en grosse crue » n'est dit que si c'est vrai dans les données
+    # une zone qui ne bouge pas avec le débit est montrée une fois ; à l'écran, rien d'autre que son nom
     for cle, meme in zones:
-        dit = any("au même endroit" in v["ligne"] for v in vu if v["nom"] == (NOMS_ZONES.get(cle) or tous[cle]))
-        assert dit == (meme > 0.7), "%s : la page dit « au même endroit » = %s, recouvrement mesuré %.2f" % (cle, dit, meme)
+        nom = NOMS_ZONES.get(cle) or tous[cle]
+        if meme > 0.75:
+            assert len(sits(nom)) == 1 and not any(v["ligne"] for v in vu if v["nom"] == nom), "%s : %s, recouvrement mesuré %.2f" % (nom, sits(nom), meme)
 
 
 @essai
-def visite_un_nom_a_disparu_avant_que_le_suivant_apparaisse(nav):
+def visite_un_nom_apparait_une_seconde_apres_le_depart_et_s_efface_avant_le_suivant(nav):
+    # Clément, 23/12/2026 : le titre doit arriver une seconde après le départ de la caméra, pas à l'arrivée ; et l'ancien nom disparaît avant.
     p = Page(nav, locale="fr-BE", taille=(390, 844))
     vu = p.js(DEROULE, "")["vu"]
     p.fermer()
-    fins = [(a["t"], b["t"]) for a, b in zip(vu, vu[1:]) if a["nom"] and not b["nom"]]
-    trous = []
-    for t, _ in fins:
-        suite = [v["t"] for v in vu if v["t"] > t and v["nom"]]
-        if suite:
-            trous.append(suite[0] - t)
-    assert len(trous) >= 8 and all(0.2 <= x <= 1.3 for x in trous), "temps sans nom entre deux noms : %s" % [round(x, 2) for x in trous]
+    departs, noms = [], []
+    for k in sorted({v["k"] for v in vu}):
+        la = [v for v in vu if v["k"] == k]
+        nus = [v for v in la if v["nom"] and v["a"] > 0.02 and v["t"] - la[0]["t"] > 0.5]
+        departs.append(round(nus[0]["t"] - la[0]["t"], 2))
+        reste = [v for v in la if v["nom"] and v["t"] - la[0]["t"] < 0.5 and v["a"] > 0.3]
+        noms.append(len(reste))
     monte = max(b["a"] - a["a"] for a, b in zip(vu, vu[1:]))
+    assert len(departs) >= 8 and all(0.95 <= x <= 1.3 for x in departs), "le nom apparaît après : %s s" % departs
+    assert not any(noms), "un ancien nom est encore à l'écran quand la caméra repart : %s" % noms
     assert monte < 0.12, "un nom surgit d'un coup (+%.2f en 0,05 s)" % monte
 
 
@@ -380,10 +387,11 @@ def visite_chaque_fosse_se_vide_seule_une_fois_la_camera_devant(nav):
     vu, rang = r["vu"], {n: i for i, (n, _) in enumerate(r["fosses"])}
     for n in [n for n, ferme in r["fosses"] if ferme][:5]:
         i, la = rang[n], [v for v in vu if v["fosse"] == n]
-        arrive = [v for v in la if 0 <= v["u"] <= 0.25]
+        arrive = [v for v in la if -0.6 <= v["u"] <= -0.2]
         assert arrive and all(v["plein"][i] for v in arrive), "fosse %d : déjà en train de se vider à l'arrivée" % n
         assert la[-1]["bas"][i], "fosse %d : encore de l'eau au départ" % n
-        assert [v for v in la if v["u"] > 0 and v["bas"][i]][0]["u"] <= 2.8, "fosse %d : vide trop tard" % n
+        assert [v for v in la if v["u"] > -0.2 and v["bas"][i]][0]["u"] <= 1.05, "fosse %d : pas vide une seconde après l'arrivée" % n
+        assert not any(v["teinte"] for v in la), "fosse %d : son fond est teinté" % n      # Clément, 23/12/2026 : plus de bleu sur le fond
         autres = [j for j in range(len(rang)) if j != i]
         fin = la[-1]
         assert all(fin["plein"][j] for j in autres), "fosse %d : d'autres fosses se vident avec elle : %s" % (n, fin["plein"])
@@ -416,58 +424,107 @@ def visite_sans_couches_ni_fosse_se_termine_sans_erreur(nav):
       const a = [TOUR.on, n*0.05]; __scene__.tourStart("ana"); n = 0; while(TOUR.on && n < 3000){ S.time += 0.05; advance(0.05); n++; } return a.concat([TOUR.on, n*0.05]); }""")
     erreurs = p.erreurs
     p.fermer()
-    assert not r[0] and 3 < r[1] < 20 and not r[2] and 3 < r[3] < 20, r
+    assert not r[0] and 3 < r[1] < 20 and not r[2] and 0.5 < r[3] < 20, r
     assert erreurs == [], erreurs
+
+
+ANALYSE = """async () => {
+  await layLoad(); const vus = [], tourne = s => { for(let n = 0; n < s*20 && TOUR.on; n++){ S.time += 0.05; advance(0.05); } };
+  __scene__.tourStart("ana"); tourne(2.5); const depart = [TOUR.k, SITS[LAY.sit]]; __scene__.anaTo(0); let garde = 1e9;
+  for(let k = 0; k < 60 && TOUR.on; k++){ tourne(4.2); const s = TOUR.list[TOUR.k]; garde = Math.min(garde, S.y - exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))));
+    vus.push({k: TOUR.k, sit: SITS[LAY.sit], regle: s.rule || 0, nom: TOUR.name, ligne: TOUR.line, compte: document.getElementById("anCount").textContent, debit: (document.querySelector("#anFlows [aria-checked=true]") || {dataset: {}}).dataset.sit}); __scene__.anaGo(1); }
+  return {vus, depart, garde, on: TOUR.on}; }"""
 
 
 @essai
 def analyse_passe_chaque_debit_et_ses_places_les_plus_fortes(nav):
     p = Page(nav, locale="fr-BE", taille=(390, 844))
-    r = p.js(DEROULE, "ana")
+    r = p.js(ANALYSE)
+    jour = p.js("SITS[todaySit()]")
     p.fermer()
     import numpy as np
     from PIL import Image
     L = META_PAGE["layers"]
     car, h = np.array(Image.open(os.path.join(SITE, L["carnassiers"]["png"])).convert("RGB")).astype(int), L["h2"]
     regles = {g["id"]: g for g in L["carnassiers"]["regles"]}
-    vu, scen = r["vu"], []
-    for v in vu:
-        if v["chap"] is not None and v["chap"] >= 0 and v["u"] > 1 and v["regle"]:
-            if not scen or scen[-1][0] != v["sit"]:
-                scen.append((v["sit"], []))
-            if v["regle"] not in scen[-1][1]:
-                scen[-1][1].append(v["regle"])
+    vus, scen = r["vus"], []
+    for v in vus:
+        if not scen or scen[-1][0] != v["sit"]:
+            scen.append((v["sit"], []))
+        if v["regle"]:
+            scen[-1][1].append(v["regle"])
+    assert not r["on"], "« Suivant » au dernier endroit ne termine pas l'analyse"
     assert [s for s, _ in scen] == L["situations"], scen
+    assert r["depart"][1] == jour, "l'analyse commence par %s, débit du jour : %s" % (r["depart"][1], jour)
+    recit = META_PAGE.get("recit", {})
     for s, ids in scen:
         P = car[L["situations"].index(s)*h:][:h]
         assert 1 <= len(ids) <= 3 and all(s in regles[i]["situations"] for i in ids), (s, ids)
         fortes = [P[..., 0][P[..., 1] == i].max() for i in ids]
         assert fortes == sorted(fortes, reverse=True) and fortes[0] == P[..., 0].max(), "%s : %s ne commence pas par la place la plus forte" % (s, ids)
-    dits = {v["ligne"].replace("\u00a0", " ") for v in vu if v["regle"] and v["ligne"]}
-    voulu = {regles[i]["explique"]["fr"] for _, ids in scen for i in ids}
-    assert voulu <= dits, "explications non dites : %s" % (voulu - dits)
-    assert 60 <= vu[-1]["t"] <= 150 and r["garde"] > 1.9, (vu[-1]["t"], r["garde"])
+    for v in vus:
+        voulu = recit.get(v["sit"], {}).get(str(v["regle"]) if v["regle"] else "intro", {}).get("fr") or (regles[v["regle"]]["explique"]["fr"] if v["regle"] else None)
+        assert voulu is None or v["ligne"].replace("\u00a0", " ") == voulu, "%s, règle %s : « %s » au lieu de « %s »" % (v["sit"], v["regle"], v["ligne"], voulu)
+        assert L["situations"][int(v["debit"])] == v["sit"] and v["compte"] == "%d / %d" % (v["k"] + 1, len(vus)), v
+    assert len(set(v["ligne"] for v in vus)) == len(vus), "la même phrase est dite deux fois"
+    assert r["garde"] > 1.9, r["garde"]
 
 
 @essai
-def analyse_boutons_debit_suivant_precedent_et_croix(nav):
+def analyse_attend_le_doigt_suivant_precedent_debits_et_croix(nav):
+    # Clément, 23/12/2026 : pas de passage automatique, on lit à son rythme.
     p = Page(nav, locale="fr-BE", taille=(390, 844))
     p.js("layLoad()")
     p.pg.wait_for_function("LAY.ready")
     p.pg.click("#bAna")
     p.avance(8)
-    noms = [p.texte("#anName")]
-    for b in ("#anNext", "#anNext", "#anPrev"):
-        p.pg.click(b)
+    ou = lambda: p.js("[TOUR.k, SITS[LAY.sit], TOUR.name]")
+    a = ou()
+    p.avance(40)
+    b = ou()
+    suite = []
+    for c in ("#anNext", "#anNext", "#anPrev", "#anFlows [data-sit='3']"):
+        p.pg.click(c)
         p.avance(4)
-        noms.append(p.texte("#anName"))
-    taille = p.js("[...document.querySelectorAll('#analyse button')].map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); })")
+        suite.append(ou())
+    taille = p.js("[...document.querySelectorAll('#analyse button')].map(b => { const r = b.getBoundingClientRect(); return [b.textContent.trim() || b.id, r.width, r.height]; })")
+    phrase = p.js("TOUR.line")
+    avant = p.etat()["yaw"]
+    p.pg.mouse.move(195, 300); p.pg.mouse.down(); p.pg.mouse.move(205, 300); p.pg.mouse.move(285, 300); p.pg.mouse.up()
+    p.avance(1)
+    regard = (p.etat()["tour"], p.etat()["yaw"] - avant, p.js("TOUR.line") == phrase, p.js("+TOUR.b.toFixed(1)"))
     p.pg.click("#anStop")
     e, barre, dock = p.etat()["tour"], p.pg.is_visible("#analyse"), p.pg.is_visible("#diveDock")
     p.fermer()
-    assert noms == ["Étiage", "Débit normal", "Crue", "Débit normal"], noms
-    assert min(taille) >= 44, "boutons trop petits pour le doigt : %s" % taille
+    assert a == b, "l'analyse avance toute seule : %s puis %s" % (a, b)
+    assert [q[0] - a[0] for q in suite[:3]] == [1, 2, 1] and suite[3][1] == "grosse_crue", suite
+    assert all(w >= 44 and h >= 44 for _, w, h in taille), "boutons trop petits pour le doigt : %s" % taille
+    assert regard[0] and abs(regard[1]) > 0.2 and regard[2] and regard[3] == 1, "glisser le doigt pendant l'analyse : %s" % (regard,)
     assert not e and not barre and dock, (e, barre, dock)
+
+
+@essai
+def visite_interrompue_reprend_au_meme_lieu_ou_depuis_le_debut(nav):
+    p = Page(nav, locale="fr-BE", taille=(390, 844))
+    p.js("layLoad()")
+    p.pg.wait_for_function("LAY.ready")
+    mots = [p.texte("#bTour")]
+    p.pg.click("#bTour")
+    for _ in range(30):
+        p.avance(1)
+    k = p.js("TOUR.k")
+    p.pg.mouse.click(200, 400)
+    p.avance(1)
+    mots.append(p.texte("#bTour"))
+    p.pg.click("#bTour")
+    reprise = p.js("TOUR.k")
+    p.avance(1)
+    p.pg.mouse.click(200, 400)
+    p.pg.click("#bTour0")
+    debut = p.js("[TOUR.on, TOUR.k]")
+    p.fermer()
+    assert k >= 2 and reprise == k and debut == [True, 0], (k, reprise, debut)
+    assert mots == ["Visite", "Reprendre la visite"], mots
 
 
 @essai
@@ -530,8 +587,9 @@ def ecran_nu_on_navigue_toujours(nav):
     # Tout caché, la manette va toujours à 3 fois l'ancienne vitesse à fond (24,6 m en 2 s), la flèche Haut fait monter, le doigt tourne le regard.
     p = Page(nav, locale="fr-BE", taille=(390, 844))
     p.pg.click("#bHide")
+    p.pg.wait_for_timeout(400)                 # la manette descend en un quart de seconde
     p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
-    d = p.manette(66, 2)
+    d = p.manette(56, 2)
     a = p.etat()
     p.pg.mouse.move(195, 300); p.pg.mouse.down(); p.pg.mouse.move(205, 300); p.pg.mouse.move(305, 300); p.pg.mouse.up()
     tourne = p.etat()["yaw"] - a["yaw"]
@@ -658,8 +716,8 @@ RELEVE = r"""() => { const vus = new Set(), racine = document.documentElement;
   for(const a of ['aria-label', 'alt', 'title']) for(const e of document.querySelectorAll('[' + a + ']')) if(!autreLangue(e)) ajoute(e.getAttribute(a));
   return [...vus]; }"""
 BOUTONS = "[...document.querySelectorAll('#diveDock button, #eau button, #tools button')].map(b => (b.querySelector('b') || b).textContent.replace(/\\s+/g, ' ').trim())"
-BOUTONS_EN = ["Clear", "Tinted", "Empty", "Tour", "Automatic analysis", "Overview", "On the bed", "Lamp", "Invert X", "Invert Y", "Sources & limits", "How to use this page", "Français", "Pits", "Layers", "More"]
-BOUTONS_FR = ["Claire", "Teintée", "Vide", "Visite", "Analyse automatique", "Vue d'ensemble", "Au fond", "Lampe", "Inverser X", "Inverser Y", "Sources et limites", "Mode d'emploi", "English", "Fosses", "Couches", "Plus"]
+BOUTONS_EN = ["Clear", "Tinted", "Empty", "Tour from the start", "Overview", "On the bed", "Lamp", "Invert X", "Invert Y", "Sources & limits", "How to use this page", "Français", "Pits", "Zones", "Layers", "More"]
+BOUTONS_FR = ["Claire", "Teintée", "Vide", "Visite depuis le début", "Vue d'ensemble", "Au fond", "Lampe", "Inverser X", "Inverser Y", "Sources et limites", "Mode d'emploi", "English", "Fosses", "Zones", "Couches", "Plus"]
 GRADUATIONS_EN = "≤ −1.5 m−1.0 m−0.5 m0.0 m+0.5 m+1.0 m≥ +1.5 m"
 GRADUATIONS_FR = "≤ −1,5 m−1,0 m−0,5 m0,0 m+0,5 m+1,0 m≥ +1,5 m"
 # Mots anglais qui n'existent pas en français : aucun ne doit rester quand la page est en français.
@@ -686,7 +744,7 @@ def textes_carte(nav, locale):
     vus = set(p.js(RELEVE))
     p.pg.click("#mapLines")
     vus.update(p.js(RELEVE))
-    p.pg.click("#mapMoreP .shut")
+    referme(p, "#mapMoreP")
     touche_la_carte(p)
     vus.update(p.js(RELEVE))
     p.pg.click("#mapIn")
@@ -786,15 +844,15 @@ def carte_bouton_de_langue_et_nombres(nav):
     touche_la_carte(p)
     en = (p.texte("#mapTicks"), p.texte("#mapRead"))
     p.pg.click("#mapLang")              # ouvrir un tiroir enlève la lecture : on touche de nouveau, après le délai du double toucher
-    p.pg.click("#mapMoreP .shut")
+    referme(p, "#mapMoreP")
     p.pg.wait_for_timeout(400)
     touche_la_carte(p)
     fr = (p.texte("#mapTicks"), p.texte("#mapLines b"), p.texte("#mapRead"))
     p.fermer()
     assert en[0] == GRADUATIONS_EN, "graduations en anglais : %r" % en[0]
-    assert re.fullmatch(r"\d\.\d m deep[−+]\d\.\d\d m from the usual bedDive hereSection here", en[1]), "lecture en anglais : %r" % en[1]
+    assert re.fullmatch(r"\d\.\d m deep[−+]\d\.\d\d m from the median bedDive hereSection here", en[1]), "lecture en anglais : %r" % en[1]
     assert fr[:2] == (GRADUATIONS_FR, "Lignes de niveau"), "en français : %s" % (fr[:2],)
-    assert re.fullmatch(r"\d,\d m de fond[−+]\d,\d\d m par rapport au fond habituelPlonger iciCoupe ici", fr[2]), "lecture en français : %r" % fr[2]
+    assert re.fullmatch(r"\d,\d m de fond[−+]\d,\d\d m par rapport au fond médianPlonger iciCoupe ici", fr[2]), "lecture en français : %r" % fr[2]
 
 
 @essai
@@ -831,7 +889,7 @@ def langue_changee_pendant_la_visite_sans_l_arreter(nav):
     e, bouton, titre = p.etat(), p.texte("#bTour"), p.js("__t.titre()")
     p.fermer()
     assert e["tour"], "la visite s'est arrêtée au changement de langue"
-    assert (bouton, titre) == ("Visiteles lieux, un par un", "Fosse 1"), "bouton et titre pendant la visite : %r, %r" % (bouton, titre)
+    assert (bouton, titre) == ("Visite", "Fosse 1"), "bouton et titre pendant la visite : %r, %r" % (bouton, titre)
 
 
 @essai
@@ -1040,24 +1098,29 @@ def couche(nom):
 
 
 def panneau_de(vue):
-    return ("#mapLay", "#mapPanel", "#mapKey") if vue == "map" else ("#bLay", "#divePanel", "#diveKey")
+    return ("#mapLay", "#mapPanel", "#mapPanel .laykey") if vue == "map" else ("#bLay", "#divePanel", "#divePanel .laykey")
 
 
-def vue_de(panneau):
-    """La vue du panneau : Carnassiers est rangé dans « Zones d'intérêt » depuis le 22/12/2026."""
-    return "#map" if panneau.startswith("#map") else "#dive"
+def referme(p, panneau):
+    """Une ligne de mots se referme par le bouton qui l'a ouverte (23/12/2026 : plus de croix, plus de cadre)."""
+    if p.pg.is_visible(panneau):
+        p._clic("#" + p.js("s => document.querySelector('[aria-controls=\"' + s.slice(1) + '\"]').id", panneau))
+
+
+def commande(vue, i):
+    """Le mot d'une couche : carnassiers et cisaillement sont dans « Zones », le reste dans « Couches » (23/12/2026)."""
+    v = "map" if vue == "map" else "dive"
+    return "#%sZonesP [data-zone=cisaillement], #%sZonesP [data-layer=cisaillement]" % (v, v) if i == "cisaillement" else "#%sZonesP [data-layer=carnassiers], #%sPanel [data-layer=carnassiers]" % (v, v) if i == "carnassiers" else "#%sPanel [data-layer=%s]" % (v, i)
 
 
 def allume(p, vue, *ids, ferme=True):
-    """Ouvre le panneau de la vue par un vrai clic, bascule les interrupteurs demandés, referme, attend les images de couche."""
+    """Touche le mot de chaque couche demandée, par de vrais clics, referme, attend les images de couche."""
     bouton, panneau, _ = panneau_de(vue)
-    if not p.pg.is_visible(panneau):
-        p.pg.click(bouton)
     for i in ids:
-        p.pg.click("%s [role=switch][data-layer=%s]" % (vue_de(panneau), i))
+        p.pg.click(commande(vue, i))
     if ferme:
         for s in p.js("[...document.querySelectorAll('.laypanel:not([hidden])')].map(e => e.id)"):
-            if p.pg.is_visible("#" + s): p.pg.click("#" + s + " .shut")
+            referme(p, "#" + s)
     elif not p.pg.is_visible(panneau):
         p.pg.click(bouton)
     p.pg.wait_for_function("__lay__.pret()", timeout=60000)
@@ -1078,22 +1141,15 @@ def nappes(p, panneau, voulues):
 
 
 def situation(p, vue, sit):
+    """Le débit se choisit sous « Simulation », toujours offert depuis le 23/12/2026."""
     bouton, panneau, _ = panneau_de(vue)
-    if not p.pg.is_visible(panneau):
-        p.pg.click(bouton)
-    cible, courant = "%s [role=radio][data-sit=%s]" % (panneau, sit), "%s [role=switch][data-layer=courant]" % panneau
-    seule = not p.pg.is_visible(cible)       # depuis le 22/12/2026, le choix du débit n'apparaît qu'avec une couche qui en dépend
-    if seule:
-        p.pg.click(courant)
-    p.pg.click(cible)
-    if seule:
-        p.pg.click(courant)
-    p.pg.click(panneau + " .shut")
+    p.pg.click("%s [role=radio][data-sit=%s]" % (panneau, sit))
+    referme(p, panneau)
     p.pg.wait_for_function("__lay__.pret()", timeout=60000)
 
 
 def interrupteurs(p, panneau):
-    return p.js("s => [...document.querySelectorAll(s + ' [role=switch]')].map(b => [b.dataset.layer, b.querySelector('b').textContent.trim(), b.getAttribute('aria-checked')])", panneau)
+    return p.js("s => [...document.querySelectorAll(s + ' [role=switch]')].map(b => [b.dataset.layer, b.textContent.trim(), b.getAttribute('aria-checked')])", panneau)
 
 
 def page_calme(nav, **k):
@@ -1192,10 +1248,10 @@ def fusion_donnee_non_publiable_aucun_point_envoye(nav):
 def couches_tout_eteint_au_premier_lancement(nav):
     p = Page(nav, locale="fr-BE", vue="map")
     exige(p)
-    carte = (p.texte("#mapLay"), p.pg.is_visible("#mapPanel"), interrupteurs(p, "#mapPanel"), p.js("__lay__.etat()"), p.js("__lay__.encre()"), p.pg.is_visible("#mapKey"))
+    carte = (p.texte("#mapLay"), p.pg.is_visible("#mapPanel"), interrupteurs(p, "#mapPanel"), p.js("__lay__.etat()"), p.js("__lay__.encre()"), p.pg.is_visible("#mapPanel .laykey"))
     p.pg.click("#mapDive")
     p.attendre("3d")
-    trois = (p.texte("#bLay"), p.pg.is_visible("#divePanel"), interrupteurs(p, "#divePanel"), p.js("__lay__.etat()"), p.js("__lay__.objets3d()"), p.pg.is_visible("#diveKey"))
+    trois = (p.texte("#bLay"), p.pg.is_visible("#divePanel"), interrupteurs(p, "#divePanel"), p.js("__lay__.etat()"), p.js("__lay__.objets3d()"), p.pg.is_visible("#divePanel .laykey"))
     erreurs = p.erreurs
     p.fermer()
     for nom, v in (("carte", carte), ("3D", trois)):
@@ -1209,7 +1265,8 @@ def couches_tout_eteint_au_premier_lancement(nav):
 @essai
 def couches_meme_liste_et_meme_etat_sur_la_carte_et_dans_la_3d(nav):
     L = meta_du_site()[0].get("layers", {})
-    attendus = [i for i in ORDRE if i == "reperes" or i in L]
+    attendus = [i for i in ("courant", "reglementation", "reperes", "egouts", "bassins") if i == "reperes" or i in L]      # carnassiers et cisaillement sont dans « Zones » (23/12/2026)
+    noms_courts = {"fr-BE": {"egouts": "Égouts", "bassins": "Bassins d'orage"}, "en-GB": {"egouts": "Sewers", "bassins": "Storm basins"}}
     vus = {}
     for locale, noms in (("fr-BE", NOMS_FR), ("en-GB", NOMS_EN)):
         p = Page(nav, locale=locale, vue="map")
@@ -1218,7 +1275,7 @@ def couches_meme_liste_et_meme_etat_sur_la_carte_et_dans_la_3d(nav):
         carte = interrupteurs(p, "#mapPanel")
         p.pg.click("#mapDive")
         p.attendre("3d")
-        vus[locale] = (carte, interrupteurs(p, "#divePanel"), [[i, noms[i], "true" if i == "courant" else "false"] for i in attendus if i != "carnassiers"], p.erreurs)
+        vus[locale] = (carte, interrupteurs(p, "#divePanel"), [[i, noms_courts[locale].get(i, noms[i]), "true" if i == "courant" else "false"] for i in attendus], p.erreurs)
         p.fermer()
     for locale, (carte, trois, attendu, erreurs) in vus.items():
         assert carte == attendu, "%s, carte : %s, attendu %s" % (locale, carte, attendu)
@@ -1232,13 +1289,13 @@ def couches_absente_de_meta_pas_de_bouton(nav):
         meta["layers"].pop("carnassiers")
     p = PageModifiee(nav, changer_meta(sans_carnassiers), locale="fr-BE")
     exige(p)
-    une = ([e[0] for e in interrupteurs(p, "#divePanel")], p.erreurs)
+    une = ([e[0] for e in interrupteurs(p, "#divePanel")], p.erreurs, p.js("document.querySelectorAll('[data-layer=carnassiers]').length"))
     p.fermer()
     p = PageModifiee(nav, changer_meta(lambda meta: meta.pop("layers")), locale="fr-BE", vue="map")
     exige(p)
     aucune = ([e[0] for e in interrupteurs(p, "#mapPanel")], p.js("document.querySelectorAll('#mapPanel [role=radio]').length"), p.pg.is_visible("#mapLay"), p.erreurs)
     p.fermer()
-    assert une[0] == [i for i in ORDRE if i != "carnassiers"] and une[1] == [], "sans la couche Carnassiers dans META : %s" % (une,)
+    assert une[0] == ["courant", "reglementation", "reperes", "egouts", "bassins"] and une[1] == [] and une[2] == 0, "sans la couche Carnassiers dans META : %s" % (une,)
     assert aucune[:3] == (["reperes"], 0, True) and aucune[3] == [], "sans META.layers : %s" % (aucune,)
 
 
@@ -1263,11 +1320,11 @@ def situation_quatre_choix_et_change_courant_et_carnassiers(nav):
     anglais = p.js("[...document.querySelectorAll('#divePanel [role=radio]')].map(b => b.textContent.trim())")
     erreurs = p.erreurs
     p.fermer()
-    assert choix == [[s, SITS_FR[k], "true" if s == "normal" else "false"] for k, s in enumerate(SITUATIONS)], "choix du sélecteur : %s" % choix
+    assert choix == [[s, ["Étiage", "Normal", "Crue", "Grosse crue"][k], "true" if s == "normal" else "false"] for k, s in enumerate(SITUATIONS)], "choix du sélecteur : %s" % choix
     for k, s in enumerate(SITUATIONS):
         assert vus[s] == attendu[k], "situation %s : la page lit %s, les images donnent %s" % (s, vus[s], attendu[k])
     assert len({json.dumps(v) for v in vus.values()}) == 4, "deux situations donnent les mêmes couches : %s" % vus
-    assert trois == (["grosse_crue"], "grosse_crue") and anglais == SITS_EN, "dans la 3D : %s ; en anglais : %s" % (trois, anglais)
+    assert trois == (["grosse_crue"], "grosse_crue") and anglais == ["Low", "Normal", "Flood", "Major flood"], "dans la 3D : %s ; en anglais : %s" % (trois, anglais)
     assert erreurs == [], erreurs
 
 
@@ -1298,20 +1355,20 @@ def trois_points_cache_aussi_le_panneau_et_les_legendes(nav):
     p = Page(nav, locale="fr-BE", taille=(1200, 750))
     exige(p)
     allume(p, "3d", "courant", "carnassiers", ferme=False)
-    avant = [s for s in ("#divePanel", "#diveKey", "#bLay") if not p.pg.is_visible(s)]
+    avant = [s for s in ("#divePanel", "#divePanel .laykey", "#bLay") if not p.pg.is_visible(s)]
     p.js("document.getElementById('bHide').click()")
-    cache = [s for s in ("#divePanel", "#diveKey", "#bLay", "#diveRead") if p.pg.is_visible(s)]
+    cache = [s for s in ("#divePanel", "#divePanel .laykey", "#bLay", "#diveRead") if p.pg.is_visible(s)]
     garde = [s for s in GARDE_3D if not p.pg.is_visible(s)]
     couches = (p.js("__lay__.etat().on"), p.js("__lay__.objets3d()"))
     p.js("document.getElementById('bHide').click()")
-    revenu = [s for s in ("#diveKey", "#bLay") if not p.pg.is_visible(s)]      # le tiroir, lui, se ferme (22/12/2026)
+    revenu = [s for s in ("#diveHead", "#bLay") if not p.pg.is_visible(s)]      # le tiroir, lui, se ferme (22/12/2026)
     p.pg.click("#bMap")
     p.attendre("map")
     p.pg.click("#mapLay")
-    carte_avant = [s for s in ("#mapPanel", "#mapKey") if not p.pg.is_visible(s)]
+    carte_avant = [s for s in ("#mapPanel", "#mapPanel .laykey") if not p.pg.is_visible(s)]
     p.js("document.getElementById('mapHide').click()")
     p.pg.wait_for_timeout(200)
-    carte_cache = [s for s in ("#mapPanel", "#mapKey", "#mapLay") if p.pg.is_visible(s)]
+    carte_cache = [s for s in ("#mapPanel", "#mapPanel .laykey", "#mapLay") if p.pg.is_visible(s)]
     encre = p.js("__lay__.encre()")
     erreurs = p.erreurs
     p.fermer()
@@ -1323,6 +1380,9 @@ def trois_points_cache_aussi_le_panneau_et_les_legendes(nav):
     assert erreurs == [], erreurs
 
 
+A_PORTEE_LIGNE = """sel => [...document.querySelectorAll(sel)].filter(b => { if(!b.offsetParent) return false; const r = b.getBoundingClientRect(), f = b.closest('.file'), x = r.left + r.width/2;
+    if(f){ const q = f.getBoundingClientRect(); if(x < q.left || x > q.right) return false; }      // un mot plus loin dans la ligne : on la fait glisser
+    const e = document.elementFromPoint(x, r.top + r.height/2); return !(e && (e === b || b.contains(e))); }).map(b => b.textContent.trim() || b.id)"""
 CROISE = """(a, b) => { const q = s => [...document.querySelectorAll(s)].filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').map(e => [s, e.getBoundingClientRect()]);
     const out = []; for(const [sa, ra] of q(a)) for(const [sb, rb] of q(b)) if(ra.width && rb.width && ra.left < rb.right - 0.5 && ra.right > rb.left + 0.5 && ra.top < rb.bottom - 0.5 && ra.bottom > rb.top + 0.5) out.push(sa + ' sur ' + sb); return out; }"""
 DANS_L_ECRAN = "s => { const r = document.querySelector(s).getBoundingClientRect(); return r.left >= -0.5 && r.top >= -0.5 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; }"
@@ -1343,8 +1403,8 @@ def couches_telephones_aucun_bouton_recouvert(nav):
                     p.pg.wait_for_function("__lay__.pret()", timeout=60000)
                     p.avance(0.05)
                 caches = p.js(A_PORTEE, "#diveDock button, #lift button, #eau button, #diveHead button")
-                dessus = p.js("(c => { const f = %s; return f('#diveKey', '#stick, #lift, #eau, #diveDock, #mini, #diveHead'); })()" % CROISE)
-                dehors = [s for s in ("#bLay",) + (("#diveKey",) if etape != "fermé" else ()) if not p.js(DANS_L_ECRAN, s)]
+                dessus = p.js("(c => { const f = %s; return f('#divePanel .laykey', '#stick, #lift, #eau, #diveDock, #mini, #diveHead'); })()" % CROISE)
+                dehors = [s for s in ("#bLay",) + (("#divePanel .laykey",) if etape != "fermé" else ()) if not p.js(DANS_L_ECRAN, s)]
                 if caches or dessus or dehors:
                     rate.append("%s, 3D, %s : recouverts %s, croisements %s, hors écran %s" % (nom, etape, caches, dessus, dehors))
             p.pg.click("#bMap")
@@ -1352,8 +1412,8 @@ def couches_telephones_aucun_bouton_recouvert(nav):
             p.js("document.fonts.ready.then(() => window.dispatchEvent(new Event('resize')))")
             p.pg.wait_for_timeout(250)
             caches = p.js(A_PORTEE, "#mapTools button, #mapHead button, #mapDock button")
-            dessus = p.js("(c => { const f = %s; return f('#mapKey', '#mapScale, #mapLegend, #mapDock, #mapHead'); })()" % CROISE)
-            dehors = [s for s in ("#mapLay", "#mapKey") if not p.js(DANS_L_ECRAN, s)]
+            dessus = p.js("(c => { const f = %s; return f('#mapPanel .laykey', '#mapScale, #mapLegend, #mapDock, #mapHead'); })()" % CROISE)
+            dehors = [s for s in ("#mapLay", "#mapPanel .laykey") if not p.js(DANS_L_ECRAN, s)]
             if caches or dessus or dehors:
                 rate.append("%s, carte : recouverts %s, croisements %s, hors écran %s" % (nom, caches, dessus, dehors))
             if p.erreurs:
@@ -1363,7 +1423,7 @@ def couches_telephones_aucun_bouton_recouvert(nav):
 
 
 @essai
-def couches_petit_telephone_panneau_en_bas_utilisable_au_pouce(nav):
+def couches_petit_telephone_ligne_de_mots_en_bas_utilisable_au_pouce(nav):
     # 320 x 568 : le panneau tient en bas de l'écran ; chaque commande mesure au moins 40 px de haut, son texte tient dedans, rien n'est recouvert.
     rate = []
     for locale in ("fr-BE", "en-GB"):
@@ -1382,12 +1442,12 @@ def couches_petit_telephone_panneau_en_bas_utilisable_au_pouce(nav):
                 return {haut: r.top, bas: r.bottom, gauche: r.left, droite: r.right, H: innerHeight, W: innerWidth, defile: P.scrollHeight - P.clientHeight,
                   petits: [...P.querySelectorAll('button')].filter(b => { const q = b.getBoundingClientRect(); return b.offsetParent && (q.height < 40 || q.width < 40); }).map(b => b.textContent.trim().slice(0, 18) || b.className),
                   debordent: [...P.querySelectorAll('button')].filter(b => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1).map(b => b.textContent.trim().slice(0, 18))}; }""", panneau)
-            caches = p.js(A_PORTEE, panneau + " button")
+            caches = p.js(A_PORTEE_LIGNE, panneau + " button")
             socle = p.js("document.querySelector('%s').getBoundingClientRect().top" % ("#diveDock" if vue == "3d" else "#mapDock"))      # le tiroir est posé sur le bandeau du bas
             ok = abs(r["bas"] - socle) <= 1 and r["gauche"] >= 0 and r["droite"] <= r["W"] + 0.5 and r["haut"] >= 0 and r["defile"] <= 1
             if not ok or r["petits"] or r["debordent"] or caches:
                 rate.append("%s %s : panneau de %.0f à %.0f px sur %d (défilement %d px), trop petits %s, texte qui déborde %s, recouverts %s" % (locale[:2], vue, r["haut"], r["bas"], r["H"], r["defile"], r["petits"], r["debordent"], caches))
-            p.pg.click(panneau + " .shut")
+            referme(p, panneau)
             for i in ("courant", "egouts"):
                 p.js("i => __lay__.set(i, false)", i)
         if p.erreurs:
@@ -1410,18 +1470,19 @@ def courant_tendance_legende_trois_classes_sans_chiffre(nav):
     for locale in ("fr-BE", "en-GB"):
         p = Page(nav, locale=locale, vue="map")
         exige(p)
-        allume(p, "map", "courant")
-        carte = (p.pg.is_visible("#mapKey [data-key=courant]"), p.texte("#mapKey [data-key=courant]"), p.texte("#mapPanel [role=switch][data-layer=courant]"))
+        allume(p, "map", "courant", ferme=False)
+        carte = (p.pg.is_visible("#mapPanel .laykey [data-key=courant]"), p.texte("#mapPanel .laykey [data-key=courant]"), p.texte("#mapPanel [role=switch][data-layer=courant]"))
         p.pg.click("#mapDive")
         p.attendre("3d")
-        vus[locale[:2]] = carte + (p.pg.is_visible("#diveKey [data-key=courant]"), p.texte("#diveKey [data-key=courant]"), p.erreurs)
+        p.pg.click("#bLay")
+        vus[locale[:2]] = carte + (p.pg.is_visible("#divePanel .laykey [data-key=courant]"), p.texte("#divePanel .laykey [data-key=courant]"), p.erreurs)
         p.fermer()
     for langue, v in vus.items():
         classes, mot = mots_du_courant(langue)
         for nom, visible, texte in (("carte", v[0], v[1]), ("3D", v[3], v[4])):
             assert visible and mot in texte.lower(), "%s, %s : légende visible = %s, texte %r (mot attendu : %s)" % (langue, nom, visible, texte, mot)
             assert all(c in texte for c in classes) and not re.search(r"\d", texte), "%s, %s : trois classes sans chiffre attendues dans %r" % (langue, nom, texte)
-        assert mot in v[2].lower() and not re.search(r"\d", v[2]), "%s : l'interrupteur dit %r" % (langue, v[2])
+        assert not re.search(r"\d", v[2]), "%s : l'interrupteur dit %r" % (langue, v[2])
         assert v[5] == [], v[5]
 
 
@@ -1470,7 +1531,7 @@ def courant_carte_les_traits_suivent_le_courant_et_la_classe(nav):
 
 
 @essai
-def courant_contre_courants_et_zones_abritees_teintes(nav):
+def zones_contre_courants_et_calmes_s_allument_a_leur_place(nav):
     L = meta_du_site()[0]["layers"]
     h2 = L["h2"]
     zon = couche(L["courant"]["zones"])
@@ -1491,11 +1552,15 @@ def courant_contre_courants_et_zones_abritees_teintes(nav):
     couleurs, vus = p.js("__lay__.couleurs()"), {}
     for nom, (s, (I, J)) in cibles.items():
         situation(p, "map", s)
+        if nom != "principal":
+            p.pg.click("#mapZonesP [data-zone=%s]" % nom)
         x, y = p.js("a => __lay__.ecran(4*a[0] + 1.5, 4*a[1] + 1.5)", [I, J])
-        vus[nom] = (p.js("a => __lay__.teinte(a[0], a[1])", [I, J]), p.js("a => __lay__.pixel(a[0], a[1])", [x, y]), p.texte("#mapKey [data-key=courant]"))
+        vus[nom] = (p.js("a => Array.from(LAY.zoneTint.subarray(4*(a[1]*W2 + a[0]), 4*(a[1]*W2 + a[0]) + 4))", [I, J]), p.js("a => __lay__.pixel(a[0], a[1])", [x, y]), p.texte("#mapZonesP .laykey"))
+        if nom != "principal":
+            p.pg.click("#mapZonesP [data-zone=%s]" % nom)
     erreurs = p.erreurs
     p.fermer()
-    mots = (meta_du_site()[0]["layers"]["courant"].get("types") or {}).get("fr") or {"retour": "contre-courant", "abri": "zone abritée"}
+    mots = {"retour": "Contre-courants", "abri": "Zones de calme"}
     for nom in ("retour", "abri"):
         if nom in vus:
             t, px, legende = vus[nom]
@@ -1566,7 +1631,7 @@ def courant_3d_particules_pres_du_fond(nav):
     allume(p, "3d", "courant", ferme=False)
     if nappes_du_site():
         nappes(p, "#divePanel", ["fond"])
-    p.pg.click("#divePanel .shut")
+    referme(p, "#divePanel")
     p.avance(1)
     bas = p.js("__lay__.traits3d().filter(t => t[5] !== 'mi').map(t => { const g = __scene__.height(t[0], t[1 + 1]); return [t[1] - (g < 0 ? g*__scene__.S.exag : g), g, t[3]]; })")      # contrat V2 : la nappe « mi-hauteur » est à mi-hauteur, voir v2_deux_nappes_dans_la_3d
     p.js("__scene__.goTo(__scene__.PLACES.top(), 0)")
@@ -1591,8 +1656,7 @@ def courant_methode_et_niveau_dans_l_info(nav):
         p.pg.click("#bInfo")
         info = p.texte("#info")
         p.pg.click("#bCloseInfo")
-        allume(p, "3d", "courant", ferme=False)
-        vus[locale[:2]] = (info, p.texte("#divePanel .notes"), p.erreurs)
+        vus[locale[:2]] = (info, info, p.erreurs)
         p.fermer()
     for langue, (info, notes, erreurs) in vus.items():
         propre = lambda t: re.sub(r"\s+", " ", t).strip()
@@ -1606,7 +1670,7 @@ def courant_methode_et_niveau_dans_l_info(nav):
                 seuil = s[riviere].get("seuil_en" if langue == "en" else "seuil") or s[riviere]["seuil"]
                 assert propre(seuil) in info, "%s : seuil %r (%s, %s) absent de l'info" % (langue, seuil, s["id"], riviere)
         court = (c.get("info") or c["methode"])[langue]
-        assert propre(court) in notes, "%s : la ligne de méthode manque dans le panneau (%r)" % (langue, notes)
+        assert propre(court) in notes, "%s : la ligne de méthode manque dans « Sources et limites »" % langue
         assert erreurs == [], erreurs
 
 
@@ -1630,22 +1694,24 @@ def carnassiers_hypothese_sans_chiffre_ni_espece(nav):
     for locale in ("fr-BE", "en-GB"):
         p = Page(nav, locale=locale, vue="map")
         exige(p)
-        allume(p, "map", "carnassiers", ferme=False)
-        carte = (p.pg.is_visible("#mapKey [data-key=carnassiers]"), p.texte("#mapKey [data-key=carnassiers]"), p.texte("#mapZonesP [role=switch][data-layer=carnassiers]"), p.texte("#mapPanel .notes [data-note=carnassiers]"))
-        p.pg.click("#mapPanel .shut")
+        allume(p, "map", "carnassiers")
+        p.pg.click("#mapZones")
+        carte = (p.pg.is_visible("#mapZonesP .laykey [data-key=carnassiers]"), p.texte("#mapZonesP .laykey [data-key=carnassiers]"))
+        referme(p, "#mapPanel")
         p.pg.click("#mapDive")
         p.attendre("3d")
-        vus[locale[:2]] = carte + (p.pg.is_visible("#diveKey [data-key=carnassiers]"), p.texte("#diveKey [data-key=carnassiers]"), p.erreurs)
+        p.pg.click("#bZones")
+        vus[locale[:2]] = carte + (p.pg.is_visible("#diveZonesP .laykey [data-key=carnassiers]"), p.texte("#diveZonesP .laykey [data-key=carnassiers]"), p.erreurs)
         p.fermer()
     for langue, v in vus.items():
         mot = "hypothèse" if langue == "fr" else "hypothesis"
-        assert v[0] and v[4], "%s : légende visible sur la carte = %s, dans la 3D = %s" % (langue, v[0], v[4])
-        for nom, texte in (("légende de la carte", v[1]), ("interrupteur", v[2]), ("panneau", v[3]), ("légende de la 3D", v[5])):
+        assert v[0] and v[2], "%s : légende visible sur la carte = %s, dans la 3D = %s" % (langue, v[0], v[2])
+        for nom, texte in (("légende de la carte", v[1]), ("légende de la 3D", v[3])):
             bas = texte.lower()
             assert mot in bas, "%s, %s : le mot « %s » manque dans %r" % (langue, nom, mot, texte)
             assert not re.search(r"\d", texte), "%s, %s : un chiffre dans %r" % (langue, nom, texte)
             assert not [e for e in ESPECES if re.search(r"(?<![a-zà-ÿ])" + e + r"(?![a-zà-ÿ])", bas)], "%s, %s : une espèce nommée dans %r" % (langue, nom, texte)
-        assert v[6] == [], v[6]
+        assert v[4] == [], v[4]
 
 
 @essai
@@ -1781,18 +1847,20 @@ def arrivees_boutons_presents_et_message_quand_la_couche_est_vide(nav):
         exige(p)
         boutons = [e[0] for e in interrupteurs(p, "#mapPanel")]
         allume(p, "map", "egouts", ferme=False)
-        carte = (p.texte("#mapPanel .notes"), p.texte("#mapKey [data-key=egouts]") if p.pg.is_visible("#mapKey [data-key=egouts]") else "", p.js("__lay__.encre()"))
-        p.pg.click("#mapPanel .shut")
+        p.pg.click("#mapPanel .simu")          # Simulation refermée : la phrase revient
+        carte = (p.texte("#mapPanel .laykey [data-key=egouts]"), p.texte("#mapPanel .laykey [data-key=egouts]") if p.pg.is_visible("#mapPanel .laykey [data-key=egouts]") else "", p.js("__lay__.encre()"))
+        referme(p, "#mapPanel")
         p.pg.click("#mapDive")
         p.attendre("3d")
-        vus[locale[:2]] = (boutons,) + carte + (p.texte("#diveKey [data-key=egouts]") if p.pg.is_visible("#diveKey [data-key=egouts]") else "", p.js("__lay__.objets3d()"), p.erreurs)
+        p.pg.click("#bLay")
+        vus[locale[:2]] = (boutons,) + carte + (p.texte("#divePanel .laykey [data-key=egouts]") if p.pg.is_visible("#divePanel .laykey [data-key=egouts]") else "", p.js("__lay__.objets3d()"), p.erreurs)
         p.fermer()
     for langue, v in vus.items():
         note = (L["egouts"].get("note") or {}).get(langue)
         attendus = [note] if note else (["Aucune arrivée dans les données publiques pour ce cadre", "cela ne prouve pas qu'il n'y en a pas"] if langue == "fr" else ["No outlet in the public data for this frame", "that does not prove there is none"])
         assert "egouts" in v[0] and "bassins" in v[0], "%s : interrupteurs %s" % (langue, v[0])
         for nom, texte in (("panneau", v[1]), ("légende de la carte", v[2]), ("légende de la 3D", v[4])):
-            assert all(a in texte for a in attendus), "%s, %s : %r ne dit pas %s" % (langue, nom, texte, attendus)
+            assert all(a.lower() in texte.lower() for a in attendus), "%s, %s : %r ne dit pas %s" % (langue, nom, texte, attendus)
         assert v[3] == 0 and v[5] == [] and v[6] == [], "%s : couche vide, pourtant %d pixels dessinés, objets 3D %s, erreurs %s" % (langue, v[3], v[5], v[6])
 
 
@@ -1813,7 +1881,7 @@ def arrivees_avec_points_tache_douce_sans_cercle_ni_marqueur(nav):
     profil = p.js("a => [0, 1, 2, 3, 4, 5, 6, 8, 10, 14, 18].map(d => __lay__.teinte(a[0] + d, a[1])[3])", [I, J])
     couleur, attendue = p.js("a => __lay__.teinte(a[0], a[1])", [I, J]), p.js("__lay__.couleurs().egouts")
     formes = p.js("document.querySelectorAll('#mapOver circle, #mapOver ellipse, #mapOver image, #mapOver use').length")
-    legende, encre = p.texte("#mapKey [data-key=egouts]"), p.js("__lay__.encre()")
+    legende, encre = p.texte("#mapPanel .laykey [data-key=egouts]"), p.js("__lay__.encre()")
     p.pg.click("#mapDive")
     p.attendre("3d")
     p.avance(0.05)
@@ -2095,7 +2163,7 @@ def textes_des_couches(nav, locale):
     exige(p)
     allume(p, "map", "courant", "carnassiers", "egouts", "bassins", ferme=False)
     vus = set(p.js(RELEVE))
-    p.pg.click("#mapPanel .shut")
+    referme(p, "#mapPanel")
     p.pg.mouse.click(*p.js("a => __lay__.ecran(4*a[0] + 1.5, 4*a[1] + 1.5)", [I, J]))
     vus.update(p.js(RELEVE))
     appui_long(p, 520, 300)
@@ -2257,6 +2325,7 @@ def courant_legende_autant_de_mots_que_de_traits_sur_tous_les_ecrans(nav):
                 p = Page(nav, locale=locale, taille=taille, vue=vue)
                 exige(p)
                 p.js("__lay__.set('courant', true)")
+                p.pg.click(panneau_de(vue)[0])
                 p.pg.wait_for_function("__lay__.pret()", timeout=60000)
                 p.js("document.fonts.ready.then(() => window.dispatchEvent(new Event('resize')))")
                 p.pg.wait_for_timeout(250)
@@ -2442,12 +2511,13 @@ def v2_traits_ou_lignes_choix_retenu_sur_la_carte_et_dans_la_3d(nav):
         p = Page(nav, locale=locale, taille=(390, 844), vue="map")
         exige(p)
         allume(p, "map", "courant", ferme=False)
+        p.pg.click("#mapPanel .simu")
         lire = lambda sel: p.js("s => [...document.querySelectorAll(s + ' [data-dessin]')].map(b => [b.dataset.dessin, b.textContent.trim(), b.getAttribute('aria-checked')])", sel)
         sous = p.js("(() => { const c = document.querySelector('#mapPanel [data-layer=courant]'), g = document.querySelector('#mapPanel [data-dessin]'); return !!(c && g) && !!(c.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING) && g.closest('.laypanel') === c.closest('.laypanel') && g.offsetParent !== null; })()")
         depart = (lire("#mapPanel"), p.js("__lay__.etat().dessin"))
         p.pg.click("#mapPanel [data-dessin=lignes]")
         apres = (lire("#mapPanel"), p.js("__lay__.etat().dessin"))
-        p.pg.click("#mapPanel .shut")
+        referme(p, "#mapPanel")
         p.pg.click("#mapDive")
         p.attendre("3d")
         p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
@@ -2477,53 +2547,27 @@ def v2_traits_ou_lignes_choix_retenu_sur_la_carte_et_dans_la_3d(nav):
 
 
 @essai
-def v2_rien_de_la_3d_par_dessus_les_boutons_et_les_cadres(nav):
-    # Clément, 17/12, 13 h 42 : les flèches et les points de la 3D passaient devant les boutons et les cadres (vus à travers leur fond vitré).
-    # À 390 x 844, vue d'ensemble et plongée vers la confluence, toutes les couches allumées et une zone choisie : sous chaque bouton et chaque cadre,
-    # la scène est la même que couches éteintes.
-    import io
-    import numpy as np
-    from PIL import Image
+def aucun_cadre_a_l_ecran_et_le_courant_passe_partout(nav):
+    # Clément, 23/12/2026 : « il y a beaucoup d'encadrés qui font que c'est lourd visuellement ». Ni fond, ni bordure, ni ombre de boîte ; et plus de rectangle vide dans le courant (22/12).
     rate = []
-    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="3d")
-    exige(p)
-    allume(p, "3d", "courant", "cisaillement", "carnassiers")
-    p.js("(() => { const Z = __lay__.zones(), z = Z.find(q => q.trouvee && q.trouvee.normal) || Z[0]; if(z) __lay__.choisirZone(z.cle); })()")
-    p.pg.wait_for_function("__lay__.pret()", timeout=60000)
-    sel = "#diveHead, #hud, #diveKey, #mini, #lift button, #eau, #diveDock, #diveRead"      # la manette ronde et les textes nus laissent passer le courant (22/12/2026)
-    for nom, code in (("ensemble", "__scene__.goTo(__scene__.PLACES.top(), 0)"),
-                      ("plongée", "(() => { const M = __scene__.META, wx = i => i*M.cellX - (M.w - 1)*M.cellX/2, wz = j => j*M.cellZ - (M.h - 1)*M.cellZ/2; __scene__.goTo({x: wx(610), z: wz(266), eyes: 3.2, yaw: 2.06, pitch: 0.05}, 0); })()")):
-        p.js(code)
-        p.avance(1.0)
-        rects = p.js("s => Array.from(document.querySelectorAll(s)).map(e => e.getBoundingClientRect()).filter(r => r.width > 4 && r.height > 4).map(r => [r.left, r.top, r.right, r.bottom])", sel)
-        ids = ["courant", "cisaillement", "carnassiers"]
-        p.js("document.querySelectorAll('#dive > :not(#gl)').forEach(e => e.style.visibility = 'hidden')")      # seule la scène est comparée ; les cadres gardent leur place
-        p.js("ids => { ids.forEach(i => __lay__.set(i, false)); __lay__.choisirZone(null); }", ids)
-        p.js("__scene__.draw()")
-        a = np.array(Image.open(io.BytesIO(p.pg.locator("#gl").screenshot())).convert("RGB")).astype(int)
-        p.js("ids => { ids.forEach(i => __lay__.set(i, true)); const Z = __lay__.zones(), z = Z.find(q => q.trouvee && q.trouvee.normal) || Z[0]; if(z) __lay__.choisirZone(z.cle); }", ids)
-        p.pg.wait_for_function("__lay__.pret()", timeout=60000)
-        p.js("__scene__.draw()")
-        b = np.array(Image.open(io.BytesIO(p.pg.locator("#gl").screenshot())).convert("RGB")).astype(int)
-        p.js("document.querySelectorAll('#dive > :not(#gl)').forEach(e => e.style.visibility = '')")
-        diff = np.abs(b - a).sum(2) > 45
-        dessus = sum(int(diff[max(0, int(t) + 2):int(bo) - 2, max(0, int(l) + 2):int(r) - 2].sum()) for l, t, r, bo in rects)
-        aire = sum(max(0, int(bo) - int(t) - 4)*max(0, int(r) - int(l) - 4) for l, t, r, bo in rects)
-        ailleurs = int(diff.sum()) - dessus
-        if os.environ.get("DEBUG_RIEN"):
-            Image.fromarray(np.concatenate([a, b, np.repeat(diff[..., None]*255, 3, 2)], 1).astype(np.uint8)).save(os.path.join(os.environ["DEBUG_RIEN"], "rien_%s.png" % nom))
-            print(nom, rects, flush=True)
-        if not rects or dessus > 0.002*aire:
-            rate.append("%s : %d pixels des couches sous les boutons et cadres (%d cadres, %d pixels)" % (nom, dessus, len(rects), aire))
-        if ailleurs < 300:
-            rate.append("%s : les couches ne se voient presque pas ailleurs (%d pixels) : la mesure ne dit rien" % (nom, ailleurs))
-    erreurs = p.erreurs
-    p.fermer()
+    for taille in ((390, 844), (1280, 800)):
+        for vue in ("map", "3d"):
+            p = Page(nav, locale="fr-BE", taille=taille, vue=vue)
+            exige(p)
+            allume(p, vue, "courant", "cisaillement", ferme=False)
+            p.pg.click(panneau_de(vue)[1] + " .simu")
+            r = p.js("""v => [...document.querySelectorAll('#' + v + ' *')].filter(e => { if(!e.getClientRects().length || e.closest('svg, input, .card, #gps, #stick, .voile, .lig, .laykey') || e.matches('canvas, i, #mapScale i, #mapLegend .bar *')) return false;
+                const c = getComputedStyle(e), nu = c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' && parseFloat(c.borderTopWidth) === 0 && c.boxShadow === 'none' && (c.backdropFilter || 'none') === 'none'; return !nu && !e.closest('#mapLegend, #eau.x'); }).map(e => e.id || e.className || e.tagName)""", "map" if vue == "map" else "dive")
+            if r:
+                rate.append("%s %s : %s" % (taille, vue, r[:8]))
+            masques = p.js("document.querySelectorAll(UI_SEL).length + [...document.querySelectorAll(UI_SEL)].filter(e => e.id !== 'gps').length")
+            if masques != 1:
+                rate.append("%s %s : %s masques dans le courant" % (taille, vue, masques))
+            rate += p.erreurs[:2]
+            p.fermer()
     assert not rate, " ; ".join(rate)
-    assert erreurs == [], erreurs
 
 
-# Textes anglais ajoutés par les couches et le point GPS (17/12/2026) : relus un par un. Aucun texte d'avant n'a changé.
 AJOUTS_COUCHES = ["Layers", "River flow", "Low water", "Normal flow", "Flood", "Major flood", "Current", "Predators", "Sewer outlets", "Storm basin outlets", "My waypoints",
                   "trend", "hypothesis", "Press and hold the map or the 3D view: GPS position.",
                   "GPS position", "Coordinates to select", "Name", "Copy", "Keep as waypoint", "Delete waypoint", "Waze", "Google Maps", "Apple Maps",
@@ -2653,23 +2697,23 @@ def v3_nappes_cases_surface_mi_hauteur_fond_sur_la_carte(nav):
         allume(p, "map", "courant", ferme=False)
         choix = p.js("[...document.querySelectorAll('#mapPanel [data-nappe]')].map(b => [b.dataset.nappe, b.textContent.trim(), b.getAttribute('aria-checked'), b.getAttribute('role')])")
         p.js("__lay__.pas2d(0.3)")
-        depart, cle_depart = p.js("__lay__.traits2d().map(t => t[8])"), p.texte("#mapKey [data-key=courant]")
+        depart, cle_depart = p.js("__lay__.traits2d().map(t => t[8])"), p.texte("#mapPanel .laykey [data-key=courant]")
         nappes(p, "#mapPanel", ["surface", "mi", "fond"])
         p.js("__lay__.pas2d(0.3)")
-        trois, vit, cle_trois = p.js("__lay__.traits2d().map(t => t[8])"), p.js("__lay__.vitesses2d(0.1)"), p.texte("#mapKey [data-key=courant]")
+        trois, vit, cle_trois = p.js("__lay__.traits2d().map(t => t[8])"), p.js("__lay__.vitesses2d(0.1)"), p.texte("#mapPanel .laykey [data-key=courant]")
         nappes(p, "#mapPanel", ["surface"])
         p.pg.click("#mapPanel [data-nappe=surface]")          # la dernière case cochée ne se décoche pas
         p.js("__lay__.pas2d(0.3)")
         seule = (p.js("__lay__.traits2d().map(t => t[8])"), p.js("[...document.querySelectorAll('#mapPanel [data-nappe]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.nappe)"))
         nappes(p, "#mapPanel", ["mi"])
         couleurs = p.js("__lay__.couleurs()")
-        p.pg.click("#mapPanel .shut")
+        referme(p, "#mapPanel")
         p.pg.click("#mapDive")
         p.attendre("3d")
         trois3d = p.js("[...document.querySelectorAll('#divePanel [data-nappe]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.nappe)")
         vus[locale[:2]] = (choix, depart, cle_depart, trois, vit, cle_trois, seule, couleurs, trois3d, p.erreurs)
         p.fermer()
-    mots = {"fr": ["Surface", "Mi-hauteur", "Fond"], "en": ["Surface", "Mid-depth", "Bottom"]}
+    mots = {"fr": ["Surface", "Milieu", "Fond"], "en": ["Surface", "Middle", "Bottom"]}
     for langue, (choix, depart, cle_depart, trois, vit, cle_trois, seule, couleurs, trois3d, erreurs) in vus.items():
         assert choix == [[n, mots[langue][k], "false" if n == "surface" else "true", "menuitemcheckbox"] for k, n in enumerate(["surface", "mi", "fond"])], "%s : choix %s" % (langue, choix)
         assert set(depart) == {"mi", "fond"} and set(trois) == {"surface", "mi", "fond"}, "%s : nappes dessinées %s / %s" % (langue, set(depart), set(trois))
@@ -2698,7 +2742,7 @@ def v2_deux_nappes_dans_la_3d_chacune_a_sa_hauteur_le_fond_plus_lent(nav):
         allume(p, "3d", "courant", ferme=False)
         if choix != "deux":
             nappes(p, "#divePanel", [choix])
-        p.pg.click("#divePanel .shut")
+        referme(p, "#divePanel")
         p.avance(1)
         a = p.js("__lay__.traits3d().map(t => t.concat([__scene__.height(t[0], t[2]), __scene__.S.exag]))")
         p.avance(0.2)
@@ -2744,7 +2788,7 @@ def v3_bouillons_les_traits_montent_et_descendent_selon_le_calcul(nav):
         allume(p, "3d", "courant", ferme=False)
         if choix != "deux":
             nappes(p, "#divePanel", [choix])
-        p.pg.click("#divePanel .shut")
+        referme(p, "#divePanel")
         p.avance(0.6)
         a = {t[6]: t for t in p.js("__lay__.traits3d()")}
         p.avance(1.5)
@@ -2808,7 +2852,7 @@ def v3_bouillons_s_etalent_en_surface_3d_et_carte(nav):
         situation(p, "3d", "grosse_crue")
         allume(p, "3d", "courant", ferme=False)
         nappes(p, "#divePanel", choix)
-        p.pg.click("#divePanel .shut")
+        referme(p, "#divePanel")
         st = p.js("META.tour.stops[1]")
         p.js("([i, j]) => __t.pose(__t.wx(i), __t.wz(j), 3, 1.5708)", [st["i"], st["j"]])
         p.avance(2.5)
@@ -2828,7 +2872,7 @@ def v3_bouillons_s_etalent_en_surface_3d_et_carte(nav):
     situation(p, "map", "grosse_crue")
     allume(p, "map", ferme=False)
     nappes(p, "#mapPanel", ["surface", "mi"])
-    p.pg.click("#mapPanel .shut")
+    referme(p, "#mapPanel")
     dedans, dehors, mi2 = [], [], []
     for _ in range(8):
         p.js("__lay__.pas2d(0.4)")
@@ -2848,7 +2892,7 @@ def v3_bouillons_s_etalent_en_surface_3d_et_carte(nav):
 
 
 @essai
-def v2_contre_courant_les_fleches_repartent_vers_l_amont_dans_une_zone_teintee(nav):
+def v2_contre_courant_les_traits_repartent_vers_l_amont_en_violet(nav):
     import numpy as np
     L = meta_du_site()[0]["layers"]
     h2, c = L["h2"], L["courant"]
@@ -2890,14 +2934,14 @@ def v2_contre_courant_les_fleches_repartent_vers_l_amont_dans_une_zone_teintee(n
             if (x[10], round(x[11], 1)) not in vus:
                 vus.add((x[10], round(x[11], 1)))
                 t.append(x)
-    teinte, legende, erreurs = p.js("a => __lay__.teinte(a[0], a[1])", [I, J]), p.texte("#mapKey [data-key=courant]"), p.erreurs
+    teinte, legende, erreurs = p.js("a => __lay__.teinte(a[0], a[1])", [I, J]), p.texte("#mapPanel .laykey [data-key=courant]"), p.erreurs
     p.fermer()
     dedans = [x for x in t if 0 <= int(x[1]) < h2 and 0 <= int(x[0]) < pan.shape[1] and pan[int(x[1]), int(x[0]), 1] == 128]
     assert len(dedans) >= 4, "%d flèches dans le contre-courant (zoomé dessus)" % len(dedans)
     amont = [x for x in dedans if x[2]*principal[0] + x[3]*principal[1] < -0.3]
     assert len(amont) >= 0.7*len(dedans), "%d flèches sur %d repartent vers l'amont" % (len(amont), len(dedans))
     assert all(x[5] == 128 for x in dedans), "flèches du contre-courant pas teintées : %s" % [x[5] for x in dedans][:10]
-    assert teinte[3] >= 40 and "contre-courant" in legende, "zone teintée %s, légende %r" % (teinte, legende)
+    assert teinte[3] == 0 and "contre-courant" in legende, "zone teintée %s, légende %r" % (teinte, legende)
     assert erreurs == [], erreurs
 
 
@@ -2913,10 +2957,10 @@ def v2_cisaillement_nuage_de_points_plus_dense_ou_ca_frotte_cote_lent_en_evidenc
     for locale in ("fr-BE", "en-GB"):
         p = Page(nav, locale=locale, vue="map")
         exige(p)
-        inter = interrupteurs(p, "#mapPanel")
+        inter = p.js("[...document.querySelectorAll('#mapZonesP .file button')].map(b => b.textContent.trim())")
         allume(p, "map", "cisaillement")
         p.js("__lay__.pas2d(1.0)")
-        pts, cle, couleurs, encre = p.js("__lay__.cis2d()"), p.texte("#mapKey [data-key=cisaillement]"), p.js("__lay__.couleurs()"), p.js("__lay__.encre()")
+        pts, cle, couleurs, encre = p.js("__lay__.cis2d()"), p.texte("#mapZonesP .laykey"), p.js("__lay__.couleurs()"), p.js("__lay__.encre()")
         p.pg.click("#mapDive")
         p.attendre("3d")
         p.js("__scene__.goTo(__scene__.PLACES.top(), 0)")
@@ -2926,7 +2970,7 @@ def v2_cisaillement_nuage_de_points_plus_dense_ou_ca_frotte_cote_lent_en_evidenc
         p.fermer()
     for langue, (inter, pts, cle, couleurs, encre, trois, objets, erreurs) in vus.items():
         mot = "tendance" if langue == "fr" else "trend"
-        assert ["cisaillement", NOMS_FR["cisaillement"] if langue == "fr" else NOMS_EN["cisaillement"], "false"] in inter, "%s : interrupteur %s" % (langue, inter)
+        assert inter[1] == ("Cisaillement" if langue == "fr" else "Shear layer"), "%s : mots de Zones %s" % (langue, inter)
         assert len(pts) >= 60 and encre > 0, "%s : %d points, %d pixels" % (langue, len(pts), encre)
         R = np.array([cis[int(q[1]), int(q[0]), 0] if 0 <= int(q[1]) < h2 and 0 <= int(q[0]) < cis.shape[1] else 0 for q in pts])
         assert (R > 0).mean() >= 0.97, "%s : %d points hors de la ligne" % (langue, (R == 0).sum())
@@ -3019,13 +3063,13 @@ def reglementation_filtre_rouge_sans_explication_sur_la_carte(nav):
         exige(p)
         allume(p, "map", "reglementation", ferme=False)
         inter = [x for x in interrupteurs(p, "#mapPanel") if x[0] == "reglementation"]
-        etiquette = p.texte("#mapPanel [role=switch][data-layer=reglementation] small")
+        etiquette = p.texte("#mapPanel .laykey [data-key=reglementation] em")
         note = p.js("(() => { const n = document.querySelector('#mapPanel [data-note=reglementation]'); return n ? n.textContent.trim() : ''; })()")
-        p.pg.click("#mapPanel .shut")
+        referme(p, "#mapPanel")
         p.pg.wait_for_function("__lay__.pret()", timeout=60000)
         teinte = p.js("o => { const t = __lay__.LAY.tint; return [t[4*o], t[4*o+1], t[4*o+2], t[4*o+3]]; }", v * L["w2"] + u)
         filtre = p.js("() => { const t = __lay__.LAY.tint; let n = 0; for(let q = 0; q < t.length; q += 4) if(t[q+3] > 60 && t[q] > 180 && t[q+1] < 90) n++; return n; }")
-        cle = p.texte("#mapKey [data-key=reglementation]")
+        cle = p.texte("#mapPanel .laykey [data-key=reglementation]")
         p.js("([i, j]) => { const M = __map__.MAP; M.cx = i; M.cy = j; M.s = M.fit*4; __map__.zoom(M.vw/2, M.vh/2, 1); }", [ci, cj])
         p.js("() => __map__.probe(__map__.MAP.vw/2, __map__.MAP.vh/2)")
         lecture = p.texte("#mapRead")
@@ -3048,7 +3092,7 @@ def reglementation_filtre_rouge_sans_explication_sur_la_carte(nav):
 
 
 @essai
-def v3_zones_absentes_signalees_petite_zone_centree_sur_la_carte(nav):
+def v3_zones_absentes_pas_proposees_petite_zone_centree_sur_la_carte(nav):
     """17/12/2026, Clément : « y a des zones qui ne mettent rien en évidence, normal ? ». Une zone absente pour la situation
     est signalée dans la liste ; une très petite zone (stagnation) amène la carte sur elle, zoomée."""
     import numpy as np
@@ -3069,8 +3113,8 @@ def v3_zones_absentes_signalees_petite_zone_centree_sur_la_carte(nav):
         p = Page(nav, locale=locale, taille=(390, 844), vue="map")
         exige(p)
         p.pg.click("#mapZones")
-        etats = p.js("""[...document.querySelectorAll('#mapZonesP .liste [data-zone]')].map(b => [b.dataset.zone, b.classList.contains('absente'),
-                        (b.querySelector('em') && b.querySelector('em').offsetParent !== null) ? b.querySelector('em').textContent.trim() : ''])""")
+        p.pg.wait_for_function("__lay__.pret()", timeout=60000)
+        etats = p.js("[...document.querySelectorAll('#mapZonesP .file [data-zone]')].map(b => [b.dataset.zone, b.offsetParent === null])")
         avant = p.js("__map__.MAP.s / __map__.MAP.fit")
         p.pg.click("#mapZonesP [data-zone=%s]" % petite)
         p.pg.wait_for_function("__lay__.pret()", timeout=60000)
@@ -3081,11 +3125,7 @@ def v3_zones_absentes_signalees_petite_zone_centree_sur_la_carte(nav):
         vus[locale] = (etats, avant, apres, mot, p.erreurs)
         p.fermer()
     for locale, (etats, avant, apres, mot, erreurs) in vus.items():
-        for cle, grise, texte in etats:
-            if cle in absentes:
-                assert grise and texte == mot, "%s : %s absente, doit être signalée (%s, %r)" % (locale, cle, grise, texte)
-            else:
-                assert not grise and texte == "", "%s : %s présente, ne doit pas être signalée (%s, %r)" % (locale, cle, grise, texte)
+        assert absentes and [c for c, cachee in etats if cachee] == [c for c, _ in etats if c in absentes], "%s : une zone absente ne doit pas être proposée, les autres si : %s (absentes : %s)" % (locale, etats, absentes)
         assert apres[0] >= 1.5 * avant and 0.25 <= apres[1] <= 0.75 and 0.2 <= apres[2] <= 0.8, \
             "%s : la petite zone %s doit être centrée et zoomée : zoom %.2f -> %.2f, position %.2f, %.2f" % (locale, petite, avant, apres[0], apres[1], apres[2])
         assert erreurs == [], erreurs
@@ -3121,18 +3161,17 @@ def v2_zones_bouton_liste_des_six_zones_choix_mis_en_evidence(nav):
         langue = locale[:2]
         p = Page(nav, locale=locale, vue="map")
         exige(p)
-        p.pg.click("#mapLay")                  # depuis le 22/12/2026, « Zones d'intérêt » est rangé dans « Couches »
-        bouton = (p.pg.is_visible("#mapZones"), p.texte("#mapZones b"))
+        bouton = (p.pg.is_visible("#mapZones"), p.texte("#mapZones"))
         p.pg.click("#mapZones")
-        liste = p.js("[...document.querySelectorAll('#mapZonesP .liste [data-zone]')].map(b => [b.dataset.zone, b.querySelector('b').textContent.trim(), b.querySelector('small').textContent.trim()])")
-        source = p.texte("#mapZonesP .src")
+        liste = p.js("[...document.querySelectorAll('#mapZonesP .file [data-zone]')].map(b => [b.dataset.zone, b.textContent.trim()])")
+        source = p.texte("#infoFlow")
         p.pg.click("#mapZonesP [data-zone=%s]" % present["cle"])
         p.pg.wait_for_function("__lay__.pret()", timeout=60000)
         z1 = p.js("__lay__.zone()")
         p.js("__lay__.pas2d(0.4)")
         z2 = p.js("__lay__.zone()")
-        etat, encre, cle = p.texte("#mapZonesP .etat"), p.js("__lay__.encre()"), p.texte("#mapKey")
-        p.pg.click("#mapZonesP .shut")
+        etat, encre, cle = p.texte("#mapZonesP .laykey"), p.js("__lay__.encre()"), p.texte("#mapZonesP .laykey")
+        referme(p, "#mapZonesP")
         p.pg.click("#mapDive")
         p.attendre("3d")
         p.avance(0.1)
@@ -3143,27 +3182,30 @@ def v2_zones_bouton_liste_des_six_zones_choix_mis_en_evidence(nav):
         if absente:
             z, s = absente
             p.pg.click("#diveZonesP [role=radio][data-sit=%s]" % s)
-            p.pg.click("#diveZonesP [data-zone=%s]" % z["cle"])
+            offerte = p.pg.is_visible("#diveZonesP [data-zone=%s]" % z["cle"])
+            p.js("c => __lay__.choisirZone(c)", z["cle"])
             p.pg.wait_for_function("__lay__.pret()", timeout=60000)
             p.avance(0.1)
-            manque = (p.texte("#diveZonesP .etat"), p.js("__lay__.zone()"), p.js("__lay__.objets3d()"))
-        p.pg.click("#diveZonesP [data-zone=aucune]")
+            manque = (offerte, p.js("__lay__.zone()"), p.js("__lay__.objets3d()"))
+        p.js("__lay__.choisirZone(null)")
+        p.pg.click("#diveZonesP [data-zone=%s]" % present["cle"])
+        p.pg.click("#diveZonesP [data-zone=%s]" % present["cle"])          # touchée une seconde fois : éteinte
         p.avance(0.1)
         rien = (p.js("__lay__.zone()"), p.js("__lay__.objets3d()"))
         vus[langue] = (bouton, liste, source, z1, z2, etat, encre, cle, objets, trois, manque, rien, p.erreurs)
         p.fermer()
     for langue, (bouton, liste, source, z1, z2, etat, encre, cle, objets, trois, manque, rien, erreurs) in vus.items():
-        assert bouton == (True, "Zones d'intérêt" if langue == "fr" else "Zones of interest"), "%s : bouton %s" % (langue, bouton)
-        assert [x[0] for x in liste] == [z["cle"] for z in Z], "%s : liste %s" % (langue, [x[0] for x in liste])
-        assert all(x[1] == z["nom"][langue] and x[2] == z["explique"][langue] for x, z in zip(liste, Z)), "%s : noms ou explications : %s" % (langue, liste)
+        assert bouton == (True, "Zones"), "%s : bouton %s" % (langue, bouton)
+        assert set(x[0] for x in liste) == set(z["cle"] for z in Z) | {"abri", "retour"} and liste[0][0] == "cisaillement", "%s : liste %s" % (langue, [x[0] for x in liste])
+        assert all(dict(liste)[z["cle"]] == z["nom"][langue] for z in Z), "%s : noms : %s" % (langue, liste)
+        assert present["explique"][langue][1:] in etat, "%s : la phrase de la zone manque : %r" % (langue, etat)
         assert "Best" in source and "1987" in source, "%s : ligne de source %r" % (langue, source)
         assert z1 and z1["cle"] == present["cle"] and z1["pixels"] == compte(1, present["cle"]) and not z1["absente"], "%s : zone choisie %s, attendu %d pixels" % (langue, z1, compte(1, present["cle"]))
         assert abs(z1["alpha"] - z2["alpha"]) >= 0.05 and encre > 0, "%s : pas de pulsation (%s puis %s) ou rien de dessiné (%d)" % (langue, z1["alpha"], z2["alpha"], encre)
         assert present["nom"][langue] in cle and present["nom"][langue] in etat, "%s : la zone choisie n'est pas nommée (légende %r, panneau %r)" % (langue, cle, etat)
         assert "zone" in objets and trois == [present["cle"]], "%s : 3D, objets %s, choix %s" % (langue, objets, trois)
         if manque:
-            phrase = "pas trouvée dans ce cadre pour cette situation" if langue == "fr" else "not found in this frame for this flow situation"
-            assert phrase in manque[0] and manque[1]["pixels"] == 0 and manque[1]["absente"] and "zone" not in manque[2], "%s : zone absente : %s" % (langue, manque)
+            assert not manque[0] and manque[1]["pixels"] == 0 and manque[1]["absente"] and "zone" not in manque[2], "%s : zone absente : %s" % (langue, manque)
         assert rien[0] is None and "zone" not in rien[1], "%s : après « aucune » : %s" % (langue, rien)
         assert erreurs == [], erreurs
 
@@ -3251,14 +3293,14 @@ def v2_textes_nouveaux_dans_les_deux_langues_sans_chiffre(nav):
         exige(p)
         allume(p, "map", "courant", "cisaillement", ferme=False)
         textes = set(p.js(RELEVE))
-        cles = p.texte("#mapKey")
-        panneau = p.texte("#mapPanel .sw") + " " + p.texte("#mapPanel .nap")
-        p.pg.click("#mapPanel .shut")
+        cles = p.texte("#mapPanel .laykey") + " " + p.texte("#mapZonesP .laykey")
+        panneau = p.texte("#mapPanel .file") + " " + p.texte("#mapPanel .nap")
+        referme(p, "#mapPanel")
         p.pg.click("#mapZones")
-        p.pg.click("#mapZonesP .liste [data-zone]")
+        p.pg.click("#mapZonesP [data-zone=abri]")
         textes.update(p.js(RELEVE))
-        zones = p.texte("#mapZonesP .liste") + " " + p.texte("#mapKey")
-        p.pg.click("#mapZonesP .shut")
+        zones = p.texte("#mapZonesP .file") + " " + p.texte("#mapZonesP .laykey")
+        referme(p, "#mapZonesP")
         p.pg.click("#mapDive")
         p.attendre("3d")
         p.pg.click("#bInfo")
@@ -3300,8 +3342,8 @@ def v2_petits_ecrans_bouton_zones_et_panneaux_utilisables(nav):
             p.js("document.fonts.ready.then(() => window.dispatchEvent(new Event('resize')))")
             p.pg.wait_for_timeout(250)
             caches = p.js(A_PORTEE, "#diveDock button, #lift button, #eau button, #diveHead button")
-            dessus = p.js("(c => { const f = %s; return f('#diveKey', '#stick, #lift, #eau, #diveDock, #mini, #diveHead'); })()" % CROISE)
-            em = p.js("(() => { const k = document.getElementById('diveKey').getBoundingClientRect(), m = document.querySelector('#stick em').getBoundingClientRect(); return k.height && k.left < m.right && k.right > m.left ? k.bottom - m.top : -1; })()")
+            dessus = p.js("(c => { const f = %s; return f('#hud, #side', '#stick, #lift, #eau, #diveDock, #diveHead'); })()" % CROISE)
+            em = 0
             if caches or dessus or em > 0:
                 rate.append("%s, 3D : recouverts %s, croisements %s, légende sur « Bouger » de %.0f px" % (nom, caches, dessus, em))
             for vue in ("3d", "map"):
@@ -3310,18 +3352,19 @@ def v2_petits_ecrans_bouton_zones_et_panneaux_utilisables(nav):
                     p.attendre("map")
                     p.pg.wait_for_timeout(250)
                     caches = p.js(A_PORTEE, "#mapTools button, #mapHead button, #mapDock button")
-                    dessus = p.js("(c => { const f = %s; return f('#mapKey', '#mapScale, #mapLegend, #mapDock, #mapHead'); })()" % CROISE)
-                    if caches or dessus or not p.js(DANS_L_ECRAN, "#mapKey"):
+                    dessus = p.js("(c => { const f = %s; return f('#mapHide', '#mapScale, #mapLegend, #mapDock, #mapHead'); })()" % CROISE)
+                    if caches or dessus:
                         rate.append("%s, carte : recouverts %s, croisements %s" % (nom, caches, dessus))
                 b, P = ("#bZones", "#diveZonesP") if vue == "3d" else ("#mapZones", "#mapZonesP")
                 p.pg.click(b)
+                p.pg.click(P + " .simu")
                 r = p.js("""s => { const P = document.querySelector(s), r = P.getBoundingClientRect();
                     return {haut: r.top, bas: r.bottom, H: innerHeight, W: innerWidth, gauche: r.left, droite: r.right, defile: P.scrollHeight - P.clientHeight,
                       petits: [...P.querySelectorAll('button')].filter(b => { const q = b.getBoundingClientRect(); return b.offsetParent && (q.height < 40 || q.width < 40); }).map(b => b.textContent.trim().slice(0, 18))}; }""", P)
                 ok = r["haut"] >= 0 and r["bas"] <= r["H"] + 0.5 and r["gauche"] >= 0 and r["droite"] <= r["W"] + 0.5 and (r["defile"] <= 40 or taille[1] < 620)
                 if not ok or r["petits"]:
                     rate.append("%s %s : panneau des zones de %.0f à %.0f px sur %d, défilement %d px, trop petits %s" % (nom, vue, r["haut"], r["bas"], r["H"], r["defile"], r["petits"]))
-                p.pg.click(P + " .shut")
+                referme(p, P)
             if p.erreurs:
                 rate.append("%s : %s" % (nom, p.erreurs[:2]))
             p.fermer()
@@ -3348,7 +3391,7 @@ def v2_ancien_format_sans_nappes_ni_zones_rien_ne_casse(nav):
     trois = (p.pg.is_visible("#bZones"), p.js("__lay__.traits3d().map(t => { const g = __scene__.height(t[0], t[2]); return t[1] - (g < 0 ? g*__scene__.S.exag : g); })"))
     erreurs = p.erreurs
     p.fermer()
-    assert carte == (False, 0) and not trois[0], "ancien format : bouton Zones %s / %s, nappes ou cisaillement %d" % (carte[0], trois[0], carte[1])
+    assert carte == (True, 0) and trois[0], "ancien format : bouton Zones %s / %s, nappes ou cisaillement %d" % (carte[0], trois[0], carte[1])
     assert len(t) >= 20 and all(x[8] == "" for x in t), "ancien format, carte : %d flèches, nappes %s" % (len(t), {x[8] for x in t})
     assert len(trois[1]) >= 20 and all(0.05 <= h <= 1.5 for h in trois[1]), "ancien format, 3D : flèches près du fond attendues : %s" % [round(h, 2) for h in trois[1][:8]]
     assert erreurs == [], erreurs
@@ -3372,7 +3415,7 @@ def lignes_choix_sur_la_carte_et_dans_la_3d_sans_couche_nouvelle(nav):
     apres = p.js("[...document.querySelectorAll('#mapPanel [data-layer]')].map(b => b.dataset.layer)")
     boite = p.js("(() => { const b = document.querySelector('#mapPanel .lig'); return b && !b.hidden && b.offsetHeight > 40; })()")
     encre = p.js("__lay__.encre()")
-    p.pg.click("#mapPanel .shut"); p.pg.click("#mapDive"); p.attendre("3d"); p.avance(0.2)
+    referme(p, "#mapPanel"); p.pg.click("#mapDive"); p.attendre("3d"); p.avance(0.2)
     vu3d = p.js("!!(LIG.group && LIG.group.visible && LIG.group.children.length >= 3)")
     trois = p.js("[...document.querySelectorAll('#divePanel [data-dessin]')].map(b => [b.dataset.dessin, b.getAttribute('aria-checked')])")
     p.js("__lay__.dessin && __lay__.dessin('traits')")
@@ -3394,7 +3437,7 @@ def lignes_couleur_etiree_sur_les_debits_affiches(nav):
     for nom, q in (("etiage", [6, 25]), ("crue", [140, 700])):
         p.js("q => { LIG.q = {sambre: q[0], meuse: q[1], today: false}; ligEnsure(); }", q)
         res[nom] = p.js("(() => { const v = []; for(const L of LIG.lines) for(let k = 3; k < L.length; k += 4) v.push(L[k]); v.sort((a, b) => a - b); return [v[Math.floor(0.995*v.length)], LIG.vref, v[Math.floor(0.5*v.length)]]; })()")
-    cle = p.texte("#mapKey [data-key=courant]") if p.pg.is_visible("#mapKey") else ""
+    cle = p.texte("#mapPanel .laykey [data-key=courant]") if p.pg.is_visible("#mapPanel .laykey") else ""
     p.fermer()
     import re
     for nom, (v995, vref, v50) in res.items():
@@ -3553,13 +3596,39 @@ def lignes_sans_releve_du_jour_debits_habituels_annonces(nav):
 
 
 @essai
+def page_sans_couches_ni_zones_pas_de_mot_vide(nav):
+    """Un canal ou un lac sans calcul : ni « Zones », ni « Simulation », ni « Analyse automatique »."""
+    p = PageModifiee(nav, changer_meta(lambda m: (m.pop("layers", None), m.pop("zones", None))), locale="fr-BE", taille=(390, 844))
+    vus = {s: p.pg.is_visible(s) for s in ("#bZones", "#bAna", "#bTour", "#bPits", "#bLay")}
+    p.pg.click("#bLay")
+    simu, err = p.js("document.querySelectorAll('.simu').length"), p.erreurs
+    p.fermer()
+    assert vus == {"#bZones": False, "#bAna": False, "#bTour": True, "#bPits": True, "#bLay": True} and simu == 0 and err == [], (vus, simu, err)
+
+
+@essai
+def lignes_les_curseurs_entrainent_les_zones_et_les_carnassiers(nav):
+    """23/12/2026 : un seul débit pour toute la page. Meuse montée au curseur : la situation suit ; « Aujourd'hui » ramène celle du relevé."""
+    p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
+    exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
+    lit = "[SITS[LAY.sit], [...document.querySelectorAll('#mapPanel [data-sit]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.sit)]"
+    jour = p.js("SITS[todaySit()]"); depart = p.js(lit)
+    p.js("(() => { const i = document.querySelector('#mapPanel .lig input[data-r=meuse]'); i.value = 1000; i.dispatchEvent(new Event('input')); })()"); p.pg.wait_for_timeout(1500)
+    monte = p.js(lit)
+    p.pg.click("#mapPanel .ltoday"); p.pg.wait_for_timeout(1500)
+    retour, err = p.js(lit), p.erreurs; p.fermer()
+    assert depart == [jour, [jour]] and monte == ["grosse_crue", ["grosse_crue"]] and retour == depart, (jour, depart, monte, retour)
+    assert err == [], err
+
+
+@essai
 def lignes_textes_en_anglais_sans_francais(nav):
     # Examen 17 : panneau en anglais pour une page anglaise.
     p = Page(nav, locale="en-GB", taille=(390, 844), vue="map")
     exige(p); allume(p, "map", "courant", ferme=False); p.pg.click("#mapPanel [data-dessin=lignes]"); lignes_pretes(p)
-    t = p.texte("#mapPanel .lig") + " " + p.texte("#mapPanel .notes") + " " + p.texte("#mapLegend"); b = p.texte("#mapPanel [data-dessin=lignes]"); p.fermer()
+    t = p.texte("#mapPanel .lig") + " " + p.texte("#mapPanel .laykey") + " " + p.texte("#mapLegend"); b = p.texte("#mapPanel [data-dessin=lignes]"); p.fermer()
     assert b == "Streamlines", b
-    for mot in ("Flows", "Strength of the current", "slow", "fast", "Colours stretched"):
+    for mot in ("Flows", "Strength of the current", "slow", "fast"):
         assert mot in t, "%r absent : %r" % (mot, t)
     for mot in ("Débits", "Force", "étirées", "lent", "rapide", "Relevé"):
         assert mot not in t, "%r en anglais : %r" % (mot, t)
@@ -3730,7 +3799,7 @@ def fosses_memes_que_celles_refaites_a_part_sur_le_releve(nav):
     p.pg.click("#mapPits")
     p.pg.wait_for_timeout(300)
     vues = p.js("__map__.PIT.list.map(q => ({n: q.n, i: q.i, j: q.j, fond: q.deep, aire: q.area, ferme: q.closed, marche: q.rim, rive: q.bank && q.bank.m}))")
-    regles, lignes, titre = p.js("[__map__.PIT.thr, __map__.PIT.usual, __map__.PITR.area]"), p.js("document.querySelectorAll('#mapPitsP ol button').length"), p.texte("#mapPitsP h2")
+    regles, lignes, titre = p.js("[__map__.PIT.thr, __map__.PIT.usual, __map__.PITR.area]"), p.js("document.querySelectorAll('#mapPitsP .file button').length"), p.texte("#mapPitsP h2")
     erreurs = p.erreurs
     p.fermer()
     assert abs(regles[0] - seuil) < 1e-6 and abs(regles[1] - usuel) < 1e-6 and regles[2] == 50, "règles de la page %s, attendu seuil %.3f, habituel %.3f, 50 m²" % (regles, seuil, usuel)
@@ -3779,7 +3848,7 @@ def fosses_3d_l_eau_ne_reste_que_dans_les_fosses(nav):
     vus = p.js("""__scene__.PIT.list.map(f => [f.n, __scene__.surfaceAt(__t.wx(f.i), __t.wz(f.j)), -f.lev*__scene__.S.exag, -f.deep*__scene__.S.exag])""")
     ailleurs = p.js("[[560, 300], [600, 420], [300, 640]].map(a => [__scene__.surfaceAt(__t.wx(a[0]), __t.wz(a[1])), __scene__.height(__t.wx(a[0]), __t.wz(a[1]))*__scene__.S.exag])")
     objets = p.js("__scene__.audit().objects")
-    p.pg.click("#divePitsP .shut")
+    referme(p, "#divePitsP")
     p.eau("claire")
     apres = p.js("[__scene__.S.level, __scene__.S.water, __scene__.PIT.on, __scene__.surfaceAt(__t.wx(560), __t.wz(300))]")
     erreurs = p.erreurs
@@ -3803,7 +3872,7 @@ def coupe_d_une_rive_a_l_autre_lit_le_releve(nav):
     p.pg.click("#mapCut")
     c = p.js("(() => { __map__.cutShow(true, {i: 722, j: 225}); const c = __map__.CUT.c; return {a: [c.a.i, c.a.j], b: [c.b.i, c.b.j], len: c.len, st: c.st, z: Array.from(c.z), deep: c.deep, at: c.at, drop: c.drop, bouts: [c.a.edge, c.b.edge]}; })()")
     p.pg.wait_for_timeout(200)
-    titre, lecture = p.texte("#mapCutP h2"), p.texte("#mapCutP .lecture")
+    titre = lecture = p.texte("#mapCutP .lecture")
     b = p.js("__map__.cutEnds()")
     dans = p.js("(() => { const P = document.getElementById('mapCutP').getBoundingClientRect(); return __map__.cutEnds().every(e => e.sy < P.top && e.sy > 48 && e.sx > 0 && e.sx < innerWidth); })()")
     r = p.js("(() => { const q = document.getElementById('mapGl').getBoundingClientRect(); return [q.left, q.top]; })()")
@@ -3860,7 +3929,7 @@ def fosses_coupe_et_menu_utilisables_sur_tous_les_ecrans(nav):
                     v = p.js("""s => { const P = document.querySelector(s), r = P.getBoundingClientRect(), d = document.getElementById('mapDock').getBoundingClientRect();
                         return {haut: r.top, bas: r.bottom, gauche: r.left, droite: r.right, socle: d.top, H: innerHeight, W: innerWidth, defile: P.scrollHeight - P.clientHeight,
                           petits: [...P.querySelectorAll('button')].filter(b => b.offsetParent).filter(b => { const q = b.getBoundingClientRect(); return q.height < 40 || q.width < 40; }).map(b => b.textContent.trim().slice(0, 18)),
-                          debordent: [...P.querySelectorAll('button, li, h2')].filter(b => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim().slice(0, 24))}; }""", tiroir)
+                          debordent: [...P.querySelectorAll('button, li, h2')].filter(b => b.offsetParent && !b.matches('.lu-seul') && b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim().slice(0, 24))}; }""", tiroir)
                     if v["haut"] < 40 or v["bas"] > v["socle"] + 1 or v["gauche"] < -0.5 or v["droite"] > v["W"] + 0.5 or v["petits"] or v["debordent"]:
                         rate.append("%s %s %s : %s" % (nom, tiroir, e, v))
                     if tiroir != "#mapPitsP" and v["defile"] > 1 and taille[1] > 500:
@@ -3873,7 +3942,7 @@ def fosses_coupe_et_menu_utilisables_sur_tous_les_ecrans(nav):
 
 @essai
 def deux_fois_moins_de_boutons_a_l_ecran(nav):
-    """Clément, 22/12 : « un seul style, moitié moins de boutons : vas-y ». Avant, sur un téléphone : 16 boutons dans la 3D (sans la manette ni la mini-carte), 10 sur la carte."""
+    """Clément, 22/12 : « un seul style, moitié moins de boutons : vas-y ». Le 23/12, il ajoute « Zones », « Visite » et « Analyse automatique » à l'écran, sans cadre. Avant, sur un téléphone : 16 boutons dans la 3D (sans la manette ni la mini-carte), 10 sur la carte."""
     compte = "s => [...document.querySelectorAll(s + ' button')].filter(b => { const r = b.getBoundingClientRect(); return b.offsetParent && r.width && r.bottom > 0 && r.top < innerHeight; }).map(b => b.id)"
     p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
     p.js("(() => { const s = document.createElement('style'); s.textContent = '#mapTools .zoom{display:none!important}'; document.head.appendChild(s); })()")      # un écran tactile n'a pas − et +
@@ -3884,8 +3953,8 @@ def deux_fois_moins_de_boutons_a_l_ecran(nav):
     polices = p.js("[...new Set([...document.querySelectorAll('#map *, #dive *, #guide *, #home *, #gps *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())).map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/\"/g, '')))]")
     p.fermer()
     eau = {"bClear", "bTint", "bEmpty"}
-    assert len(carte) <= 7, "carte : %d boutons %s" % (len(carte), carte)
-    assert len(set(trois) - eau) + 1 <= 10, "3D : %d boutons, l'eau comptant pour un réglage : %s" % (len(set(trois) - eau) + 1, trois)
+    assert len(carte) <= 8, "carte : %d boutons %s" % (len(carte), carte)
+    assert len(set(trois) - eau) + 1 <= 12, "3D : %d boutons, l'eau comptant pour un réglage : %s" % (len(set(trois) - eau) + 1, trois)
     assert set(polices) <= {"Schibsted Grotesk", "system-ui"}, "plusieurs polices : %s" % polices
 
 

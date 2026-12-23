@@ -286,3 +286,20 @@ Sans ce fichier, le choix « Poissons » garde simplement les points.
   phrase `explique` de la règle. Ces phrases sont dans `couches/regles.json` ; elles redisent le passage cité, rien de plus. Bouton caché sans couche Carnassiers.
 - Les couches, le débit et la zone choisis par l'utilisateur sont remis comme avant à la fin ou au premier toucher.
 - Essais : huit nouveaux (`visite_…`, `analyse_…`), dont un qui relit les zones dans l'image sans passer par la page.
+
+## Changements du 23/12/2026 — plus aucun cadre, deux niveaux, un seul débit (décisions de Clément)
+
+- **Plus aucun cadre** sur la carte et dans la 3D : des mots et des signes posés sur la rivière, une ombre pour les lire, deux voiles en haut et en bas
+  (`.voile`). Seules les fiches à lire ou à remplir (Sources et limites, Point GPS) gardent un verre sombre. Essai : `aucun_cadre_a_l_ecran_et_le_courant_passe_partout`.
+- **Deux niveaux.** En bas : Fosses, Zones, Couches (et Coupe sur la carte), trois points. Chaque bouton pose une ligne de mots (`.file`) et une phrase (`.laykey`).
+  Le dernier mot, « Simulation » (`.simu`), ouvre le second niveau (`.opt`) : débit, dessin, hauteur, arrivées, curseurs. `sheetFit` mesure la ligne et remonte la manette.
+- **Zones** réunit les carnassiers, le cisaillement (bande et ligne ensemble), les zones de calme, les contre-courants et les zones de Best. Une zone absente au débit choisi
+  n'est pas proposée. Dans la 3D, la vue s'y rend (`placeShow`). Les teintes ne viennent plus avec la couche Courant ; un trait de contre-courant reste violet.
+- **Un seul débit pour toute la page** : celui du jour à l'ouverture (`todaySit`, la plus haute des deux rivières) ; les curseurs entraînent aussi les zones (`ligFollow`).
+- **Visite** : `TOUR_SLOW` règle son allure (2 = deux fois plus lente que la première, environ 2 min 45 à Namur). Nom une seconde après le départ de la caméra. Fosses vides en une
+  seconde, sans teinte. Une visite coupée reprend au même lieu.
+- **Analyse** : rien n'avance seul ; Précédent, Suivant, compteur, accès direct aux quatre débits. Glisser le doigt laisse la phrase à l'écran. Un spot peut avoir ses propres phrases
+  dans `META.recit` (situation → « intro » ou numéro de règle → fr, en) ; sans elles, la phrase `explique` de la règle. Celles de Namur : `scene_spot/recit_confluence.json`,
+  à ne jamais reprendre pour un autre spot.
+- **Vocabulaire** : « médian » remplace « habituel » à l'écran et dans le mode d'emploi (les noms `usual`, `habituel` restent dans le code et les données).
+- Essais : 132, dont cinq nouveaux. Échoue toujours, comme avant : `accueil_onglet_reglementation_ou_la_peche_est_interdite`.

@@ -14,7 +14,7 @@ QUELS = sys.argv[3:]
 sys.argv = [sys.argv[0], SITE, VENDOR]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import essais  # noqa: E402  (Page, servir, allume, situation, appui_long)
-from essais import Page, allume, situation, appui_long  # noqa: E402
+from essais import Page, allume, referme, situation, appui_long  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 TEL = (390, 844)
@@ -35,6 +35,7 @@ REPERES = r"""(liste => {
     else if(pos === 'c'){ x = r.left + r.width/2 - d/2; y = r.top + r.height/2 - d/2; }
     else if(pos === 'tr'){ x = r.right - d + 8; y = r.top - 10; }
     else if(pos === 'br'){ x = r.right - d; y = r.bottom - d; }
+    else if(pos === 'bout'){ x = e.lastElementChild.getBoundingClientRect().right + 5; y = r.top + r.height/2 - d/2; }
     else if(pos === 'coin'){ x = r.left + 4; y = r.top + 6; }
     else if(pos === 'angle'){ x = r.left + 28; y = r.top + r.height/2 - d/2; }
     else { x = r.left - 10; y = r.top - 10; }
@@ -88,8 +89,8 @@ def vers_confluence(p, k=2.4):
 def carte(nav, locale, code):
     p = page(nav, locale, "map")
     p.pg.wait_for_timeout(500)
-    photo(p, "carte", code, [("#mapHome", 1, "angle", False, 20), ("#mapHead .bascule", 2, "l"), ("#mapScale", 3, "t"), ("#mapLegend", 4, "tr", False),
-                             *bandeau(("#mapPits", 5), ("#mapCut", 6), ("#mapLay", 7), ("#mapMore", 8))])
+    photo(p, "carte", code, [("#mapHome", 1, "angle", False, 20), ("#mapHead .bascule", 2, "l", False), ("#mapScale", 3, "t", False), ("#mapLegend", 4, "t", False),
+                             *bandeau(("#mapPits", 5), ("#mapZones", 6), ("#mapLay", 7), ("#mapCut", 8), ("#mapMore", 9)), ("#mapHide", 10, "l", False)])
     erreurs = p.erreurs
     p.fermer()
     return erreurs
@@ -101,11 +102,10 @@ def bandeau(*boutons):
 
 
 def reperes_panneau(P):
-    """Les dix repères du tiroir « Couches », dans l'ordre de la liste du mode d'emploi."""
-    L = P + " [role=switch][data-layer=%s]"
-    return [(L % "courant", 1, "tr", False, 20), (L % "cisaillement", 2, "tr", False, 20), (L % "reglementation", 3, "tr", False, 20),
-            (L % "egouts", 4, "tr", False, 20), (L % "bassins", 4, "tr", False, 20), (L % "reperes", 5, "tr", False, 20), (P + " .vers", 6, "tr", False, 20),
-            (P + " [role=radio][data-sit]", 7, "tl", False, 20), (P + " [data-dessin]", 8, "tl", False, 20), (P + " [data-nappe]", 9, "tl", False, 20)]
+    """Les huit repères de la ligne « Couches » et de « Simulation », dans l'ordre de la liste du mode d'emploi (23/12/2026)."""
+    L = P + " .file [data-layer=%s]"
+    return [(L % "courant", 1, "t", False, 20), (L % "reglementation", 2, "t", False, 20), (L % "reperes", 3, "t", False, 20), (P + " .simu", 4, "t", False, 20),
+            (P + " .sit", 5, "bout", False, 20), (P + " .dessin", 6, "bout", False, 20), (P + " .nap", 7, "bout", False, 20), (P + " .arr", 8, "bout", False, 20)]
 
 
 def fosses(nav, locale, code):
@@ -132,10 +132,9 @@ def coupe(nav, locale, code):
     p.pg.wait_for_timeout(300)
     photo(p, "coupe", code, [],
           points=[(1, "(() => { const e = cutEnds()[0], r = document.getElementById('mapGl').getBoundingClientRect(); return [r.left + e.x - 46, r.top + e.y - 12]; })()"),
-                  (2, "(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector('#mapCutP h2')); const b = g.getBoundingClientRect(); return [b.right + 9, b.top + b.height / 2 - 12]; })()"),
                   (3, "(() => { const b = document.querySelector('#mapCutP .profil').getBoundingClientRect(); return [b.left + b.width / 2 - 12, b.top - 7]; })()"),
-                  (4, "(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector('#mapCutP .lecture')); const T = [...g.getClientRects()], y0 = Math.min(...T.map(b => b.top)), L = T.filter(b => b.top < y0 + 6), b = {right: Math.max(...L.map(b => b.right)), top: y0, height: L[0].height}; return [b.right + 9, b.top + b.height / 2 - 12]; })()"),
-                  (5, "(() => { const b = document.querySelector('#mapCutP .actes').getBoundingClientRect(); return [b.left + 7, b.top + b.height / 2 - 12]; })()")])
+                  (2, "(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector('#mapCutP .lecture')); const T = [...g.getClientRects()], y0 = Math.min(...T.map(b => b.top)), L = T.filter(b => b.top < y0 + 6), b = {right: Math.max(...L.map(b => b.right)), top: y0, height: L[0].height}; return [Math.min(b.right + 6, innerWidth - 26), b.top - 26]; })()"),
+                  (4, "(() => { const b = document.querySelector('#mapCutP .actes').getBoundingClientRect(); return [b.left + 172, b.top + b.height / 2 - 12]; })()")])
     erreurs = p.erreurs
     p.fermer()
     return erreurs
@@ -156,11 +155,14 @@ def trois_d_fosses(nav, locale, code):
 
 
 def couches(nav, locale, code):
-    p = page(nav, locale, "map", (390, 1100))
+    p = page(nav, locale, "map", (480, 1100))
     essais.exige(p)
     allume(p, "map", "courant", ferme=False)
+    p.pg.click("#mapPanel .simu")
+    p.js("document.querySelector('#mapPanel .file').scrollLeft = 0")
+    p.pg.wait_for_timeout(500)
     r = p.js("(() => { const r = document.getElementById('mapPanel').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
-    photo(p, "couches", code, reperes_panneau("#mapPanel"), clip={"x": 0, "y": max(0, r[1]), "width": 390, "height": r[3]})
+    photo(p, "couches", code, reperes_panneau("#mapPanel"), clip={"x": 0, "y": max(0, r[1] - 26), "width": 480, "height": r[3] + 26})
     erreurs = p.erreurs
     p.fermer()
     return erreurs
@@ -186,9 +188,11 @@ def zones(nav, locale, code):
     essais.exige(p)
     p.pg.click("#mapZones")
     p.pg.click("#mapZonesP [data-zone=cisaillement]")
+    p.pg.click("#mapZonesP .simu")
+    p.js("document.querySelector('#mapZonesP .file').scrollLeft = 0")
     p.pg.wait_for_timeout(200)
-    photo(p, "zones-liste", code, [("#mapZonesP [role=radio][data-sit], #mapZonesP [data-sit]", 1, "tl", False), ("#mapZonesP [data-zone=cisaillement]", 2, "tr")])
-    p.pg.click("#mapZonesP .shut")
+    photo(p, "zones-liste", code, [("#mapZonesP [data-zone=cisaillement]", 1, "t", False), ("#mapZonesP .sit", 2, "l", False, 20)])
+    referme(p, "#mapZonesP")
     p.pg.click("#mapHide")
     vers_confluence(p, 2.0)
     p.pg.wait_for_timeout(300)
@@ -219,8 +223,8 @@ def lignes(nav, locale, code):
     allume(p, "map", "courant", ferme=False)
     p.pg.click("#mapPanel [data-dessin=lignes]")
     p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
-    p.js("LIG.q = {sambre: 90, meuse: 500, today: false}; ligEnsure(); ligPanel();")
-    p.pg.click("#mapPanel .shut")
+    p.js("LIG.q = {sambre: 90, meuse: 500, today: false}; ligEnsure(); LAY.sit = ligClasse(LIG.q, 0); layChanged();")
+    referme(p, "#mapPanel")
     p.pg.click("#mapHide")
     vers_confluence(p, 2.4)
     p.pg.wait_for_timeout(300)
@@ -234,10 +238,10 @@ def trois_d(nav, locale, code):
     p = page(nav, locale, "3d")
     p.pg.click("#bTop")
     p.avance(6)
-    p.pg.click("#diveMoreP .shut") if p.pg.is_visible("#diveMoreP") else None
+    referme(p, "#diveMoreP")
     p.avance(0.5)
-    photo(p, "3d", code, [("#bHome", 1, "angle", False, 20), ("#diveHead .bascule", 2, "l"), ("#hud", 3, "br", False), ("#mini", 4, "b"), ("#stick", 5, "tr", False), ("#lift", 6, "l"),
-                          ("#eau", 7, "tl"), *bandeau(("#bPits", 8), ("#bLay", 9), ("#bMore", 10))])
+    photo(p, "3d", code, [("#bHome", 1, "angle", False, 20), ("#diveHead .bascule", 2, "l", False), ("#hud", 3, "r", False), ("#mini", 4, "l", False), ("#bTour", 5, "l", False), ("#stick", 6, "tr", False), ("#lift", 7, "l", False), ("#bHide", 8, "l", False),
+                          ("#bClear", 9, "l", False), *bandeau(("#bPits", 10), ("#bZones", 11), ("#bLay", 12), ("#bMore", 13))])
     erreurs = p.erreurs
     p.fermer()
     return erreurs
@@ -265,8 +269,12 @@ def _visite(nav, locale, code, mode, nom, secondes):
     p.js("layLoad()")
     p.pg.wait_for_function("LAY.ready", timeout=60000)
     p.js("m => __scene__.tourStart(m)", mode)
-    for _ in range(int(secondes)):
-        p.avance(1)
+    if mode == "ana":
+        p.avance(0.2)
+        p.js("anaGo(1)")                    # du titre du débit normal à son premier endroit
+    while secondes > 0:
+        p.avance(min(1, secondes))
+        secondes -= 1
     photo(p, nom, code)
     erreurs = p.erreurs
     p.fermer()
@@ -274,11 +282,11 @@ def _visite(nav, locale, code, mode, nom, secondes):
 
 
 def trois_d_visite(nav, locale, code):
-    return _visite(nav, locale, code, "", "3d-visite", 12)
+    return _visite(nav, locale, code, "", "3d-visite", 16.4)
 
 
 def trois_d_analyse(nav, locale, code):
-    return _visite(nav, locale, code, "ana", "3d-analyse", 23)
+    return _visite(nav, locale, code, "ana", "3d-analyse", 5)
 
 
 def trois_d_intro(nav, locale, code):
@@ -299,7 +307,7 @@ def trois_d_bouillons(nav, locale, code):
     situation(p, "3d", "grosse_crue")
     allume(p, "3d", "courant", ferme=False)
     essais.nappes(p, "#divePanel", ["surface", "mi", "fond"])
-    p.pg.click("#divePanel .shut")
+    referme(p, "#divePanel")
     p.pg.wait_for_function("__lay__.pret()", timeout=60000)
     p.pg.click("#bHide")
     st = p.js("META.tour.stops[1]")      # la pointe, vue de côté depuis l'aval de la Meuse, plus bas que pour « 3d-couches »
@@ -319,11 +327,14 @@ def vue_pointe(p, dx=60, eyes=40, pitch=-0.55):
 
 
 def trois_d_panneau(nav, locale, code):
-    p = page(nav, locale, "3d", (390, 1100))
+    p = page(nav, locale, "3d", (480, 1100))
     essais.exige(p)
     allume(p, "3d", "courant", ferme=False)
+    p.pg.click("#divePanel .simu")
+    p.js("document.querySelector('#divePanel .file').scrollLeft = 0")
+    p.pg.wait_for_timeout(500)
     r = p.js("(() => { const r = document.getElementById('divePanel').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
-    photo(p, "3d-panneau", code, reperes_panneau("#divePanel"), clip={"x": 0, "y": max(0, r[1]), "width": 390, "height": r[3]})
+    photo(p, "3d-panneau", code, reperes_panneau("#divePanel"), clip={"x": 0, "y": max(0, r[1] - 26), "width": 480, "height": r[3] + 26})
     erreurs = p.erreurs
     p.fermer()
     return erreurs
@@ -349,8 +360,8 @@ def trois_d_lignes(nav, locale, code):
     allume(p, "3d", "courant", ferme=False)
     p.pg.click("#divePanel [data-dessin=lignes]")
     p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
-    p.js("LIG.q = {sambre: 90, meuse: 500, today: false}; ligEnsure(); ligPanel();")
-    p.pg.click("#divePanel .shut")
+    p.js("LIG.q = {sambre: 90, meuse: 500, today: false}; ligEnsure(); LAY.sit = ligClasse(LIG.q, 0); layChanged();")
+    referme(p, "#divePanel")
     p.pg.click("#bHide")
     vue_pointe(p)
     p.avance(2)
@@ -365,9 +376,12 @@ def trois_d_zones(nav, locale, code):
     essais.exige(p)
     p.pg.click("#bZones")
     p.pg.click("#diveZonesP [data-zone=cisaillement]")
+    p.pg.click("#diveZonesP .simu")
+    p.js("document.querySelector('#diveZonesP .file').scrollLeft = 0")
+    p.avance(2.6)
     p.pg.wait_for_timeout(300)
-    photo(p, "3d-zones-liste", code, [("#diveZonesP [role=radio][data-sit], #diveZonesP [data-sit]", 1, "tl", False), ("#diveZonesP [data-zone=cisaillement]", 2, "tr")])
-    p.pg.click("#diveZonesP .shut")
+    photo(p, "3d-zones-liste", code, [("#diveZonesP [data-zone=cisaillement]", 1, "t", False), ("#diveZonesP .sit", 2, "l", False, 20)])
+    referme(p, "#diveZonesP")
     p.pg.click("#bHide")
     vue_pointe(p)
     p.avance(1)
@@ -408,21 +422,22 @@ def trois_d_gps(nav, locale, code):
 # 18/12/2026, Clément : « précisez les réglages dans le manuel afin que mes potes puissent chipoter ». Réglages des lignes de
 # courant, curseurs posés sur Meuse 750 / Sambre 140,5 (les tourbillons y ressortent le mieux, d'après Clément).
 def _reglages(nav, locale, code, vue, nom):
-    p = page(nav, locale, vue, (390, 1100))
+    p = page(nav, locale, vue, (420, 1100))
     essais.exige(p)
     allume(p, vue, "courant", ferme=False)
     P = "#mapPanel" if vue == "map" else "#divePanel"
+    p.pg.click(P + " .simu")
     p.pg.click(P + " [data-dessin=lignes]")
     p.pg.wait_for_function("typeof LIG !== 'undefined' && LIG.ready && !!LIG.lines", timeout=120000)
-    p.js("LIG.q = {sambre: 140.5, meuse: 750, today: false}; ligEnsure(); ligPanel();")
+    p.js("LIG.q = {sambre: 140.5, meuse: 750, today: false}; ligEnsure(); LAY.sit = ligClasse(LIG.q, 0); layChanged();")
     p.pg.wait_for_timeout(800)
     r = p.js("""s => { const a = document.querySelector(s).getBoundingClientRect(), b = document.querySelector(s + ' .lig .lq').getBoundingClientRect();
         return [a.left, a.top, a.width, b.bottom - a.top]; }""", P)
     # repères à droite ou au milieu : à gauche, ils cacheraient le début des textes (« Meuse », « Force du courant »…)
-    photo(p, nom, code, [(P + " [role=radio][data-sit]", 1, "tl", False), (P + " [data-dessin=lignes]", 2, "tr", False),
-                         (P + " .lig label:nth-of-type(1)", 3, "tr", False), (P + " .lig label:nth-of-type(2)", 4, "tr", False), (P + " .lig .lgl", 5, "tr", False),
-                         (P + " .lig .lgauge", 6, "tr", False), (P + " .lig .ltoday", 7, "tr", False), (P + " .lig .lq", 8, "tr", False)],
-          clip={"x": 0, "y": max(0, r[1]), "width": 390, "height": r[3] + 14})
+    photo(p, nom, code, [(P + " .sit", 1, "bout", False), (P + " .dessin", 2, "bout", False),
+                         (P + " .lig label:nth-of-type(1)", 3, "tr", False), (P + " .lig label:nth-of-type(2)", 4, "tr", False), (P + " .lig .lgl", 5, "br", False),
+                         (P + " .lig .lgauge", 6, "tr", False), (P + " .lig .ltoday", 7, "r", False), (P + " .lig .lq", 8, "br", False)],
+          clip={"x": 0, "y": max(0, r[1]), "width": 420, "height": r[3] + 14})
     erreurs = p.erreurs
     p.fermer()
     return erreurs
