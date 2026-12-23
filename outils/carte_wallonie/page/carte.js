@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 const C = window.CARTE, G = window.CARREAUX, L3 = window.LIEUX3D || [], B3 = window.BIEFS3D || { pages: {}, biefs: {} }, Q = window.CHERCHER, TX = window.TEXTES;
-const $ = i => document.getElementById(i), cv = $("carte"), cx = cv.getContext("2d", { alpha: false });
+const $ = i => document.getElementById(i), cv = $("carte"); let cx = cv.getContext("2d", { alpha: false });
 const COUL = { r: "#a9dcff", c: "#f5be68", l: "#78f0c4" }, NUIT = "#0b0f14", POLICE = '"Schibsted Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif';
 const FORM = "https://htmlpreview.github.io/?https://github.com/clem-tried-it/Guide-peche/blob/formulaire/demande-spot.html";
 const FOND = 13, LIGNE = 26, PRES = 7;                                  // m par pixel : fond visible, début du passage ligne -> fond, 3D proposée
@@ -66,8 +66,8 @@ function voler(x, y, e, ms) {
   demande();
 }
 const arreter = () => { vol = null; elan = null; };
-/* échelle des couleurs en rivière et en canal : 1,5 m de part et d'autre du fond médian, resserrée jusqu'à 0,5 m de près (le fond d'un canal est presque plat) ; la légende suit */
-const serre = () => NIV.pres && !RELIEF.mort ? Math.round(10 * (.5 + borne(Math.log(V.e / .2) / Math.log(3), 0, 1))) / 10 : 1.5;
+/* échelle des couleurs en rivière et en canal : 1,5 m de part et d'autre du fond médian, resserrée de près selon le relief du bief regardé (0,5 m dans un canal plat) ; la légende suit */
+let serrage = .5, serrant = 0; const serre = doux => { if (!NIV.pres || RELIEF.mort) return 1.5; const x = (doux ? serrant : serrage), e = x + (1.5 - x) * borne(Math.log(V.e / .2) / Math.log(3), 0, 1); return doux ? e : Math.round(10 * e) / 10; };
 /* m par px pour que la voie d'eau remplisse environ un quart de l'écran */
 const LARG = G.larg || {}, juste = p => p && p.bief ? borne(4 * (LARG[p.bief.id] || 40) / Math.min(W, H), .16, 2) : 1.6, versPoint = (x, y) => { const p = proche(x, y); return p.d < 150 ? borne(juste(p) * 1.5, .3, 2) : 2; };
 function cadrer(b, marge) { const e = Math.max((b[2] - b[0]) / Math.max(60, W - 2 * (marge || 30)), (b[3] - b[1]) / Math.max(60, H - Z.haut - Z.bas - 30)); const y = (b[1] + b[3]) / 2; voler((b[0] + b[2]) / 2, y + e * (Z.bas - Z.haut) / 2, Math.max(e, 1.6)); }
@@ -97,26 +97,30 @@ function charger() {
 let fondu = false;
 const voile = p => { if (!p.ok) return 0; const k = calme ? 1 : borne((performance.now() - p.ok) / 160, 0, 1); if (k < 1) fondu = true; return k; };
 const bornes = N => [Math.floor(mondeX(0) / N.L), Math.floor(mondeX(W) / N.L), Math.floor(mondeY(0) / N.L), Math.floor(mondeY(H) / N.L)];
+/* en mouvement, le calcul se fait à 60 % de la définition ; à l'arrêt, à 100 % */
+let geste = 0, reveil = 0, pas = 0; const allure = () => vol || elan || performance.now() - geste < 140 ? .6 : 1, bouger = () => { geste = performance.now(); clearTimeout(reveil); reveil = setTimeout(demande, 170); };
 function photos() {
   const T = NIV.photo, k = niveau(T, 1.5);
   /* demander le niveau voulu et tous ceux du dessous ; dessiner à partir du plus fin qui couvre déjà tout l'écran */
   let bas = 0;
   for (let n = k; n >= 0; n--) { const N = T[n], [a, b, c, d] = bornes(N); let plein = true; for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const q = N.ou.get(i * 8192 + j); if (q === undefined) { plein = false; continue; } const p = planche(N, q / (N.n * N.n) | 0); p.rang = n === 0 ? -2 : k - n; if (voile(p) < 1) plein = false; } if (plein) { bas = n; break; } }
-  for (let n = bas; n <= k; n++) { const N = T[n], [a, b, c, d] = bornes(N); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) pave(N, i, j, 1); }
-  cx.globalAlpha = 1;
+  const tout = () => { for (let n = bas; n <= k; n++) { const N = T[n], [a, b, c, d] = bornes(N); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) pave(N, i, j, 1); } cx.globalAlpha = 1; };
+  /* au-delà de la finesse de la photo : la même peinture, à sa taille propre, que relief.js redessine à la taille de l'écran */
+  const m = T[k].m, mpp = V.e / R; if (NIV.pres && m < 1 && mpp < m * .7 && RELIEF.photo(cx, cv.width, cv.height, allure(), m, V.x - W / 2 * V.e, V.y - H / 2 * V.e, mpp, (x, i0, j0, w, h) => { const garde = [cx, px]; cx = x; pas = m; px = (q, o) => Math.round(q / m) - (o === V.x ? i0 : j0); cx.globalAlpha = 1; cx.fillStyle = NUIT; cx.fillRect(0, 0, w, h); cx.imageSmoothingQuality = "high"; tout(); [cx, px] = garde; pas = 0; })) return;
+  tout();
 }
-const px = (x, o, t) => Math.round(((x - o) / V.e + t / 2) * R);
+let px = (x, o, t) => Math.round(((x - o) / V.e + t / 2) * R);
 function pave(N, i, j, al) {
   const q = N.ou.get(i * 8192 + j); if (q === undefined) return false; const n = N.n, p = PL.get(N.nom + "-" + (q / (n * n) | 0)), v = p ? voile(p) : 0; if (!v) return false;
   const k = q % (n * n), a = px(i * N.L, V.x, W), b = px(j * N.L, V.y, H), c = px((i + 1) * N.L, V.x, W), d = px((j + 1) * N.L, V.y, H);
-  const u = k % n * N.w + N.g, w = (k / n | 0) * N.w + N.g, z = N.m / V.e * R; cx.globalAlpha = v * al;
+  const u = k % n * N.w + N.g, w = (k / n | 0) * N.w + N.g, z = N.m / (pas || V.e / R); cx.globalAlpha = v * al;
   if (z > 2 && N.g && v * al === 1) { const f = .5, h = f * (c - a) / N.c; cx.drawImage(p.im, u - f, w - f, N.c + 2 * f, N.c + 2 * f, a - h, b - h, c - a + 2 * h, d - b + 2 * h); }   // agrandi : une demi-maille de plus de chaque côté, pour que le passage d'un pavé à l'autre soit aussi doux qu'à l'intérieur
   else cx.drawImage(p.im, u, w, N.c, N.c, a, b, c - a, d - b);
   return v === 1;
 }
 function fonds() {
   const ar = 1 - pente(V.e, FOND, LIGNE), al = 1 - pente(V.e, 45, 80); if (al <= 0) return; const T = NIV.pres && !RELIEF.mort ? NIV.pres : NIV.fond, k = niveau(T, 1.1);
-  const N = T[k], [a, b, c, d] = bornes(N); let permis = true; cx.imageSmoothingQuality = "high"; if (N.rel) RELIEF.debut(cv.width, cv.height);
+  const N = T[k], [a, b, c, d] = bornes(N); let permis = true; cx.imageSmoothingQuality = "high"; if (N.rel) RELIEF.debut(cv.width, cv.height, allure());
   for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) {
     const q = N.ou.get(i * 8192 + j); if (q === undefined) continue; const lac = q >= N.lac, f = lac ? al : ar; if (f <= 0) continue;
     const p = planche(N, q / (N.n * N.n) | 0); p.rang = -1; if (N.rel && !p.tex) { if (p.ok && !permis) fondu = true; if (RELIEF.envoyer(p, q / (N.n * N.n) | 0, permis)) permis = false; else if (RELIEF.mort) fondu = true; } const pret = !N.rel || p.tex, plein = pret && voile(p) === 1;
@@ -124,9 +128,9 @@ function fonds() {
       r.vu = tour; const e = z % (M.n * M.n), g = M.c >> s, x0 = px(i * N.L, V.x, W), y0 = px(j * N.L, V.y, H); cx.globalAlpha = f * (1 - (pret ? voile(p) : 0)); cx.drawImage(r.im, e % M.n * M.w + M.g + (i - (u << s)) * g, (e / M.n | 0) * M.w + M.g + (j - (w << s)) * g, g, g, x0, y0, px((i + 1) * N.L, V.x, W) - x0, px((j + 1) * N.L, V.y, H) - y0); break; }
     if (!N.rel) pave(N, i, j, f);
     else if (pret) { const x0 = px(i * N.L, V.x, W), y0 = px(j * N.L, V.y, H), x1 = px((i + 1) * N.L, V.x, W), y1 = px((j + 1) * N.L, V.y, H), cp = V.e / R / N.m, U = (x, o, c, t) => ((x / R - t / 2) * V.e + c - o * N.L) / N.m;   // bords arrondis au pixel, relief placé exactement
-      RELIEF.pave(p, q, x0, y0, x1, y1, U(x0, i, V.x, W), U(y0, j, V.y, H), U(x1, i, V.x, W), U(y1, j, V.y, H), lac ? 1 : serre() / 1.5, (lac ? 2 : 1) * (1.35 + 1.1 * (1 - pente(V.e, .12, 1))), f * voile(p), cp); }
+      RELIEF.pave(p, q, x0, y0, x1, y1, U(x0, i, V.x, W), U(y0, j, V.y, H), U(x1, i, V.x, W), U(y1, j, V.y, H), serre(1) / 1.5, (lac ? 2 : 1) * (1.35 + 1.1 * (1 - pente(V.e, .12, 1))), f * voile(p), cp, (i % 8) * 128, (j % 8) * 128); }
   }
-  if (N.rel) { cx.globalAlpha = 1; RELIEF.fin(cx); }
+  if (N.rel) { cx.globalAlpha = 1; RELIEF.fin(cx, cv.width, cv.height); }
   cx.globalAlpha = 1; cx.imageSmoothingQuality = "low";
 }
 function lignes() {
@@ -216,7 +220,7 @@ function situer(force) {
   const loin = V.e > E0 * .5, q0 = loin ? null : proche(V.x, V.y), clair = p => p && ecranX(p.x) > 8 && ecranX(p.x) < W - 8 && ecranY(p.y) > Z.haut && ecranY(p.y) < H - 84, p = loin ? null : clair(q0) ? q0 : procheVu(), vu = !!p, B = vu && p.bief, releve = vu && (p.lac || B.m); let a, b, leg = null, go = null;
   if (loin) { a = t("ou"); b = t("ouSous"); }
   else if (!vu) { let d = 1e12, l = null; for (const o of LIEUX) { if (o.g > "v3") break; const q = (o.x - V.x) ** 2 + (o.y - V.y) ** 2; if (q < d) { d = q; l = o; } } a = l && Math.sqrt(d) < 12000 ? l.n : t("ou"); b = V.e <= FOND ? t("rien") : t("ouSous"); }
-  else { a = p.o.nom[lang]; const pres = V.e <= (p.lac ? 45 : FOND); b = p.lac ? p.lac.sous[lang] + " ·\u00a0" + nb(p.lac.ha, p.lac.ha < 50 ? 1 : 0) + "\u00a0" + t("ha") : V.e <= FOND ? B.nom[lang] + " ·\u00a0" + km(B.l / 1000) + (B.m ? "" : " · " + t("nonReleve")) : t("encore"); if (pres && releve) leg = p.lac ? p.lac.ech : serre();
+  else { a = p.o.nom[lang]; const pres = V.e <= (p.lac ? 45 : FOND); b = p.lac ? p.lac.sous[lang] + " ·\u00a0" + nb(p.lac.ha, p.lac.ha < 50 ? 1 : 0) + "\u00a0" + t("ha") : V.e <= FOND ? B.nom[lang] + " ·\u00a0" + km(B.l / 1000) + (B.m ? "" : " · " + t("nonReleve")) : t("encore"); if (p.bief && G.serre) { serrage = G.serre[p.bief.id] || .5; if (!serrant) serrant = serrage; else if (Math.abs(serrant - serrage) > .004) { serrant += (serrage - serrant) * .2; if (V.e < .6) demande(); } } if (pres && releve) leg = p.lac ? p.lac.ech : serre();
     if (V.e <= PRES && releve || p.lac && V.e <= 14) { const c = versXY2(); go = L3.find(o => { const q = c(o); return Math.hypot(q.x - V.x, q.y - V.y) < o.rayon_m + .2 * Math.min(W, H) * V.e; }) || B && bief3d(B, p) || p; } }
   ici = vu ? p : null; const c = go && !go.lien ? versLL(p.x, p.y) : null, clef = [lang, a, b, leg, go ? go.lien || c.la.toFixed(5) + c.lo.toFixed(5) : "", loin, !!pointe].join("|"); if (clef === etat) return; etat = clef;
   $("titre").textContent = a; $("sous").textContent = b; document.body.classList.toggle("loin", loin); $("langue").hidden = !loin; $("familles").hidden = !loin || !!pointe; $("legende").hidden = leg === null; if (leg !== null) { const e = nb(leg, leg % 1 ? 1 : 0); $("lg1").textContent = t("bas", { e }); $("lg2").textContent = t("median"); $("lg3").textContent = t("haut", { e }); }
@@ -239,7 +243,7 @@ const zoomer = (f, x, y) => { const a = mondeX(x), b = mondeY(y); V.e = borne(V.
 function glisser(n) { const d = Math.min(40, n - elan.n); elan.n = n; V.x -= elan.vx * d * V.e; V.y -= elan.vy * d * V.e; const k = Math.exp(-d / 260); elan.vx *= k; elan.vy *= k; limiter(); if (Math.hypot(elan.vx, elan.vy) < .015) elan = null; }
 cv.addEventListener("pointerdown", e => { if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch (x) {} arreter(); doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); clearTimeout(appui); if (document.activeElement && document.activeElement !== cv) document.activeElement.blur();
   if (doigts.size === 1) { bouge = 0; trace = [[performance.now(), e.clientX, e.clientY]]; const x = e.clientX, y = e.clientY; appui = setTimeout(() => { if (doigts.size === 1 && bouge < 9) { bouge = 99; if (navigator.vibrate) navigator.vibrate(12); pointer(mondeX(x), mondeY(y)); } }, 600); } else bouge = 99; });
-cv.addEventListener("pointermove", e => { const p = doigts.get(e.pointerId); if (!p) return; const x = e.clientX, y = e.clientY;
+cv.addEventListener("pointermove", e => { const p = doigts.get(e.pointerId); if (!p) return; bouger(); const x = e.clientX, y = e.clientY;
   if (doigts.size === 1) { const dx = x - p.x, dy = y - p.y; bouge += Math.hypot(dx, dy); if (bouge < 5) { p.x0 = p.x0 || 0; } else { clearTimeout(appui); V.x -= dx * V.e; V.y -= dy * V.e; limiter(); demande(); } trace.push([performance.now(), x, y]); if (trace.length > 12) trace.shift(); }
   else if (doigts.size === 2) { const q = [...doigts.entries()].find(d => d[0] !== e.pointerId)[1], a = Math.hypot(p.x - q.x, p.y - q.y), b = Math.hypot(x - q.x, y - q.y), mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, nx = (x + q.x) / 2, ny = (y + q.y) / 2; V.x -= (nx - mx) * V.e; V.y -= (ny - my) * V.e; if (a > 8 && b > 8) zoomer(a / b, nx, ny); }
   p.x = x; p.y = y; });
@@ -248,7 +252,7 @@ const leve = e => { const p = doigts.get(e.pointerId); if (!p) return; const seu
   if (bouge < 9) { if (tap && n - tap.n < 320 && Math.hypot(tap.x - p.x, tap.y - p.y) < 34) { clearTimeout(unTap); tap = null; const e1 = V.e / 2.6, a = mondeX(p.x), b = mondeY(p.y); voler(a - (p.x - W / 2) * Math.max(e1, EMIN), b - (p.y - H / 2) * Math.max(e1, EMIN), e1, 340); } else { tap = { n, x: p.x, y: p.y }; const q = tap; clearTimeout(unTap); unTap = setTimeout(() => toucher(q.x, q.y), 330); } return; }
   const a = trace.find(q => n - q[0] < 110), z = trace[trace.length - 1]; if (a && z && z[0] - a[0] > 12 && n - z[0] < 60 && !calme) { elan = { vx: (z[1] - a[1]) / (z[0] - a[0]), vy: (z[2] - a[2]) / (z[0] - a[0]), n }; if (Math.hypot(elan.vx, elan.vy) < .08) elan = null; demande(); } };
 cv.addEventListener("pointerup", leve); cv.addEventListener("pointercancel", leve);
-cv.addEventListener("wheel", e => { e.preventDefault(); arreter(); zoomer(Math.exp(borne(e.deltaY * (e.deltaMode ? 24 : 1), -240, 240) * (e.ctrlKey ? .01 : .0022)), e.clientX, e.clientY); }, { passive: false });
+cv.addEventListener("wheel", e => { e.preventDefault(); arreter(); bouger(); zoomer(Math.exp(borne(e.deltaY * (e.deltaMode ? 24 : 1), -240, 240) * (e.ctrlKey ? .01 : .0022)), e.clientX, e.clientY); }, { passive: false });
 cv.addEventListener("contextmenu", e => e.preventDefault()); for (const g of ["gesturestart", "gesturechange"]) document.addEventListener(g, e => e.preventDefault());
 cv.addEventListener("keydown", e => { const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (k) { arreter(); V.x += k[0] * 90 * V.e; V.y += k[1] * 90 * V.e; limiter(); demande(); } else if (e.key === "+" || e.key === "=") voler(V.x, V.y, V.e / 2, 220); else if (e.key === "-") voler(V.x, V.y, V.e * 2, 220); else if (e.key === "Escape") fermerPoint(); else return; e.preventDefault(); });
 function toucher(x, y) {                                                  // un doigt posé : de loin, la carte va à la voie touchée

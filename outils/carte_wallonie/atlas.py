@@ -92,10 +92,11 @@ def index():
             elif (k, m) in vieux: r[k].append(vieux[k, m])
     for n in r["photo"]:
         if n["m"] < 1 and not n.get("d"): n["p"] = ecart(n["p"]); n["d"] = 1
-    f = f"{CACHE}/idx_r05.json"
-    if os.path.isfile(f): d = json.load(open(f)); r["relief"] = dict(nom="r05", d=1, **{x: d[x] for x in ("m", "c", "g", "n", "lac", "somme")}, p=ecart(d["paves"]))
+    f = f"{CACHE}/idx_r06.json"
+    if os.path.isfile(f): d = json.load(open(f)); r["relief"] = dict(nom="r06", d=1, **{x: d[x] for x in ("m", "c", "g", "n", "lac", "ech", "somme")}, p=ecart(d["paves"]))
     F = {v["id"]: v["mailles"] for v in json.load(open(f"{CACHE}/fonds.json")).values()}   # largeur moyenne de l'eau relevée de chaque bief (m) : la page en tire le zoom qui convient
     r["larg"] = {b["id"]: round(F[b["id"]] / b["longueur_m"]) for v in RES["voies"] for b in v["biefs"] if b["id"] in F}
+    if os.path.isfile(f"{CACHE}/serre.json"): r["serre"] = json.load(open(f"{CACHE}/serre.json"))   # échelle des couleurs de près, par bief (serre.py)
     open(f"{SITE}/carreaux.js", "w").write("window.CARREAUX=" + json.dumps(r, separators=(",", ":")) + ";\n")
     c = [f"{n['nom']}-{q}.webp" for n in r["photo"] + r["fond"] + [r["relief"]] * ("relief" in r) for q in range(-(-len(n["p"]) // 2 // n["n"] ** 2))]; la = [x for x in c if os.path.isfile(f"{SITE}/c/{x}")]
     print("index :", len(c), "images, dont", len(la), "ici :", round(sum(os.path.getsize(f"{SITE}/c/{x}") for x in la) / 1e6, 1), "Mo")

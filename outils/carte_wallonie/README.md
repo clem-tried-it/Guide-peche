@@ -8,7 +8,9 @@ Page d'entrée du réseau : toute la Wallonie vue du ciel, le fond relevé par l
     python3 relief.py plans              # un seul fond médian pour les voies qui se rejoignent sans écluse ni barrage
     python3 atlas.py fond && python3 atlas.py photo
     python3 fins.py lire paves           # fond à 50 cm (la maille du relevé) et choix des pavés de photo
-    python3 fins.py relief photo planches  # relief codé sans perte (r05), photo à 25 cm le long de l'eau (p025)
+    python3 bords.py                    # contour lissé de l'eau (compile un peu de C : il faut gcc)
+    python3 fins.py relief photo planches  # hauteurs, bord et relief d'ensemble (r06), photo à 25 cm le long de l'eau (p025)
+    python3 serre.py                    # échelle des couleurs de près, par bief
     python3 atlas.py index
     python3 axes.py                     # lignes des voies tirées du relevé (CC BY 4.0), pas du service VOIESNAVIGABLES
     python3 donnees.py && python3 essais_carte.py
@@ -21,9 +23,12 @@ Page d'entrée du réseau : toute la Wallonie vue du ciel, le fond relevé par l
 ## Le fond de près (23/12/2026, après-midi)
 
 - Demande de Clément : zoomer beaucoup plus et affiner le fond partout, « même de manière synthétique » ; la carte était presque inutilisable sur les canaux.
-- Sous 1,2 m par px environ, le fond n'est plus une image. Les planches `r05` portent la hauteur de chaque mesure par rapport au fond médian (R, G : 32768 + centimètres, 0 = pas de relevé ; B : échelle des couleurs en huitièmes de mètre), en WebP sans perte. `page/relief.js` calcule sur la carte graphique une surface continue entre les mesures (Catmull-Rom, qui passe par elles), sa pente et sa courbure. Rien n'est ajouté au relevé ; le mode d'emploi le dit.
-- Échelle des couleurs en rivière et en canal : ±1,5 m, resserrée en continu jusqu'à ±0,5 m entre 0,6 et 0,2 m par px (`serre()` dans `carte.js`) ; la légende suit. Les lacs gardent la leur.
-- Contrôle : 260 points tirés au hasard, écart maximal avec le GeoTIFF 5 mm (l'arrondi). Une somme de contrôle vérifie dans la page que le navigateur n'a pas modifié les pixels.
+- Sous 1,2 m par px environ, le fond n'est plus une image. Les planches `r06` (WebP sans perte) portent, tous les 50 cm : la hauteur par rapport au fond médian, à 1 cm près, et l'échelle des couleurs (R, G) ; la distance au bord lissé de l'eau, ou, loin du bord, le relief d'ensemble mesuré à 1,5, 4 et 10 m, une valeur par carré de 2 m (B). Codage exact : `fins.py relief`. `page/relief.js` calcule sur la carte graphique une surface continue entre les mesures (Catmull-Rom, qui passe par elles), sa pente et sa courbure.
+- **Matière inventée** (demande de Clément, 23/12 au soir : « quitte à les inventer », effet « télé de magasin ») : sous 50 cm, cailloux, grain, rides et reflets sont du dessin. Ils ne changent ni une couleur au sens de la légende, ni une bosse, ni un creux ; un contour bouge de 10 cm au plus. Sur la photo, au-delà de ses 25 cm : bords resserrés, feuillage et grain inventés. Un détail n'est dessiné que s'il fait plusieurs points à l'écran. Le mode d'emploi le dit en français et en anglais : garder cette phrase.
+- **Bord de l'eau lissé** (`bords.py`) : le masque du relevé est un escalier de mailles ; le contour est suivi d'un bout à l'autre et lissé, à moins d'un mètre des mailles mesurées ; trous de moins de 2 m² bouchés.
+- Échelle des couleurs en rivière et en canal : ±1,5 m, resserrée de près selon le relief du bief regardé (70 % des mailles dans l'échelle, entre ±0,5 et ±1,5 m ; `cache/serre.json`, puis `serre` dans `carreaux.js`) ; la légende suit. Les lacs gardent la leur.
+- **Limites d'une version de page** : 512 fichiers et 256 Mio (268 435 456 octets). Au 23/12 au soir : 504 fichiers, 248 Mio. Au centimètre et au carré de 50 cm, les planches `r06` faisaient dépasser.
+- Contrôle : `fins.py relief` compare chaque maille au relevé et s'arrête au-delà de 1 cm (l'arrondi). Une somme de contrôle vérifie dans la page que le navigateur n'a pas modifié les pixels.
 - Repli : sans WebGL, ou page ouverte en `file://` (pixels illisibles), la carte garde les images à 1 m. Pour la copie hors ligne, il faut donc un petit serveur local.
 - Zoom maximal : 0,04 m par px, soit environ 16 m de large sur un téléphone. Toucher l'eau approche en deux fois ; la largeur moyenne de chaque bief (`larg` dans `carreaux.js`) donne le zoom qui convient.
 - Gouttière des planches avec perte : 8 px, pour des pavés de 144 px (9 blocs WebP de 16 px). Avec 1 px, la couleur d'un pavé déteint sur le voisin de planche et la jointure se voit de près.
