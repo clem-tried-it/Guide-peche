@@ -1,0 +1,9 @@
+import sys,base64
+from playwright.sync_api import sync_playwright
+# habillage de la vraie page posé sur l'image : habille.py image sortie ech lien
+im,out,ech,lien=sys.argv[1:5]
+with sync_playwright() as pw:
+    nav=pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=["--no-sandbox"]); c=nav.new_context(viewport={"width":390,"height":844},device_scale_factor=3,has_touch=True,is_mobile=True,locale="fr-BE"); p=c.new_page(); p.goto("http://localhost:8123/index.html"); p.wait_for_function("()=>window.__carte__"); 
+    p.evaluate("""()=>{const V=__carte__.V,b=__carte__.parId; const q=Object.values(b).find(x=>/meuse/.test(x.id)&&x.nom&&JSON.stringify(x.nom).includes('Tailfer')); window.q=q&&q.id;const P=q.p,k=2*Math.floor(P.length/4);V.x=P[k];V.y=P[k+1];V.e=.5;__carte__.situer(true);}"""); p.wait_for_timeout(1500); print(p.evaluate("()=>[window.q,document.querySelector('#tete').innerText,document.querySelector('#go').outerHTML]"))
+    b=base64.b64encode(open(im,'rb').read()).decode()
+    p.evaluate("""([b,e,l])=>new Promise(r=>{const i=new Image;i.onload=r;i.src='data:image/png;base64,'+b;i.style='position:fixed;inset:0;width:390px;height:844px;z-index:0';document.getElementById('carte').after(i);document.getElementById('legende').hidden=false;document.getElementById('lg1').textContent=e+' m plus bas';document.getElementById('lg2').textContent='fond médian';document.getElementById('lg3').textContent=e+' m plus haut';if(e==='0')document.getElementById('legende').hidden=true;const g=document.getElementById('go');g.hidden=false;const a=g.querySelector('a,b,div')||g;const y=g.querySelector('b');if(y)y.textContent=l;const s=g.querySelector('small');if(s)s.remove();[...g.children].slice(1).forEach(x=>x.remove());})""",[b,ech,lien]); p.wait_for_timeout(400); p.screenshot(path=out)
