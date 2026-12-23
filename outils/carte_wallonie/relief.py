@@ -1,11 +1,12 @@
 """Relevé du SPW (50 cm) -> altitudes à 1 m, bief ou lac de chaque maille, fond médian de chacun.
-Usage : python3 outils/relief.py lire     fenêtres du relevé -> cache/z1.npy, cache/id1.npy, cache/z1.json, cache/fonds.json
+Usage : python3 outils/relief.py lire     (puis : plans ; « ouvrages » refait seulement la partie écluses et barrages) fenêtres du relevé -> cache/z1.npy, cache/id1.npy, cache/z1.json, cache/fonds.json
 Rien n'est lissé ni complété : une maille de 1 m est la moyenne des mailles de 50 cm dont le centre tombe dedans."""
 import json, sys, time
 import cv2, numpy as np
 from base import *
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
+import commun
 from commun import Releve
 C = 128
 # 0 = pas d'eau relevée ; 1.. = biefs ; LAC0.. = lacs
@@ -60,31 +61,74 @@ def lire():
                 if m[s].any(): Z.append(z[s].copy()); D.append(ident[s].copy()); K.append((i * 8 + e, j * 8 + b))
         if n % 200 == 0: print(n, len(K), round(time.time() - t0), "s", flush=True)
     Z, D = np.stack(Z), np.stack(D); print("pavés", len(K), "mailles", int(np.isfinite(Z).sum()), "| hors voies et lacs :", loin)
-    # près d'un ouvrage : une nappe d'un seul tenant appartient au bief qui en a presque toute la surface
-    ou = {k: n for n, k in enumerate(K)}; change = 0
-    for v in RES["voies"]:
-        for b in v["biefs"][:-1]:
-            for o in (b.get("ouvrage_aval") or {}).get("ouvrages", []):
-                ci, cj = int((o["x"] - X0) // C), int((Y0 - o["y"]) // C); R = 3; n = 2 * R + 1; zz = np.full((n * C, n * C), np.nan, np.float32); dd = np.zeros((n * C, n * C), np.uint8)
-                for a in range(n):
-                    for e in range(n):
-                        k = ou.get((ci - R + e, cj - R + a))
-                        if k is not None: zz[a * C:a * C + C, e * C:e * C + C] = Z[k]; dd[a * C:a * C + C, e * C:e * C + C] = D[k]
-                lab, nl = nd.label(np.isfinite(zz), np.ones((3, 3)))
-                for q, s in enumerate(nd.find_objects(lab), 1):
-                    g = lab[s] == q; cpt = np.bincount(dd[s][g], minlength=256); t = cpt.argmax(); w = g & (dd[s] != t)
-                    if cpt[t] >= .85 * cpt.sum() and w.any() and t: change += int(w.sum()); dd[s][w] = t
-                for a in range(n):
-                    for e in range(n):
-                        k = ou.get((ci - R + e, cj - R + a))
-                        if k is not None: D[k] = dd[a * C:a * C + C, e * C:e * C + C]
-    print("mailles rendues à leur nappe près des ouvrages :", change)
+    np.save(f"{CACHE}/id0.npy", D); json.dump([list(map(int, k)) for k in K], open(f"{CACHE}/z1.json", "w")); np.save(f"{CACHE}/z1.npy", Z); print("lu", round(time.time() - t0), "s", flush=True); ouvrages()
+def dimensions():
+    """Longueur et largeur utiles des écluses, lues dans leur nom au SPW (« Landelies_41.06 x 5.15m »)."""
+    import re; R = []
+    for f in commun.couche(0):
+        n = f["attributes"]["OUVRAGE_NOM"] or ""; m = re.search(r"(\d+(?:[.,]\d+)?)\s*m?\s*[xX]\s*(\d+(?:[.,]\d+)?)", n)
+        if m and re.search(r"cluse", n): a, b = (float(q.replace(",", ".")) for q in m.groups()); R.append((f["geometry"]["x"], f["geometry"]["y"], max(a, b), min(a, b)))
+    return np.array(R)
+def voisins(v, b): i = next(k for k, (_, x) in enumerate(BIEFS) if x is b) + 1; return i, i + 1
+def seul_au_bord(g, dd):
+    t = np.concatenate([dd[0][g[0]], dd[-1][g[-1]], dd[:, 0][g[:, 0]], dd[:, -1][g[:, -1]]]); c = np.bincount(t, minlength=256); return int(c.argmax()) if c.max() >= .97 * c.sum() and c.sum() >= 8 and c.argmax() < LAC0 else 0
+def ouvrages():
+    """Près d'un ouvrage : le sas d'écluse (couloir étroit) est mis à part, puis chaque nappe d'un seul tenant va au bief qui en a presque toute la surface.
+    Un sas (254) ou un bassin isolé à cheval sur deux biefs (255) se colorie autour de son propre médian : cache/part1.npy (numéro) et cache/part.json (médians)."""
+    t0 = time.time(); Z = np.load(f"{CACHE}/z1.npy", mmap_mode="r"); D = np.load(f"{CACHE}/id0.npy"); K = [tuple(k) for k in json.load(open(f"{CACHE}/z1.json"))]; ou = {k: n for n, k in enumerate(K)}; P = np.zeros(D.shape, np.uint8); part = [None]; change = 0; DIM = dimensions(); sans = []; loin = []
+    disque = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)); R = 3; n = 2 * R + 1
+    for passe in (0, 1):                            # d'abord tous les sas, ensuite les nappes : un canal à écluses rapprochées a plusieurs biefs dans la même fenêtre
+        for v in RES["voies"]:
+            for b in v["biefs"][:-1]:
+                for o in sorted((b.get("ouvrage_aval") or {}).get("ouvrages", []), key=lambda o: o["genre"] != "ecluse"):
+                    ci, cj = int((o["x"] - X0) // C), int((Y0 - o["y"]) // C); zz = np.full((n * C, n * C), np.nan, np.float32); dd = np.zeros((n * C, n * C), np.uint8); pp = dd.copy(); T = [(a, e, ou.get((ci - R + e, cj - R + a))) for a in range(n) for e in range(n)]
+                    for a, e, k in T:
+                        if k is not None: s = np.s_[a * C:a * C + C, e * C:e * C + C]; zz[s] = Z[k]; dd[s] = D[k]; pp[s] = P[k]
+                    eau = np.isfinite(zz); ox, oy = o["x"] - X0 - (ci - R) * C, Y0 - o["y"] - (cj - R) * C
+                    def apart(g, code):
+                        part.append(round(float(np.median(zz[g])), 3)); pp[g] = len(part) - 1; dd[g] = code
+                    if passe == 0 and o["genre"] == "ecluse" and eau.any():
+                        d = np.hypot(DIM[:, 0] - o["x"], DIM[:, 1] - o["y"]); LG, LA = DIM[d.argmin(), 2:] if d.min() < 250 else (0, 0); vv, uu = np.nonzero(eau); dist = np.hypot(uu + .5 - ox, vv + .5 - oy)
+                        if not LA: tr = cv2.distanceTransform(eau.astype(np.uint8), cv2.DIST_L2, 5); q = dist < max(12, dist.min() + 6); LA = 2 * float(tr[vv[q], uu[q]].max()); LG = 8 * LA
+                        m = eau.astype(np.uint8); large = cv2.morphologyEx(m, cv2.MORPH_OPEN, disque(int(np.ceil(LA * .65 + 1)))); etroit = cv2.morphologyEx(m & (1 - large), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); lab, nl = nd.label(etroit, np.ones((3, 3))); pris = 0
+                        for q in range(1, nl + 1):
+                            g = (lab == q) & (pp == 0); v2, u2 = np.nonzero(g); aire = len(v2)
+                            if aire < .3 * LG * LA or aire > 3.5 * LG * LA + 200 or np.hypot(u2 + .5 - ox, v2 + .5 - oy).min() > max(30, .5 * LG): continue
+                            apart(g, 254); pris += 1
+                        if not pris: sans.append((b["id"], round(LG), round(LA, 1)))
+                    lab, nl = nd.label(eau & (dd < 254) & (passe == 1), np.ones((3, 3)))
+                    for q, s in enumerate(nd.find_objects(lab), 1):
+                        g = lab[s] == q; cpt = np.bincount(dd[s][g], minlength=256); t = cpt.argmax(); w = g & (dd[s] != t); bord = s[0].start == 0 or s[1].start == 0 or s[0].stop == n * C or s[1].stop == n * C
+                        if cpt.sum() < 200 and not bord:    # petit reste entre deux portes : il suit le sas qu'il touche
+                            vois = cv2.dilate((lab == q).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; c = np.bincount(pp[vois & (dd == 254)], minlength=1)
+                            if c.sum(): pp[lab == q] = c.argmax(); dd[lab == q] = 254; continue
+                        if cpt[t] >= .85 * cpt.sum():
+                            if w.any() and t: change += int(w.sum()); dd[s][w] = t
+                        elif not bord and cpt.sum() > 200: apart(lab == q, 255)
+                        elif bord and cpt[list(voisins(v, b))].sum() >= .95 * cpt.sum() and (t2 := seul_au_bord(lab == q, dd)):   # nappe séparée de l'autre bief : loin de l'ouvrage, elle n'est plus qu'à un seul ; elle lui appartient jusqu'à l'ouvrage
+                            w = (lab == q) & (dd != t2) & np.isin(dd, voisins(v, b)); change += int(w.sum()); dd[w] = t2
+                        elif bord: loin.append((ci, cj, R, (s[1].start + s[1].stop) // 2, (s[0].start + s[0].stop) // 2, np.argwhere(lab == q)[0]))
+                    for a, e, k in T:
+                        if k is not None: s = np.s_[a * C:a * C + C, e * C:e * C + C]; D[k] = dd[s]; P[k] = pp[s]
+    for ci, cj, R0, _, _, (lig, col) in loin:           # nappe mêlée qui sort de la fenêtre : bassin isolé si elle tient dans une fenêtre plus grande
+        R = 8; n = 2 * R + 1; dd = np.zeros((n * C, n * C), np.uint8); zz = np.full(dd.shape, np.nan, np.float32); pp = dd.copy(); T = [(a, e, ou.get((ci - R + e, cj - R + a))) for a in range(n) for e in range(n)]
+        for a, e, k in T:
+            if k is not None: s = np.s_[a * C:a * C + C, e * C:e * C + C]; zz[s] = Z[k]; dd[s] = D[k]; pp[s] = P[k]
+        lig += (R - R0) * C; col += (R - R0) * C; lab, _ = nd.label(np.isfinite(zz) & (dd < 254), np.ones((3, 3))); q = lab[lig, col]
+        if not q: continue
+        g = lab == q; v2, u2 = np.nonzero(g); cpt = np.bincount(dd[g], minlength=256)
+        if v2.min() == 0 or u2.min() == 0 or v2.max() == n * C - 1 or u2.max() == n * C - 1 or cpt.max() >= .85 * cpt.sum() or (cpt[LAC0:].sum()): continue
+        part.append(round(float(np.median(zz[g])), 3)); pp[g] = len(part) - 1; dd[g] = 255; print("bassin isolé :", {BIEFS[t - 1][1]["id"]: int(c) for t, c in enumerate(cpt) if c})
+        for a, e, k in T:
+            if k is not None: s = np.s_[a * C:a * C + C, e * C:e * C + C]; D[k] = dd[s]; P[k] = pp[s]
+    print("mailles rendues à leur nappe près des ouvrages :", change, "| à part :", len(part) - 1, "| écluses sans sas trouvé :", sans, round(time.time() - t0), "s"); assert len(part) < 256
+    np.save(f"{CACHE}/part1.npy", P); json.dump(part, open(f"{CACHE}/part.json", "w")); Z = np.asarray(Z)
     F = {}
     for t in np.unique(D):
-        if not t: continue
+        if not t or t >= 254: continue
         z = Z[(D == t) & np.isfinite(Z)]; med = float(np.median(z)); q = np.percentile(z, [0, 2, 98, 100]); e = 1.5 if t < LAC0 else float(np.ceil(np.percentile(np.abs(z - med), 96)))
         nom = BIEFS[t - 1][1]["id"] if t < LAC0 else LACS[t - LAC0][0]; F[int(t)] = dict(id=nom, median=round(med, 3), echelle=e, mailles=int(len(z)), bas=round(float(q[0]), 2), p2=round(float(q[1]), 2), p98=round(float(q[2]), 2), haut=round(float(q[3]), 2))
-    np.save(f"{CACHE}/z1.npy", Z); np.save(f"{CACHE}/id1.npy", D); json.dump([list(map(int, k)) for k in K], open(f"{CACHE}/z1.json", "w")); json.dump(F, open(f"{CACHE}/fonds.json", "w"), ensure_ascii=False, indent=0); print("fait", round(time.time() - t0), "s")
+    np.save(f"{CACHE}/id1.npy", D); json.dump(F, open(f"{CACHE}/fonds.json", "w"), ensure_ascii=False, indent=0); print("fait", round(time.time() - t0), "s")
 def plans():
     """Deux biefs qui se touchent sans écluse ni barrage entre eux forment un seul plan d'eau : même fond médian, sinon la couleur invente une marche à l'embouchure.
     Relançable : repart toujours du fond médian propre à chaque bief (cache/fonds-propres.json)."""
@@ -117,4 +161,4 @@ def plans():
         L.sort(); med = round(float(np.median(Z[np.isin(D, L) & m])), 3); print(med, [F[str(i)]["id"] for i in L])
         for i in L: F[str(i)].update(median_propre=F[str(i)]["median"], median=med, plan=[F[str(k)]["id"] for k in L])
     json.dump(F, open(f"{CACHE}/fonds.json", "w"), ensure_ascii=False, indent=0)
-if __name__ == "__main__": {"lire": lire, "plans": plans}[sys.argv[1]]()
+if __name__ == "__main__": {"lire": lire, "ouvrages": ouvrages, "plans": plans}[sys.argv[1]]()

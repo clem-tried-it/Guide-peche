@@ -10,6 +10,9 @@ from PIL import Image
 from base import *
 from scipy.spatial import cKDTree
 C = 128
+# pavés par côté de planche : 512 fichiers au plus par version publiée, et des planches qui restent légères en mémoire sur un téléphone
+N_FOND = {1: 18, 2: 16, 4: 16, 8: 12, 16: 12}; N_PHOTO = {1: 8, 2: 6, 4: 6, 8: 8, 16: 2, 32: 2, 64: 2}
+NOM = lambda a, m: f"{a}{m}" + ("b" if a == "f" or m in (8, 32, 64) else "")   # « b » : planches regroupées le 23/12 (jamais le même nom pour un autre rangement, à cause des caches)
 RAMPE = [(-1, (12, 52, 110)), (-.6, (30, 110, 212)), (-.25, (140, 190, 240)), (0, (245, 245, 245)), (.25, (245, 190, 178)), (.6, (226, 62, 58)), (1, (140, 24, 24))]
 def couleur(n):
     x = [r[0] for r in RAMPE]; return np.stack([np.interp(n, x, [r[1][i] for r in RAMPE]) for i in range(3)], -1)
@@ -37,10 +40,11 @@ def fond():
     t0 = time.time(); Z = np.load(f"{CACHE}/z1.npy"); D = np.load(f"{CACHE}/id1.npy"); K = [tuple(k) for k in json.load(open(f"{CACHE}/z1.json"))]; F = {int(k): v for k, v in json.load(open(f"{CACHE}/fonds.json")).items()}
     med, ech = np.zeros(256, np.float32), np.ones(256, np.float32)
     for k, v in F.items(): med[k], ech[k] = v["median"], v["echelle"]
+    ech[254:] = 1.5; P = np.load(f"{CACHE}/part1.npy", mmap_mode="r"); part = np.array([0 if x is None else x for x in json.load(open(f"{CACHE}/part.json"))], np.float32)
     N, A, E = np.zeros(Z.shape, np.float16), np.zeros(Z.shape, np.float16), (D > 200) & (D < 250)
     for k in range(len(Z)):
         zk = Z[k] - med[D[k]]; q = D[k] >= 254      # sas d'écluse et bassins à part : autour de leur propre médian
-        if q.any(): zk[q] = Z[k][q] - np.nanmedian(Z[k][q]) if np.isfinite(Z[k][q]).any() else 0
+        if q.any(): zk[q] = Z[k][q] - part[P[k][q]]
         N[k] = np.nan_to_num(np.clip(zk / ech[D[k]], -1, 1)); A[k] = np.isfinite(Z[k])
     D16 = {}
     for k, (i, j) in enumerate(K): q = (i // 16, j // 16); D16[q] = D16.get(q, False) or bool(((D[k] > 200) & (D[k] < 250)).any())
@@ -67,21 +71,34 @@ def fond():
             g = (pente(z, 1) + pente(z, 0)) / m; ombre = np.clip(1 + g * np.where(e, 1.5, .75), .66, 1.28)[..., None]
             c = np.clip(couleur(n) * ombre, 0, 255); al = np.minimum(1, a * (1 if m < 4 else 1.35)) * 255
             return (np.dstack([c, al]) + .5).astype(np.uint8)[1:-1, 1:-1]
-        planches(f"f{m}", K, pave, C + 2, 12 if m < 8 else 8, 84, True); json.dump({"m": m, "c": C, "g": 1, "n": 12 if m < 8 else 8, "lac": lac, "paves": [list(map(int, k)) for k in K]}, open(f"{CACHE}/idx_f{m}.json", "w")); print(round(time.time() - t0), "s", flush=True)
+        planches(NOM("f", m), K, pave, C + 2, N_FOND[m], 84, True); json.dump({"m": m, "c": C, "g": 1, "n": N_FOND[m], "lac": lac, "paves": [list(map(int, k)) for k in K]}, open(f"{CACHE}/idx_f{m}.json", "w")); print(round(time.time() - t0), "s", flush=True)
 def photo(niv):
     for m in niv:
         f = f"{CACHE}/photo_{m}.json"
         if not os.path.isfile(f): continue
-        d = json.load(open(f)); S = d["paves"]; st = np.load(f"{CACHE}/photo_{m}.npy", mmap_mode="r"); O = rang(S, d["c"] * m) if d["c"] == 256 else np.arange(len(S)); W = d["c"] + 2 * d["g"]; n = {1: 8, 2: 6, 4: 6, 8: 4, 16: 2}.get(m, 1)   # 512 fichiers au plus par version publiée
-        planches(f"p{m}", S, lambda k: st[O[k]][..., ::-1], W, n, 62 if m < 32 else 74, False); json.dump({"m": m, "c": d["c"], "g": d["g"], "n": n, "paves": [S[k] for k in O]}, open(f"{CACHE}/idx_p{m}.json", "w"))
+        d = json.load(open(f)); S = d["paves"]; st = np.load(f"{CACHE}/photo_{m}.npy", mmap_mode="r"); n = N_PHOTO.get(m, 1); O = rang(S, d["c"] * m) if d["c"] == 256 else np.array(sorted(range(len(S)), key=lambda k: (S[k][1] // n, S[k][0] // n, S[k][1], S[k][0]))); W = d["c"] + 2 * d["g"]
+        planches(NOM("p", m), S, lambda k: st[O[k]][..., ::-1], W, n, 62 if m < 32 else 74, False); json.dump({"m": m, "c": d["c"], "g": d["g"], "n": n, "paves": [S[k] for k in O]}, open(f"{CACHE}/idx_p{m}.json", "w"))
+def ecart(p): a = np.array(p, int).reshape(-1, 2); return np.diff(a, axis=0, prepend=[[0, 0]]).ravel().tolist()   # chaque pavé par rapport au précédent : index trois fois plus court
 def index():
+    """Un niveau absent du cache garde ses planches et son entrée dans site/carreaux.js."""
+    f = f"{SITE}/carreaux.js"; vieux = {}
+    if os.path.isfile(f):
+        t = open(f).read(); q = json.loads(t[t.index("{"):t.rindex("}") + 1]); vieux = {(k, n["m"]): n for k in ("photo", "fond") for n in q[k]}
     r = {"x0": X0, "y0": Y0, "photo": [], "fond": []}
-    for a, k, L in (("p", "photo", (256, 128, 64, 32, 16, 8, 4, 2, 1)), ("f", "fond", (16, 8, 4, 2, 1))):
+    for a, k, L in (("p", "photo", (256, 128, 64, 32, 16, 8, 4, 2, 1, .25)), ("f", "fond", (16, 8, 4, 2, 1))):
         for m in L:
-            f = f"{CACHE}/idx_{a}{m}.json"
-            if os.path.isfile(f): d = json.load(open(f)); r[k].append(dict(nom=f"{a}{m}", m=m, c=d["c"], g=d["g"], n=d["n"], **({"lac": d["lac"]} if "lac" in d else {}), p=[x for q in d["paves"] for x in q]))
+            e = {.25: "025", .5: "05"}.get(m, m); f = f"{CACHE}/idx_{a}{e}.json"
+            if os.path.isfile(f): d = json.load(open(f)); r[k].append(dict(nom=f"{a}{e}" if m < 1 else NOM(a, m), m=m, c=d["c"], g=d["g"], n=d["n"], **({"lac": d["lac"]} if "lac" in d else {}), p=[x for q in d["paves"] for x in q]))
+            elif (k, m) in vieux: r[k].append(vieux[k, m])
+    for n in r["photo"]:
+        if n["m"] < 1 and not n.get("d"): n["p"] = ecart(n["p"]); n["d"] = 1
+    f = f"{CACHE}/idx_r05.json"
+    if os.path.isfile(f): d = json.load(open(f)); r["relief"] = dict(nom="r05", d=1, **{x: d[x] for x in ("m", "c", "g", "n", "lac", "somme")}, p=ecart(d["paves"]))
+    F = {v["id"]: v["mailles"] for v in json.load(open(f"{CACHE}/fonds.json")).values()}   # largeur moyenne de l'eau relevée de chaque bief (m) : la page en tire le zoom qui convient
+    r["larg"] = {b["id"]: round(F[b["id"]] / b["longueur_m"]) for v in RES["voies"] for b in v["biefs"] if b["id"] in F}
     open(f"{SITE}/carreaux.js", "w").write("window.CARREAUX=" + json.dumps(r, separators=(",", ":")) + ";\n")
-    c = [f for f in os.listdir(f"{SITE}/c")]; print("index :", len(c), "images", round(sum(os.path.getsize(f"{SITE}/c/{f}") for f in c) / 1e6, 1), "Mo")
+    c = [f"{n['nom']}-{q}.webp" for n in r["photo"] + r["fond"] + [r["relief"]] * ("relief" in r) for q in range(-(-len(n["p"]) // 2 // n["n"] ** 2))]; la = [x for x in c if os.path.isfile(f"{SITE}/c/{x}")]
+    print("index :", len(c), "images, dont", len(la), "ici :", round(sum(os.path.getsize(f"{SITE}/c/{x}") for x in la) / 1e6, 1), "Mo")
 if __name__ == "__main__":
     q = sys.argv[1]
     if q == "fond": fond()

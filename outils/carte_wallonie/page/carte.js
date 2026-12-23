@@ -41,7 +41,7 @@ function proche(x, y, f) {
 
 /* ------------------------------------------------ vue */
 let W = 0, H = 0, R = 1, E0 = 700, FX = 131072, FY = 131072;            // taille en px, densité, échelle « toute la Wallonie » et son centre
-const V = { x: 131072, y: 131072, e: 700 }, EMIN = .5;
+const V = { x: 131072, y: 131072, e: 700 }, EMIN = .04;          // au plus près : 4 cm par px, une douzaine de px par mesure du relevé
 let famille = null, prevu = 0, vol = null;
 const demande = () => { if (!prevu) prevu = requestAnimationFrame(dessiner); };
 function mesurer() {
@@ -66,12 +66,19 @@ function voler(x, y, e, ms) {
   demande();
 }
 const arreter = () => { vol = null; elan = null; };
+/* m par px pour que la voie d'eau remplisse environ un quart de l'écran */
+const LARG = G.larg || {}, juste = p => p && p.bief ? borne(4 * (LARG[p.bief.id] || 40) / Math.min(W, H), .16, 2) : 1.6, versPoint = (x, y) => { const p = proche(x, y); return p.d < 150 ? borne(juste(p) * 1.5, .3, 2) : 2; };
 function cadrer(b, marge) { const e = Math.max((b[2] - b[0]) / Math.max(60, W - 2 * (marge || 30)), (b[3] - b[1]) / Math.max(60, H - Z.haut - Z.bas - 30)); const y = (b[1] + b[3]) / 2; voler((b[0] + b[2]) / 2, y + e * (Z.bas - Z.haut) / 2, Math.max(e, 1.6)); }
 function versBief(b) { const p = b.p, i = (p.length >> 2) << 1; b.bb[2] - b.bb[0] + b.bb[3] - b.bb[1] < FOND * W ? cadrer(b.bb) : voler(p[i], p[i + 1], FOND * .9); }
 
 /* ------------------------------------------------ images */
-const NIV = {}; for (const f of ["photo", "fond"]) NIV[f] = G[f].map(n => { const ou = new Map(); for (let k = 0; k < n.p.length; k += 2) ou.set(n.p[k] * 8192 + n.p[k + 1], k >> 1); return { ...n, L: n.c * n.m, ou, w: n.c + 2 * n.g, fond: f === "fond" }; });
-const PL = new Map(), MPX = Math.min(W, H) < 700 || /iPhone|iPad|Android/.test(navigator.userAgent) ? 52 : 110; let encours = 0, tour = 0, attente = [];
+/* niveau d'images qui convient au zoom : le plus grossier qui reste net à l'écran (deux niveaux peuvent être séparés d'un facteur 2 ou 4) */
+const niveau = (T, net) => { let k = T.length - 1; while (k > 0 && T[k - 1].m <= V.e / R * net * Math.sqrt(T[k - 1].m / T[k].m / 2)) k--; return k; };
+const lireNiveau = (n, f) => { const ou = new Map(), p = n.p; if (n.d) { for (let k = 2; k < p.length; k++) p[k] += p[k - 2]; n.d = 0; } for (let k = 0; k < p.length; k += 2) ou.set(p[k] * 8192 + p[k + 1], k >> 1); return { ...n, L: n.c * n.m, ou, w: n.c + 2 * n.g, fond: f === "fond" }; };
+const NIV = {}; for (const f of ["photo", "fond"]) NIV[f] = G[f].map(n => lireNiveau(n, f));
+/* de près, le fond n'est plus une image : relief.js le calcule à partir des mesures (sinon, on garde les images) */
+if (G.relief && window.RELIEF) { const n = lireNiveau(G.relief, "fond"); n.rel = 1; if (RELIEF.ouvrir(n, () => { for (const [c, p] of PL) if (c.startsWith(n.nom + "-")) { RELIEF.oublier(p); PL.delete(c); } demande(); })) NIV.pres = [...NIV.fond, n]; }
+const PL = new Map(), MPX = Math.min(W, H) < 700 || /iPhone|iPad|Android/.test(navigator.userAgent) ? 72 : 130; let encours = 0, tour = 0, attente = [];
 function planche(N, a) {
   const c = N.nom + "-" + a; let p = PL.get(c);
   if (!p) { p = { c, im: null, ok: 0, essais: 0, px: N.n * N.n * N.w * N.w / 1e6 }; PL.set(c, p); }
@@ -83,13 +90,13 @@ function charger() {
     const fini = () => { encours--; if (p.im === im) { p.ok = performance.now(); } demande(); }, rate = () => { encours--; p.im = null; if (++p.essais > 2) p.ko = true; else setTimeout(demande, 600 * p.essais); };
     im.onload = () => im.decode ? im.decode().then(fini, fini) : fini(); im.onerror = rate; im.src = "c/" + p.c + ".webp"; }
   attente = []; let s = 0; for (const p of PL.values()) if (p.im) s += p.px;
-  if (s > MPX) for (const p of [...PL.values()].filter(p => p.im && p.ok && p.vu < tour).sort((a, b) => a.vu - b.vu)) { p.im.onload = p.im.onerror = null; p.im.src = ""; PL.delete(p.c); s -= p.px; if (s <= MPX * .85) break; }
+  if (s > MPX) for (const p of [...PL.values()].filter(p => p.im && p.ok && p.vu < tour).sort((a, b) => a.vu - b.vu)) { p.im.onload = p.im.onerror = null; p.im.src = ""; if (p.tex) RELIEF.oublier(p); PL.delete(p.c); s -= p.px; if (s <= MPX * .85) break; }
 }
 let fondu = false;
 const voile = p => { if (!p.ok) return 0; const k = calme ? 1 : borne((performance.now() - p.ok) / 160, 0, 1); if (k < 1) fondu = true; return k; };
 const bornes = N => [Math.floor(mondeX(0) / N.L), Math.floor(mondeX(W) / N.L), Math.floor(mondeY(0) / N.L), Math.floor(mondeY(H) / N.L)];
 function photos() {
-  const T = NIV.photo; let k = T.length - 1; while (k > 0 && T[k - 1].m <= V.e / R * 1.5) k--;
+  const T = NIV.photo, k = niveau(T, 1.5);
   /* demander le niveau voulu et tous ceux du dessous ; dessiner à partir du plus fin qui couvre déjà tout l'écran */
   let bas = 0;
   for (let n = k; n >= 0; n--) { const N = T[n], [a, b, c, d] = bornes(N); let plein = true; for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const q = N.ou.get(i * 8192 + j); if (q === undefined) { plein = false; continue; } const p = planche(N, q / (N.n * N.n) | 0); p.rang = n === 0 ? -2 : k - n; if (voile(p) < 1) plein = false; } if (plein) { bas = n; break; } }
@@ -100,19 +107,25 @@ const px = (x, o, t) => Math.round(((x - o) / V.e + t / 2) * R);
 function pave(N, i, j, al) {
   const q = N.ou.get(i * 8192 + j); if (q === undefined) return false; const n = N.n, p = PL.get(N.nom + "-" + (q / (n * n) | 0)), v = p ? voile(p) : 0; if (!v) return false;
   const k = q % (n * n), a = px(i * N.L, V.x, W), b = px(j * N.L, V.y, H), c = px((i + 1) * N.L, V.x, W), d = px((j + 1) * N.L, V.y, H);
-  cx.globalAlpha = v * al; cx.drawImage(p.im, k % n * N.w + N.g, (k / n | 0) * N.w + N.g, N.c, N.c, a, b, c - a, d - b); return v === 1;
+  const u = k % n * N.w + N.g, w = (k / n | 0) * N.w + N.g, z = N.m / V.e * R; cx.globalAlpha = v * al;
+  if (z > 2 && N.g && v * al === 1) { const f = .5, h = f * (c - a) / N.c; cx.drawImage(p.im, u - f, w - f, N.c + 2 * f, N.c + 2 * f, a - h, b - h, c - a + 2 * h, d - b + 2 * h); }   // agrandi : une demi-maille de plus de chaque côté, pour que le passage d'un pavé à l'autre soit aussi doux qu'à l'intérieur
+  else cx.drawImage(p.im, u, w, N.c, N.c, a, b, c - a, d - b);
+  return v === 1;
 }
 function fonds() {
-  const ar = 1 - pente(V.e, FOND, LIGNE), al = 1 - pente(V.e, 45, 80); if (al <= 0) return; const T = NIV.fond; let k = T.length - 1; while (k > 0 && T[k - 1].m <= V.e / R * 1.5) k--;
-  const N = T[k], [a, b, c, d] = bornes(N); cx.imageSmoothingEnabled = N.m / V.e * R < 5;
+  const ar = 1 - pente(V.e, FOND, LIGNE), al = 1 - pente(V.e, 45, 80); if (al <= 0) return; const T = NIV.pres && !RELIEF.mort ? NIV.pres : NIV.fond, k = niveau(T, 1.1);
+  const N = T[k], [a, b, c, d] = bornes(N); let permis = true; cx.imageSmoothingQuality = "high"; if (N.rel) RELIEF.debut(cv.width, cv.height);
   for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) {
     const q = N.ou.get(i * 8192 + j); if (q === undefined) continue; const lac = q >= N.lac, f = lac ? al : ar; if (f <= 0) continue;
-    const p = planche(N, q / (N.n * N.n) | 0); p.rang = -1; const plein = voile(p) === 1;
+    const p = planche(N, q / (N.n * N.n) | 0); p.rang = -1; if (N.rel && !p.tex) { if (p.ok && !permis) fondu = true; if (RELIEF.envoyer(p, q / (N.n * N.n) | 0, permis)) permis = false; else if (RELIEF.mort) fondu = true; } const pret = !N.rel || p.tex, plein = pret && voile(p) === 1;
     if (!plein) for (let s = 1; s <= 3 && k - s >= 0; s++) { const M = T[k - s], u = i >> s, w = j >> s, z = M.ou.get(u * 8192 + w); if (z === undefined) break; const r = PL.get(M.nom + "-" + (z / (M.n * M.n) | 0)); if (!r || !r.ok) { if (s === 2) { const y = planche(M, z / (M.n * M.n) | 0); y.rang = -1.5; } continue; }
-      r.vu = tour; const e = z % (M.n * M.n), g = M.c >> s, x0 = px(i * N.L, V.x, W), y0 = px(j * N.L, V.y, H); cx.globalAlpha = f * (1 - voile(p)); cx.drawImage(r.im, e % M.n * M.w + M.g + (i - (u << s)) * g, (e / M.n | 0) * M.w + M.g + (j - (w << s)) * g, g, g, x0, y0, px((i + 1) * N.L, V.x, W) - x0, px((j + 1) * N.L, V.y, H) - y0); break; }
-    pave(N, i, j, f);
+      r.vu = tour; const e = z % (M.n * M.n), g = M.c >> s, x0 = px(i * N.L, V.x, W), y0 = px(j * N.L, V.y, H); cx.globalAlpha = f * (1 - (pret ? voile(p) : 0)); cx.drawImage(r.im, e % M.n * M.w + M.g + (i - (u << s)) * g, (e / M.n | 0) * M.w + M.g + (j - (w << s)) * g, g, g, x0, y0, px((i + 1) * N.L, V.x, W) - x0, px((j + 1) * N.L, V.y, H) - y0); break; }
+    if (!N.rel) pave(N, i, j, f);
+    else if (pret) { const x0 = px(i * N.L, V.x, W), y0 = px(j * N.L, V.y, H), x1 = px((i + 1) * N.L, V.x, W), y1 = px((j + 1) * N.L, V.y, H), cp = V.e / R / N.m, U = (x, o, c, t) => ((x / R - t / 2) * V.e + c - o * N.L) / N.m;   // bords arrondis au pixel, relief placé exactement
+      RELIEF.pave(p, q, x0, y0, x1, y1, U(x0, i, V.x, W), U(y0, j, V.y, H), U(x1, i, V.x, W), U(y1, j, V.y, H), (lac ? 2 : 1) * (1.35 + 1.1 * (1 - pente(V.e, .12, 1))), f * voile(p), cp); }
   }
-  cx.globalAlpha = 1; cx.imageSmoothingEnabled = true;
+  if (N.rel) { cx.globalAlpha = 1; RELIEF.fin(cx); }
+  cx.globalAlpha = 1; cx.imageSmoothingQuality = "low";
 }
 function lignes() {
   const f = pente(V.e, FOND, LIGNE), l = Math.log(V.e / 38) / Math.log(E0 / 38), ep = V.e > 38 ? 4 - 1.9 * borne(l, 0, 1) : 4, k = R / V.e, x0 = mondeX(0), y0 = mondeY(0), x1 = mondeX(W), y1 = mondeY(H);
@@ -175,7 +188,7 @@ function noms() {
   lieux(LIEUX, 0, 1, 30);
   if (op < 1 && V.e > 3) { cx.globalAlpha = 1 - op;                      // noms des voies, à des places fixes le long de l'eau
     const D = 2 ** Math.ceil(Math.log2(V.e * 430)), x0 = mondeX(0), x1 = mondeX(W), y0 = mondeY(0), y1 = mondeY(H);
-    for (const v of C.voies) { if (v.bb[0] > x1 || v.bb[2] < x0 || v.bb[1] > y1 || v.bb[3] < y0 || v.km * 1000 < V.e * 45) continue; const f = v.f; if (!teinte(f) && V.e > E0 * .3) continue; let s = 0, but = Math.min(D, v.km * 1000) / 2;
+    for (const v of C.voies) { if (v.bb[0] > x1 || v.bb[2] < x0 || v.bb[1] > y1 || v.bb[3] < y0 || v.km * 1000 < V.e * 45 || V.e < 1 && (LARG[v.biefs[0].id] || 40) / V.e > 90) continue; const f = v.f; if (!teinte(f) && V.e > E0 * .3) continue; let s = 0, but = Math.min(D, v.km * 1000) / 2;
       for (const b of v.biefs) for (let i = 2; i < b.p.length; i += 2) { const d = Math.hypot(b.p[i] - b.p[i - 2], b.p[i + 1] - b.p[i - 1]); if (s + d >= but) { const X = ecranX(b.p[i]), Y = ecranY(b.p[i + 1]); if (X > 0 && X < W && Y > 0 && Y < H) poser(v.nom[lang], X, Y, 13 + gd, 1, COUL[f], "dghb", V.e < FOND ? 24 : 9); but += D; } s += d; } }
     for (const l of C.lacs) if (l.bb[0] < x1 && l.bb[2] > x0 && l.bb[1] < y1 && l.bb[3] > y0 && (l.bb[2] - l.bb[0]) / V.e > 14) { const x = ecranX((l.bb[0] + l.bb[2]) / 2), y = ecranY(l.bb[3]); poser(l.nom[lang], x, y, 13 + gd, 1, COUL.l, "bdgh", 6); }
     cx.globalAlpha = 1; }
@@ -233,7 +246,7 @@ cv.addEventListener("keydown", e => { const k = { ArrowLeft: [-1, 0], ArrowRight
 function toucher(x, y) {                                                  // un doigt posé : de loin, la carte va à la voie touchée
   if (pointe) return fermerPoint(); const a = mondeX(x), b = mondeY(y), op = V.e > E0 * .5; let p = proche(a, b, famille && op ? famille : null);
   const lac = C.lacs.map(l => ({ l, d: Math.hypot((l.bb[0] + l.bb[2]) / 2 - a, (l.bb[1] + l.bb[3]) / 2 - b) - (l.bb[2] - l.bb[0]) / 2 })).sort((u, v) => u.d - v.d)[0]; if ((!famille || famille === "l") && op && lac.d / V.e < 18) { cadrer(groupe(lac.l)); return; }
-  if (p.d / V.e > (op ? 26 : 22)) return; if (p.lac) { if (V.e > 14) cadrer(p.lac.bb); return; } if (V.e > 60) voler(p.x, p.y, 34); else if (V.e > PRES * .8) voler(p.x, p.y, 2.4);
+  if (p.d / V.e > (op ? 26 : 22)) return; if (p.lac) { if (V.e > 14) cadrer(p.lac.bb); return; } if (V.e > 60) return voler(p.x, p.y, 34); const j = juste(p), m = Math.max(j, Math.min(2.4, 3.5 * j)); if (V.e > m * 1.6) voler(p.x, p.y, m); else if (V.e > j * 1.5) voler(p.x, p.y, j);   // en deux fois : d'abord la voie et ses berges, puis le fond de près
 }
 const groupe = l => { if (V.e < E0 * .5) return l.bb; const G = C.lacs.filter(o => o.sous.fr === l.sous.fr); return [0, 1, 2, 3].map(i => Math[i < 2 ? "min" : "max"](...G.map(o => o.bb[i]))); };
 
@@ -254,7 +267,7 @@ function copier(s) { const vieux = () => { const a = document.createElement("tex
 function ecranReperes() {
   const c = $("corpsRep"); c.replaceChildren(); document.querySelector("#reperes h2").textContent = t("bRep");
   if (!reperes.length) c.append(el("p", t("repVide"), "dit"));
-  for (const r of reperes) { const d = el("div", "", "rep"), i = document.createElement("input"), m = el("div", "", "mots gauche"); i.value = r.n; i.maxLength = 40; i.setAttribute("aria-label", t("nomRep")); i.onchange = () => { r.n = i.value.trim().slice(0, 40) || r.n; i.value = r.n; sauver(); demande(); }; m.append(mot(t("aller"), () => { fermer(); voler(r.x, r.y, 2); }), mot(t("copier"), () => copier(brut(r))), mot(t("suppr"), () => { reperes.splice(reperes.indexOf(r), 1); sauver(); ecranReperes(); demande(); }, "x")); d.append(i, el("small", coord(r.la, r.lo) + " · " + situation(r.x, r.y)), m); c.append(d); }
+  for (const r of reperes) { const d = el("div", "", "rep"), i = document.createElement("input"), m = el("div", "", "mots gauche"); i.value = r.n; i.maxLength = 40; i.setAttribute("aria-label", t("nomRep")); i.onchange = () => { r.n = i.value.trim().slice(0, 40) || r.n; i.value = r.n; sauver(); demande(); }; m.append(mot(t("aller"), () => { fermer(); voler(r.x, r.y, versPoint(r.x, r.y)); }), mot(t("copier"), () => copier(brut(r))), mot(t("suppr"), () => { reperes.splice(reperes.indexOf(r), 1); sauver(); ecranReperes(); demande(); }, "x")); d.append(i, el("small", coord(r.la, r.lo) + " · " + situation(r.x, r.y)), m); c.append(d); }
   const m = el("div", "", "mots gauche"), z = el("div"); if (reperes.length) m.append(mot(t("copTout"), () => { const s = reperes.map(r => r.n + " : " + brut(r)).join("\n"); copier(s).then(ok => { if (!ok) { const a = document.createElement("textarea"); a.value = s; z.replaceChildren(a); a.select(); } }); }));
   m.append(mot(t("coller"), () => { const a = document.createElement("textarea"); a.setAttribute("aria-label", t("coller")); const b = el("div", "", "mots gauche"); b.append(mot(t("ajouter"), () => { const r = lireReperes(a.value); reperes.push(...r.ok); if (r.ok.length) sauver(); ecranReperes(); demande(); avis(t("ajoutes", { n: r.ok.length }) + (r.non ? " · " + t("nonLus", { n: r.non }) : ""), 3500); })); z.replaceChildren(el("p", t("collerDit"), "dit"), a, b); a.focus(); }));
   c.append(m, z, el("p", t("repDit"), "dit"));
@@ -284,11 +297,11 @@ function lister() {
     return; }
   const p = Q.lirePoint(s); res = [];
   if (p) { let e = p.err, xy; if (!e) { xy = versXY(p.la, p.lo); if (!dedans(REGION, xy.x, xy.y) && Math.min(...REGION.map(r => surLigne(r, xy.x, xy.y).d)) > 400) e = "hors"; } if (e) { L.append(el("li", t(e), "dit")); return; }
-    const f = () => { fermer(); pointer(xy.x, xy.y, p); voler(xy.x, xy.y, 2); }; res = [f]; L.append(ligne(CX, coord(p.la, p.lo), situation(xy.x, xy.y), f)); return; }
+    const f = () => { fermer(); pointer(xy.x, xy.y, p); voler(xy.x, xy.y, versPoint(xy.x, xy.y)); }; res = [f]; L.append(ligne(CX, coord(p.la, p.lo), situation(xy.x, xy.y), f)); return; }
   if (!INDEX) indexer(); const T = Q.chercher(INDEX, s, 40); if (!T.length) { L.append(el("li", t("aucun"), "dit")); return; }
   for (const o of T) { const f = () => aller(o); res.push(f); const ic = o.g === "ouv" ? ECL : o.g === "lac" ? svg(o.o.p, COUL.l, 46, 34, true) : o.g === "voie" ? svg(o.o.biefs.map(b => b.p), COUL[o.o.f]) : o.g === "bief" ? svg([o.o.p], COUL[o.o.v.f]) : PIN, d3 = o.g === "bief" && en3d(o.o); L.append(ligne(ic, o.n, sousTitre(o), f, s, o.g === "bief" ? (o.o.m ? [t(d3 ? "c3d" : "venir"), d3 ? COUL.r : "#9aa4aa"] : [t("nonReleve"), "#9aa4aa"]) : null)); }
 }
-function aller(o) { fermer(); fermerPoint(); famille = null; familles(); if (o.g === "voie" || o.g === "lac") cadrer(o.o.bb); else if (o.g === "bief") versBief(o.o); else voler(o.x, o.y, o.g === "ouv" ? 2 : +o.g[1] < 3 ? 14 : 7); }
+function aller(o) { fermer(); fermerPoint(); famille = null; familles(); if (o.g === "voie" || o.g === "lac") cadrer(o.o.bb); else if (o.g === "bief") versBief(o.o); else voler(o.x, o.y, o.g === "ouv" ? versPoint(o.x, o.y) : +o.g[1] < 3 ? 14 : 7); }
 
 /* ------------------------------------------------ écrans, langue */
 const ouvrir = i => { fermer(); $(i).hidden = false; document.body.classList.add("voir"); demande(); if (i === "chercher") { $("q").value = ""; lister(); if (!matchMedia("(pointer:coarse)").matches) $("q").focus(); } if (i === "reperes") ecranReperes(); if (i === "aide") { $("corpsAide").scrollTop = 0; } };

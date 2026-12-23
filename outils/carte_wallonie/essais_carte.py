@@ -31,7 +31,7 @@ def couleurs():
     def essai(nom, x, y, f):
         c0, l0 = r.maille(X0 + np.floor(x - X0) + .01, Y0 - np.floor(Y0 - y) - .01); a = r.lire(int(c0), int(l0), 2, 2)
         if not np.isfinite(a).all(): return False
-        n = float(np.clip((a.mean() - f["median"]) / f["echelle"], -1, 1)); p = pixel("f1", x, y)[0]; att = couleur(np.array(n)); s = np.arange(.62, 1.32, .02); e = np.abs(np.clip(att * s[:, None], 0, 255) - p[:3]).max(1); k = int(e.argmin())
+        n = float(np.clip((a.mean() - f["median"]) / f["echelle"], -1, 1)); p = pixel("f1b", x, y)[0]; att = couleur(np.array(n)); s = np.arange(.62, 1.32, .02); e = np.abs(np.clip(att * s[:, None], 0, 255) - p[:3]).max(1); k = int(e.argmin())
         g = np.linspace(-1, 1, 201); G = np.clip(couleur(g)[:, None] * s[None, :, None], 0, 255); d = np.abs(G - p[:3]).max(2).min(1); n2 = g[int(d.argmin())]; E.append(e[k]); dire(p[3] > 200 and e[k] <= 30, f"{nom:24s} écart {a.mean() - f['median']:+6.2f} m  attendu {n:+.2f}  lu {n2:+.2f}  différence de teinte {e[k]:.0f}/255"); return True
     for fam in ("r", "c", "l"):
         fait = 0
@@ -52,7 +52,7 @@ def positions():
     O = {f["attributes"]["OUVRAGE_NOM"]: f["geometry"] for f in commun.couche(0)}; W84 = {f["attributes"]["OUVRAGE_NOM"]: f["geometry"] for f in js("MOBILITE/VOIESNAVIGABLES/MapServer/0/query", where="1=1", outFields="OUVRAGE_NOM", outSR=4326, returnGeometry="true")["features"]}
     for n, v in (("Ecluse n° 9 - Landelies_41.06 x 5.15m", "Sambre"), ("Ecluse n° 17 - Salzinnes_136.00 x 12.5", "Sambre"), ("Ecluse n°4-Dinant-100 x 12m", "Meuse"), ("Ecluse d'Ivoz-Ramet_225 x 25m", "Meuse"), ("Ecluse de Kain_124,5 x 14m", "Haut-Escaut"), ("Ecluse n° 5 - Ittre_90 x 12m", "Canal Charleroi-Bruxelles"), ("Ecluse d'Havré_124 x 12,5m", "Canal du Centre à grand gabarit"), ("Ecluse n°4_Blaton_41,11 x 5,14", "Canal Blaton-Ath"), ("Ecluse_Papignies_41,85 x 5,20", "Dendre"), ("Ecluse de Comines_185 x 12,50", "Lys mitoyenne à grand gabarit"), ("Ecluse d'Andenne-Seilles_200 x 25m", "Meuse")):
         g, w = O[n], W84[n]; q = P.js("a => { const q = __carte__.versXY(a[0], a[1]), p = __carte__.proche(q.x, q.y); return [q.x, q.y, p.o.nom.fr, p.d]; }", [w["y"], w["x"]]); e = np.hypot(q[0] + X0 - g["x"], Y0 - q[1] - g["y"])
-        R = 5; a = pixel("f1", X0 + q[0], Y0 - q[1], R)[:, 3].reshape(2 * R + 1, -1); j, i = np.nonzero(a > 100); d = min(np.hypot(i - R, j - R)) if len(i) else 99
+        R = 5; a = pixel("f1b", X0 + q[0], Y0 - q[1], R)[:, 3].reshape(2 * R + 1, -1); j, i = np.nonzero(a > 100); d = min(np.hypot(i - R, j - R)) if len(i) else 99
         c, l = brut.maille(g["x"], g["y"])
         if d > 5 and not np.isfinite(brut.lire(int(c) - 10, int(l) - 10, 21, 21)).any(): dire(e < 5 and q[2] == v, f"{n[:34]:34s} {q[2]:32s} conversion à {e:.2f} m ; pas de relevé à cet endroit, ni brut ni publié (ne compte pas dans les 10)"); continue
         dire(e < 5 and d <= 5 and q[2] == v, f"{n[:34]:34s} {q[2]:32s} conversion à {e:.2f} m, eau relevée à {d:.0f} m, axe à {q[3]:.0f} m")
@@ -116,6 +116,6 @@ def mise():
         voir.planche([n for n in noms if n.startswith(f"e-{w}-{lg}-")], f"planche-{w}-{lg}", {390: 700, 320: 568, 844: 330, 1280: 480}[w], {390: 7, 320: 7, 844: 3, 1280: 3}[w])
 def poids():
     print("Poids"); f = [os.path.join(d, x) for d, _, X in os.walk(SITE) for x in X]; o = [os.path.getsize(x) for x in f]; dire(len(f) <= 700 and sum(o) <= 130e6 and max(o) < 32e6, f"{len(f)} fichiers, {sum(o) / 1e6:.1f} Mo, le plus gros {max(o) / 1e6:.1f} Mo ({os.path.basename(f[int(np.argmax(o))])})")
-    s = "".join(open(f"{SITE}/{x}", encoding="utf-8").read() for x in ("index.html", "carte.js", "chercher.js", "textes.js", "lieux3d.js")); dire(not re.search(r"\bfetch\(|XMLHttpRequest|window\.open|bot\d{6}|api\.telegram", s), "ni fetch, ni window.open, ni jeton"); m = [k for n in CAR["photo"] + CAR["fond"] for k in range((len(n["p"]) // 2 + n["n"] ** 2 - 1) // n["n"] ** 2) if not os.path.isfile(f"{SITE}/c/{n['nom']}-{k}.webp")]; dire(not m, "toutes les planches de l'index existent"); dire("habituel" not in s and "Clément" not in s, "ni « habituel », ni prénom")
+    s = "".join(open(f"{SITE}/{x}", encoding="utf-8").read() for x in ("index.html", "carte.js", "chercher.js", "textes.js", "lieux3d.js", "relief.js")); dire(not re.search(r"\bfetch\(|XMLHttpRequest|window\.open|bot\d{6}|api\.telegram", s), "ni fetch, ni window.open, ni jeton"); m = [k for n in CAR["photo"] + CAR["fond"] for k in range((len(n["p"]) // 2 + n["n"] ** 2 - 1) // n["n"] ** 2) if not os.path.isfile(f"{SITE}/c/{n['nom']}-{k}.webp")]; dire(not m, "toutes les planches de l'index existent"); dire("habituel" not in s and "Clément" not in s, "ni « habituel », ni prénom")
 for q in quoi: globals()[q]()
 print("\nRATÉS :", len(RATES)); [print("  -", r) for r in RATES]; sys.exit(1 if RATES else 0)
