@@ -293,7 +293,7 @@ DEROULE = """async mode => {
     garde = Math.min(garde, S.y - exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))));
     vu.push({ t: n*0.05, k: TOUR.k, chap: s.chap, regle: s.rule || 0, fosse: s.pit || 0, nom: TOUR.a > 0 ? TOUR.name : "", a: TOUR.a, ligne: TOUR.b > 0.5 ? TOUR.line : "", u: TOUR.t - s.go, sit: SITS[LAY.sit], couches: Object.keys(LAY.on).filter(i => LAY.on[i]), teinte: TOUR.tint ? TOUR.tint.cells.length : 0, glow: TOUR.glow,
       niveau: S.level, eau: S.want, bas: P.map(p => surfaceAt(wx(p.i), wz(p.j)) < exagY(height(wx(p.i), wz(p.j))) ? 1 : 0), plein: P.map(p => Math.abs(surfaceAt(wx(p.i), wz(p.j)) + p.lev*S.exag) < 0.01 ? 1 : 0) }); }
-  return { vu, garde, on: TOUR.on, fosses: P.map(p => [p.n, p.closed]), fin: { want: S.want, level: S.level, lev: LOW.map(q => q.low) } };
+  return { vu, garde, on: TOUR.on, fosses: P.map(p => [p.n, p.closed]), sous: P.map(p => p.under.toFixed(1).replace('.', ',') + ' m sous le fond médian'), fin: { want: S.want, level: S.level, lev: LOW.map(q => q.low) } };
 }"""
 
 
@@ -391,6 +391,7 @@ def visite_chaque_fosse_se_vide_seule_une_fois_la_camera_devant(nav):
         assert arrive and all(v["plein"][i] for v in arrive), "fosse %d : déjà en train de se vider à l'arrivée" % n
         assert la[-1]["bas"][i], "fosse %d : encore de l'eau au départ" % n
         assert [v for v in la if v["u"] > -0.2 and v["bas"][i]][0]["u"] <= 1.05, "fosse %d : pas vide une seconde après l'arrivée" % n
+        assert {v["ligne"].replace("\u00a0", " ") for v in la if v["u"] >= 0 and v["ligne"]} == {r["sous"][i]}, "fosse %d : %s, attendu %s" % (n, {v["ligne"] for v in la}, r["sous"][i])      # Clément, 23/12, 1 h 09 : sa profondeur sous le fond médian, rien d'autre
         assert not any(v["teinte"] for v in la), "fosse %d : son fond est teinté" % n      # Clément, 23/12/2026 : plus de bleu sur le fond
         autres = [j for j in range(len(rang)) if j != i]
         fin = la[-1]

@@ -1247,7 +1247,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <figcaption>La fosse 1, juste avant qu'elle se vide.</figcaption>
     </figure>
     <ul>
-      <li><b>Les fosses</b>, une par une. Chacune est pleine à votre arrivée, puis se vide en une seconde&nbsp;: il ne reste que le fond.</li>
+      <li><b>Les fosses</b>, une par une, avec leur profondeur sous le fond médian. Chacune est pleine à votre arrivée, puis se vide en une seconde&nbsp;: il ne reste que le fond.</li>
       <li><b>Les zones trouvées ici</b>, et seulement celles-là. Une zone qui reste au même endroit quel que soit le débit est montrée une fois&nbsp;; une zone qui bouge est montrée débit par débit.</li>
       <li><b>Les carnassiers</b>, une hypothèse&nbsp;: débit normal, crue, grosse crue.</li>
       <li><b>Le courant</b>, en dernier, quand l'eau revient.</li>
@@ -1728,7 +1728,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <figcaption>Pit 1, just before it drains.</figcaption>
     </figure>
     <ul>
-      <li><b>The pits</b>, one by one. Each is full as you arrive, then drains in one second: only the bed is left.</li>
+      <li><b>The pits</b>, one by one, with their depth below the median bed. Each is full as you arrive, then drains in one second: only the bed is left.</li>
       <li><b>The zones found here</b>, and only those. A zone that stays in the same place whatever the flow is shown once; a zone that moves is shown flow by flow.</li>
       <li><b>The predators</b>, a hypothesis: normal flow, flood, major flood.</li>
       <li><b>The current</b>, last, as the water comes back.</li>
@@ -2648,6 +2648,7 @@ const TEXT = {
     zoneAide: "Tap a word: the place lights up in the water.",
     layAide: "Tap a word to show it in the water.",
     jour: (s, q, d) => "Today: " + s.toLowerCase() + ". " + q + (d ? ", " + d : "") + ".",
+    tourUnder: d => d + " below the median bed",
     tourAgain: "Resume the tour",
     tour0: "Tour from the start",
     anaPrev: "Previous",
@@ -2770,6 +2771,7 @@ const TEXT = {
     zoneAide: "Touchez un mot\u00a0: l'endroit s'allume dans l'eau.",
     layAide: "Touchez un mot pour l'afficher dans l'eau.",
     jour: (s, q, d) => "Aujourd'hui\u00a0: " + s.toLowerCase() + ". " + q + (d ? ", " + d : "") + ".",
+    tourUnder: d => d + " sous le fond médian",
     tourAgain: "Reprendre la visite",
     tour0: "Visite depuis le début",
     anaPrev: "Précédent",
@@ -3793,7 +3795,7 @@ function living(v, t){                           // a view that never stands sti
 const flowName = id => txt("sits")[sitOf(id)], three = ["normal", "crue", "grosse_crue"];
 function tourOpen(){ return { go: 4.6, name: () => named("title"), say: [{ d: 0.6, line: () => txt("tourTouch") }], view: () => aimAt(waterCells(), { lean: 0.80, most: 300 }) }; }
 function tourPits(){ if(!PIT.list) return []; const shut = PIT.list.filter(p => p.closed).slice(0, 5), L = shut.length ? shut : PIT.list.slice(0, 2);
-  return L.map((p, k) => ({ go: k ? 2.7 : 3.2, pit: p.n, name: () => pitName(p), say: [{ d: 3.4 }], view: () => aimAt(pitCells(p), { lean: 0.60, least: 34 }) })); }
+  return L.map((p, k) => ({ go: k ? 2.7 : 3.2, pit: p.n, name: () => pitName(p), say: [{ d: 3.4, line: () => txt("tourUnder")(m1(p.under)) }], view: () => aimAt(pitCells(p), { lean: 0.60, least: 34 }) })); }
 function tourZones(){
   const out = [], n = sitOf("normal"); if(!LAY.ready || n < 0) return out;
   for(const cle of tourShow){ const q = ZONES.find(v => v.cle === cle), at = {}; for(const id of three) at[id] = biggest(zoneCells(cle, sitOf(id)), 4); if(Math.max(...three.map(id => at[id].length)) < 8) continue;
