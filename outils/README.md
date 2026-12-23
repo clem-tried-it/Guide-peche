@@ -303,3 +303,15 @@ Sans ce fichier, le choix « Poissons » garde simplement les points.
   à ne jamais reprendre pour un autre spot.
 - **Vocabulaire** : « médian » remplace « habituel » à l'écran et dans le mode d'emploi (les noms `usual`, `habituel` restent dans le code et les données).
 - Essais : 132, dont cinq nouveaux. Échoue toujours, comme avant : `accueil_onglet_reglementation_ou_la_peche_est_interdite`.
+
+## Changements du 23/12/2026, nuit — un canal sans débit mesuré (premier cas : Blaton-Ath)
+
+- `scene_spot.py --spot FICHIER.json` : ce qui est propre au spot. Clés : `eau` (« canal »), `mots` ({en, fr} : phrases qui remplacent celles de `TEXT`, plus
+  `guideLead`, `waterMore`, `reglIci`, `reglDate`), `lieux` (nom, phrase, contour en mailles), `exemple` (une maille lue sur la carte), `recherche` (la balise
+  `claude:search`). Sans `--spot`, rien ne change : dix essais de la page du premier spot, relancés avec ce gabarit, passent.
+- **`eau: "canal"`** : les mots qui parlent de rivière, de crue ou de barrage changent, « Sources et limites » dit qu'aucun débit n'est mesuré, la vue d'ensemble cadre toute
+  l'eau (`PLACES.top`), et `scene_spot/guide_canal.py` tire le mode d'emploi et la réglementation de ceux du gabarit. Si une phrase du gabarit change, la construction
+  s'arrête et la nomme : corriger `guide_canal.py`.
+- **`META.lieux`** (`tourPlaces`) : la visite d'un spot sans fosse présente des lieux mesurés sur le relevé, éclairés doucement, puis l'eau revient. À Blaton, aucune fosse selon les trois règles.
+- `lightHD.png` et `light2.png` (Blender) ne sont demandés par la page que s'ils sont dans `SITE` : plus d'erreur 404 en console.
+- `captures_guide.py` renumérote les commandes présentes ; `VISITE_S` choisit la seconde de la visite à photographier. `essais.py` : `POINTS=points.json` donne les points d'essai d'un autre spot.

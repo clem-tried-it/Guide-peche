@@ -1,0 +1,378 @@
+{
+ "eau": "canal",
+ "lieux": [
+  {
+   "cle": "profond",
+   "nom": {
+    "en": "The deepest part of the channel",
+    "fr": "La partie la plus creuse du chenal"
+   },
+   "dit": {
+    "en": "up to 4.2 m deep, 0.8 m below the median bed",
+    "fr": "jusqu'à 4,2 m de fond, 0,8 m sous le fond médian"
+   },
+   "zone": [
+    [
+     419.0,
+     479.5
+    ],
+    [
+     411.0,
+     470.5
+    ],
+    [
+     398.0,
+     466.5
+    ],
+    [
+     388.0,
+     457.5
+    ],
+    [
+     367.0,
+     453.5
+    ],
+    [
+     350.0,
+     446.5
+    ],
+    [
+     344.0,
+     439.5
+    ],
+    [
+     336.0,
+     440.5
+    ],
+    [
+     326.0,
+     435.5
+    ],
+    [
+     313.5,
+     418.0
+    ],
+    [
+     315.0,
+     415.5
+    ],
+    [
+     324.0,
+     416.5
+    ],
+    [
+     327.5,
+     413.0
+    ],
+    [
+     321.5,
+     404.0
+    ],
+    [
+     341.0,
+     398.5
+    ],
+    [
+     357.5,
+     412.0
+    ],
+    [
+     357.5,
+     418.0
+    ],
+    [
+     362.0,
+     422.5
+    ],
+    [
+     422.0,
+     452.5
+    ],
+    [
+     425.5,
+     457.0
+    ],
+    [
+     418.5,
+     463.0
+    ],
+    [
+     427.5,
+     470.0
+    ],
+    [
+     427.5,
+     474.0
+    ]
+   ]
+  },
+  {
+   "cle": "bord",
+   "nom": {
+    "en": "The edge of the channel",
+    "fr": "Le bord du chenal"
+   },
+   "dit": {
+    "en": "the bed drops from 3.2 m to 3.8 m deep",
+    "fr": "le fond passe de 3,2 m à 3,8 m de profondeur"
+   },
+   "zone": [
+    [
+     638.0,
+     544.5
+    ],
+    [
+     524.0,
+     489.5
+    ],
+    [
+     499.0,
+     474.5
+    ],
+    [
+     477.0,
+     467.5
+    ],
+    [
+     455.0,
+     455.5
+    ],
+    [
+     438.0,
+     451.5
+    ],
+    [
+     430.0,
+     444.5
+    ],
+    [
+     412.0,
+     439.5
+    ],
+    [
+     380.5,
+     420.0
+    ],
+    [
+     380.5,
+     397.0
+    ],
+    [
+     384.0,
+     395.5
+    ],
+    [
+     389.0,
+     403.5
+    ],
+    [
+     404.0,
+     415.5
+    ],
+    [
+     434.0,
+     428.5
+    ],
+    [
+     460.0,
+     434.5
+    ],
+    [
+     476.0,
+     448.5
+    ],
+    [
+     503.0,
+     462.5
+    ],
+    [
+     518.0,
+     460.5
+    ],
+    [
+     525.0,
+     468.5
+    ],
+    [
+     530.0,
+     468.5
+    ],
+    [
+     540.0,
+     480.5
+    ],
+    [
+     549.0,
+     482.5
+    ],
+    [
+     559.0,
+     491.5
+    ],
+    [
+     566.0,
+     493.5
+    ],
+    [
+     571.0,
+     488.5
+    ],
+    [
+     578.0,
+     488.5
+    ],
+    [
+     584.0,
+     499.5
+    ],
+    [
+     637.0,
+     526.5
+    ],
+    [
+     639.5,
+     529.0
+    ]
+   ]
+  },
+  {
+   "cle": "marche",
+   "nom": {
+    "en": "The step out of the Blaton–Ath canal",
+    "fr": "La marche à la sortie du canal Blaton-Ath"
+   },
+   "dit": {
+    "en": "from 2.7 m to 3.3 m deep in about 7 m",
+    "fr": "de 2,7 m à 3,3 m de profondeur en 7 m environ"
+   },
+   "zone": [
+    [
+     501.0,
+     335.5
+    ],
+    [
+     444.5,
+     334.0
+    ],
+    [
+     456.5,
+     306.0
+    ],
+    [
+     460.0,
+     285.5
+    ],
+    [
+     488.5,
+     287.0
+    ],
+    [
+     502.5,
+     332.0
+    ]
+   ]
+  },
+  {
+   "cle": "haut-fond",
+   "nom": {
+    "en": "The shallow patch beside the channel",
+    "fr": "Le haut-fond au bord du chenal"
+   },
+   "dit": {
+    "en": "2.8 m deep, next to 3.9 m in the channel",
+    "fr": "2,8 m de profondeur, à côté des 3,9 m du chenal"
+   },
+   "zone": [
+    [
+     673.0,
+     680.5
+    ],
+    [
+     664.0,
+     676.5
+    ],
+    [
+     658.0,
+     666.5
+    ],
+    [
+     643.0,
+     663.5
+    ],
+    [
+     623.5,
+     643.0
+    ],
+    [
+     617.5,
+     629.0
+    ],
+    [
+     604.5,
+     615.0
+    ],
+    [
+     615.0,
+     612.5
+    ],
+    [
+     622.0,
+     605.5
+    ],
+    [
+     636.0,
+     608.5
+    ],
+    [
+     648.0,
+     605.5
+    ],
+    [
+     677.0,
+     617.5
+    ],
+    [
+     684.5,
+     625.0
+    ],
+    [
+     688.5,
+     638.0
+    ],
+    [
+     676.5,
+     658.0
+    ],
+    [
+     676.5,
+     678.0
+    ]
+   ]
+  }
+ ],
+ "exemple": {
+  "i": 650,
+  "j": 630,
+  "prof": 2.8,
+  "ecart": 0.55
+ },
+ "recherche": "Canal bed where the Blaton–Ath canal joins the Nimy–Blaton–Péronnes canal, built from the Service public de Wallonie bathymetry survey, one point every 50 cm. A home screen offers a guide, the fishing rules and two views: a zoomable map of depth differences with a section from bank to bank and contour lines, and a 3D scene of the bed to dive into, drain, or watch as an automatic tour. Dark aerial photo, blue and red depth map; bathymetry viewer, depth chart, relief model.",
+ "mots": {
+  "en": {
+   "homeLead": "Guide pêche, a fishing-spot analysis tool. This page shows the bed of the Blaton–Ath canal where it joins the Nimy–Blaton–Péronnes canal, and the fishing rules, on a map and in 3D. No flow is measured on this canal, so no current is shown. Pick a view.",
+   "homeMap": "Depth differences seen from above, contour lines, and a section from bank to bank.",
+   "waterMore": "In this frame the two canals are at the same level.",
+   "guideLead": "It covers the junction of the Blaton–Ath canal and the Nimy–Blaton–Péronnes canal, in Blaton. Before you reach the water, it shows what the bed is like: the channel, its edges, the shallows, the depth in front of you. No flow is measured on this canal, so the page shows no current.",
+   "reglIci": "<b>On this canal</b>: in the frame of this page, the map of the Service public de Wallonie allows fishing, except from the top of bridges and footbridges. For fishing at night, it reads “carp allowed”.",
+   "reglDate": "23 December 2026"
+  },
+  "fr": {
+   "homeLead": "Guide pêche, outil d'analyse de poste. Cette page montre le fond du canal Blaton-Ath à sa jonction avec le canal Nimy-Blaton-Péronnes, et la réglementation, sur une carte et en 3D. Aucun débit n'est mesuré sur ce canal : le courant n'est donc pas montré. Choisissez une vue.",
+   "homeMap": "Les écarts de profondeur vus du dessus, les lignes de niveau, et une coupe d'une rive à l'autre.",
+   "waterMore": "Dans ce cadre, les deux canaux sont au même niveau.",
+   "guideLead": "Elle couvre la jonction du canal Blaton-Ath et du canal Nimy-Blaton-Péronnes, à Blaton. Avant d'arriver au bord de l'eau, elle montre comment est le fond&nbsp;: le chenal, ses bords, les hauts-fonds, la profondeur devant vous. Aucun débit n'est mesuré sur ce canal&nbsp;: la page ne montre donc pas de courant.",
+   "reglIci": "<b>Sur ce canal</b>&nbsp;: dans le cadre de cette page, la carte du Service public de Wallonie autorise la pêche, sauf du haut des ponts et passerelles. Pour la pêche de nuit, elle indique «&nbsp;carpe autorisée&nbsp;».",
+   "reglDate": "23&nbsp;décembre 2026"
+  }
+ }
+}

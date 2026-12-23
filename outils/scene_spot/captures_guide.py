@@ -18,6 +18,7 @@ from essais import Page, allume, referme, situation, appui_long  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 TEL = (390, 844)
+VISITE_S = float(os.environ.get("VISITE_S", "16.4"))      # seconde de la visite à photographier : 16,4 pour la première fosse du premier spot
 REPERES = r"""(liste => {
   let box = document.getElementById('__reperes'); if(box) box.remove();
   box = document.createElement('div'); box.id = '__reperes'; box.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:99999';
@@ -80,17 +81,23 @@ def photo(p, nom, code, reperes=(), clip=None, q=74, points=()):
     print("%-28s %4d Ko%s" % (os.path.basename(f), os.path.getsize(f) // 1024, ("  repères manquants : %s" % manque) if manque else ""))
 
 
+def presents(p, liste):
+    """Les repères des commandes que ce spot affiche, renumérotés sans trou (sans zones ni courant : pas de bouton Zones)."""
+    la = [r for r in liste if p.js("s => { const e = document.querySelector(s); return !!e && e.getBoundingClientRect().width > 0; }", r[0])]
+    return [(r[0], n + 1, *r[2:]) for n, r in enumerate(la)]
+
+
 def vers_confluence(p, k=2.4):
     """Carte centrée sur la pointe de la confluence (arrêt « Devant la pointe » de la visite)."""
-    p.js("""k => { const s = __map__.MAP, st = META.tour.stops[1]; s.cx = st.i; s.cy = st.j; s.s = s.fit*k; __map__.zoom(s.vw/2, s.vh/2, 1); }""", k)
+    p.js("""k => { const s = __map__.MAP, st = META.eau ? META.start : META.tour.stops[1]; s.cx = st.i; s.cy = st.j; s.s = s.fit*k; __map__.zoom(s.vw/2, s.vh/2, 1); }""", k)
     p.pg.wait_for_timeout(300)
 
 
 def carte(nav, locale, code):
     p = page(nav, locale, "map")
     p.pg.wait_for_timeout(500)
-    photo(p, "carte", code, [("#mapHome", 1, "angle", False, 20), ("#mapHead .bascule", 2, "l", False), ("#mapScale", 3, "t", False), ("#mapLegend", 4, "t", False),
-                             *bandeau(("#mapPits", 5), ("#mapZones", 6), ("#mapLay", 7), ("#mapCut", 8), ("#mapMore", 9)), ("#mapHide", 10, "l", False)])
+    photo(p, "carte", code, presents(p, [("#mapHome", 1, "angle", False, 20), ("#mapHead .bascule", 2, "l", False), ("#mapScale", 3, "t", False), ("#mapLegend", 4, "t", False),
+                             *bandeau(("#mapPits", 5), ("#mapZones", 6), ("#mapLay", 7), ("#mapCut", 8), ("#mapMore", 9)), ("#mapHide", 10, "l", False)]))
     erreurs = p.erreurs
     p.fermer()
     return erreurs
@@ -128,7 +135,7 @@ def coupe(nav, locale, code):
     p = page(nav, locale, "map")
     essais.exige(p)
     p.pg.click("#mapCut")
-    p.js("(() => { const q = pitsFind(DATA).list[0]; cutShow(true, {i: q.i, j: q.j}); })()")
+    p.js("(() => { const q = pitsFind(DATA).list[0] || META.start; cutShow(true, {i: q.i, j: q.j}); })()")
     p.pg.wait_for_timeout(300)
     photo(p, "coupe", code, [],
           points=[(1, "(() => { const e = cutEnds()[0], r = document.getElementById('mapGl').getBoundingClientRect(); return [r.left + e.x - 46, r.top + e.y - 12]; })()"),
@@ -240,8 +247,8 @@ def trois_d(nav, locale, code):
     p.avance(6)
     referme(p, "#diveMoreP")
     p.avance(0.5)
-    photo(p, "3d", code, [("#bHome", 1, "angle", False, 20), ("#diveHead .bascule", 2, "l", False), ("#hud", 3, "r", False), ("#mini", 4, "l", False), ("#bTour", 5, "l", False), ("#stick", 6, "tr", False), ("#lift", 7, "l", False), ("#bHide", 8, "l", False),
-                          ("#bClear", 9, "l", False), *bandeau(("#bPits", 10), ("#bZones", 11), ("#bLay", 12), ("#bMore", 13))])
+    photo(p, "3d", code, presents(p, [("#bHome", 1, "angle", False, 20), ("#diveHead .bascule", 2, "l", False), ("#hud", 3, "r", False), ("#mini", 4, "l", False), ("#bTour", 5, "l", False), ("#stick", 6, "tr", False), ("#lift", 7, "l", False), ("#bHide", 8, "l", False),
+                          ("#bClear", 9, "l", False), *bandeau(("#bPits", 10), ("#bZones", 11), ("#bLay", 12), ("#bMore", 13))]))
     erreurs = p.erreurs
     p.fermer()
     return erreurs
@@ -282,7 +289,7 @@ def _visite(nav, locale, code, mode, nom, secondes):
 
 
 def trois_d_visite(nav, locale, code):
-    return _visite(nav, locale, code, "", "3d-visite", 16.4)
+    return _visite(nav, locale, code, "", "3d-visite", VISITE_S)
 
 
 def trois_d_analyse(nav, locale, code):
@@ -322,7 +329,7 @@ def trois_d_bouillons(nav, locale, code):
 # 18/12/2026, Clément : « mode d'emploi de la 3D complet, sans renvoi vers la carte ». Les captures de la 3D qui doublent celles de la carte.
 def vue_pointe(p, dx=60, eyes=40, pitch=-0.55):
     """La pointe de la confluence vue depuis l'aval de la Meuse, de haut (même cadrage que « 3d-couches »)."""
-    st = p.js("META.tour.stops[1]")
+    st = p.js("META.eau ? META.start : META.tour.stops[1]")
     p.js("([i, j, dx, e, pt]) => { __t.pose(__t.wx(i) + dx, __t.wz(j), e, 1.5708); __scene__.S.pitch = pt; }", [st["i"], st["j"], dx, eyes, pitch])
 
 

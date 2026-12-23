@@ -2573,7 +2573,7 @@ const TEXT = {
     inexact: " Note: this browser decoded the heights with a small rounding error.",
     infoWater: (w, n, low, snd, med, max) => "Surface set at " + w + " m DNG (DNG is the Belgian height reference): the most frequent level among " + n + " points read on open water in SPW's airborne laser survey of 2021–2022 (lowest reading " + low + " m). It is consistent with the highest point sounded under water, " + snd + " m. With river flow and weir operation it moves by a few tens of centimetres. Median depth in the frame: " + med + " m, maximum " + max + " m.",
     infoBanks: (flown, quay) => "SPW orthophotos 2026, 25 cm pixels, flown on " + flown + ", licence CC BY 4.0. The photo lies flat on a plateau " + quay + " m above the water, the median ground level within 6 m of the banks in the laser survey. No building and no bridge is modelled; the wall between the last surveyed cell and the plateau is schematic. Outside the frame the water is opaque: the bed is not shown there.",
-    infoLook: n => "Colour and grain of the bed, light, particles and water clarity are not measured: they are reconstructed for the rendering. The grain is finer than the 50 cm grid and moves no vertex; the tone follows the measured roughness, slope and depth. The sun stands where it stood during the photo flight. Real visibility in these rivers is usually far shorter than the “Clear” setting; “Tinted” is closer, with 3 to 4 m of visibility so that it stays usable. Under water, the relief is drawn " + n + " times deeper than it is, to make it easier to read; the depth shown under “Bed” is the real one.",
+    infoLook0: n => "Colour and grain of the bed, light, particles and water clarity are not measured: they are reconstructed for the rendering. The grain is finer than the 50 cm grid and moves no vertex; the tone follows the measured roughness, slope and depth. The sun stands where it stood during the photo flight. Real visibility in these rivers is usually far shorter than the “Clear” setting; “Tinted” is closer, with 3 to 4 m of visibility so that it stays usable. Under water, the relief is drawn " + n + " times deeper than it is, to make it easier to read; the depth shown under “Bed” is the real one.",
     flying: (w, h) => "Flying over the surveyed frame: " + w + " m by " + h + " m",
     goingUnder: "Going under", goingDown: "Going down",
     half: (med, max) => "Half of the bed lies more than " + med + " m below the surface; the deepest point is at " + max + " m",
@@ -2696,7 +2696,7 @@ const TEXT = {
     inexact: " Remarque : ce navigateur a décodé les hauteurs avec une petite erreur d'arrondi.",
     infoWater: (w, n, low, snd, med, max) => "Surface placée à " + w + " m DNG (le DNG est le référentiel altimétrique belge) : le niveau le plus fréquent parmi " + n + " points lus sur l'eau libre dans le relevé laser aérien du SPW de 2021-2022 (lecture la plus basse : " + low + " m). Il concorde avec le point le plus haut sondé sous l'eau, " + snd + " m. Avec le débit et la manœuvre des barrages, il varie de quelques dizaines de centimètres. Profondeur médiane dans le cadre : " + med + " m, maximale " + max + " m.",
     infoBanks: (flown, quay) => "Orthophotos 2026 du SPW, pixels de 25 cm, vol du " + flown + ", licence CC BY 4.0. La photo est posée à plat sur un plateau à " + quay + " m au-dessus de l'eau, le niveau médian du sol à moins de 6 m des berges dans le relevé laser. Aucun bâtiment ni aucun pont n'est modélisé ; le mur entre la dernière maille relevée et le plateau est schématique. Hors du cadre, l'eau est opaque : le fond n'y est pas montré.",
-    infoLook: n => "La couleur et le grain du fond, la lumière, les particules et la clarté de l'eau ne sont pas mesurés : ils sont reconstitués pour le rendu. Le grain est plus fin que la maille de 50 cm et ne déplace aucun sommet ; la teinte suit la rugosité, la pente et la profondeur mesurées. Le soleil est là où il était pendant le vol photo. La visibilité réelle dans ces rivières est en général bien plus courte que le réglage « Claire » ; « Teintée » s'en approche, avec 3 à 4 m de visibilité pour rester utilisable. Sous l'eau, le relief est dessiné " + n + " fois plus profond qu'il ne l'est, pour mieux le lire ; la profondeur affichée sous « Fond » est la vraie.",
+    infoLook0: n => "La couleur et le grain du fond, la lumière, les particules et la clarté de l'eau ne sont pas mesurés : ils sont reconstitués pour le rendu. Le grain est plus fin que la maille de 50 cm et ne déplace aucun sommet ; la teinte suit la rugosité, la pente et la profondeur mesurées. Le soleil est là où il était pendant le vol photo. La visibilité réelle dans ces rivières est en général bien plus courte que le réglage « Claire » ; « Teintée » s'en approche, avec 3 à 4 m de visibilité pour rester utilisable. Sous l'eau, le relief est dessiné " + n + " fois plus profond qu'il ne l'est, pour mieux le lire ; la profondeur affichée sous « Fond » est la vraie.",
     flying: (w, h) => "Survol du cadre relevé : " + w + " m sur " + h + " m",
     goingUnder: "On plonge", goingDown: "On descend",
     half: (med, max) => "La moitié du fond est à plus de " + med + " m sous la surface ; le point le plus profond est à " + max + " m",
@@ -2780,6 +2780,30 @@ const TEXT = {
     infoGps: "Les coordonnées sont converties de la grille Lambert belge 72 du relevé vers le GPS (WGS 84) par la formule officielle à sept paramètres, donnée à 1 m près environ. Les repères restent dans cet appareil ; rien n'est envoyé."
   }
 };
+for(const l in TEXT) TEXT[l].infoLook = TEXT[l].infoLook0;
+if(META.eau === "canal"){                        // a canal: no measured flow, no current; the words that speak of a river change (23 Dec 2026)
+  Object.assign(TEXT.en, {
+    kicker: "Canal bed survey · one point every 50 cm", kickerPlace: " · canal bed survey, one point every 50 cm",
+    homeGuideSub: "Map, 3D, section, tour: what each one is for",
+    altMap: "Map of the canal bed seen from above, deeper areas in blue and shallower areas in red", alt3d: "3D view of the canal bed with the water removed",
+    mapAria: "Zoomable map of depth differences on the canal bed", glAria: "3D view of the canal bed", wait: "Loading the canal bed…", noBed: f => "The canal bed could not be loaded (" + f + "). Reload the page.",
+    introH: "The canal bed, in 3D", infoBedT: "Relief of the bed: measured",
+    infoBed: "Bathymetry of Wallonia's navigable waterways, Service public de Wallonie (SPW), 2023 edition: 50 cm grid, stated accuracy better than 10 cm, licence CC BY 4.0. It combines surveys made mostly between 2019 and 2023, chiefly by multibeam sonar. Under water, each vertex of the bed and each value of the map is one cell of that survey, to the nearest 5 mm; nothing is added. A bed can change, through silting or dredging: this is its shape at the time of the surveys.",
+    infoWater: (w, n, low, snd, med, max) => "Surface set at " + w + " m DNG (DNG is the Belgian height reference): the most frequent level among " + n + " points read on open water in SPW's airborne laser survey of 2021–2022 (lowest reading " + low + " m). " + (TEXT.en.waterMore ? TEXT.en.waterMore + " " : "") + "The highest cell of the survey, against the bank, is at " + snd + " m. Locks hold the level of a canal; how much it moves is not measured here. Median depth in the frame: " + med + " m, maximum " + max + " m.",
+    infoLook: n => TEXT.en.infoLook0(n).replace("Real visibility in these rivers is usually", "Real visibility in a canal is usually"),
+    infoFlowT: "Current: not shown", noFlow: "No flow is measured on this canal, so the page shows neither current nor likely places for predators.", noFlowS: "no flow is measured here: no current is shown"
+  });
+  Object.assign(TEXT.fr, {
+    kicker: "Relevé du fond du canal · un point tous les 50 cm", kickerPlace: " · relevé du fond du canal, un point tous les 50 cm",
+    homeGuideSub: "Carte, 3D, coupe, visite : à quoi sert chaque chose",
+    alt3d: "Vue 3D du fond du canal, l'eau retirée", introH: "Le fond du canal, en 3D",
+    infoBed: TEXT.fr.infoBed.replace(/Le fond d'une rivière change sans cesse\s: c'est sa forme au moment des relevés\./, "Un fond peut changer, par envasement ou par dragage : c'est sa forme au moment des relevés."),
+    infoWater: (w, n, low, snd, med, max) => "Surface placée à " + w + " m DNG (le DNG est le référentiel altimétrique belge) : le niveau le plus fréquent parmi " + n + " points lus sur l'eau libre dans le relevé laser aérien du SPW de 2021-2022 (lecture la plus basse : " + low + " m). " + (TEXT.fr.waterMore ? TEXT.fr.waterMore + " " : "") + "La maille la plus haute du relevé, contre la rive, est à " + snd + " m. Les écluses tiennent le niveau d'un canal ; de combien il varie n'est pas mesuré ici. Profondeur médiane dans le cadre : " + med + " m, maximale " + max + " m.",
+    infoLook: n => TEXT.fr.infoLook0(n).replace("La visibilité réelle dans ces rivières est en général", "La visibilité réelle dans un canal est en général"),
+    infoFlowT: "Courant : pas montré", noFlow: "Aucun débit n'est mesuré sur ce canal : la page ne montre donc ni courant, ni endroits probables des carnassiers.", noFlowS: "aucun débit n'est mesuré ici : pas de courant montré"
+  });
+}
+for(const l in META.mots || {}) Object.assign(TEXT[l], META.mots[l]);      // sentences written for this very spot (scene_spot.py --mots)
 const txt = k => TEXT[lang][k];
 const named = k => (META[lang] && META[lang][k]) || META[k];      // title, place: they come with the data of the spot
 const REPAINT = [];                              // what the views redraw when the language changes
@@ -2856,7 +2880,7 @@ $("reglBack").addEventListener("click", () => go(fromGuide));
 $("reglLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
 REPAINT.push(() => {                             // the names that come with the data of the spot
   $("homeKicker").textContent = META.place ? named("place") + txt("kickerPlace") : txt("kicker");
-  $("homeTitle").textContent = named("title"); $("mapTitle").textContent = $("hudTitle").textContent = named("title"); $("mapGl").setAttribute("aria-label", named("mapTitle"));
+  $("homeTitle").textContent = !META.eau ? named("title") : named("title").replace(/([-–])(?=\S)/g, "$1⁠"); $("mapTitle").textContent = $("hudTitle").textContent = named("title"); $("mapGl").setAttribute("aria-label", named("mapTitle"));
 });
 for(const b of document.querySelectorAll("#langs button")) b.onclick = () => setLang(b.dataset.lang, true);
 $("mapLang").onclick = $("bLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
@@ -3595,7 +3619,8 @@ function goToTap(px, py){                         // double tap: travel to the s
          pitch: S.eyes > 8 ? -0.10 : S.pitch }, clamp(0.7 + dist/110, 0.9, 2.6));
 }
 const PLACES = {
-  top: () => camera.aspect < 0.8                     // tall screens look along the wider river, wide screens look across it towards the confluence
+  top: () => { if(!META.eau) return PLACES.top0(); const v = aimAt(waterCells(), { lean: 0.80, most: 300 }); return { x: v.x, z: v.z, eyes: Math.max(20, v.y - exagY(height(clamp(v.x, -halfX, halfX), clamp(v.z, -halfZ, halfZ)))), yaw: v.yaw, pitch: v.pitch }; },      // a canal: all its water in the picture, whatever its shape
+  top0: () => camera.aspect < 0.8                     // tall screens look along the wider river, wide screens look across it towards the confluence
     ? { x: -halfX + 42, z: halfZ - 30, eyes: 150, yaw: -0.90, pitch: -0.52 }
     : { x: halfX - 60, z: 40, eyes: 150, yaw: 1.18, pitch: -0.60 },
   bed: () => { const here = inWater(S.x, S.z), sx = wx(META.start.i), sz = wz(META.start.j), t = META.tour && META.tour.stops[1];
@@ -3741,7 +3766,7 @@ function riseStep(dt){ const r = rise, a = r.a, b = mapCam(); r.t = Math.min(1, 
 /* ---------- 8. 3D: the tour (the author, 22 Dec 2026: it presents the place on its own, it is the video of the page) and the automatic analysis ---------- */
 // The tour: the river runs out, then the pits (each one full until the camera stands in front of it), every zone found here, the predators, the current last, with the water back.
 // The analysis: the same machine, one flow after the other, on the strongest places of the predator layer, each with its reason; the reader sets the pace (23 Dec 2026: Previous, Next). Both are written from the data of the page: any spot gets its own; META.recit can give a spot better words.
-const TOUR_SLOW = 2;                             // the pace of the tour: 1 the first try (90 s at Namur), 2 what the author chose on 23 Dec 2026
+const TOUR_SLOW = 2;                             // the pace of the tour: 1 the first try, 2 what the author chose on 23 Dec 2026
 const TOUR = { on: false, mode: "", keep: false, list: [], k: 0, t: 0, tint: null, glow: 0, a: 0, b: 0, name: "", line: "", from: null, prev: null, back: null, full: false, free: false, again: 0 };
 const tourShow = ["stagnation", "abri", "deviation", "retour", "vitesse_max", "decollement", "recuperation", "cisaillement"];      // the zones, in the order they are told
 const sitOf = id => SITS.indexOf(id), fine = v => lang === "fr" ? String(v).replace(/ ([:;?!])/g, "\u00a0$1") : String(v), quint = u => { u = clamp(u, 0, 1); return u*u*u*(u*(6*u - 15) + 10); };
@@ -3796,6 +3821,15 @@ const flowName = id => txt("sits")[sitOf(id)], three = ["normal", "crue", "gross
 function tourOpen(){ return { go: 4.6, name: () => named("title"), say: [{ d: 0.6, line: () => txt("tourTouch") }], view: () => aimAt(waterCells(), { lean: 0.80, most: 300 }) }; }
 function tourPits(){ if(!PIT.list) return []; const shut = PIT.list.filter(p => p.closed).slice(0, 5), L = shut.length ? shut : PIT.list.slice(0, 2);
   return L.map((p, k) => ({ go: k ? 2.7 : 3.2, pit: p.n, name: () => pitName(p), say: [{ d: 3.4, line: () => txt("tourUnder")(m1(p.under)) }], view: () => aimAt(pitCells(p), { lean: 0.60, least: 34 }) })); }
+function cellsIn(Z){                             // the cells of a layer grid inside an outline given in survey cells, water only
+  const out = []; for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ const x = 4*i + 1.5, y = 4*j + 1.5; let on = false; for(let a = 0, b = Z.length - 1; a < Z.length; b = a++) if((Z[a][1] > y) !== (Z[b][1] > y) && x < (Z[b][0] - Z[a][0])*(y - Z[a][1])/(Z[b][1] - Z[a][1]) + Z[a][0]) on = !on;
+    if(on && Math.abs(UX(i + 0.5)) < halfX && Math.abs(VZ(j + 0.5)) < halfZ && inWater(UX(i + 0.5), VZ(j + 0.5))) out.push(j*W2 + i); } return out;
+}
+function tourPlaces(){                           // places measured on the survey by the build tool (META.lieux): name, one sentence with its figures, outline; then the water comes back
+  const L = META.lieux || []; if(!L.length) return [];
+  return L.map((p, k) => { const c = cellsIn(p.zone); return { go: k ? 2.7 : 3.2, key: p.cle, name: () => tl(p.nom), say: [{ d: 3.4, tint: c, k: 0.20, ink: [255, 246, 220], line: () => tl(p.dit) }], view: () => aimAt(c, { lean: 0.60, least: 34 }) }; })
+    .concat(LAYERS.courant ? [] : [{ go: 3.4, water: true, name: () => named("title"), say: [{ d: 2.4, line: () => txt("noFlowS") || "" }], view: () => aimAt(waterCells(), { lean: 0.60, most: 310 }) }]);
+}
 function tourZones(){
   const out = [], n = sitOf("normal"); if(!LAY.ready || n < 0) return out;
   for(const cle of tourShow){ const q = ZONES.find(v => v.cle === cle), at = {}; for(const id of three) at[id] = biggest(zoneCells(cle, sitOf(id)), 4); if(Math.max(...three.map(id => at[id].length)) < 8) continue;
@@ -3818,7 +3852,7 @@ function anaRules(sit){                          // the strongest places at this
   for(let p = 0; p < W2*H2; p++){ const o = base + 4*p; if(d[o]) (by[d[o+1]] || (by[d[o+1]] = [])).push(p); }
   return Object.keys(by).map(id => { const c = biggest(by[id], 2); let m = 0, s = 0; for(const p of c){ m = Math.max(m, d[base + 4*p]); s += d[base + 4*p]; } return { r: R.find(g => g.id === +id), c, m, s }; }).filter(q => q.r && q.c.length >= 6).sort((a, b) => b.m - a.m || b.s - a.s).slice(0, 3);
 }
-const told = (id, key) => { const R = META.recit && META.recit[id]; return R && R[key] ? tl(R[key]) : ""; };      // the words written for this very place, flow by flow (Namur); another spot gets the sentence of the rule
+const told = (id, key) => { const R = META.recit && META.recit[id]; return R && R[key] ? tl(R[key]) : ""; };      // the words written for this very place, flow by flow; another spot gets the sentence of the rule
 function anaScript(){
   const out = []; if(!LAY.ready || !LAY.car) return out;
   SITS.forEach((id, sit) => { const L = anaRules(sit); if(!L.length) return; const rule = (CUR.situations || []).find(q => q.id === id), on = ["carnassiers", "courant"], chap = out.length ? out[out.length - 1].chap + 1 : 0;
@@ -3847,7 +3881,7 @@ function tourStart(mode, from){                  // from: the stop to start agai
   $("dive").classList.add("visite"); $("dive").classList.remove("bare"); paintBare(); paintTour();
   S.want = 2; paintWater(); waterPlan();         // nothing but the river, and it runs out; the pits keep their water
   if(TOUR.mode === "ana"){ TOUR.list = [Object.assign(tourOpen(), { go: 1.6, chap: -1, wait: true, name: () => txt("ana"), say: [{ d: 0.1 }] })]; if(LAY.ready) tourGrow(); $("analyse").hidden = false; $("dive").classList.add("analyse"); anaPaint(); }
-  else{ TOUR.list = slow([tourOpen()].concat(tourPits())); if(from > 0 && (from < TOUR.list.length || tourGrow())) TOUR.k = Math.min(from, TOUR.list.length - 1); TOUR.again = 0; }
+  else{ TOUR.list = slow([tourOpen()].concat(tourPits(), tourPlaces())); if(from > 0 && (from < TOUR.list.length || tourGrow())) TOUR.k = Math.min(from, TOUR.list.length - 1); TOUR.again = 0; }
 }
 function tourGrow(){                             // the rest of the script, once the layers are here (or never, if this page has none)
   if(TOUR.full) return true; if((LAYERS.courant || LAYERS.carnassiers) && !LAY.ready && !LAY.failed) return false; TOUR.full = true;
@@ -3881,11 +3915,11 @@ function tourStep(dt){
   S.ground = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))); S.y = Math.max(S.y, S.ground + 2.2); S.eyes = Math.max(0.4, S.y - S.ground); }
   // what is shown: the colour, the layers and the flow change on the way, the pit drains once the camera is there
   let f = 0, u = t - go; while(f < s.say.length - 1 && u >= s.say[f].d){ u -= s.say[f].d; f++; }
-  if(t >= (s.say[f].tint ? go*0.55 : Math.min(lead, go*0.55)) && f !== s.f){ const q = s.say[f], sit = q.sit === undefined ? LAY.sit : q.sit, other = LAY.sit !== sit; if(s.f < 0) TOUR.glow = 0; s.f = f; LAY.sit = sit; TOUR.tint = q.tint && q.tint.length ? { cells: q.tint, ink: q.ink } : null; if(tourLay(s) || (other && s.on)) layChanged(); else zoneMask(); }
+  if(t >= (s.say[f].tint ? go*0.55 : Math.min(lead, go*0.55)) && f !== s.f){ const q = s.say[f], sit = q.sit === undefined ? LAY.sit : q.sit, other = LAY.sit !== sit; if(s.f < 0) TOUR.glow = 0; s.f = f; LAY.sit = sit; TOUR.tint = q.tint && q.tint.length ? { cells: q.tint, ink: q.ink, fix: q.k } : null; if(tourLay(s) || (other && s.on)) layChanged(); else zoneMask(); }
   if(s.water && !s.wet && t >= go*0.3){ s.wet = true; waterTo(TOUR.back.water === 1 ? 1 : 0); }
   if(s.pit && !s.dry && t >= go - 0.15){ s.dry = true; poolSet(s.pit, 1, 1); }      // one second, and nothing is left
   const want = s.f >= 0 && TOUR.tint ? 1 : 0, leave = s.f < 0 ? 0 : want; TOUR.glow = reducedMotion ? leave : TOUR.glow + clamp(leave - TOUR.glow, -dt/0.55, dt/0.7);
-  if(TOUR.tint) TOUR.tint.k = TOUR.tint.cells.length > 400 ? 0.46 : 0.66;      // a wide zone lets the bed show through
+  if(TOUR.tint) TOUR.tint.k = TOUR.tint.fix ? TOUR.tint.fix : TOUR.tint.cells.length > 400 ? 0.46 : 0.66;      // a wide zone lets the bed show through
   // the name: it comes one second after the camera has left, and goes as the camera leaves for the next place
   if(t < lead || (!read && t > end - 0.55)) titleStep(dt, "", ""); else titleStep(dt, s.name(), s.say[f].line ? s.say[f].line() : "");
   if(read){ if(t > go + 0.05) TOUR.t = Math.min(TOUR.t, go + 600); return; }      // the reader decides
@@ -4047,7 +4081,7 @@ for(const id of LAYER_IDS) LAY.on[id] = false;                 // everything is 
 LAY.dessin = (() => { try{ const d = localStorage.getItem("riverbed.dessin"); return LAYERS.lignes ? (d === "lignes" ? d : "traits") : (d === "fleches" ? d : "traits"); }catch(_){ return "traits"; } })();      // since 14 h 06 (the author): thin streaks by default, the arrows of the first try on demand, to compare; kept on this device
 function dessinSet(d){ LAY.dessin = LAYERS.lignes ? (d === "lignes" ? d : "traits") : (d === "fleches" ? d : "traits");      // 18/12/2026 (the author): with streamlines, the arrows are withdrawn
   try{ localStorage.setItem("riverbed.dessin", LAY.dessin); }catch(_){} P2.n = 0; F3.n = 0; layChanged(); }
-// Poissons (19/12/2026, Rik via Clément) : à la place du nuage rouge, 7 grands montages différents aux endroits les plus denses, chacun gardé 25 à 40 s ; choix gardé sur l'appareil
+// Poissons (19/12/2026) : à la place du nuage rouge, 7 grands montages différents aux endroits les plus denses, chacun gardé 25 à 40 s ; choix gardé sur l'appareil
 const FISH = { n: 23, cols: 6, rows: 4, cell: 128, N: 7, img: null, ok: false, tex: null, f2: [] };
 LAY.poissons = (() => { try{ return localStorage.getItem("riverbed.poissons") === "1"; }catch(_){ return false; } })();
 function fishLoad(){ if(FISH.img) return; const im = FISH.img = new Image();
@@ -4887,8 +4921,9 @@ function gpsBind(){
 function layInfo(){                              // "Sources & limits": what each layer is, in the words that come with its data
   const add = (dd, text, tag) => { const s = document.createElement(tag || "span"); s.textContent = text; dd.appendChild(s); dd.appendChild(document.createTextNode(" ")); return s; };
   const c = LAYERS.courant, k = LAYERS.carnassiers, flow = $("infoFlow"), pred = $("infoPred"), out = $("infoOut");
-  $("infoFlowRow").hidden = !c; $("infoPredRow").hidden = !k; $("infoOutRow").hidden = !(LAYERS.egouts || LAYERS.bassins); $("infoGps").textContent = txt("infoGps");
+  $("infoFlowRow").hidden = !c && !txt("noFlow"); $("infoPredRow").hidden = !k; $("infoOutRow").hidden = !(LAYERS.egouts || LAYERS.bassins); $("infoGps").textContent = txt("infoGps");
   flow.textContent = ""; pred.textContent = ""; out.textContent = "";
+  if(!c && txt("noFlow")) add(flow, txt("noFlow"));
   if(c){ if(c.info) add(flow, tl(c.info)); add(flow, tl(c.methode)); add(flow, c.niveau_dit ? tl(c.niveau_dit) : txt("lvl")(c.niveau));
     if(NAPS.length) add(flow, txt("napInfo"));
     if(c.turbulence){ if(c.turbulence.modele) add(flow, tl(c.turbulence.modele)); if(c.turbulence.pourquoi) add(flow, tl(c.turbulence.pourquoi)); }

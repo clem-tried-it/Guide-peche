@@ -450,8 +450,30 @@ def ecrire_page(meta, a, cache):
         meta["fr"] = fr
     if a.couches:
         meta["layers"] = fusionner_couches(a.couches, a.sortie, meta["w"], meta["h"])
+    spot = json.load(open(a.spot, encoding="utf-8")) if a.spot else {}      # ce qui est propre au spot : nature de l'eau, phrases, lieux mesurés
+    for cle in ("eau", "mots", "lieux", "exemple"):
+        meta.pop(cle, None)
+        if spot.get(cle):
+            meta[cle] = spot[cle]
     gabarit = open(a.gabarit or os.path.join(ICI, "scene_spot", "gabarit.html"), encoding="utf-8").read()
     assert "/*META*/" in gabarit
+    import re
+    if meta.get("eau") == "canal":  # aucun débit mesuré : le mode d'emploi et la réglementation ne gardent que ce qui vaut ici
+        sys.path.insert(0, os.path.join(ICI, "scene_spot"))
+        import guide_canal
+        gabarit = guide_canal.adapter(gabarit, meta)
+        for k in ("meuse", "sambre"):  # noms des rivières du panneau des débits, qui n'existe pas ici
+            gabarit = gabarit.replace('%s: "%s"' % (k, k.capitalize()), '%s: ""' % k)
+    if spot.get("recherche"):  # description lue par la recherche, juste après le titre
+        assert len(spot["recherche"]) < 600 and '"' not in spot["recherche"]
+        gabarit, n = re.subn(r'(<meta name="claude:search" content=")[^"]*"', lambda k: k.group(1) + spot["recherche"] + '"', gabarit)
+        assert n == 1
+    for cle, texte in (spot.get("mots", {}).get("en") or {}).items():  # textes affichés avant que le script ne tourne
+        gabarit = re.sub(r'(data-t="%s">)[^<]*' % re.escape(cle), lambda k: k.group(1) + texte, gabarit)
+    for n in ("lightHD.png", "light2.png"):  # lumière cuite par Blender, facultative : sans le fichier, la page ne le demande pas
+        if not os.path.isfile(os.path.join(a.sortie, n)):
+            assert gabarit.count('one("%s", ' % n) == 1, n
+            gabarit = gabarit.replace('one("%s", ' % n, 'false && one("%s", ' % n)
     page = gabarit.replace("/*META*/", json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
     page = page.replace("%%TITLE%%", a.titre)
     open(os.path.join(a.sortie, "index.html"), "w", encoding="utf-8").write(page)
@@ -493,6 +515,7 @@ def main():
     ap.add_argument("--couches", nargs="+", default=[], metavar="DOSSIER", help="dossiers des couches (courant, carnassiers, arrivées) à fusionner dans META.layers")
     ap.add_argument("--page-seule", action="store_true", help="ne réécrit que index.html et les couches, à partir du META gardé dans le cache")
     ap.add_argument("--gabarit", default="", help="autre gabarit que scene_spot/gabarit.html (page en cours de travail)")
+    ap.add_argument("--spot", default="", help="JSON propre au spot : eau (« canal »), mots {en, fr}, lieux mesurés (visite), exemple, recherche")
     a = ap.parse_args()
     os.makedirs(a.sortie, exist_ok=True)
     cache = a.cache or os.path.join(a.sortie, "_cache")
@@ -504,7 +527,7 @@ def main():
         if not os.path.isfile(f):
             sys.exit("--page-seule : pas de META dans le cache (" + f + ") ; construire une première fois sans cette option")
         meta = json.load(open(f, encoding="utf-8"))
-        for cle in ("layers", "fr"):
+        for cle in ("layers", "fr", "eau", "mots", "lieux", "exemple"):
             meta.pop(cle, None)
         meta.update({"title": a.titre, "mapTitle": a.titre_carte, "place": a.lieu})
         if meta.get("tour") and a.arrets:

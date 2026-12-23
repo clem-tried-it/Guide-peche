@@ -29,7 +29,10 @@ COULOIR = {"x": 110, "z": -120, "yaw": 2.3562}
 QUAIS = [(92, 680, -1), (79, 692, -1), (105, 668, -1)]
 BERGE = (481, 596)   # une maille de berge (hors de l'eau), pour lire ce que le cadre d'infos affiche à terre
 POINT_CARTE = [560, 300]   # une maille d'eau, pour toucher la carte et lire le relevé à cet endroit
+FOSSE = (722, 225)   # la première fosse, pour la coupe et la plongée ; ailleurs, une maille au milieu de l'eau
 REGARD = (640, 330)  # un point libre de l'écran 1200 x 750, sur la scène
+if os.environ.get("POINTS"):  # les points d'essai d'un autre spot : POINTS=points.json (COULOIR, QUAIS, BERGE, POINT_CARTE, FOSSE)
+    globals().update(json.load(open(os.environ["POINTS"], encoding="utf-8")))
 
 
 def servir(route, request):
@@ -421,7 +424,7 @@ def visite_toucher_la_scene_rend_la_main_et_les_couches(nav):
 @essai
 def visite_sans_couches_ni_fosse_se_termine_sans_erreur(nav):
     p = Page(nav, locale="fr-BE", taille=(390, 844))
-    r = p.js("""() => { LAY.failed = "essai"; PIT.list = []; __scene__.tourStart(""); let n = 0; while(TOUR.on && n < 3000){ S.time += 0.05; advance(0.05); n++; }
+    r = p.js("""() => { LAY.failed = "essai"; PIT.list = []; META.lieux = null; __scene__.tourStart(""); let n = 0; while(TOUR.on && n < 3000){ S.time += 0.05; advance(0.05); n++; }
       const a = [TOUR.on, n*0.05]; __scene__.tourStart("ana"); n = 0; while(TOUR.on && n < 3000){ S.time += 0.05; advance(0.05); n++; } return a.concat([TOUR.on, n*0.05]); }""")
     erreurs = p.erreurs
     p.fermer()
@@ -539,7 +542,8 @@ def visite_moins_d_animations_ne_part_pas_seule_et_reste_lisible(nav):
     p.fermer()
     assert not seule, "la visite part seule alors que l'appareil demande moins d'animations"
     noms = [v["nom"] for v in r["vu"] if v["nom"]]
-    assert "Fosse 1" in noms and "Courant" in noms and not r["on"], sorted(set(noms))
+    voulus = [q["nom"]["fr"] for q in META_PAGE.get("lieux", [])] or ["Fosse 1", "Courant"]      # un spot sans fosse présente ses lieux mesurés
+    assert set(voulus) <= set(noms) and not r["on"], sorted(set(noms))
 
 
 # ---------------------------------------------------------------- tout cacher (bouton « … »)
@@ -2113,7 +2117,7 @@ def repere_garde_present_apres_rechargement_et_supprimable(nav):
     assert avant == (0, False), "au premier lancement : %s repères, couche allumée = %s" % avant
     assert len(garde[0]) == 1 and abs(garde[0][0]["lat"] - point["lat"]) < 1e-9 and garde[1] and garde[2] and not garde[3] and "cet appareil" in garde[4], "après « Garder » : %s" % (garde,)
     assert all(a > 0 for a in encre), "pas de croix dessinée sur la carte à l'endroit du repère : opacités %s" % encre
-    assert len(recharge[0]) == 1 and recharge[0][0]["name"] == "Ponton" and recharge[1]["reperes"] and not recharge[1]["courant"] and recharge[2] == [["reperes", "Mes repères", "true"]], "après rechargement : %s" % (recharge,)
+    assert len(recharge[0]) == 1 and recharge[0][0]["name"] == "Ponton" and recharge[1]["reperes"] and not recharge[1].get("courant") and recharge[2] == [["reperes", "Mes repères", "true"]], "après rechargement : %s" % (recharge,)
     assert all(a > 0 for a in encre2) and objets == ["reperes"], "après rechargement : croix %s, objets 3D %s" % (encre2, objets)
     ll = "%.6f,%.6f" % (point["lat"], point["lon"])
     assert rouvert[:3] == (True, True, "Ponton") and all(ll in l.replace("%2C", ",") for l in rouvert[3]), "fiche du repère : %s (coordonnées attendues %s)" % (rouvert, ll)
@@ -2209,7 +2213,7 @@ def couches_textes_dans_les_deux_langues_sans_melange(nav):
 def aucun_cercle_ni_marqueur_pose_sur_le_relief(nav):
     p = Page(nav, locale="fr-BE", vue="map")
     exige(p)
-    allume(p, "map", "courant", "carnassiers", "egouts", "bassins")
+    allume(p, "map", *[c for c in ("courant", "carnassiers", "reglementation", "egouts", "bassins") if c in META_PAGE["layers"]])
     formes = p.js("document.querySelectorAll('#mapOver circle, #mapOver ellipse, #mapOver image, #mapOver use, #mapOver text').length")
     p.pg.click("#mapDive")
     p.attendre("3d")
@@ -2555,8 +2559,11 @@ def aucun_cadre_a_l_ecran_et_le_courant_passe_partout(nav):
         for vue in ("map", "3d"):
             p = Page(nav, locale="fr-BE", taille=taille, vue=vue)
             exige(p)
-            allume(p, vue, "courant", "cisaillement", ferme=False)
-            p.pg.click(panneau_de(vue)[1] + " .simu")
+            if "courant" in META_PAGE["layers"]:
+                allume(p, vue, "courant", "cisaillement", ferme=False)
+                p.pg.click(panneau_de(vue)[1] + " .simu")
+            else:                                        # un canal : la seule couche posée sur l'eau
+                allume(p, vue, "reglementation", ferme=False)
             r = p.js("""v => [...document.querySelectorAll('#' + v + ' *')].filter(e => { if(!e.getClientRects().length || e.closest('svg, input, .card, #gps, #stick, .voile, .lig, .laykey') || e.matches('canvas, i, #mapScale i, #mapLegend .bar *')) return false;
                 const c = getComputedStyle(e), nu = c.backgroundColor === 'rgba(0, 0, 0, 0)' && c.backgroundImage === 'none' && parseFloat(c.borderTopWidth) === 0 && c.boxShadow === 'none' && (c.backdropFilter || 'none') === 'none'; return !nu && !e.closest('#mapLegend, #eau.x'); }).map(e => e.id || e.className || e.tagName)""", "map" if vue == "map" else "dive")
             if r:
@@ -3726,7 +3733,7 @@ def eau_descend_puis_remonte_en_deux_a_trois_secondes_sans_toucher_au_fond(nav):
     p.fermer()
     n = [x[0] for x in descente]
     assert 2.0 <= 0.1*len(descente) <= 3.0, "la rivière met %.1f s à se vider, demandé 2 à 3 s" % (0.1*len(descente))
-    assert all(b >= a for a, b in zip(n, n[1:])) and n[-1] > 6.48, "la surface doit descendre sans à-coup, plus bas que le point le plus creux (6,48 m) : %s" % [round(x, 2) for x in n[::5]]
+    assert all(b >= a for a, b in zip(n, n[1:])) and n[-1] > META_PAGE["depthMax"], "la surface doit descendre sans à-coup, plus bas que le point le plus creux (6,48 m) : %s" % [round(x, 2) for x in n[::5]]
     assert all(x[1] == 0 for x in descente[:-1]) and choisi == ["false", "false", "true"], "pendant la descente l'eau reste claire ; bouton choisi : %s" % choisi
     m = [x[0] for x in montee]
     assert 2.0 <= 0.1*(len(montee) - 1) <= 3.0 and all(b <= a for a, b in zip(m, m[1:])) and montee[1][1] == 1, "remontée : %.1f s, eau %s" % (0.1*(len(montee) - 1), montee[1][1])
@@ -3749,12 +3756,12 @@ def carte_vers_3d_meme_cadrage_puis_plongee_au_point_touche(nav):
     rate = []
     for taille in ((390, 844), (1200, 750)):
         p = Page(nav, locale="fr-BE", taille=taille, vue="map")
-        i, j = 722, 225                                  # la première fosse
+        i, j = FOSSE
         p.js("([i, j]) => { const M = __map__.MAP; M.cx = i - 40; M.cy = j + 30; M.s = M.fit*3; __map__.zoom(M.vw/2, M.vh/2, 1); }", [i, j])
         p.pg.wait_for_timeout(200)
         x, y = p.js("a => __lay__.ecran(a[0], a[1])", [i, j])
         p.pg.mouse.click(x, y)
-        reperes = [[700, 200], [760, 260], [640, 300], [720, 330]]
+        reperes = [[i - 22, j - 25], [i + 38, j + 35], [i - 82, j + 75], [i - 2, j + 105]]
         carte = [p.js("a => __lay__.ecran(a[0], a[1])", q) for q in reperes]
         p.pg.click("#mapRead .act button")               # « Plonger ici »
         p.attendre("3d")
@@ -3871,7 +3878,7 @@ def coupe_d_une_rive_a_l_autre_lit_le_releve(nav):
     Z, R, M = releve_du_site()
     p = Page(nav, locale="fr-BE", taille=(390, 844), vue="map")
     p.pg.click("#mapCut")
-    c = p.js("(() => { __map__.cutShow(true, {i: 722, j: 225}); const c = __map__.CUT.c; return {a: [c.a.i, c.a.j], b: [c.b.i, c.b.j], len: c.len, st: c.st, z: Array.from(c.z), deep: c.deep, at: c.at, drop: c.drop, bouts: [c.a.edge, c.b.edge]}; })()")
+    c = p.js("(() => { __map__.cutShow(true, {i: %d, j: %d}); const c = __map__.CUT.c; return {a: [c.a.i, c.a.j], b: [c.b.i, c.b.j], len: c.len, st: c.st, z: Array.from(c.z), deep: c.deep, at: c.at, drop: c.drop, bouts: [c.a.edge, c.b.edge]}; })()" % tuple(FOSSE))
     p.pg.wait_for_timeout(200)
     titre = lecture = p.texte("#mapCutP .lecture")
     b = p.js("__map__.cutEnds()")
@@ -3892,9 +3899,9 @@ def coupe_d_une_rive_a_l_autre_lit_le_releve(nav):
         t = math.radians(a); n = 0
         for s in (1, -1):
             k = 0
-            while R[int(round(225 + s*k*0.5*math.sin(t)/M["cellZ"])), int(round(722 + s*k*0.5*math.cos(t)/M["cellX"]))]:
+            while R[int(round(FOSSE[1] + s*k*0.5*math.sin(t)/M["cellZ"])), int(round(FOSSE[0] + s*k*0.5*math.cos(t)/M["cellX"]))]:
                 k += 1
-                if not (0 <= 225 + s*k*math.sin(t) < R.shape[0] - 1 and 0 <= 722 + s*k*math.cos(t) < R.shape[1] - 1):
+                if not (0 <= FOSSE[1] + s*k*math.sin(t) < R.shape[0] - 1 and 0 <= FOSSE[0] + s*k*math.cos(t) < R.shape[1] - 1):
                     k = 9999
                     break
             n += k*0.5
