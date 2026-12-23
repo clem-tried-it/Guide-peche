@@ -8,6 +8,7 @@ from pyproj import Transformer
 import reseau
 from commun import simplifier, sans_accent, couche
 F = {v["id"]: v for v in json.load(open(f"{CACHE}/fonds.json")).values()}
+LIGNES = json.load(open(f"{CACHE}/axes_releve.json"))
 RIV = {"sambre", "meuse-mitoyenne-amont", "meuse", "basse-meuse", "meuse-mitoyenne-sud", "derivation-meuse", "dendre", "haut-escaut", "lys-mitoyenne", "lys-petit-gabarit", "bras-basse-ville", "bras-warneton", "ourthe"}
 W = lambda p: np.round(np.c_[np.asarray(p, float)[:, 0] - X0, Y0 - np.asarray(p, float)[:, 1]]).astype(int)
 def delta(p): p = np.asarray(p, int); return [int(x) for x in np.vstack([p[:1], np.diff(p, axis=0)]).ravel()]
@@ -40,7 +41,9 @@ def voies():
     for v in RES["voies"]:
         a = AXES[v["id"]]; B = []
         for b in v["biefs"]:
-            f = F.get(b["id"]) or couvert(a, b); B.append(dict(id=b["id"], nom=b["nom"], l=round(b["longueur_m"]), m=1 if f else 0, p=delta(W(simplifier(a.portion(b["pk0"], b["pk1"]), 2.5)))))
+            q = LIGNES.get(b["id"])      # ligne tirée du relevé (axes.py) : les tracés du SPW ne peuvent pas être republiés
+            if q is None: print("pas de relevé, pas de ligne :", b["id"]); continue
+            B.append(dict(id=b["id"], nom=b["nom"], l=round(b["longueur_m"]), m=1, p=delta(W(q))))
         S.append(dict(id=v["id"], nom=v["nom"], du=du(v), f="r" if v["id"] in RIV else "c", km=v["longueur_km"], biefs=B))
     return S
 def ouvrages(V):

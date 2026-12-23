@@ -37,10 +37,13 @@ def fond():
     t0 = time.time(); Z = np.load(f"{CACHE}/z1.npy"); D = np.load(f"{CACHE}/id1.npy"); K = [tuple(k) for k in json.load(open(f"{CACHE}/z1.json"))]; F = {int(k): v for k, v in json.load(open(f"{CACHE}/fonds.json")).items()}
     med, ech = np.zeros(256, np.float32), np.ones(256, np.float32)
     for k, v in F.items(): med[k], ech[k] = v["median"], v["echelle"]
-    N, A, E = np.zeros(Z.shape, np.float16), np.zeros(Z.shape, np.float16), D > 200
-    for k in range(len(Z)): N[k] = np.nan_to_num(np.clip((Z[k] - med[D[k]]) / ech[D[k]], -1, 1)); A[k] = np.isfinite(Z[k])
+    N, A, E = np.zeros(Z.shape, np.float16), np.zeros(Z.shape, np.float16), (D > 200) & (D < 250)
+    for k in range(len(Z)):
+        zk = Z[k] - med[D[k]]; q = D[k] >= 254      # sas d'écluse et bassins à part : autour de leur propre médian
+        if q.any(): zk[q] = Z[k][q] - np.nanmedian(Z[k][q]) if np.isfinite(Z[k][q]).any() else 0
+        N[k] = np.nan_to_num(np.clip(zk / ech[D[k]], -1, 1)); A[k] = np.isfinite(Z[k])
     D16 = {}
-    for k, (i, j) in enumerate(K): q = (i // 16, j // 16); D16[q] = D16.get(q, False) or bool((D[k] > 200).any())
+    for k, (i, j) in enumerate(K): q = (i // 16, j // 16); D16[q] = D16.get(q, False) or bool(((D[k] > 200) & (D[k] < 250)).any())
     del D
     for m in (1, 2, 4, 8, 16):
         if m > 1:   # réduire les altitudes (moyenne des mailles relevées), puis colorer
