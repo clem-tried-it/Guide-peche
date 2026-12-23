@@ -2391,6 +2391,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <button id="mapInfo" type="button"><b data-t="info">Sources &amp; limits</b></button>
       <button id="mapGuide" type="button"><b data-t="homeGuide">How to use this page</b></button>
       <button id="mapRegl" type="button"><b data-t="homeRegl">Fishing rules</b></button>
+      <button data-reach="amont" type="button" hidden><b></b><small></small></button>
+      <button data-reach="aval" type="button" hidden><b></b><small></small></button>
       <button id="mapLang" type="button"></button>
     </div>
   </section>
@@ -2450,6 +2452,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <button id="bInvert" type="button" role="switch" aria-checked="false"><b></b><small data-t="invertYS">look up and down</small><i></i></button>
       <button id="bInfo" type="button"><b data-t="info">Sources &amp; limits</b></button>
       <button id="bGuide" type="button"><b data-t="homeGuide">How to use this page</b></button>
+      <button data-reach="amont" type="button" hidden><b></b><small></small></button>
+      <button data-reach="aval" type="button" hidden><b></b><small></small></button>
       <button id="bLang" type="button"></button>
     </div>
   </section>
@@ -2530,11 +2534,20 @@ const reducedMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motio
 const W = META.w, HH = META.h, CX = META.cellX, CZ = META.cellZ;
 const halfX = (W-1)*CX/2, halfZ = (HH-1)*CZ/2;
 const wx = i => i*CX - halfX, wz = j => j*CZ - halfZ;      // cell index -> metres from the centre of the frame (x east, z south)
+/* Where the cell (i, j) stands in the arrays of the survey. A small frame is stored whole, row by row. A whole reach of river is mostly land: only pages of 64 x 64 cells
+   that hold water are stored (META.tiles, written by outils/scene_bief.py). Page 0 is dry ground at quay height: every cell without a page reads there. */
+const TL = META.tiles || null, TS = TL ? TL.size : 0, TW = TL ? Math.ceil(W/TS) : 0, TH = TL ? Math.ceil(HH/TS) : 0, TN = TL ? TL.list.length/2 : 0, TB = TL ? Math.round(Math.log2(TS)) : 0, TM = TS - 1;
+const PAGE = TL ? new Int32Array(TW*TH) : null; if(TL) for(let k = 0; k < TN; k++) PAGE[TL.list[2*k+1]*TW + TL.list[2*k]] = k + 1;
+const cel = TL ? (i, j) => (PAGE[(j >> TB)*TW + (i >> TB)] << 2*TB) + ((j & TM) << TB) + (i & TM) : (i, j) => j*W + i;
+const CELLS = TL ? (TN + 1)*TS*TS : W*HH;
+const noPage = TL ? k => k < TS*TS : () => false;      // a cell of page 0: far from the water, always land
+const AW = TL ? TL.cols*(TS + 2*TL.pad) : 0, AH = TL ? TL.rows*(TS + 2*TL.pad) : 0;      // the images: one square per page, with one cell of its neighbours all round
+const dotOf = TL ? (i, j) => { const k = PAGE[(j >> TB)*TW + (i >> TB)] - 1; return ((k/TL.cols | 0)*(TS + 2) + 1 + (j & TM))*AW + (k % TL.cols)*(TS + 2) + 1 + (i & TM); } : null;      // the same cell in the images
 
 /* ---------- 0. Languages: every text of the page, in English and in French ---------- */
 const TEXT = {
   en: {
-    switchTo: "Switch to English", langName: "English", language: "Language", dateLocale: "en-GB",
+    amont: "Upstream", aval: "Downstream", amontPart: "Previous part", avalPart: "Next part", amontBief: "Previous reach", avalBief: "Next reach", wallMap: "Map of Wallonia", wallMapS: "all the rivers and canals", absentH: "This page is not ready yet", absentS: "This stretch of water has no 3D map yet. The map of Wallonia shows the ones that do.", absentGo: "See a reach that is ready", reglRead: d => "(Map read on " + d + ".)", switchTo: "Switch to English", langName: "English", language: "Language", dateLocale: "en-GB",
     kicker: "Riverbed survey · one point every 50 cm", kickerPlace: " · riverbed survey, one point every 50 cm",
     homeLead: "Guide pêche, a fishing-spot analysis tool designed by Clément. It combines the shape of the bed, the current at today's flow, predator behaviour and the fishing rules, on a map and in 3D. Pick a view.",  // canal or lake: no measured flow, adapt the current part
     homeRegl: "Fishing rules", homeReglSub: "Where fishing is banned", reglBar: "Fishing rules",
@@ -2552,7 +2565,7 @@ const TEXT = {
     linesB: "Contour lines", linesS: "every 0.5 m", zoomOut: "Zoom out", zoomIn: "Zoom in", mapFit: "Whole map", mapDive: "See it in 3D",
     deeper: "← deeper", metres: "metres", shallower: "shallower →",
     mapSrc: "Source: Service public de Wallonie (SPW), bathymetry", mapSrcLong: " of navigable waterways, 50 cm grid; orthophotos 2026",
-    mapUsual: v => "Usual level: the median bed level of this frame, " + v + " m in the Belgian height reference (DNG). ",
+    mapUsual: v => "Median bed: the median level of the bed in this frame, " + v + " m in the Belgian height reference (DNG). ",
     probeDeep: b => b + " m deep", probe: d => d + " from the median bed", diveHere: "Dive here", cutHere: "Section here", gpsHere: "GPS",
     mapNoData: f => "The survey could not be loaded (" + f + "). Reload the page.", mapNoGl: "This browser cannot draw the map (WebGL unavailable).",
     glAria: "3D view of the riverbed", otherViews: "Other views", home: "Home", hudBedT: "Bed", hudEyesT: "Your eyes",
@@ -2627,8 +2640,9 @@ const TEXT = {
     cut: "Section",
     cutHead: (m, both) => m + (both ? " from bank to bank" : " to the edge of the survey"),
     cutNone: "Tap the water: the section goes through there.",
-    cutRead: (d, w) => d + " deep, " + w + ".",
-    cutMax: (d, w) => "Deepest: " + d + ", " + w + ".",
+    cutRead: (d, w, u) => d + " deep, " + u + w + ".",
+    toUsual: v => (Math.abs(v) < 0.05 ? "level with the median bed" : m1(Math.abs(v)) + (v > 0 ? " below" : " above") + " the median bed") + ", ",
+    cutMax: (d, w, u) => "Deepest: " + d + ", " + u + w + ".",
     cutDrop: (d, w) => "Steepest break: " + d + " over 4 m, " + w + ".",
     cutHelp: k => "Slide along the profile to read each point. Tap the water to cut elsewhere, pull an end of the line to turn it. Heights stretched × " + k + ".",
     hintT: "You are there",
@@ -2657,7 +2671,7 @@ const TEXT = {
     infoGps: "Coordinates are converted from the Belgian Lambert 72 grid of the survey to GPS (WGS 84) with the official seven-parameter formula, stated accurate to about 1 m. Waypoints stay on this device; nothing is sent."
   },
   fr: {
-    switchTo: "Passer en français", langName: "Français", language: "Langue", dateLocale: "fr-BE",
+    amont: "Amont", aval: "Aval", amontPart: "Partie précédente", avalPart: "Partie suivante", amontBief: "Bief précédent", avalBief: "Bief suivant", wallMap: "Carte de Wallonie", wallMapS: "toutes les rivières et tous les canaux", absentH: "Cette page n'est pas encore prête", absentS: "Cet endroit n'a pas encore sa carte 3D. La carte de Wallonie montre ceux qui l'ont.", absentGo: "Voir un bief déjà prêt", reglRead: d => "(Carte lue le " + d + ".)", switchTo: "Passer en français", langName: "Français", language: "Langue", dateLocale: "fr-BE",
     kicker: "Relevé du fond · un point tous les 50 cm", kickerPlace: " · relevé du fond, un point tous les 50 cm",
     homeLead: "Guide pêche, outil d'analyse de poste conçu par Clément. Il croise le relief du fond, le courant selon le débit du jour, le comportement des carnassiers et la réglementation, sur une carte et en 3D. Choisissez une vue.",  // canal ou lac : pas de débit mesuré, adapter la partie courant
     homeRegl: "Réglementation", homeReglSub: "Où la pêche est interdite", reglBar: "Réglementation",
@@ -2750,8 +2764,9 @@ const TEXT = {
     cut: "Coupe",
     cutHead: (m, both) => m + (both ? " d'une rive à l'autre" : " jusqu'au bord du relevé"),
     cutNone: "Touchez l'eau : la coupe passe par là.",
-    cutRead: (d, w) => d + " de fond " + w + ".",
-    cutMax: (d, w) => "Au plus profond : " + d + ", " + w + ".",
+    cutRead: (d, w, u) => d + " de fond, " + u + w + ".",
+    toUsual: v => (Math.abs(v) < 0.05 ? "au niveau du fond médian" : m1(Math.abs(v)) + (v > 0 ? " sous" : " au-dessus du") + (v > 0 ? " le fond médian" : " fond médian")) + ", ",
+    cutMax: (d, w, u) => "Au plus profond : " + d + ", " + u + w + ".",
     cutDrop: (d, w) => "Cassure la plus forte : " + d + " en 4 m, " + w + ".",
     cutHelp: k => "Glissez sur le profil pour lire chaque point. Touchez l'eau pour couper ailleurs, tirez un bout de la ligne pour la tourner. Hauteurs étirées × " + k + ".",
     hintT: "Vous y êtes",
@@ -2803,6 +2818,21 @@ if(META.eau === "canal"){                        // a canal: no measured flow, n
     infoFlowT: "Courant : pas montré", noFlow: "Aucun débit n'est mesuré sur ce canal : la page ne montre donc ni courant, ni endroits probables des carnassiers.", noFlowS: "aucun débit n'est mesuré ici : pas de courant montré"
   });
 }
+if(TL){                                          // a whole reach, river or canal: its bed only, no current was computed for it
+  const canal = META.eau === "canal", px = Math.round(100*META.photo.width/META.photo.w), E = TEXT.en, F = TEXT.fr, bankE = E.infoBanks, bankF = F.infoBanks, waterE = E.infoWater, waterF = F.infoWater;
+  Object.assign(E, { homeGuideSub: "Map, 3D, section, tour: what each one is for", homeMap: "Depth differences seen from above, the pits, and a section from bank to bank.",
+    infoBanks: (f, q) => bankE(f, q).replace("25 cm pixels", px + " cm pixels").replace("Outside the frame the water", "Beyond this reach the water"),
+    infoWaterT: "Water level: estimated", infoFlowT: "Current: not shown", noFlow: "The current was not computed for this " + (canal ? "canal" : "reach") + ", so the page shows neither current nor likely places for predators.", noFlowS: "the current was not computed here" });
+  Object.assign(F, { homeGuideSub: "Carte, 3D, coupe, visite : à quoi sert chaque chose",
+    infoBanks: (f, q) => bankF(f, q).replace("pixels de 25 cm", "pixels de " + px + " cm").replace("Hors du cadre, l'eau est opaque", "Au-delà de ce bief, l'eau est opaque"),
+    infoFlowT: "Courant : pas montré", noFlow: "Le courant n'a pas été calculé pour ce " + (canal ? "canal" : "bief") + " : la page ne montre donc ni courant, ni endroits probables des carnassiers.", noFlowS: "le courant n'a pas été calculé ici" });
+  const level = { en: canal ? "Locks hold the level of a canal; how much it moves is not measured here." : "With river flow and weir operation it moves by a few tens of centimetres.", fr: canal ? "Les écluses tiennent le niveau d'un canal ; de combien il varie n'est pas mesuré ici." : "Avec le débit et la manœuvre des barrages, il varie de quelques dizaines de centimètres." };
+  E.infoWater = (w, n, low, snd, med, max) => "Surface set at " + w + " m DNG (DNG is the Belgian height reference), from " + n + " points read on open water in SPW's airborne laser survey of 2021–2022: the lowest level shared by several readings. Where the laser did not touch the water it always reads too high, hence the lowest. " + (E.waterMore ? E.waterMore + " " : "") + "The highest cell of the survey, against the bank, is at " + snd + " m. " + level.en + " Median depth of the reach: " + med + " m, maximum on this page " + max + " m.";
+  F.infoWater = (w, n, low, snd, med, max) => "Surface placée à " + w + " m DNG (le DNG est le référentiel altimétrique belge), d'après " + n + " points lus sur l'eau libre dans le relevé laser aérien du SPW de 2021-2022 : le plus bas niveau que partagent plusieurs lectures. Là où le laser n'a pas touché l'eau, il lit toujours trop haut, d'où ce choix. " + (F.waterMore ? F.waterMore + " " : "") + "La maille la plus haute du relevé, contre la rive, est à " + snd + " m. " + level.fr + " Profondeur médiane du bief : " + med + " m, maximale sur cette page " + max + " m.";
+  const pitsE = E.infoPits, pitsF = F.infoPits, ruleE = E.pitRule, ruleF = F.pitRule;
+  Object.assign(E, { fOpenS: "it touches the end of this page and may go on beyond", banned: "no fishing here", infoPits: d => pitsE(d).replace("median bed of the frame", "median bed of the reach").replace("Open on one side, it is a hollow.", "If it touches the end of this page, beyond which it may go on, it is a hollow."), pitRule: d => ruleE(d).replace("open on one side", "touching the end of this page") });
+  Object.assign(F, { fOpenS: "il touche la fin de cette page et peut continuer au-delà", banned: "pêche interdite ici", infoPits: d => pitsF(d).replace("fond médian du cadre", "fond médian du bief").replace("Ouverte d'un côté, c'est un creux.", "Si elle touche la fin de cette page, au-delà de laquelle elle peut continuer, c'est un creux."), pitRule: d => ruleF(d).replace("mais ouvert sur un côté", "mais il touche la fin de cette page") });
+}
 for(const l in META.mots || {}) Object.assign(TEXT[l], META.mots[l]);      // sentences written for this very spot (scene_spot.py --mots)
 const txt = k => TEXT[lang][k];
 const named = k => (META[lang] && META[lang][k]) || META[k];      // title, place: they come with the data of the spot
@@ -2826,17 +2856,32 @@ function setLang(to, keep){
 }
 
 /* ---------- 1. Survey data: heights on 16 bits in bed.png, baked light in light.png ---------- */
+const srcOf = n => (window.LIEU && LIEU.fichiers && LIEU.fichiers[n]) || n;      // the files of a reach come inside its scripts: opened from a disk, a page may not read the dots of a picture
+const bringing = {};
+function bring(n){                               // the script that carries this file of the reach: asked for once, when it is needed
+  if(!TL || srcOf(n) !== n) return Promise.resolve(); const f = n === "photo.jpg" ? "photo.js" : "relief.js";
+  return bringing[f] || (bringing[f] = new Promise((done, fail) => { const e = document.createElement("script"); e.src = LIEU.base + f; e.onload = () => done(); e.onerror = () => { delete bringing[f]; fail(new Error(f)); }; document.head.appendChild(e); }));
+}
 function loadImage(src){
-  return new Promise((done, fail) => { const im = new Image(); im.onload = () => done(im); im.onerror = () => fail(new Error(src)); im.src = src; });
+  return bring(src).then(() => new Promise((done, fail) => { const im = new Image(); im.onload = () => done(im); im.onerror = () => fail(new Error(src)); im.src = srcOf(src); }));
 }
 function pixels(im, w, h){
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d", {willReadFrequently:true}); x.drawImage(im, 0, 0);
   return x.getImageData(0, 0, w, h).data;
 }
+function loadPages(){                            // the same survey, stored by pages: nothing is moved, the cells are only put in another order
+  return Promise.all(["bed.png", "light.png", "shade.png"].map(n => loadImage(n))).then(im => {
+    const [bed, light, shade] = im.map(q => pixels(q, AW, AH)), H = new Float32Array(CELLS).fill(META.quay), M = new Uint8Array(CELLS), O = new Uint8Array(CELLS); let sum = 0;      // O: surveyed water that belongs to another reach
+    for(let k = 0; k < TN; k++) for(let b = 0; b < TS; b++){ let o = 4*(((k/TL.cols | 0)*(TS + 2) + 1 + b)*AW + (k % TL.cols)*(TS + 2) + 1), q = ((k + 1)*TS + b)*TS;
+      for(let a = 0; a < TS; a++, o += 4, q++){ const v = bed[o]*256 + bed[o+1]; sum = (sum + v) % 4294967296; H[q] = v/META.scale - META.shift; M[q] = bed[o+2] > 191 ? 1 : 0; O[q] = bed[o+2] > 63 && bed[o+2] <= 191 ? 1 : 0; } }
+    for(const n of ["bed.png", "light.png", "shade.png"]) delete LIEU.fichiers[n];      // read: the text of these pictures is no longer needed
+    return DATA = { H, M, O, bed, light, shade, exact: sum === META.sum };
+  });
+}
 let dataPromise = null, DATA = null;      // DATA: the survey, once loaded; the same arrays for the map, the 3D and the pits
 function loadData(){
-  if(!dataPromise) dataPromise = Promise.all([loadImage("bed.png"), loadImage("light.png")]).then(([b, l]) => {
+  if(!dataPromise) dataPromise = TL ? loadPages() : Promise.all([loadImage("bed.png"), loadImage("light.png")]).then(([b, l]) => {
     const bed = pixels(b, W, HH), n = W*HH, H = new Float32Array(n), M = new Uint8Array(n); let sum = 0;
     for(let k=0;k<n;k++){ const v = bed[4*k]*256 + bed[4*k+1]; sum = (sum + v) % 4294967296; H[k] = v/META.scale - META.shift; M[k] = bed[4*k+2] > 127 ? 1 : 0; }
     return DATA = { H, M, bed, light: pixels(l, W, 4*HH), exact: sum === META.sum };
@@ -2845,7 +2890,13 @@ function loadData(){
 }
 
 /* ---------- 2. Views: home, map, 3D ---------- */
+/* The address: #map or #3d on the page of one spot; #sambre-09, #sambre-09-map or #sambre-09-3d on the page shared by the reaches */
+const HERE = window.LIEU ? LIEU.meta.id : "", REACHES = window.LIEUX || [];
+const viewOf = h => !HERE || !h || ["map", "3d", "guide", "regl"].includes(h) ? h : h === HERE ? "" : h.startsWith(HERE + "-") ? h.slice(HERE.length + 1) : reachOf(h) ? "" : "absent";      // "absent": a reach that is not ready, or an address that means nothing here
+const reachOf = h => REACHES.filter(q => h === q.id || h.startsWith(q.id + "-")).sort((a, b) => b.id.length - a.id.length)[0];
+function goReach(id){ const v = view === "map" || view === "3d" ? "-" + view : ""; location.hash = id + v; }      // the reach above or below, in the same view
 const VIEWS_EL = { home: $("home"), map: $("map"), "3d": $("dive"), guide: $("guide"), regl: $("regl") };
+if($("absent")) VIEWS_EL.absent = $("absent");
 let view = null;
 function show(name){
   if(!VIEWS_EL[name]) name = "home";
@@ -2860,8 +2911,8 @@ function show(name){
   if(name === "3d"){ if(S.ready && over){ diveOpen(); meltGo(); } else { const again = S.ready; diveOpen(); if(again) tourAuto(); } }
   layView();
 }
-function go(name){ try{ location.hash = name === "home" ? "" : name; }catch(e){} show(name); }
-addEventListener("hashchange", () => show(location.hash.slice(1) || "home"));
+function go(name){ try{ location.hash = HERE ? HERE + (name === "home" ? "" : "-" + name) : name === "home" ? "" : name; }catch(e){} show(name); }
+addEventListener("hashchange", () => { const h = location.hash.slice(1), q = HERE && reachOf(h); if(q && q.id !== HERE){ location.reload(); return; } show(viewOf(h) || "home"); });
 $("goMap").addEventListener("click", e => { e.preventDefault(); go("map"); });
 $("go3d").addEventListener("click", e => { e.preventDefault(); go("3d"); });
 $("goGuide").addEventListener("click", e => { e.preventDefault(); fromGuide = "home"; go("guide"); $("guide").scrollTop = 0; });
@@ -2882,7 +2933,13 @@ REPAINT.push(() => {                             // the names that come with the
   $("homeKicker").textContent = META.place ? named("place") + txt("kickerPlace") : txt("kicker");
   $("homeTitle").textContent = !META.eau ? named("title") : named("title").replace(/([-–])(?=\S)/g, "$1⁠"); $("mapTitle").textContent = $("hudTitle").textContent = named("title"); $("mapGl").setAttribute("aria-label", named("mapTitle"));
 });
+for(const b of document.querySelectorAll("[data-reach]")){      // the reaches next door, only when they are ready
+  const me = REACHES.find(q => q.id === HERE), to = me && REACHES.find(q => q.id === me[b.dataset.reach]); if(!to) continue;
+  b.hidden = false; b.onclick = () => goReach(to.id); const k = b.dataset.reach, word = META.sens !== 0 ? k : to.bief === me.bief ? k + "Part" : k + "Bief";      // no upstream nor downstream on a summit reach: previous and next
+  REPAINT.push(() => { b.firstElementChild.textContent = txt(word); b.lastElementChild.textContent = to[lang]; });
+}
 for(const b of document.querySelectorAll("#langs button")) b.onclick = () => setLang(b.dataset.lang, true);
+if($("absentGo")) $("absentGo").onclick = () => go("home");
 $("mapLang").onclick = $("bLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
 $("guideLang").onclick = () => {                 // the guide keeps the reader on the same part, in the other language
   const g = $("guide"), from = lang, to = lang === "fr" ? "en" : "fr", top = g.getBoundingClientRect().top + 80;
@@ -2918,23 +2975,44 @@ vec3 ground(vec2 p){                             // banks: aerial photo under th
   vec2 e = min(uv, 1.0 - uv)/uPhotoBox.zw;       // cells to the edge of the photo
   return mix(vec3(0.082, 0.071, 0.055), nightPhoto(c), uPhotoOn*smoothstep(0.0, 60.0, min(e.x, e.y)));
 }
+#ifdef PAGES
+uniform sampler2D uPages; uniform vec2 uGrid, uSheet;          // uPages: one dot per page, column and row of its square in the images; uGrid: pages across and down
+vec4 square(vec2 ij){                            // corner of the square that holds this cell (in dots), corner of the page (in cells), or a negative x where no page is stored
+  vec2 b = floor(ij/64.0); if(b.x < 0.0 || b.y < 0.0 || b.x >= uGrid.x || b.y >= uGrid.y) return vec4(-1.0);
+  vec4 t = texture2D(uPages, (b + 0.5)/uGrid); return t.a < 0.5 ? vec4(-1.0) : vec4(floor(t.rg*255.0 + 0.5)*66.0 + 1.5, b*64.0);
+}
+#endif
 float bed(vec2 ij, out float m){                 // one survey cell: height (m, 0 = water surface) and "surveyed" flag
+#ifdef PAGES
+  vec4 t = texture2D(uBed, ij/uSheet);               // here a place in the images, see main
+  m = step(0.75, t.b);
+#else
   vec4 t = texture2D(uBed, (ij + 0.5)/uSize);
   m = step(0.5, t.b);
+#endif
   return (floor(t.r*255.0 + 0.5)*256.0 + floor(t.g*255.0 + 0.5))/200.0 - 20.0;
 }
 void main(){
   vec2 p = uCenter + vec2(gl_FragCoord.x - 0.5*uView.x, 0.5*uView.y - gl_FragCoord.y)/uScale;   // position in cells
   vec2 f = floor(p), a = p - f;
   float m00, m10, m01, m11;
+#ifdef PAGES
+  vec4 sq = square(f); if(sq.x < 0.0){ gl_FragColor = vec4(ground(p), 1.0); return; }      // the square has one cell of its neighbours all round: the four cells are in it
+  vec2 cell = p; f = sq.xy + f - sq.zw;
+#endif
   float h00 = bed(f, m00), h10 = bed(f + vec2(1.0, 0.0), m10), h01 = bed(f + vec2(0.0, 1.0), m01), h11 = bed(f + vec2(1.0, 1.0), m11);
   float w00 = (1.0-a.x)*(1.0-a.y)*m00, w10 = a.x*(1.0-a.y)*m10, w01 = (1.0-a.x)*a.y*m01, w11 = a.x*a.y*m11;
   float ws = w00 + w10 + w01 + w11;              // only surveyed cells count: the value always lies between measured neighbours
   float e = (h00*w00 + h10*w10 + h01*w01 + h11*w11)/max(ws, 1e-4) - uUsual;
+#ifdef PAGES
+  vec4 layer = texture2D(uLayer, (sq.xy + p - sq.zw)/uSheet); float inside = 1.0, soft = min(fwidth(layer.b), 0.45*fwidth(p.x) + 0.45*fwidth(p.y));      // from one page to the next the value is continuous; the cap only guards the odd dot where it is not
+  float alpha = clamp(0.5 + (layer.b - 0.5)/max(soft*1.3, 1e-4), 0.0, 1.0)*step(1e-4, ws);
+#else
   vec2 uv = (p + 0.5)/uSize;
   vec4 layer = texture2D(uLayer, uv);                // r: hill shading, b: softened edge of the surveyed water
   float inside = step(0.0, uv.x)*step(uv.x, 1.0)*step(0.0, uv.y)*step(uv.y, 1.0);
   float alpha = clamp(0.5 + (layer.b - 0.5)/max(fwidth(layer.b)*1.3, 1e-4), 0.0, 1.0)*inside*step(1e-4, ws);
+#endif
   vec3 col = texture2D(uRamp, vec2((0.5 + (clamp(e/uBound, -1.0, 1.0)*0.5 + 0.5)*6.0)/7.0, 0.5)).rgb;
   col *= 0.55 + 0.45*layer.r;
   col = mix(col, mix(vec3(dot(col, vec3(0.30, 0.59, 0.11))), vec3(1.0), 0.55), uDim);       // under a layer the depth colours fade, so that the layer reads on top
@@ -2946,6 +3024,7 @@ void main(){
   }
   gl_FragColor = vec4(alpha < 1.0 ? mix(ground(p), col, alpha) : col, 1.0);
 }`;
+function pageMap(){ const t = new Uint8Array(TW*TH*4); for(let o = 0; o < TW*TH; o++){ const k = PAGE[o] - 1; if(k >= 0){ t[4*o] = k % TL.cols; t[4*o+1] = (k/TL.cols) | 0; t[4*o+3] = 255; } } return t; }      // for the drawing: in which square of the images each page stands
 function mapFail(msg){ const w = $("mapWait"); w.hidden = false; w.removeAttribute("data-t"); w.textContent = msg; }
 async function mapOpen(){
   if(MAP.started){ if(MAP.ready){ mapSize(); mapChanged(); } return; }
@@ -2965,7 +3044,8 @@ function mapInit(d){
     if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error("Map shader: " + gl.getShaderInfoLog(s)); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, shader(gl.VERTEX_SHADER, MAP_VS));
-  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, high && high.precision > 0 ? MAP_FS : MAP_FS.replace("precision highp float", "precision mediump float")));
+  const mapFs = TL ? MAP_FS.replace("precision highp float;", "precision highp float;\n#define PAGES") : MAP_FS;
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, high && high.precision > 0 ? mapFs : mapFs.replace("precision highp float", "precision mediump float")));
   gl.linkProgram(prog); if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("Map shader: " + gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
@@ -2976,8 +3056,11 @@ function mapInit(d){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
   const n4 = W*HH*4;
+  if(TL){ texture(0, AW, AH, new Uint8Array(d.bed.buffer), gl.NEAREST); texture(1, AW, AH, new Uint8Array(d.shade.buffer), gl.LINEAR); texture(4, TW, TH, pageMap(), gl.NEAREST);
+    gl.uniform1i(gl.getUniformLocation(prog, "uPages"), 4); gl.uniform2f(gl.getUniformLocation(prog, "uGrid"), TW, TH); gl.uniform2f(gl.getUniformLocation(prog, "uSheet"), AW, AH); }
+  else{
   texture(0, W, HH, new Uint8Array(d.bed.buffer, d.bed.byteOffset, n4), gl.NEAREST);
-  texture(1, W, HH, new Uint8Array(d.light.buffer, d.light.byteOffset + 3*n4, n4), gl.LINEAR);
+  texture(1, W, HH, new Uint8Array(d.light.buffer, d.light.byteOffset + 3*n4, n4), gl.LINEAR); }
   const ramp = new Uint8Array(28); META.colors.forEach((c, k) => { const v = parseInt(c.slice(1), 16); ramp[4*k] = v >> 16; ramp[4*k+1] = (v >> 8) & 255; ramp[4*k+2] = v & 255; ramp[4*k+3] = 255; });
   texture(2, 7, 1, ramp, gl.LINEAR);
   const U = {}; for(const k of ["uBed","uLayer","uRamp","uSize","uCenter","uView","uScale","uUsual","uBound","uLines","uPx","uDim","uPhoto","uPhotoBox","uPhotoOn"]) U[k] = gl.getUniformLocation(prog, k);
@@ -3055,8 +3138,8 @@ function mapDraw(){
 function probeOff(){ $("mapRead").hidden = true; if(MAP.cross) MAP.cross.setAttribute("visibility", "hidden"); MAP.probe = null; }
 function mapProbe(sx, sy, keep, pin){            // what the survey says at one spot; pinned by a tap or a click: it then stays and offers what can be done there
   const i = keep ? MAP.probe.i : Math.round(MAP.cx + (sx - MAP.vw/2)/MAP.s), j = keep ? MAP.probe.j : Math.round(MAP.cy + (sy - MAP.vh/2)/MAP.s), el = $("mapRead");
-  if(i < 0 || j < 0 || i >= W || j >= HH || !MAP.data.M[j*W+i]){ probeOff(); return; }
-  const rel = MAP.data.H[j*W+i], pinned = keep ? MAP.probe.pin : !!pin, html = '<span class="prof">' + txt("probeDeep")(num(-rel, 1)) + "</span>" + txt("probe")("<b>" + signed(rel + META.water - META.usual, 2) + " m</b>") + layProbe(i, j);
+  if(i < 0 || j < 0 || i >= W || j >= HH || !MAP.data.M[cel(i, j)]){ probeOff(); return; }
+  const rel = MAP.data.H[cel(i, j)], pinned = keep ? MAP.probe.pin : !!pin, html = '<span class="prof">' + txt("probeDeep")(num(TL ? Math.max(0, -rel) : -rel, 1)) + "</span>" + txt("probe")("<b>" + signed(rel + META.water - META.usual, 2) + " m</b>") + layProbe(i, j);
   if(el.dataset.h !== html + pinned){ el.dataset.h = html + pinned; el.innerHTML = html + (pinned ? '<div class="act"><button type="button">' + esc(txt("diveHere")) + '</button><button type="button">' + esc(txt("cutHere")) + "</button></div>" : "");
     const act = el.querySelectorAll(".act button"); if(act.length){ act[0].onclick = () => { const p = MAP.probe; if(p) diveAt(p.i, p.j); }; act[1].onclick = () => { const p = MAP.probe; if(p){ const at = {i: p.i, j: p.j}; layOpen("mapCutP", true); cutShow(true, at); } }; } }
   el.hidden = false; if(!keep) MAP.probe = {i, j, pin: pinned};
@@ -3081,7 +3164,7 @@ function mapBind(cv){
   const end = e => { const p = pts.get(e.pointerId); if(!p) return; pts.delete(e.pointerId); pinch = null; const pulled = CUT.drag; if(!pts.size){ cv.classList.remove("drag"); CUT.drag = null; }
     if(e.type === "pointerup" && travel < 7 && !pts.size && !LP.fired && !pulled){ const now = performance.now(), hit = pitAt(p.x, p.y);
       if(now - lastTap < 320){ mapZoom(p.x, p.y, 2); lastTap = 0; return; } lastTap = now;
-      if(CUT.on){ const i = Math.round(MAP.cx + (p.x - MAP.vw/2)/MAP.s), j = Math.round(MAP.cy + (p.y - MAP.vh/2)/MAP.s); if(i >= 0 && j >= 0 && i < W && j < HH && MAP.data.M[j*W + i]) cutShow(true, {i, j}); }      // section on: a tap moves the line there
+      if(CUT.on){ const i = Math.round(MAP.cx + (p.x - MAP.vw/2)/MAP.s), j = Math.round(MAP.cy + (p.y - MAP.vh/2)/MAP.s); if(i >= 0 && j >= 0 && i < W && j < HH && MAP.data.M[cel(i, j)]) cutShow(true, {i, j}); }      // section on: a tap moves the line there
       else if(hit){ probeOff(); layOpen("mapPitsP", true); pitSelect(hit.n); }
       else mapProbe(p.x, p.y, false, true); } };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
@@ -3114,15 +3197,31 @@ function mapLines(on){
 function paintLines(){ $("mapLines").setAttribute("aria-checked", MAP.lines ? "true" : "false"); }
 
 /* ---------- 4. 3D: shaders ---------- */
-const COMMON = `
+const TOP = TL ? clamp(0.42*Math.max(W*CX, HH*CZ), 260, 900) : 260;      // how high one can fly (m); a whole reach is seen from higher, moves faster and has a thinner haze
+const COMMON = (TL ? "#define PAGES\n" + (META.photo.trou ? "#define TROU\n" : "") : "") + `
 uniform vec3 uCam; uniform vec3 uAim; uniform float uTime; uniform vec3 uSun; uniform vec3 uSunW;
 uniform float uUnder; uniform float uWater; uniform vec3 uFog; uniform float uDens; uniform vec3 uExt;
 uniform vec3 uHorizon; uniform vec3 uZenith; uniform vec2 uHalf; uniform float uLamp; uniform float uShaft; uniform vec3 uBody; uniform vec3 uBodyExt; uniform vec3 uBodyFog; uniform float uBodyD;
 uniform float uLevel; uniform float uMapK; uniform float uExag; uniform highp sampler2D uPool; uniform vec4 uPoolBox; uniform float uPoolOn; uniform float uPoolDrop; uniform vec2 uPoolSel; uniform vec2 uPoolLow;
-float haze(float d){ return exp(-0.0011*(1.0 - uMapK)*d); }      // uMapK: 1 while the 3D takes the place of the map (no haze, dark rim, as on the map), 0 the rest of the time
+#ifdef PAGES
+uniform sampler2D uPages; uniform sampler2D uWet; uniform sampler2D uAround; uniform vec4 uAroundBox; uniform vec2 uGrid; uniform vec2 uSheet; uniform vec4 uCellBox;      // uPages: one dot per page, column and row of its square in the images (see pageMap)
+vec3 leaf(vec2 b){ if(b.x < 0.0 || b.y < 0.0 || b.x >= uGrid.x || b.y >= uGrid.y) return vec3(0.0); vec4 t = texture2D(uPages, (b + 0.5)/uGrid); return vec3(floor(t.rg*255.0 + 0.5), t.a); }
+float ours(vec2 q){                              // 1 on the surveyed water of this reach, 0 on land and on the water of the others
+  vec2 p = (q - uCellBox.xy)*uCellBox.zw, b = floor(p/64.0); vec3 k = leaf(b); return k.z < 0.5 ? 0.0 : texture2D(uWet, (k.xy*66.0 + 1.5 + p - b*64.0)/uSheet).r; }
+vec2 others(vec2 q){                             // r: the part of water that belongs to another reach; g: how much of the bed shows (less near a cut)
+  vec2 a = (q - uAroundBox.xy)*uAroundBox.zw; return a.x < 0.0 || a.y < 0.0 || a.x > 1.0 || a.y > 1.0 ? vec2(0.0, 1.0) : texture2D(uAround, a).rg; }
+#endif
+float haze(float d){ return exp(-HAZE*(1.0 - uMapK)*d); }      // uMapK: 1 while the 3D takes the place of the map (no haze, dark rim, as on the map), 0 the rest of the time
 float poolLow(float n){ return (abs(n - uPoolSel.x) < 0.5 ? uPoolLow.x : 0.0) + (abs(n - uPoolSel.y) < 0.5 ? uPoolLow.y : 0.0); }      // one pit going dry on its own
 float poolY(vec2 q){                             // surface of the water kept in the pit at this spot, as drawn; far below where there is none
-  if(uPoolOn < 0.5) return -1e5; vec4 t = texture2D(uPool, (q - uPoolBox.xy)*uPoolBox.zw); return t.b < 0.5 ? -1e5 : -((floor(t.r*255.0 + 0.5)*256.0 + floor(t.g*255.0 + 0.5))/1000.0 + uPoolDrop + poolLow(floor(t.a*255.0 + 0.5)))*uExag;
+  if(uPoolOn < 0.5) return -1e5;
+#ifdef PAGES
+  vec2 o = floor((q - uPoolBox.xy)*uPoolBox.zw*uGrid*32.0), b = floor(o/32.0); vec3 k = leaf(b); if(k.z < 0.5) return -1e5;
+  vec4 t = texture2D(uPool, (k.xy*32.0 + o - b*32.0 + 0.5)/(uSheet/66.0*32.0));
+#else
+  vec4 t = texture2D(uPool, (q - uPoolBox.xy)*uPoolBox.zw);
+#endif
+  return t.b < 0.5 ? -1e5 : -((floor(t.r*255.0 + 0.5)*256.0 + floor(t.g*255.0 + 0.5))/1000.0 + uPoolDrop + poolLow(floor(t.a*255.0 + 0.5)))*uExag;
 }
 float surfaceY(vec2 q){ return max(uLevel, poolY(q)); }                        // uLevel: height of the surface as drawn, 0 = the usual level
 float hash(vec2 p){ vec3 q = fract(vec3(p.x, p.y, p.x + p.y)*vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 31.32); return fract((q.x + q.y)*q.z); }
@@ -3151,7 +3250,7 @@ vec3 sky(vec3 d){
   col = mix(col, uHorizon*1.1, cl*0.16);
   return mix(uHorizon, col, smoothstep(-0.02, 0.04, d.y));
 }
-`;
+`.replace("HAZE", (0.0011*260/TOP).toFixed(6));
 const WAVES = `
 // Surface ripples as a sum of plane waves: slope (g) and curvature (h = xx, zz, xz) at one point.
 #define WAVE(dx, dz, f, w, ph, a) { float th = ((dx)*p.x + (dz)*p.y)*(f) + t*(w) + (ph); float s_ = sin(th), c_ = cos(th); g += ((a)*(f)*c_)*vec2(dx, dz); h += (-(a)*(f)*(f)*s_)*vec3((dx)*(dx), (dz)*(dz), (dx)*(dz)); }
@@ -3198,7 +3297,11 @@ vec3 land(vec2 q){                               // aerial photo laid flat; fade
   vec2 uv = (q - uPhotoBox.xy)*uPhotoBox.zw;
   vec3 c = nightPhoto(mix(vec3(0.43, 0.45, 0.42), texture2D(uPhoto, uv).rgb, uPhotoOn));
   float e = min(min(uv.x, 1.0 - uv.x)/uPhotoBox.z, min(uv.y, 1.0 - uv.y)/uPhotoBox.w);
-  return mix(mix(uHorizon*0.95, vec3(0.082, 0.071, 0.055), uMapK), c, smoothstep(0.0, mix(120.0, 30.0, uMapK), e));
+  float here = smoothstep(0.0, mix(120.0, 30.0, uMapK), e);
+#ifdef TROU
+  here *= 1.0 - texture2D(uAround, (q - uAroundBox.xy)*uAroundBox.zw).b;      // no picture there (beyond the border of Wallonia): it fades like the edges of the photo
+#endif
+  return mix(mix(uHorizon*0.95, vec3(0.082, 0.071, 0.055), uMapK), c, here);
 }
 `;
 const BED_VS = `
@@ -3318,6 +3421,9 @@ void main(){
 
   // what the light crosses on its way to the eye
   float inside = smoothstep(0.0, 26.0, min(uHalf.x - abs(q.x), uHalf.y - abs(q.y)));   // the survey frame ends here
+#ifdef PAGES
+  inside *= others(q).g;
+#endif
   if(uUnder > 0.5){
     float tr = exp(-uDens*dist);
     vec3 fog = uFog*(1.0 + 0.35*V.y);
@@ -3354,10 +3460,16 @@ void main(){
   g *= farK;
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
   float edge = min(uHalf.x - abs(q.x), uHalf.y - abs(q.y));
+#ifdef PAGES
+  vec2 next = others(q); if(next.r > 0.5) edge = -1.0;      // the water of another reach: opaque, never drained, as around the frame
+#endif
   if(uKind < 0.5){ if(edge > 0.0 && (uWater < 0.5 || uLevel < -0.001)) discard; }      // drained: the survey frame is pumped dry, the river stays around it
   else if(edge <= 0.0 || uWater < 0.5) discard;
   else if(uKind > 1.5 && (vPos.y <= uLevel || abs(poolY(q) - vPos.y) > 0.02)) discard;
   float inside = smoothstep(0.0, 26.0, edge)*uWater;
+#ifdef PAGES
+  inside *= next.g;
+#endif
   vec3 col; float a = 1.0;
   if(uUnder > 0.5){
     // from below: the sky squeezed into Snell's window, total reflection around it
@@ -3394,12 +3506,18 @@ void main(){
   gl_FragColor = vec4(finish(col), a);
 }`;
 const LAND_FS = COMMON + PHOTO + `
+#ifndef PAGES
 uniform sampler2D uAround; uniform vec4 uAroundBox;
+#endif
 varying vec3 vPos;
 void main(){
   vec2 q = vPos.xz;
+#ifdef PAGES
+  float wetHere = max(ours(q), step(0.5, others(q).r));
+#else
   vec2 am = (q - uAroundBox.xy)*uAroundBox.zw;
   float wetHere = texture2D(uAround, am).r*step(0.0, am.x)*step(am.x, 1.0)*step(0.0, am.y)*step(am.y, 1.0);
+#endif
   if(wetHere > 0.004) discard;                                  // surveyed water: the river shows through
   gl_FragColor = vec4(dither(mix(uHorizon, land(q), haze(length(vPos - uCam)))), 1.0);
 }`;
@@ -3434,10 +3552,10 @@ const turn = (to, from) => { const d = to - from; return Math.atan2(Math.sin(d),
 function height(x, z){                           // real height of the terrain (m, 0 = water surface), between survey cells
   let fi = (x + halfX)/CX, fj = (z + halfZ)/CZ;
   fi = clamp(fi, 0, W - 1.001); fj = clamp(fj, 0, HH - 1.001);
-  const i = fi|0, j = fj|0, a = fi - i, b = fj - j, k = j*W + i;
-  return (Hs[k]*(1-a) + Hs[k+1]*a)*(1-b) + (Hs[k+W]*(1-a) + Hs[k+W+1]*a)*b;
+  const i = fi|0, j = fj|0, a = fi - i, b = fj - j;
+  return (Hs[cel(i, j)]*(1-a) + Hs[cel(i+1, j)]*a)*(1-b) + (Hs[cel(i, j+1)]*(1-a) + Hs[cel(i+1, j+1)]*a)*b;
 }
-function inWater(x, z){ const i = Math.round((x + halfX)/CX), j = Math.round((z + halfZ)/CZ); return i >= 0 && j >= 0 && i < W && j < HH && Ms[j*W+i] === 1; }
+function inWater(x, z){ const i = Math.round((x + halfX)/CX), j = Math.round((z + halfZ)/CZ); return i >= 0 && j >= 0 && i < W && j < HH && Ms[cel(i, j)] === 1; }
 
 function buildScene(d){
   Hs = d.H; Ms = d.M; exact = d.exact; fogColor = new THREE.Color();
@@ -3456,21 +3574,30 @@ function buildScene(d){
     uLightBox:{value:new THREE.Vector4(-halfX - 0.51*CX, -halfZ - 0.51*CZ, 1/(W*CX), 1/(HH*CZ))}   // metres -> lightHD.png, whose pixel centres are 0.26 and 0.76 cell after each vertex
   };
 
+  if(TL){                                        // by pages: where each page stands in the images, and which cells are water
+    const wet = new Uint8Array(AW*AH); for(let k = 0; k < wet.length; k++) wet[k] = d.bed[4*k+2] > 191 ? 255 : 0;
+    const tex = (a, w, h, f, soft) => { const t = new THREE.DataTexture(a, w, h, f); t.magFilter = t.minFilter = soft ? THREE.LinearFilter : THREE.NearestFilter; t.needsUpdate = true; return { value: t }; };
+    Object.assign(U, { uPages: tex(pageMap(), TW, TH, THREE.RGBAFormat), uWet: tex(wet, AW, AH, THREE.LuminanceFormat, true), uGrid: { value: new THREE.Vector2(TW, TH) }, uSheet: { value: new THREE.Vector2(AW, AH) }, uCellBox: { value: new THREE.Vector4(-halfX, -halfZ, 1/CX, 1/CZ) } });
+    U.uAroundBox.value.set(-W*CX/2 - ar.left*CX, -HH*CZ/2 - ar.top*CZ, 1/(ar.w*ar.cell*CX), 1/(ar.h*ar.cell*CZ));
+  }
+
   // The bed: one vertex per survey cell, in blocks so that only what is in view gets drawn.
   // Cells with no surveyed corner are left to the flat bank plane.
   const bedMat = new THREE.ShaderMaterial({uniforms:U, vertexShader:BED_VS, fragmentShader:BED_FS, extensions:{derivatives:true}});
   bedGroup = new THREE.Group(); scene.add(bedGroup);
-  const slope = (k, step, lo, hi, cell) => {     // slope from surveyed neighbours only
-    const a = lo && Ms[k-step], b = hi && Ms[k+step];
-    return a && b ? (Hs[k+step] - Hs[k-step])/(2*cell) : b ? (Hs[k+step] - Hs[k])/cell : a ? (Hs[k] - Hs[k-step])/cell : 0;
+  const slope = (k, p, q, cell) => {             // slope from surveyed neighbours only; p, q: the cells before and after, -1 outside the frame
+    const a = p >= 0 && Ms[p], b = q >= 0 && Ms[q];
+    return a && b ? (Hs[q] - Hs[p])/(2*cell) : b ? (Hs[q] - Hs[k])/cell : a ? (Hs[k] - Hs[p])/cell : 0;
   };
-  const BLOCK = 128; let cells = 0;
+  const BLOCK = 128, held = []; let cells = 0;
   for(let cj = 0; cj < HH - 1; cj += BLOCK) for(let ci = 0; ci < W - 1; ci += BLOCK){
     const i1 = Math.min(ci + BLOCK, W - 1), j1 = Math.min(cj + BLOCK, HH - 1), lw = i1 - ci + 1, lh = j1 - cj + 1;
+    if(TL && !(PAGE[(cj >> TB)*TW + (ci >> TB)] | PAGE[(cj >> TB)*TW + ((i1 - 1) >> TB)] | PAGE[((j1 - 1) >> TB)*TW + (ci >> TB)] | PAGE[((j1 - 1) >> TB)*TW + ((i1 - 1) >> TB)])) continue;      // no water around here
     const local = new Int32Array(lw*lh).fill(-1), idx = []; let nv = 0;
     const vert = (i, j) => { const l = (j - cj)*lw + (i - ci); return local[l] < 0 ? (local[l] = nv++) : local[l]; };
     for(let j = cj; j < j1; j++) for(let i = ci; i < i1; i++){
-      const k = j*W + i; if(!(Ms[k] | Ms[k+1] | Ms[k+W] | Ms[k+W+1])) continue;
+      const k = cel(i, j), k1 = cel(i+1, j), k2 = cel(i, j+1), k3 = cel(i+1, j+1); if(!(Ms[k] | Ms[k1] | Ms[k2] | Ms[k3])) continue;
+      if(TL && (d.O[k] | d.O[k1] | d.O[k2] | d.O[k3])){ held.push([i, j, i+1, j], [i, j+1, i+1, j+1], [i, j, i, j+1], [i+1, j, i+1, j+1]); continue; }      // the water of another reach starts here: no bank across the river, the water is held back as at the edge of a frame
       const a = vert(i, j), b = vert(i+1, j), c = vert(i, j+1), e = vert(i+1, j+1);
       idx.push(a, c, b, b, c, e); cells++;
     }
@@ -3479,15 +3606,20 @@ function buildScene(d){
     let lowest = 0, highest = 0;
     for(let lj = 0; lj < lh; lj++) for(let li = 0; li < lw; li++){
       const v = local[lj*lw + li]; if(v < 0) continue;
-      const i = ci + li, j = cj + lj, k = j*W + i, h = Hs[k], o = 4*k;
+      const i = ci + li, j = cj + lj, k = cel(i, j), h = Hs[k], o = 4*k;
       pos[3*v] = wx(i); pos[3*v+1] = h; pos[3*v+2] = wz(j);
       if(h < lowest) lowest = h; if(h > highest) highest = h;
-      let hx = 0, hz = 0; if(Ms[k]){ hx = slope(k, 1, i > 0, i < W - 1, CX); hz = slope(k, W, j > 0, j < HH - 1, CZ); }
+      let hx = 0, hz = 0; if(Ms[k]){ hx = slope(k, i > 0 ? cel(i-1, j) : -1, i < W - 1 ? cel(i+1, j) : -1, CX); hz = slope(k, j > 0 ? cel(i, j-1) : -1, j < HH - 1 ? cel(i, j+1) : -1, CZ); }
       const len = Math.hypot(hx, 1, hz); nor[3*v] = -hx/len; nor[3*v+1] = 1/len; nor[3*v+2] = -hz/len;
+      l1[4*v+3] = Ms[k]*255; let gx, gz;
+      if(TL){ if(noPage(k)){ l0[4*v+2] = l1[4*v+2] = l2[4*v+2] = 255; gx = gz = 0; }      // by pages: only the light of the relief x3, the one the page draws
+        else{ const t = d.shade, p = 4*dotOf(i, j), e = p + 2; l0[4*v+2] = light[p]; l0[4*v+3] = t[p+1]; l1[4*v+2] = light[p+1]; l2[4*v+2] = light[p+2]; gx = t[e+4] - t[e-4]; gz = t[e + 4*AW] - t[e - 4*AW]; } }
+      else{
       l0[4*v] = light[o]; l0[4*v+1] = light[o+1]; l0[4*v+2] = light[o+2]; l0[4*v+3] = light[3*P + o + 1];
-      l1[4*v] = light[P + o]; l1[4*v+1] = light[P + o + 1]; l1[4*v+2] = light[P + o + 2]; l1[4*v+3] = Ms[k]*255;
+      l1[4*v] = light[P + o]; l1[4*v+1] = light[P + o + 1]; l1[4*v+2] = light[P + o + 2];
       l2[4*v] = light[2*P + o]; l2[4*v+1] = light[2*P + o + 1]; l2[4*v+2] = light[2*P + o + 2];
-      const e = 3*P + o + 2, gx = light[e + (i < W - 1 ? 4 : 0)] - light[e - (i > 0 ? 4 : 0)], gz = light[e + (j < HH - 1 ? 4*W : 0)] - light[e - (j > 0 ? 4*W : 0)], gl = Math.hypot(gx, gz);
+      const e = 3*P + o + 2; gx = light[e + (i < W - 1 ? 4 : 0)] - light[e - (i > 0 ? 4 : 0)]; gz = light[e + (j < HH - 1 ? 4*W : 0)] - light[e - (j > 0 ? 4*W : 0)]; }
+      const gl = Math.hypot(gx, gz);
       bank[2*v] = gl > 4 ? Math.round(127.5 + 127*gx/gl) : 128; bank[2*v+1] = gl > 4 ? Math.round(127.5 + 127*gz/gl) : 128;   // which way the bank faces, from the softened water edge
     }
     const g = new THREE.BufferGeometry();
@@ -3507,9 +3639,9 @@ function buildScene(d){
   waterMesh.renderOrder = 1; waterMesh.frustumCulled = false; scene.add(waterMesh);
   downMesh = new THREE.Mesh(waterMesh.geometry, new THREE.ShaderMaterial({uniforms:Object.assign({}, U, {uKind:{value:1}}), vertexShader:FLAT_VS, fragmentShader:WATER_FS, transparent:true, depthWrite:false, side:THREE.DoubleSide}));      // the surface while it goes down or comes back
   downMesh.renderOrder = 1; downMesh.frustumCulled = false; downMesh.visible = false; scene.add(downMesh);
-  { const pos = [], idx = []; const wall = (i0, j0, i1, j1) => { const a = Hs[j0*W + i0], b = Hs[j1*W + i1]; if(!(Ms[j0*W + i0] && Ms[j1*W + i1])) return; const v = pos.length/3;      // the water around, held back along the edges of the frame
+  { const pos = [], idx = []; const wall = (i0, j0, i1, j1) => { const a = Hs[cel(i0, j0)], b = Hs[cel(i1, j1)]; if(!(Ms[cel(i0, j0)] && Ms[cel(i1, j1)])) return; const v = pos.length/3;      // the water around, held back along the edges of the frame
       pos.push(wx(i0), 0, wz(j0), wx(i1), 0, wz(j1), wx(i0), exagY(a) - 0.4, wz(j0), wx(i1), exagY(b) - 0.4, wz(j1)); idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); };
-    for(let i = 0; i < W - 1; i++){ wall(i, 0, i + 1, 0); wall(i, HH - 1, i + 1, HH - 1); } for(let j = 0; j < HH - 1; j++){ wall(0, j, 0, j + 1); wall(W - 1, j, W - 1, j + 1); }
+    for(let i = 0; i < W - 1; i++){ wall(i, 0, i + 1, 0); wall(i, HH - 1, i + 1, HH - 1); } for(let j = 0; j < HH - 1; j++){ wall(0, j, 0, j + 1); wall(W - 1, j, W - 1, j + 1); } for(const q of held) wall(...q);
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(pos.length/3 > 65535 ? new THREE.BufferAttribute(new Uint32Array(idx), 1) : idx);
     wallMesh = new THREE.Mesh(g, new THREE.ShaderMaterial({uniforms:U, vertexShader:FLAT_VS, fragmentShader:WALL_FS, side:THREE.DoubleSide})); wallMesh.frustumCulled = false; wallMesh.visible = false; scene.add(wallMesh); }
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 32, 16), new THREE.ShaderMaterial({uniforms:U, vertexShader:SKY_VS, fragmentShader:SKY_FS, side:THREE.BackSide, depthWrite:false, depthTest:false}));
@@ -3528,13 +3660,14 @@ function buildScene(d){
 }
 function loadTextures(){                         // aerial photo and outline of the surveyed water around the frame
   const loader = new THREE.TextureLoader();
-  const one = (file, set) => new Promise(done => loader.load(file, t => { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; set(t); t.needsUpdate = true; done(true); }, undefined, () => done(false)));
+  const one = (file, set) => bring(file).then(() => new Promise(done => loader.load(srcOf(file), t => { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; set(t); t.needsUpdate = true; done(true); }, undefined, () => done(false)))).catch(() => false);
   return Promise.all([
     one("photo.jpg", t => { t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.minFilter = THREE.LinearMipmapLinearFilter; U.uPhoto.value = t; U.uPhotoOn.value = 1; }),
     one("around.png", t => { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; U.uAround.value = t; }),
+  ].concat(TL ? [] : [
     one("lightHD.png", t => { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; U.uLightHD.value = t; U.uLightHDOn.value = 1; }),   // sky and shadows, 2 pixels per cell
     one("light2.png", t => { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; U.uLight2.value = t; U.uLight2On.value = 1; })      // light sent back by the relief
-  ]);
+  ]));
 }
 
 function tag(text){
@@ -3549,7 +3682,7 @@ function placeMarkers(){                         // the isolated features found 
   const pole = new THREE.MeshBasicMaterial({color:0xffb347, transparent:true, opacity:0.42, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide});
   const head = new THREE.MeshBasicMaterial({color:0xffb347});
   for(const m of META.markers){
-    const x = wx(m.ci), z = wz(m.cj), low = exagY(Hs[m.j*W + m.i]), top = 3.2, len = top - low;
+    const x = wx(m.ci), z = wz(m.cj), low = exagY(Hs[cel(m.i, m.j)]), top = 3.2, len = top - low;
     const f = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, len, 8, 1, true), pole); f.position.set(x, low + len/2, z); f.renderOrder = 2; markGroup.add(f);
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 8), head); b.position.set(x, top, z); markGroup.add(b);
     const e = tag(signed(m.v, 2) + " m"); e.position.set(x, low + 1.25, z); e.renderOrder = 2; markGroup.add(e);
@@ -3559,16 +3692,16 @@ function placeMarkers(){                         // the isolated features found 
 
 /* ---------- 6. 3D: mini-map ---------- */
 function drawMini(){
-  const c = $("miniBed"); c.width = W; c.height = HH; const x = c.getContext("2d"), im = x.createImageData(W, HH), d = im.data;
+  const n = TL ? 4 : 1, wM = Math.ceil(W/n), hM = Math.ceil(HH/n), c = $("miniBed"); c.width = wM; c.height = hM; const x = c.getContext("2d"), im = x.createImageData(wM, hM), d = im.data;      // a whole reach: one cell in four is enough for so small a picture
   const ramp = [[1.0,[206,236,240]],[2.6,[150,206,224]],[3.6,[104,170,210]],[4.8,[62,130,190]],[6.2,[34,92,158]]];      // light to deep blue: read on any background
-  for(let j = 0; j < HH; j++) for(let i = 0; i < W; i++){
-    const k = j*W + i, o = 4*k; let r, g, b;
+  for(let j = 0; j < hM; j++) for(let i = 0; i < wM; i++){
+    const k = cel(i*n, j*n), o = 4*(j*wM + i); let r, g, b;
     if(Ms[k]){
       const p = -Hs[k]; let a = ramp[0], bb = ramp[ramp.length-1];
       for(let q = 0; q < ramp.length - 1; q++) if(p >= ramp[q][0] && p <= ramp[q+1][0]){ a = ramp[q]; bb = ramp[q+1]; break; }
       if(p < ramp[0][0]) bb = a; if(p > bb[0]) a = bb;
       const t = bb[0] === a[0] ? 0 : (p - a[0])/(bb[0] - a[0]);
-      const lum = 0.82 + 2.2*clamp((Hs[k] - Hs[Math.min(k+1, W*HH-1)]) + (Hs[k] - Hs[Math.min(k+W, W*HH-1)]), -0.12, 0.12);
+      const lum = 0.82 + 2.2*clamp((Hs[k] - Hs[Math.min(TL ? cel(i*n + 1, j*n) : k+1, CELLS-1)]) + (Hs[k] - Hs[Math.min(TL ? cel(i*n, j*n + 1) : k+W, CELLS-1)]), -0.12, 0.12);
       r = (a[1][0] + (bb[1][0] - a[1][0])*t)*lum; g = (a[1][1] + (bb[1][1] - a[1][1])*t)*lum; b = (a[1][2] + (bb[1][2] - a[1][2])*t)*lum;
     }else continue;                            // the banks stay clear: only the river is drawn
     d[o] = r; d[o+1] = g; d[o+2] = b; d[o+3] = 235;
@@ -3615,11 +3748,11 @@ function goToTap(px, py){                         // double tap: travel to the s
   const dx = hit.x - S.x, dz = hit.z - S.z, dist = Math.hypot(dx, dz), back = dist > 9 ? 4 : 0;   // stops 4 m short, facing the spot
   const x = clamp(hit.x - (dist ? dx/dist : 0)*back, -halfX + 6, halfX - 6), z = clamp(hit.z - (dist ? dz/dist : 0)*back, -halfZ + 6, halfZ - 6);
   $("intro").hidden = true;
-  goTo({ x, z, eyes: clamp(Math.min(S.eyes, inWater(x, z) ? 2.5 : 1.7), 0.4, 260), yaw: dist > 2 ? Math.atan2(-dx, -dz) : S.yaw,
+  goTo({ x, z, eyes: clamp(Math.min(S.eyes, inWater(x, z) ? 2.5 : 1.7), 0.4, TOP), yaw: dist > 2 ? Math.atan2(-dx, -dz) : S.yaw,
          pitch: S.eyes > 8 ? -0.10 : S.pitch }, clamp(0.7 + dist/110, 0.9, 2.6));
 }
 const PLACES = {
-  top: () => { if(!META.eau) return PLACES.top0(); const v = aimAt(waterCells(), { lean: 0.80, most: 300 }); return { x: v.x, z: v.z, eyes: Math.max(20, v.y - exagY(height(clamp(v.x, -halfX, halfX), clamp(v.z, -halfZ, halfZ)))), yaw: v.yaw, pitch: v.pitch }; },      // a canal: all its water in the picture, whatever its shape
+  top: () => { if(!META.eau) return PLACES.top0(); const here = TL && S.ready ? along(S.x, S.z) : 0, v = TL ? aimAt(stretch(Math.min(here, REACH - 500) - 500, Math.max(here, 500) + 500), { lean: 0.80, most: TOP }) : aimAt(waterCells(), { lean: 0.80, most: 300 }); return { x: v.x, z: v.z, eyes: Math.max(20, v.y - exagY(height(clamp(v.x, -halfX, halfX), clamp(v.z, -halfZ, halfZ)))), yaw: v.yaw, pitch: v.pitch }; },      // a canal: all its water in the picture, whatever its shape
   top0: () => camera.aspect < 0.8                     // tall screens look along the wider river, wide screens look across it towards the confluence
     ? { x: -halfX + 42, z: halfZ - 30, eyes: 150, yaw: -0.90, pitch: -0.52 }
     : { x: halfX - 60, z: 40, eyes: 150, yaw: 1.18, pitch: -0.60 },
@@ -3650,8 +3783,8 @@ function advance(dt){
   const n = Math.hypot(fwd, side); if(n > 1){ fwd /= n; side /= n; }
   const reach = Math.min(1, Math.hypot(cmd.fwd, cmd.side)), boost = 0.5 + 2.5*reach*reach;   // stick: gentle near the centre, three times the former top speed when pushed all the way
   fwd += cmd.fwd*boost; side += cmd.side*boost;
-  S.eyes = clamp(S.eyes + lift*(0.7 + 0.95*Math.min(S.eyes, 260))*dt, 0.4, Math.max(260, S.eyes));
-  const v = Math.min(60, 2.4 + 0.85*S.eyes), sn = Math.sin(S.yaw), cs = Math.cos(S.yaw);
+  S.eyes = clamp(S.eyes + lift*(0.7 + 0.95*Math.min(S.eyes, TOP))*dt, 0.4, Math.max(TOP, S.eyes));
+  const v = Math.min(60*TOP/260, 2.4 + 0.85*S.eyes), sn = Math.sin(S.yaw), cs = Math.cos(S.yaw);
   const dx = (-sn*fwd + cs*side)*v*dt, dz = (-cs*fwd - sn*side)*v*dt;
   const attempt = (nx, nz) => {
     nx = clamp(nx, -halfX + 5, halfX - 5); nz = clamp(nz, -halfZ + 5, halfZ - 5);
@@ -3670,7 +3803,7 @@ function advance(dt){
 // S.pool: the same for the water kept in the pits. S.water, read everywhere else: 0 or 1 while some water is left, 2 once the bed is dry. The relief never changes: only the height of the surface does.
 const WATER_T = 2.5;
 const dryLevel = () => META.depthMax + 0.5;
-const pitMost = p => { if(p.most === undefined){ let m = p.deep; if(DATA) for(const o of p.cells){ const i = 2*(o % PW), j = 2*((o/PW) | 0); for(let b = 0; b < 2; b++) for(let a = 0; a < 2; a++){ const k = Math.min(HH - 1, j + b)*W + Math.min(W - 1, i + a); if(DATA.M[k]) m = Math.max(m, -DATA.H[k]); } } p.most = m; } return p.most; };      // the very deepest cell, so that no puddle is left
+const pitMost = p => { if(p.most === undefined){ let m = p.deep; if(DATA) for(const o of p.cells){ const i = 2*(o % PW), j = 2*((o/PW) | 0); for(let b = 0; b < 2; b++) for(let a = 0; a < 2; a++){ const k = cel(Math.min(W - 1, i + a), Math.min(HH - 1, j + b)); if(DATA.M[k]) m = Math.max(m, -DATA.H[k]); } } p.most = m; } return p.most; };      // the very deepest cell, so that no puddle is left
 const poolDry = () => PIT.list && PIT.list.length ? Math.max(...PIT.list.map(p => pitMost(p) - p.lev)) + 0.3 : 1;      // metres a pit has to lose to be empty
 function waterTo(want){                          // one of the three water buttons
   if(PIT.on){ PIT.on = false; PIT.sel = 0; S.back = undefined; layOpen("divePitsP", false); layOpen("mapPitsP", false); pitPaint(); layChanged(); }
@@ -3705,15 +3838,16 @@ function waterStep(dt){
   const to = S.tone; if(S.mix !== to) S.mix = reducedMotion || S.level > 0.01 ? to : S.mix + clamp(to - S.mix, -dt/0.7, dt/0.7);
 }
 const mixed = () => { const a = WATERS[0], b = WATERS[1], k = S.mix, f = (p, q) => p.map((v, i) => v + (q[i] - v)*k); return { fog: f(a.fog, b.fog), dens: a.dens + (b.dens - a.dens)*k, ext: f(a.ext, b.ext), dust: a.dust + (b.dust - a.dust)*k, shaft: a.shaft + (b.shaft - a.shaft)*k }; };
-function poolAt(x, z){ const R = PIT.R; if(!R || !PIT.poolId) return null; const i = Math.floor((x + halfX)/PCX + 0.25), j = Math.floor((z + halfZ)/PCZ + 0.25); if(i < 0 || j < 0 || i >= PW || j >= PH) return null; const n = PIT.poolId[j*PW + i]; return n ? PIT.list[n - 1] : null; }
+function poolAt(x, z){ const R = PIT.R; if(!R || !PIT.poolId) return null; const i = Math.floor((x + halfX)/PCX + 0.25), j = Math.floor((z + halfZ)/PCZ + 0.25); if(i < 0 || j < 0 || i >= PW || j >= PH) return null; const n = PIT.poolId[po(j*PW + i)]; return n ? PIT.list[n - 1] : null; }
 function surfaceAt(x, z){                        // height of the water surface at a spot, as drawn; far below everything where it is dry
   if(S.water === 2) return -1e6; const p = S.pool < poolDry() - 1e-6 ? poolAt(x, z) : null; return Math.max(-S.level*S.exag, p ? -(p.lev + S.pool + poolLow(p.n))*S.exag : -1e6);
 }
 function poolBuild(){                            // the water kept in the pits: which squares belong to which pit (3 m wider than the pit, the bed itself draws the shore), and one sheet of water per pit
-  if(L3.pool || !PIT.list || !PIT.list.length || !scene) return; const id = PIT.poolId = new Uint8Array(PW*PH), t = new Uint8Array(PW*PH*4), quad = [];
-  for(const p of PIT.list){ for(const o of p.cells){ const i = o % PW, j = (o/PW) | 0; for(let b = Math.max(0, j - 3); b <= Math.min(PH - 1, j + 3); b++) for(let a = Math.max(0, i - 3); a <= Math.min(PW - 1, i + 3); a++){ const q = b*PW + a; if(!id[q] || PIT.R.lab[q] === p.id) id[q] = p.n; } } }
-  for(let o = 0; o < id.length; o++){ const p = id[o] && PIT.list[id[o] - 1]; if(!p) continue; const mm = Math.round(p.lev*1000); t[4*o] = mm >> 8; t[4*o+1] = mm & 255; t[4*o+2] = 255; t[4*o+3] = p.n; }
-  const tex = new THREE.DataTexture(t, PW, PH, THREE.RGBAFormat); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true; U.uPool.value = tex; U.uPoolOn.value = 1;
+  if(L3.pool || !PIT.list || !PIT.list.length || !scene) return; const id = PIT.poolId = new Uint8Array(PN);
+  for(const p of PIT.list){ for(const o of p.cells){ const i = o % PW, j = (o/PW) | 0; for(let b = Math.max(0, j - 3); b <= Math.min(PH - 1, j + 3); b++) for(let a = Math.max(0, i - 3); a <= Math.min(PW - 1, i + 3); a++){ const q = po(b*PW + a); if(!noPage1(q) && (!id[q] || PIT.R.lab[q] === p.id)) id[q] = p.n; } } }
+  const half = TS >> 1, tw = TL ? TL.cols*half : PW, th = TL ? TL.rows*half : PH, t = new Uint8Array(tw*th*4), dot = TL ? q => { const k = (q >> 2*TB - 2) - 1, r = q & half*half - 1; return ((k/TL.cols | 0)*half + (r >> TB - 1))*tw + (k % TL.cols)*half + (r & half - 1); } : q => q;      // by pages: the squares stand as in the images, without the cells around
+  for(let o = 0; o < id.length; o++){ const p = id[o] && PIT.list[id[o] - 1]; if(!p) continue; const mm = Math.round(p.lev*1000), q = 4*dot(o); t[q] = mm >> 8; t[q+1] = mm & 255; t[q+2] = 255; t[q+3] = p.n; }
+  const tex = new THREE.DataTexture(t, tw, th, THREE.RGBAFormat); tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true; U.uPool.value = tex; U.uPoolOn.value = 1;
   const pos = [], num = [], idx = []; for(const p of PIT.list){ let i0 = 1e9, i1 = 0, j0 = 1e9, j1 = 0; for(const o of p.cells){ const i = o % PW, j = (o/PW) | 0; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); }
     const x0 = (i0 - 4)*PCX - halfX, x1 = (i1 + 5)*PCX - halfX, z0 = (j0 - 4)*PCZ - halfZ, z1 = (j1 + 5)*PCZ - halfZ, v = pos.length/3; pos.push(x0, p.lev, z0, x1, p.lev, z0, x0, p.lev, z1, x1, p.lev, z1); num.push(p.n, p.n, p.n, p.n); idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("aPit", new THREE.BufferAttribute(new Float32Array(num), 1)); g.setIndex(idx);
@@ -3729,7 +3863,7 @@ function mapCam(){                               // straight above, north at the
 function diveAt(i, j){ if(view === "3d"){ if(TOUR.on) tourStop(false); hands(); const x = clamp(wx(i), -halfX + 6, halfX - 6), z = clamp(wz(j), -halfZ + 6, halfZ - 6); goTo({ x, z, eyes: 2.5, yaw: corridor(x, z), pitch: -0.12 }, 2.4); return; } melt = { i, j }; go("3d"); }
 function mapAim(){                               // what the map is about when one leaves it for the 3D: the pit or the section on show, the spot just read, or the middle of what is shown if one has zoomed on water
   if(PIT.on && PIT.sel){ const p = PIT.list[PIT.sel - 1]; return { i: p.i, j: p.j }; } if(CUT.on && CUT.c) return cutPoint(CUT.c, CUT.k >= 0 ? CUT.k : CUT.c.at); if(MAP.probe && MAP.probe.pin) return { i: MAP.probe.i, j: MAP.probe.j };
-  if(MAP.s > 2.6*MAP.fit){ const b = freeBox(), i = Math.round(MAP.cx + ((b.l + b.r)/2 - MAP.vw/2)/MAP.s), j = Math.round(MAP.cy + ((b.t + b.b)/2 - MAP.vh/2)/MAP.s); if(i > 0 && j > 0 && i < W && j < HH && DATA.M[j*W + i]) return { i, j }; } return {};
+  if(MAP.s > 2.6*MAP.fit){ const b = freeBox(), i = Math.round(MAP.cx + ((b.l + b.r)/2 - MAP.vw/2)/MAP.s), j = Math.round(MAP.cy + ((b.t + b.b)/2 - MAP.vh/2)/MAP.s); if(i > 0 && j > 0 && i < W && j < HH && DATA.M[cel(i, j)]) return { i, j }; } return {};
 }
 function plunge(to){                             // a spot was chosen, or the map is zoomed on water: down to the bed there. Else the picture leans over, and the river lies ahead
   const a = mapCam(); const t = to && to.i !== undefined ? to : null;
@@ -3794,6 +3928,11 @@ function zoneCells(cle, sit){
 }
 const spotOf = p => [UX(p % W2 + 0.5), VZ(((p/W2) | 0) + 0.5)];
 
+/* Along a reach: its axis, one point every 20 m from upstream to downstream (META.axe) */
+const AXE = (META.axe || []).map(q => [wx(q[0]), wz(q[1])]), REACH = 20*Math.max(0, AXE.length - 1);
+function along(x, z){ let best = 1e18, k = 0; AXE.forEach((q, n) => { const d = (q[0] - x)**2 + (q[1] - z)**2; if(d < best){ best = d; k = n; } }); return 20*k; }      // metres from the upstream end
+function stretch(a, b){                          // the water of the reach between two distances from its upstream end
+  if(!stretch.L) stretch.L = waterCells().map(p => { const [x, z] = spotOf(p); return [p, along(x, z)]; }); const out = stretch.L.filter(q => q[1] >= a && q[1] <= b).map(q => q[0]); return out.length ? out : waterCells(); }
 /* Where the camera stands to have these cells in the picture: the nearest place, along their length on a narrow screen, not hidden by a bank, without turning round for nothing */
 function aimAt(cells, o){
   o = o || {}; const all = cells.map(spotOf), n = all.length, P = []; for(let a = 0; a < 12; a++){ const c = Math.cos(a*Math.PI/6), s = Math.sin(a*Math.PI/6); let m = -1e9, q = null; for(const p of all){ const v = p[0]*c + p[1]*s; if(v > m){ m = v; q = p; } } P.push(q); }
@@ -3818,7 +3957,20 @@ function living(v, t){                           // a view that never stands sti
 
 /* The script, written from the data. go: seconds to get there; phases: what is said once there, for how long, at which flow */
 const flowName = id => txt("sits")[sitOf(id)], three = ["normal", "crue", "grosse_crue"];
-function tourOpen(){ return { go: 4.6, name: () => named("title"), say: [{ d: 0.6, line: () => txt("tourTouch") }], view: () => aimAt(waterCells(), { lean: 0.80, most: 300 }) }; }
+const VIEWED = 420;                              // metres of river shown at once at the start and at the end of the tour of a reach
+function tourReach(){                            // a whole reach, from upstream to downstream: the places that stand out on the survey, chosen by outils/prep (META.lieux: pits, steps, shallows, 4 to 8 of them), about two minutes
+  const near = (cells, x, z, r) => { const c = cells.filter(p => { const q = spotOf(p); return Math.hypot(q[0] - x, q[1] - z) <= r; }); return c.length ? c : cells; }, L = [];
+  const told = META.lieux || [], dry = (p, name, say) => { const x = wx(p.i), z = wz(p.j), c = near(pitCells(p), x, z, 60); L.push({ at: along(x, z), pit: p.n, name, say, view: () => aimAt(c, { lean: 0.60, least: 34 }) }); };      // a long trench is seen around its deepest spot
+  const where = q => tl(q.ou) + (q.interdit ? " · " + txt("banned") : "");      // first where it is, then its figures
+  for(const q of told){ const p = q.fosse && (PIT.list || []).find(v => Math.hypot((v.i - q.i)*CX, (v.j - q.j)*CZ) < 12);
+    if(p){ dry(p, () => pitName(p), [{ d: 1.6, line: () => where(q) }, { d: 2.2, line: () => tl(q.dit) }]); continue; }
+    const c = cellsIn(q.zone); if(!c.length) continue; const tint = { tint: c, k: 0.20, ink: [255, 246, 220] }; L.push({ at: along(wx(q.i), wz(q.j)), key: q.cle, name: () => tl(q.nom), say: [Object.assign({ d: 1.6, line: () => where(q) }, tint), Object.assign({ d: 2.2, line: () => tl(q.dit) }, tint)], view: () => aimAt(near(c, wx(q.i), wz(q.j), 90), { lean: 0.60, least: 34 }) }); }
+  if(!told.length) for(const p of (PIT.list || []).slice(0, 7)) dry(p, () => pitName(p), [{ d: 3.4, line: () => txt("tourUnder")(m1(p.under)) }]);
+  L.sort((a, b) => a.at - b.at); let was = VIEWED/2; for(const q of L){ q.go = Math.max(2.7, Math.abs(q.at - was)/130); was = q.at; }      // never faster than about 65 m a second on average
+  return L.concat([{ go: 3.4, water: true, name: () => named("title"), say: [{ d: 2.4, line: () => txt("noFlowS") || "" }], view: () => aimAt(stretch(was - VIEWED/2, was + VIEWED/2), { lean: 0.60, most: TOP }) }]);
+}
+function tourOpen(){ if(TL) return { go: 4.6, name: () => named("title"), say: [{ d: 0.6, line: () => txt("tourTouch") }], view: () => aimAt(stretch(0, VIEWED), { lean: 0.80, most: TOP }) };
+  return { go: 4.6, name: () => named("title"), say: [{ d: 0.6, line: () => txt("tourTouch") }], view: () => aimAt(waterCells(), { lean: 0.80, most: 300 }) }; }
 function tourPits(){ if(!PIT.list) return []; const shut = PIT.list.filter(p => p.closed).slice(0, 5), L = shut.length ? shut : PIT.list.slice(0, 2);
   return L.map((p, k) => ({ go: k ? 2.7 : 3.2, pit: p.n, name: () => pitName(p), say: [{ d: 3.4, line: () => txt("tourUnder")(m1(p.under)) }], view: () => aimAt(pitCells(p), { lean: 0.60, least: 34 }) })); }
 function cellsIn(Z){                             // the cells of a layer grid inside an outline given in survey cells, water only
@@ -3881,7 +4033,7 @@ function tourStart(mode, from){                  // from: the stop to start agai
   $("dive").classList.add("visite"); $("dive").classList.remove("bare"); paintBare(); paintTour();
   S.want = 2; paintWater(); waterPlan();         // nothing but the river, and it runs out; the pits keep their water
   if(TOUR.mode === "ana"){ TOUR.list = [Object.assign(tourOpen(), { go: 1.6, chap: -1, wait: true, name: () => txt("ana"), say: [{ d: 0.1 }] })]; if(LAY.ready) tourGrow(); $("analyse").hidden = false; $("dive").classList.add("analyse"); anaPaint(); }
-  else{ TOUR.list = slow([tourOpen()].concat(tourPits(), tourPlaces())); if(from > 0 && (from < TOUR.list.length || tourGrow())) TOUR.k = Math.min(from, TOUR.list.length - 1); TOUR.again = 0; }
+  else{ TOUR.list = slow([tourOpen()].concat(TL ? tourReach() : tourPits().concat(tourPlaces()))); if(from > 0 && (from < TOUR.list.length || tourGrow())) TOUR.k = Math.min(from, TOUR.list.length - 1); TOUR.again = 0; }
 }
 function tourGrow(){                             // the rest of the script, once the layers are here (or never, if this page has none)
   if(TOUR.full) return true; if((LAYERS.courant || LAYERS.carnassiers) && !LAY.ready && !LAY.failed) return false; TOUR.full = true;
@@ -3890,15 +4042,16 @@ function tourGrow(){                             // the rest of the script, once
 }
 function tourStop(finished){
   if(!TOUR.on) return; const b = TOUR.back; if(TOUR.mode !== "ana") TOUR.again = finished ? 0 : TOUR.k; Object.assign(TOUR, { free: false, on: false, keep: false, tint: null, glow: 0, a: 0, b: 0, name: "", line: "", list: [], prev: null });
-  S.ground = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))); S.eyes = clamp(S.y - S.ground, 0.4, 260); S.yaw = turn(S.yaw, 0);
+  S.ground = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))); S.eyes = clamp(S.y - S.ground, 0.4, TOP); S.yaw = turn(S.yaw, 0);
   for(const id in LAY.on) LAY.on[id] = !!b.on[id]; LAY.sit = b.sit; LAY.zoneSel = b.zone; LAY.dessin = b.draw; layChanged();      // the layers as they were before
   if(S.want === 2) waterPlan(); titlePaint(); $("analyse").hidden = true; $("dive").classList.remove("visite", "analyse"); paintTour();
 }
+function titleFit(T){ const h = T.firstElementChild; T.hidden = false; T.classList.remove("long"); if(h.offsetHeight > 3.4*parseFloat(getComputedStyle(h).lineHeight)) T.classList.add("long"); }      // a name of more than three lines is written smaller
 function titlePaint(){ const T = $("titre"), a = quint(TOUR.a), b = quint(TOUR.b), h = T.firstElementChild, s = T.lastElementChild; T.hidden = !(a > 0.004);
   h.style.opacity = a.toFixed(3); h.style.filter = a > 0.98 ? "none" : "blur(" + (9*(1 - a)).toFixed(1) + "px)"; h.style.letterSpacing = (0.05*(1 - a) - 0.022).toFixed(4) + "em"; s.style.opacity = Math.min(a, b).toFixed(3); T.style.setProperty("--a", a.toFixed(3)); }
 function titleStep(dt, name, line){              // the name appears, stays, and is gone before the next one comes; the line under it may change alone
   const T = $("titre"), up = reducedMotion ? 1 : dt/0.9, down = reducedMotion ? 1 : dt/0.65;
-  if(name !== TOUR.name){ TOUR.a = Math.max(0, TOUR.a - down); if(TOUR.a <= 0){ TOUR.name = name; TOUR.line = line; TOUR.b = 0; T.firstElementChild.textContent = name; T.lastElementChild.textContent = line; } }
+  if(name !== TOUR.name){ TOUR.a = Math.max(0, TOUR.a - down); if(TOUR.a <= 0){ TOUR.name = name; TOUR.line = line; TOUR.b = 0; T.firstElementChild.textContent = name; T.lastElementChild.textContent = line; if(TL) titleFit(T); } }
   else if(name){ TOUR.a = Math.min(1, TOUR.a + up); if(line !== TOUR.line){ TOUR.b = Math.max(0, TOUR.b - 2.2*down); if(TOUR.b <= 0){ TOUR.line = line; T.lastElementChild.textContent = line; } } else if(TOUR.a > 0.45) TOUR.b = Math.min(1, TOUR.b + 1.3*up); }
   titlePaint();
 }
@@ -3911,7 +4064,7 @@ function tourStep(dt){
   TOUR.t += dt; const t = TOUR.t, lead = Math.min(1, go), P = TOUR.prev;
   // the camera: from one living view to the next
   const k = go ? quint(t/go) : 1, b = living(s.v, t - go + s.age), a = P ? living(P.v, P.left + t) : TOUR.from, far = Math.hypot(b.x - a.x, b.z - a.z);
-  if(!TOUR.free){ S.x = a.x + (b.x - a.x)*k; S.z = a.z + (b.z - a.z)*k; S.yaw = a.yaw + turn(b.yaw, a.yaw)*k; S.pitch = a.pitch + (b.pitch - a.pitch)*k; S.y = a.y + (b.y - a.y)*k + Math.sin(Math.PI*k)*clamp(0.10*far, 0, 16)*(P ? 1 : 0);
+  if(!TOUR.free){ S.x = a.x + (b.x - a.x)*k; S.z = a.z + (b.z - a.z)*k; S.yaw = a.yaw + turn(b.yaw, a.yaw)*k; S.pitch = a.pitch + (b.pitch - a.pitch)*k; S.y = a.y + (b.y - a.y)*k + Math.sin(Math.PI*k)*clamp((TL ? 0.16 : 0.10)*far, 0, TL ? 80 : 16)*(P ? 1 : 0);
   S.ground = exagY(height(clamp(S.x, -halfX, halfX), clamp(S.z, -halfZ, halfZ))); S.y = Math.max(S.y, S.ground + 2.2); S.eyes = Math.max(0.4, S.y - S.ground); }
   // what is shown: the colour, the layers and the flow change on the way, the pit drains once the camera is there
   let f = 0, u = t - go; while(f < s.say.length - 1 && u >= s.say[f].d){ u -= s.say[f].d; f++; }
@@ -4007,7 +4160,7 @@ function bind(){
     if(lastTap && now - lastTap.t < 450 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40){ lastTap = null; goToTap(e.clientX, e.clientY); }
     else lastTap = {t: now, x: e.clientX, y: e.clientY}; };
   cv.addEventListener("pointerup", endLook); cv.addEventListener("pointercancel", endLook);
-  cv.addEventListener("wheel", e => { e.preventDefault(); if(TOUR.on) tourTouch(); hands(); S.eyes = clamp(S.eyes*Math.exp(e.deltaY*0.0012), 0.4, 260); }, {passive:false});
+  cv.addEventListener("wheel", e => { e.preventDefault(); if(TOUR.on) tourTouch(); hands(); S.eyes = clamp(S.eyes*Math.exp(e.deltaY*0.0012), 0.4, TOP); }, {passive:false});
 
   const stick = $("stick"), knob = stick.querySelector("i"); let held = null;
   const push = e => { const r = stick.getBoundingClientRect(), R = r.width/2 - 20; let dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
@@ -4233,7 +4386,7 @@ function zoneCenter(){                          // a very small zone (the stagna
 }
 function layChanged(){
   if((LAY.on.courant || LAY.on.carnassiers || LAY.on.cisaillement || LAY.on.reglementation || LAY.zoneSel) && !LAY.ready && !LAY.failed) layLoad();
-  if(LAY.ready && (LAY.focusSit !== LAY.sit || !LAY.focus)) layFocus();
+  if(LAY.ready && (LAYERS.courant || LAYERS.carnassiers || LAYERS.cisaillement) && (LAY.focusSit !== LAY.sit || !LAY.focus)) layFocus();
   layTint(); zoneMask(); layPaint();
   if(MAP.ready){ mapChanged(); layMapDraw(); }
   lay2dKick();
@@ -4352,11 +4505,11 @@ function todaySit(){                             // where today's reading falls 
 }
 
 /* ---------- 13. Layers on the map: a drawing canvas over the survey ---------- */
-const P2 = { n: 0, m: 0, key: "", lx: new Float32Array(CAP.c2), lz: new Float32Array(CAP.c2), get x(){ return this.lx; }, get z(){ return this.lz; }, cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2), m2: 0, total: 0, u: new Float32Array(CAP.c2), v: new Float32Array(CAP.c2), age: new Float32Array(CAP.c2), life: new Float32Array(CAP.c2), nap: new Uint8Array(CAP.c2), line: new Float32Array(CAP.c2*12) };
+const P2 = { n: 0, m: 0, key: "", lx: new Float32Array(CAP.c2), lz: new Float32Array(CAP.c2), get x(){ return this.lx; }, get z(){ return this.lz; }, cum: new Float64Array(LAYERS.courant ? W2*H2 : 0), idx: new Int32Array(LAYERS.courant ? W2*H2 : 0), m2: 0, total: 0, u: new Float32Array(CAP.c2), v: new Float32Array(CAP.c2), age: new Float32Array(CAP.c2), life: new Float32Array(CAP.c2), nap: new Uint8Array(CAP.c2), line: new Float32Array(CAP.c2*12) };
 const D2 = { n: 0, m: 0, total: 0, key: "", u: new Float32Array(CAP.k2), v: new Float32Array(CAP.k2), age: new Float32Array(CAP.k2), life: new Float32Array(CAP.k2), r: new Float32Array(CAP.k2), rel: new Float32Array(CAP.k2),
-  cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
+  cum: new Float64Array(LAYERS.carnassiers ? W2*H2 : 0), idx: new Int32Array(LAYERS.carnassiers ? W2*H2 : 0) };
 const S2 = { n: 0, m: 0, total: 0, key: "", u: new Float32Array(CAPS.m2), v: new Float32Array(CAPS.m2), age: new Float32Array(CAPS.m2), life: new Float32Array(CAPS.m2), r: new Float32Array(CAPS.m2), slow: new Uint8Array(CAPS.m2), rel: new Float32Array(CAPS.m2),
-  cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
+  cum: new Float64Array(LAYERS.cisaillement ? W2*H2 : 0), idx: new Int32Array(LAYERS.cisaillement ? W2*H2 : 0) };
 const spd2 = (q, nap) => clamp(190*q, nap === 2 ? 5.2 : 6.5, 200), len2 = (q, cls) => 18 + 5*(clamp(cls, 1, 3) - 1) + 2*Math.pow(Math.min(q/0.7, 1), 0.8);      // speed proportional to the strength, on one scale for every situation (the author, 12 h 51: a flood runs that much faster than low water), never under 6.5 px/s (5.2 near the bottom, which stays the slower layer) so that low water visibly moves; since 13 h 42 (the author): thin dashes as on the page before, about 1.5 times longer and twice as thick, the same size on screen at any zoom
 const ALPHA2 = [0.8, 0.9, 1], WIDE2 = [2.5, 3, 3.5], TRAIL2 = [1, 0.62, 0.3], ALPHAA = [0.78, 0.86, 0.93, 1], lenA = q => 28 + 20*Math.pow(Math.min(q/0.7, 1), 0.8);      // the arrows of the first try (12 h 30): 28 to 48 px, a head, a light halo
 const DR2 = { traits: {gap: 14, per: 420, min: 80, life: [1.2, 2.0]}, fleches: {gap: 34, per: 2200, min: 12, life: [1.6, 2.8]} };
@@ -4613,8 +4766,8 @@ const L3 = { ready: false, t: 0, tintStamp: -1, zoneStamp: -1, wpStamp: -1, tint
 const F3 = { n: 0, key: "", sg: new Float32Array(CAP.c3), wp: new Float32Array(CAP.c3), wv: new Float32Array(CAP.c3), lx: new Float32Array(CAP.c3), lz: new Float32Array(CAP.c3), wt: new Float32Array(CAP.c3), uu: new Float32Array(CAP.c3), x: new Float32Array(CAP.c3), z: new Float32Array(CAP.c3), y: new Float32Array(CAP.c3), age: new Float32Array(CAP.c3), life: new Float32Array(CAP.c3), lift: new Float32Array(CAP.c3),
   cls: new Uint8Array(CAP.c3), typ: new Uint8Array(CAP.c3), nap: new Uint8Array(CAP.c3), lp: new Float32Array(CAP.c3), sx: new Float32Array(CAP.c3), sy: new Float32Array(CAP.c3) };
 const GAP3 = 7, GAPA = 36;
-const D3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAP.k3), life: new Float32Array(CAP.k3), cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
-const C3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAPS.m3), life: new Float32Array(CAPS.m3), slow: new Uint8Array(CAPS.m3), cum: new Float64Array(W2*H2), idx: new Int32Array(W2*H2) };
+const D3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAP.k3), life: new Float32Array(CAP.k3), cum: new Float64Array(LAYERS.carnassiers ? W2*H2 : 0), idx: new Int32Array(LAYERS.carnassiers ? W2*H2 : 0) };
+const C3 = { n: 0, m: 0, total: 0, sit: -1, cx: 1e9, cz: 1e9, R: 0, born: new Float32Array(CAPS.m3), life: new Float32Array(CAPS.m3), slow: new Uint8Array(CAPS.m3), cum: new Float64Array(LAYERS.cisaillement ? W2*H2 : 0), idx: new Int32Array(LAYERS.cisaillement ? W2*H2 : 0) };
 const spd3 = q => Math.max(0.3, 9*q), len3 = q => 1.1 + 2.8*Math.pow(Math.min(q, 1), 0.9);        // metres per second and metres of the drawing, not of the river: no figure is shown
 function bedSheet(tex, frag, extra, order, name){      // the same triangles as the bed, drawn a second time with a tint only: no vertex is added or moved
   const mat = new THREE.ShaderMaterial({uniforms: Object.assign({}, UM, {uTint: {value: tex}, uBox: {value: new THREE.Vector4(-halfX - 0.5*CX, -halfZ - 0.5*CZ, 1/(4*W2*CX), 1/(4*H2*CZ))}, uExag: U.uExag, uCam: U.uCam, uUnder: U.uUnder, uDens: U.uDens}, extra),
@@ -4681,7 +4834,7 @@ let G2 = null;
 function gauss(){ if(G2 !== null){ const g = G2; G2 = null; return g; } const u = Math.max(1e-9, Math.random()), v = Math.random(), r = Math.sqrt(-2*Math.log(u)); G2 = r*Math.sin(6.2832*v); return r*Math.cos(6.2832*v); }
 function stir(x, z, U){                         // vertical stirring of the water column here: strength A (m/s, over the depth), rhythm tl (s), mean rise over the bed wb (m/s)
   const d = LAY.ver, I = clamp(XU(x) | 0, 0, W2 - 1), J = clamp(ZV(z) | 0, 0, H2 - 1), o = 4*((LAY.sit*H2 + J)*W2 + I); if(!d || !d[o+1]) return null;
-  const hr = Math.max(0.3, -(Hs ? height(x, z) : MAP.data ? MAP.data.H[clamp(Math.round((z + halfZ)/CZ), 0, HH - 1)*W + clamp(Math.round((x + halfX)/CX), 0, W - 1)] : -3)), cs = LAY.cis && LAY.cisMax ? LAY.cis[o]/LAY.cisMax : 0;      // depth: from the 3D scene, or from the map's survey
+  const hr = Math.max(0.3, -(Hs ? height(x, z) : MAP.data ? MAP.data.H[cel(clamp(Math.round((x + halfX)/CX), 0, W - 1), clamp(Math.round((z + halfZ)/CZ), 0, HH - 1))] : -3)), cs = LAY.cis && LAY.cisMax ? LAY.cis[o]/LAY.cisMax : 0;      // depth: from the 3D scene, or from the map's survey
   const ust = U*(VER.manning || 0.03)*3.132/Math.pow(hr, 1/6);      // friction velocity, from the roughness of the calculation (Manning)
   return { hr, wb: (d[o] - 128)/127*VER.w_max_m_s, tl: clamp((d[o+2] - 1)/254*VER.tl_max_s, 1, VER.tl_max_s),      // mean rise over the bed and rhythm of the eddies (0.3 k/epsilon): from the calculation
     A: Math.max(0.80*ust, 0.5*0.55*U*cs) };      // bed friction, measured law w'/u* = 1.27 e^(-z/h) (Nezu and Nakagawa 1993); on the shear line (assumed): a confluence mixing layer, up to 50 % of the speed (De Serres et al. 1999), vertical share 0.55 (Nezu and Nakagawa)
@@ -4976,7 +5129,7 @@ function ligLoad(){
         f.wb[o] = (px[b] - 128)/127*c.wbmax; f.tl[o] = Math.max(0.5, (px[b+1] - 1)/254*60); f.s[o] = px[b+2]/255; }
       return f; });
     const h = new Float32Array(N);                 // depth of each 2 m cell, from the surveyed bed
-    for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ let s = 0, m = 0; for(let b = 0; b < 4; b++) for(let a = 0; a < 4; a++){ const jj = 4*j + b, ii = 4*i + a; if(jj < HH && ii < W && d.M[jj*W + ii]){ s += d.H[jj*W + ii]; m++; } } h[j*W2 + i] = m ? Math.max(0.3, -s/m) : 0; }
+    for(let j = 0; j < H2; j++) for(let i = 0; i < W2; i++){ let s = 0, m = 0; for(let b = 0; b < 4; b++) for(let a = 0; a < 4; a++){ const jj = 4*j + b, ii = 4*i + a; if(jj < HH && ii < W && d.M[cel(ii, jj)]){ s += d.H[cel(ii, jj)]; m++; } } h[j*W2 + i] = m ? Math.max(0.3, -s/m) : 0; }
     LIG.h = h; LIG.ready = true;
   });
   return LIG.loading;
@@ -5196,80 +5349,85 @@ function layStart(){
 const PITR = { part: 0.20, step: 0.5, area: 50, rim: 0.5 };
 const PIT = { on: false, sel: 0, list: null, thr: 0, usual: 0, mask: null, stamp: 0 };
 const PW = W >> 1, PH = HH >> 1, PCX = 2*CX, PCZ = 2*CZ;      // the search runs on squares of about 1 m (2 x 2 survey cells)
+const PN = TL ? (TN + 1)*TS*TS/4 : PW*PH, noPage1 = TL ? q => q < TS*TS/4 : () => false;      // the same pages, 32 squares wide; o = j*PW + i names a square, po(o) is its place in the arrays
+const po = TL ? o => { const i = o % PW, j = (o/PW) | 0; return (PAGE[(j >> TB - 1)*TW + (i >> TB - 1)] << 2*TB - 2) + ((j & TM >> 1) << TB - 1) + (i & TM >> 1); } : o => o;
 const COMPASS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];                      // east, then clockwise (x east, z south): index into txt("sides")
 const sideOf = (dx, dz) => ((Math.round(Math.atan2(dz, dx)/(Math.PI/4)) % 8) + 8) % 8;
 function landOf(d){                              // 1 where the ground is a real bank: a dry patch inside the water smaller than 400 m² (a pier, a gap in the survey) is not one
   if(d.land) return d.land;
-  const n = W*HH, t = new Uint8Array(n), stack = new Int32Array(n), few = 400/(CX*CZ);
-  for(let s = 0; s < n; s++){ if(d.M[s] || t[s]) continue; let top = 0, m = 0, edge = false; const from = []; stack[top++] = s; t[s] = 2;
-    while(top){ const o = stack[--top], i = o % W, j = (o/W) | 0; m++; if(m <= few) from.push(o); if(!i || !j || i === W - 1 || j === HH - 1) edge = true;
-      if(i > 0 && !d.M[o-1] && !t[o-1]){ t[o-1] = 2; stack[top++] = o - 1; } if(i < W - 1 && !d.M[o+1] && !t[o+1]){ t[o+1] = 2; stack[top++] = o + 1; }
-      if(j > 0 && !d.M[o-W] && !t[o-W]){ t[o-W] = 2; stack[top++] = o - W; } if(j < HH - 1 && !d.M[o+W] && !t[o+W]){ t[o+W] = 2; stack[top++] = o + W; } }
-    if(!edge && m < few) for(const o of from) t[o] = 3; }
-  for(let s = 0; s < n; s++) t[s] = t[s] === 2 ? 1 : 0;
+  const t = new Uint8Array(CELLS), stack = new Int32Array(CELLS), few = 400/(CX*CZ);
+  for(let y = 0; y < HH; y++) for(let x = 0; x < W; x++){ const k0 = cel(x, y); if(noPage(k0) || d.M[k0] || t[k0]) continue; let top = 0, m = 0, edge = false; const from = []; stack[top++] = y*W + x; t[k0] = 2;
+    while(top){ const o = stack[--top], i = o % W, j = (o/W) | 0; m++; if(m <= few) from.push(cel(i, j)); if(!i || !j || i === W - 1 || j === HH - 1) edge = true;
+      for(let q = 0; q < 4; q++){ const a = i + (q === 0) - (q === 1), b = j + (q === 2) - (q === 3); if(a < 0 || b < 0 || a >= W || b >= HH) continue; const k = cel(a, b); if(noPage(k)) edge = true; else if(!d.M[k] && !t[k]){ t[k] = 2; stack[top++] = b*W + a; } } }
+    if(!edge && m < few) for(const k of from) t[k] = 3; }
+  for(let k = 0; k < CELLS; k++) t[k] = t[k] === 2 || noPage(k) ? 1 : 0;
+  if(TL) for(let k = 0; k < CELLS; k++) if(d.O[k]) t[k] = 2;      // the water of another reach: not a bank, a section stops there as at the edge of the frame
   return d.land = t;
 }
 function pitsFind(d){
-  const n = PW*PH, Z = new Float32Array(n), K = new Uint8Array(n), L = new Float32Array(n), usual = META.water - META.usual, thr = usual + Math.max(PITR.step, PITR.part*usual);
-  for(let j = 0; j < PH; j++) for(let i = 0; i < PW; i++){ let s = 0, m = 0; for(let q = 0; q < 4; q++){ const k = (2*j + (q >> 1))*W + 2*i + (q & 1); if(d.M[k]){ s -= d.H[k]; m++; } } if(m > 1){ Z[j*PW + i] = s/m; K[j*PW + i] = 1; } }
+  const n = PW*PH, Z = new Float32Array(PN), K = new Uint8Array(PN), L = new Float32Array(PN), usual = META.water - META.usual, thr = usual + Math.max(PITR.step, PITR.part*usual);
+  for(let j = 0; j < PH; j++) for(let i = 0; i < PW; i++){ let s = 0, m = 0; for(let q = 0; q < 4; q++){ const k = cel(2*i + (q & 1), 2*j + (q >> 1)); if(d.M[k]){ s -= d.H[k]; m++; } } if(m > 1){ const c = po(j*PW + i); Z[c] = s/m; K[c] = 1; } }
   let deepest = 0;
-  for(let j = 0; j < PH; j++) for(let i = 0; i < PW; i++){ const o = j*PW + i; if(!K[o]) continue; let s = 0, m = 0;      // smoothed over 3 m, surveyed squares only: one odd reading does not make a pit
-    for(let b = Math.max(0, j - 1); b <= Math.min(PH - 1, j + 1); b++) for(let a = Math.max(0, i - 1); a <= Math.min(PW - 1, i + 1); a++) if(K[b*PW + a]){ s += Z[b*PW + a]; m++; }
+  for(let j = 0; j < PH; j++) for(let i = 0; i < PW; i++){ const o = po(j*PW + i); if(!K[o]) continue; let s = 0, m = 0;      // smoothed over 3 m, surveyed squares only: one odd reading does not make a pit
+    for(let b = Math.max(0, j - 1); b <= Math.min(PH - 1, j + 1); b++) for(let a = Math.max(0, i - 1); a <= Math.min(PW - 1, i + 1); a++) { const c = po(b*PW + a); if(K[c]){ s += Z[c]; m++; } }
     L[o] = s/m; if(L[o] > deepest) deepest = L[o]; }
   // how far one has to climb to get out: water poured in from the edges of the frame, lowest pass first (one bucket per centimetre)
-  const F = new Float32Array(n).fill(1e9), off = deepest + 1, B = Math.ceil((off + 3)*100) + 2, head = new Int32Array(B).fill(-1), next = new Int32Array(n);
-  const put = (o, f) => { F[o] = f; const b = clamp(Math.floor((f + off)*100), 0, B - 1); next[o] = head[b]; head[b] = o; };
-  let seeds = 0; for(let o = 0; o < n; o++){ const i = o % PW, j = (o/PW) | 0; if(K[o] && (!i || !j || i === PW - 1 || j === PH - 1)){ put(o, -L[o]); seeds++; } }
-  if(!seeds) for(let o = 0; o < n; o++) if(K[o] && L[o] <= usual) put(o, -L[o]);      // a lake shown whole: the way out is the median bed
-  for(let b = 0; b < B; b++) while(head[b] >= 0){ const o = head[b]; head[b] = next[o]; const i = o % PW, j = (o/PW) | 0;
-    for(let q = Math.max(0, j - 1); q <= Math.min(PH - 1, j + 1); q++) for(let p = Math.max(0, i - 1); p <= Math.min(PW - 1, i + 1); p++){ const c = q*PW + p; if(K[c] && F[c] > 1e8) put(c, Math.max(-L[c], F[o])); } }
+  const F = new Float32Array(PN).fill(1e9), off = deepest + 1, B = Math.ceil((off + 3)*100) + 2, head = new Int32Array(B).fill(-1), next = new Int32Array(PN);
+  const put = (o, f) => { const c = po(o); F[c] = f; const b = clamp(Math.floor((f + off)*100), 0, B - 1); next[c] = head[b]; head[b] = o; };
+  let seeds = 0; for(let o = 0; o < n; o++){ const i = o % PW, j = (o/PW) | 0; if((!i || !j || i === PW - 1 || j === PH - 1) && K[po(o)]){ put(o, -L[po(o)]); seeds++; } }
+  if(!seeds) for(let o = 0; o < n; o++){ const c = po(o); if(K[c] && L[c] <= usual) put(o, -L[c]); }      // a lake shown whole: the way out is the median bed
+  for(let b = 0; b < B; b++) while(head[b] >= 0){ const o = head[b], f = F[po(o)]; head[b] = next[po(o)]; const i = o % PW, j = (o/PW) | 0;
+    for(let q = Math.max(0, j - 1); q <= Math.min(PH - 1, j + 1); q++) for(let p = Math.max(0, i - 1); p <= Math.min(PW - 1, i + 1); p++){ const c = q*PW + p, e = po(c); if(K[e] && F[e] > 1e8) put(c, Math.max(-L[e], f)); } }
   // pieces of bed deeper than the threshold; inside each, the closed basins: what stays under water once the rest has run out by its lowest pass
-  const lab = new Int32Array(n), stack = new Int32Array(n), list = [], land = landOf(d); let id = 0;
-  const piece = (s, was, ok) => { id++; let top = 0; const cells = []; stack[top++] = s; lab[s] = id;      // one piece, sides touching
+  const lab = new Int32Array(PN), stack = new Int32Array(PN), list = [], land = landOf(d); let id = 0;
+  const piece = (s, was, ok) => { id++; let top = 0; const cells = []; stack[top++] = s; lab[po(s)] = id;      // one piece, sides touching
     while(top){ const o = stack[--top], i = o % PW, j = (o/PW) | 0; cells.push(o);
-      for(const c of [i > 0 ? o - 1 : -1, i < PW - 1 ? o + 1 : -1, j > 0 ? o - PW : -1, j < PH - 1 ? o + PW : -1]) if(c >= 0 && lab[c] === was && ok(c)){ lab[c] = id; stack[top++] = c; } }
+      for(const c of [i > 0 ? o - 1 : -1, i < PW - 1 ? o + 1 : -1, j > 0 ? o - PW : -1, j < PH - 1 ? o + PW : -1]) if(c >= 0){ const e = po(c); if(lab[e] === was && ok(e)){ lab[e] = id; stack[top++] = c; } } }
     return cells; };
   const add = (cells, me, closed, rim) => {
     const m = cells.length, area = m*PCX*PCZ; if(area < PITR.area) return false;
     let best = cells[0], cut = false, sx = 0, sz = 0, xx = 0, zz = 0, xz = 0;
-    for(const o of cells){ const i = o % PW, j = (o/PW) | 0; if(L[o] > L[best]) best = o; if(!i || !j || i === PW - 1 || j === PH - 1) cut = true; sx += i; sz += j; }
+    for(const o of cells){ const i = o % PW, j = (o/PW) | 0; if(L[po(o)] > L[po(best)]) best = o; if(!i || !j || i === PW - 1 || j === PH - 1 || (TL && nextTo(d, i, j))) cut = true; sx += i; sz += j; }
     const mx = sx/m, mz = sz/m; for(const o of cells){ const p = ((o % PW) - mx)*PCX, q = (((o/PW) | 0) - mz)*PCZ; xx += p*p; zz += q*q; xz += p*q; }
     const tr = (xx + zz)/m, de = Math.sqrt(Math.max(0, ((xx - zz)/m)**2/4 + (xz/m)**2)), bi = 2*(best % PW), bj = 2*((best/PW) | 0); let deep = -1, ci = bi, cj = bj;
     for(let j = Math.max(1, bj - 4); j <= Math.min(HH - 2, bj + 5); j++) for(let i = Math.max(1, bi - 4); i <= Math.min(W - 2, bi + 5); i++){ let s3 = 0, k3 = 0;      // the deepest spot, on the survey itself: mean of 3 x 3 cells (1.5 m)
-      for(let q = 0; q < 9; q++){ const o = (j - 1 + ((q/3) | 0))*W + i - 1 + (q % 3); if(d.M[o]){ s3 -= d.H[o]; k3++; } } if(k3 === 9 && s3/9 > deep){ deep = s3/9; ci = i; cj = j; } }
-    if(deep < 0) deep = L[best];
-    list.push({ i: ci, j: cj, deep, under: deep - usual, area, long: 4*Math.sqrt(tr/2 + de), wide: 4*Math.sqrt(Math.max(0.01, tr/2 - de)), rim, closed, cut, lev: closed ? Math.max(thr, L[best] - rim) : thr, bank: bankNear(d, land, ci, cj), mi: 2*mx + 0.5, mj: 2*mz + 0.5, id: me, cells }); return true; };
-  for(let s = 0; s < n; s++){ if(lab[s] || !K[s] || L[s] < thr) continue; const cells = piece(s, 0, c => K[c] && L[c] >= thr), me = id, shut = new Set(); let some = false, low = 0;
-    for(const o of cells) if(lab[o] === me && F[o] + L[o] > 0.02){ const sub = piece(o, me, c => F[c] + L[c] > 0.02); let rim = 0; for(const c of sub) rim = Math.max(rim, F[c] + L[c]); if(rim >= PITR.rim && add(sub, id, true, rim)){ some = true; shut.add(id); for(const c of sub) low = Math.max(low, L[c]); } }
-    if(!some){ let rim = 0; for(const o of cells){ lab[o] = me; rim = Math.max(rim, F[o] + L[o]); } add(cells, me, false, rim); }
-    else{ for(const o of cells) if(!shut.has(lab[o])) lab[o] = me;      // what is left of the zone around its closed pits: listed as a hollow when it goes deeper than all of them, never left out (23/12/2026)
-      for(const o of cells) if(lab[o] === me){ const sub = piece(o, me, () => true); let deep = 0, rim = 0; for(const c of sub){ deep = Math.max(deep, L[c]); rim = Math.max(rim, F[c] + L[c]); } if(deep > low + 0.05) add(sub, id, false, rim); } } }
+      for(let q = 0; q < 9; q++){ const o = cel(i - 1 + (q % 3), j - 1 + ((q/3) | 0)); if(d.M[o]){ s3 -= d.H[o]; k3++; } } if(k3 === 9 && s3/9 > deep){ deep = s3/9; ci = i; cj = j; } }
+    if(deep < 0) deep = L[po(best)];
+    if(TL && META.coupees) cut = META.coupees.some(q => Math.abs(q[0] - ci) < 6 && Math.abs(q[1] - cj) < 6);      // only where the water goes on at the same level (next part, junction): a lock gate or a weir closes a pit (23/12/2026)
+    if(TL && cut) closed = false;
+    list.push({ i: ci, j: cj, deep, under: deep - usual, area, long: 4*Math.sqrt(tr/2 + de), wide: 4*Math.sqrt(Math.max(0.01, tr/2 - de)), rim, closed, cut, lev: closed ? Math.max(thr, L[po(best)] - rim) : thr, bank: bankNear(d, land, ci, cj), mi: 2*mx + 0.5, mj: 2*mz + 0.5, id: me, cells }); return true; };
+  for(let s = 0; s < n; s++){ const e = po(s); if(lab[e] || !K[e] || L[e] < thr) continue; const cells = piece(s, 0, c => K[c] && L[c] >= thr), me = id, shut = new Set(); let some = false, low = 0;
+    for(const o of cells) if(lab[po(o)] === me && F[po(o)] + L[po(o)] > 0.02){ const sub = piece(o, me, c => F[c] + L[c] > 0.02); let rim = 0; for(const c of sub) rim = Math.max(rim, F[po(c)] + L[po(c)]); if(rim >= PITR.rim && add(sub, id, true, rim)){ some = true; shut.add(id); for(const c of sub) low = Math.max(low, L[po(c)]); } }
+    if(!some){ let rim = 0; for(const o of cells){ lab[po(o)] = me; rim = Math.max(rim, F[po(o)] + L[po(o)]); } add(cells, me, false, rim); }
+    else{ for(const o of cells) if(!shut.has(lab[po(o)])) lab[po(o)] = me;      // what is left of the zone around its closed pits: listed as a hollow when it goes deeper than all of them, never left out (23/12/2026)
+      for(const o of cells) if(lab[po(o)] === me){ const sub = piece(o, me, () => true); let deep = 0, rim = 0; for(const c of sub){ deep = Math.max(deep, L[po(c)]); rim = Math.max(rim, F[po(c)] + L[po(c)]); } if(deep > low + 0.05) add(sub, id, false, rim); } } }
   list.sort((a, b) => b.under - a.under); list.forEach((p, k) => { p.n = k + 1; });
   return { list, thr, usual, lab, L, K };
 }
+const nextTo = (d, i, j) => { for(let q = 0; q < 16; q++) if(d.O[cel(clamp(2*i - 1 + (q & 3), 0, W - 1), clamp(2*j - 1 + (q >> 2), 0, HH - 1))]) return true; return false; };      // this square touches the water of the next part of the reach
 function bankNear(d, land, i, j){                // the nearest bank: how far (m) and on which side; null if the frame shows none
   let best = 1e9, bi = -1, bj = -1; const R = Math.ceil(400/CX);
   for(let r = 1; r < R && r*Math.min(CX, CZ) < best; r++) for(let q = -r; q <= r; q++) for(const [a, b] of [[i + q, j - r], [i + q, j + r], [i - r, j + q], [i + r, j + q]]){
-    if(a < 0 || b < 0 || a >= W || b >= HH || !land[b*W + a]) continue; const m = Math.hypot((a - i)*CX, (b - j)*CZ); if(m < best){ best = m; bi = a; bj = b; } }
+    if(a < 0 || b < 0 || a >= W || b >= HH || land[cel(a, b)] !== 1) continue; const m = Math.hypot((a - i)*CX, (b - j)*CZ); if(m < best){ best = m; bi = a; bj = b; } }
   return bi < 0 ? null : { m: best, side: sideOf((bi - i)*CX, (bj - j)*CZ), i: bi, j: bj };
 }
 function pitOutline(R, p){                      // the real shape of a pit: the contour line at its own level, as closed lines in survey cells
-  const v = (i, j) => { if(i < 0 || j < 0 || i >= PW || j >= PH) return -0.5; const o = j*PW + i; return R.lab[o] === p.id ? Math.max(1e-4, R.L[o] - p.lev) : R.K[o] ? Math.min(-1e-4, R.L[o] - p.lev) : -0.5; };
-  const at = new Map(), to = new Map(), key = (i, j, w) => 2*((j + 1)*(PW + 2) + i + 1) + w, seen = new Set();
-  const edge = (i, j, w) => { const k = key(i, j, w); if(!at.has(k)){ const a = v(i, j), b = w ? v(i, j + 1) : v(i + 1, j), t = a/(a - b); at.set(k, w ? [2*i + 0.5, 2*(j + t) + 0.5] : [2*(i + t) + 0.5, 2*j + 0.5]); } return k; };
+  const v = (i, j) => { if(i < 0 || j < 0 || i >= PW || j >= PH) return -0.5; const o = po(j*PW + i); return R.lab[o] === p.id ? Math.max(1e-4, R.L[o] - p.lev) : R.K[o] ? Math.min(-1e-4, R.L[o] - p.lev) : -0.5; };
+  const spot = new Map(), to = new Map(), key = (i, j, w) => 2*((j + 1)*(PW + 2) + i + 1) + w, seen = new Set();
+  const edge = (i, j, w) => { const k = key(i, j, w); if(!spot.has(k)){ const a = v(i, j), b = w ? v(i, j + 1) : v(i + 1, j), t = a/(a - b); spot.set(k, w ? [2*i + 0.5, 2*(j + t) + 0.5] : [2*(i + t) + 0.5, 2*j + 0.5]); } return k; };
   for(const o of p.cells){ const ci = o % PW, cj = (o/PW) | 0;
-    for(let q = 0; q < 4; q++){ const i = ci - (q & 1), j = cj - (q >> 1), s = j*4096 + i; if(seen.has(s)) continue; seen.add(s);
+    for(let q = 0; q < 4; q++){ const i = ci - (q & 1), j = cj - (q >> 1), s = j*16384 + i; if(seen.has(s)) continue; seen.add(s);
       const a = v(i, j) > 0, b = v(i + 1, j) > 0, c = v(i + 1, j + 1) > 0, e = v(i, j + 1) > 0, k = (a ? 1 : 0) | (b ? 2 : 0) | (c ? 4 : 0) | (e ? 8 : 0); if(!k || k === 15) continue;
       const T = () => edge(i, j, 0), D = () => edge(i, j + 1, 0), G = () => edge(i, j, 1), H = () => edge(i + 1, j, 1), go = (x, y) => to.set(x, y);
       if(k === 1) go(G(), T()); else if(k === 2) go(T(), H()); else if(k === 3) go(G(), H()); else if(k === 4) go(H(), D()); else if(k === 5){ go(G(), T()); go(H(), D()); } else if(k === 6) go(T(), D()); else if(k === 7) go(G(), D());
       else if(k === 8) go(D(), G()); else if(k === 9) go(D(), T()); else if(k === 10){ go(T(), H()); go(D(), G()); } else if(k === 11) go(D(), H()); else if(k === 12) go(H(), G()); else if(k === 13) go(H(), T()); else if(k === 14) go(T(), G()); } }
-  const out = []; while(to.size){ const s = to.keys().next().value, line = []; let k = s; while(to.has(k)){ line.push(at.get(k)); const m = to.get(k); to.delete(k); k = m; } if(line.length > 3) out.push(line); }
+  const out = []; while(to.size){ const s = to.keys().next().value, line = []; let k = s; while(to.has(k)){ line.push(spot.get(k)); const m = to.get(k); to.delete(k); k = m; } if(line.length > 3) out.push(line); }
   return out;
 }
 /* Cross-section: a straight line from bank to bank, and what the survey says along it. */
 function rayBank(d, i, j, dx, dz){               // from a wet cell, straight ahead until the water ends: the last wet spot, how far, and what stopped it (a bank, or the edge of the survey frame)
   const land = landOf(d), st = 0.25; let t = 0, last = 0, edge = false;      // steps of 0.25 m; dx, dz: unit vector in metres
-  for(; t < 1200; t += st){ const a = Math.round(i + dx*t/CX), b = Math.round(j + dz*t/CZ); if(a < 0 || b < 0 || a >= W || b >= HH){ edge = true; break; } if(land[b*W + a]) break; if(d.M[b*W + a]) last = t; }
+  for(; t < 1200; t += st){ const a = Math.round(i + dx*t/CX), b = Math.round(j + dz*t/CZ); if(a < 0 || b < 0 || a >= W || b >= HH){ edge = true; break; } const k = cel(a, b); if(land[k]){ edge = land[k] === 2; break; } if(d.M[k]) last = t; }
   return { t: last, edge, i: i + dx*last/CX, j: j + dz*last/CZ };
 }
 function cutBest(d, i, j){                       // the shortest way across through a spot: every 2 degrees, bank to bank first, then with one end on the edge of the frame
@@ -5281,7 +5439,7 @@ function cutMake(d, a, b){                       // the profile: one reading eve
   let dx = (b.i - a.i)*CX, dz = (b.j - a.j)*CZ; if(Math.abs(dx) >= Math.abs(dz) ? dx < 0 : dz < 0){ [a, b] = [b, a]; dx = -dx; dz = -dz; }      // drawn from west to east, else from north to south, as on the map
   const len = Math.hypot(dx, dz), n = Math.max(2, Math.round(len/0.25) + 1), z = new Float32Array(n).fill(NaN); let deep = 0, at = 0;
   for(let k = 0; k < n; k++){ const t = k/(n - 1), fi = clamp(a.i + (b.i - a.i)*t, 0, W - 1.001), fj = clamp(a.j + (b.j - a.j)*t, 0, HH - 1.001), i = fi | 0, j = fj | 0, u = fi - i, v = fj - j; let s = 0, w = 0;
-    for(let q = 0; q < 4; q++){ const o = (j + (q >> 1))*W + i + (q & 1); if(!d.M[o]) continue; const g = ((q & 1) ? u : 1 - u)*((q >> 1) ? v : 1 - v); s -= g*d.H[o]; w += g; }
+    for(let q = 0; q < 4; q++){ const o = cel(i + (q & 1), j + (q >> 1)); if(!d.M[o]) continue; const g = ((q & 1) ? u : 1 - u)*((q >> 1) ? v : 1 - v); s -= g*d.H[o]; w += g; }
     if(w > 1e-3){ z[k] = s/w; if(z[k] > deep){ deep = z[k]; at = k; } } }
   const st = len/(n - 1), r4 = Math.max(1, Math.round(4/st)), r3 = Math.round(3/st); let drop = 0, dk = -1;      // the steepest 4 m, away from the first 3 m along each bank
   for(let k = r3; k + r4 < n - r3; k++){ const g = Math.abs(z[k + r4] - z[k]); if(g > drop){ drop = g; dk = k; } }
@@ -5422,7 +5580,7 @@ function cutShow(on, at){
 }
 function cutStart(all){                          // the wet spot closest to the middle of what is shown, or of the whole survey
   const box = freeBox(), i0 = all ? W/2 : MAP.cx + ((box.l + box.r)/2 - MAP.vw/2)/MAP.s, j0 = all ? HH/2 : MAP.cy + ((box.t + box.b)/2 - MAP.vh/2)/MAP.s, d = DATA; let best = 1e18, hit = null;
-  for(let j = 2; j < HH; j += 4) for(let i = 2; i < W; i += 4) if(d.M[j*W + i]){ const q = (i - i0)**2 + (j - j0)**2; if(q < best){ best = q; hit = { i, j }; } } return hit;
+  for(let j = 2; j < HH; j += 4) for(let i = 2; i < W; i += 4) if(d.M[cel(i, j)]){ const q = (i - i0)**2 + (j - j0)**2; if(q < best){ best = q; hit = { i, j }; } } return hit;
 }
 function cutPaint(){
   const P = $("mapCutP"), c = CUT.c; if(!CUT.on){ return; }
@@ -5434,12 +5592,13 @@ function cutPaint(){
     for(const n of ["pointerup", "pointercancel"]) el.addEventListener(n, () => { on = false; }); }
   const t = P.querySelector(".lecture"); if(!c){ t.textContent = txt("cutNone"); return; }
   if(P.hidden) return; const g = profil(P.querySelector(".profil"), c, { h: innerHeight < 640 ? 100 : 132, k: CUT.k, id: "cutg" });
+  const beside = z => isNaN(z) ? "" : esc(txt("toUsual")(z - (META.water - META.usual)));      // always the depth against the median bed, beside the depth of water (23/12/2026)
   const say = k => { const [m, side] = cutSay(c, k); return side === null ? m0(m) : bankSay(m, side); };
-  t.innerHTML = "<b>" + esc(txt("cutHead")(m0(c.len), !(c.a.edge || c.b.edge))) + "</b>. " + (CUT.k >= 0 ? txt("cutRead")("<b>" + (isNaN(c.z[CUT.k]) ? "—" : m1(c.z[CUT.k])) + "</b>", esc(say(CUT.k))) : txt("cutMax")("<b>" + m1(c.deep) + "</b>", esc(say(c.at))) + (c.dk >= 0 && c.drop > 0.25 ? " " + txt("cutDrop")("<b>" + m1(c.drop) + "</b>", esc(say(c.dk + (c.r4 >> 1)))) : ""));
+  t.innerHTML = "<b>" + esc(txt("cutHead")(m0(c.len), !(c.a.edge || c.b.edge))) + "</b>. " + (CUT.k >= 0 ? txt("cutRead")("<b>" + (isNaN(c.z[CUT.k]) ? "—" : m1(c.z[CUT.k])) + "</b>", esc(say(CUT.k)), beside(c.z[CUT.k])) : txt("cutMax")("<b>" + m1(c.deep) + "</b>", esc(say(c.at)), beside(c.deep)) + (c.dk >= 0 && c.drop > 0.25 ? " " + txt("cutDrop")("<b>" + m1(c.drop) + "</b>", esc(say(c.dk + (c.r4 >> 1)))) : ""));
   P.querySelector(".aide").textContent = txt("cutHelp")(num(g.k, 0)); sheetFit();
 }
 function cutSee(){                               // both ends of the section in view, clear of the sheet
-  if(!CUT.on || !CUT.c || view !== "map" || !MAP.ready) return; const b = freeBox(); if(cutEnds().every(e => e.sx > b.l + 14 && e.sx < b.r - 14 && e.sy > b.t + 14 && e.sy < b.b - 24)) return; const f = frameOf([CUT.c.a, CUT.c.b], Math.max(MAP.s, 2)); mapFly(f);
+  if(!CUT.on || !CUT.c || view !== "map" || !MAP.ready) return; if(TL && CUT.c.len/CX*MAP.s < 90){ mapFly(frameOf([CUT.c.a, CUT.c.b], 0.62*MAP.vw/(CUT.c.len/CX))); return; } const b = freeBox(); if(cutEnds().every(e => e.sx > b.l + 14 && e.sx < b.r - 14 && e.sy > b.t + 14 && e.sy < b.b - 24)) return; const f = frameOf([CUT.c.a, CUT.c.b], Math.max(MAP.s, 2)); mapFly(f);
 }
 const cutEnds = () => { const c = CUT.c, f = (p, sgn) => { const sx = (p.i - MAP.cx)*MAP.s + MAP.vw/2, sy = (p.j - MAP.cy)*MAP.s + MAP.vh/2, dx = (c.b.i - c.a.i), dy = (c.b.j - c.a.j), n = Math.hypot(dx, dy) || 1; return { x: clamp(sx + sgn*dx/n*20, 12, MAP.vw - 12), y: clamp(sy + sgn*dy/n*20, 12, MAP.vh - 12), sx, sy }; }; return [f(c.a, -1), f(c.b, 1)]; };      // the handles stand on the bank, 20 px outside the line: the finger does not hide the water
 function cutGrab(x, y){ if(!CUT.on || !CUT.c) return false; const [a, b] = cutEnds(), da = Math.hypot(a.x - x, a.y - y), db = Math.hypot(b.x - x, b.y - y); if(Math.min(da, db) > 32) return false; CUT.drag = { pivot: da < db ? CUT.c.b : CUT.c.a }; return true; }
@@ -5460,6 +5619,7 @@ function mini2d(x, e){                           // the pits on the mini-map too
   if(!PIT.on || !PIT.list) return; x.save(); x.scale(e, e); for(const p of PIT.list){ x.fillStyle = PIT.sel === p.n ? "#fff" : "#a9d6e6"; x.fill(p.path, "evenodd"); } x.restore();
 }
 
+REPAINT.push(() => { const L = document.querySelectorAll("[data-regl]"), t = META.regl ? tl(META.regl) : "", d = META.regl_date && new Date(META.regl_date + "T12:00:00Z").toLocaleDateString(txt("dateLocale"), {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"}); for(const e of L){ e.hidden = !t; e.innerHTML = t + (t && d ? " <small>" + txt("reglRead")(d) + "</small>" : ""); } });
 function paintInfo(){                            // "Sources & limits", with the numbers of this spot; the same card on the map and in 3D
   const L = META.level, flown = new Date(META.photo.date + "T12:00:00Z").toLocaleDateString(txt("dateLocale"), {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}), usual = META.water - META.usual;
   $("infoBed").textContent = txt("infoBed") + (exact ? "" : txt("inexact"));
@@ -5470,6 +5630,7 @@ function paintInfo(){                            // "Sources & limits", with the
   layInfo();
 }
 REPAINT.push(paintInfo);
+if(HERE) REPAINT.push(() => { document.title = named("title"); });
 /* ---------- 11. 3D: start ---------- */
 function diveFail(msg){ diveFail.on = true; melt = null; $("attend").hidden = true; $("map").classList.remove("part"); $("map").hidden = view !== "map"; const a = $("wait"); a.hidden = false; a.removeAttribute("data-t"); a.textContent = msg; }
 async function diveOpen(){
@@ -5492,10 +5653,10 @@ async function diveOpen(){
   if(window.__TEST__){ window.__scene__ = { S, U, TOUR, LOW, tourTime, anaGo, anaTo, anaRules, todaySit, zoneCells, overlap, PLACES, META, renderer, waterTo, waterRest, surfaceAt, plunge, mapCam, corridor, PIT, get fall(){ return fall; }, draw, hud, goTo, goToTap, setWater, height, frame, tourStart, tourStop, exact, cells: bedGroup.userData.cells,
     audit: () => { let worst = 0, verts = 0;      // every vertex of the bed against the decoded survey cell it stands for
       for(const m of bedGroup.children){ const p = m.geometry.attributes.position.array;
-        for(let v = 0; v < p.length; v += 3){ const i = Math.round((p[v] + halfX)/CX), j = Math.round((p[v+2] + halfZ)/CZ); worst = Math.max(worst, Math.abs(p[v+1] - Hs[j*W + i])); verts++; } }
+        for(let v = 0; v < p.length; v += 3){ const i = Math.round((p[v] + halfX)/CX), j = Math.round((p[v+2] + halfZ)/CZ); worst = Math.max(worst, Math.abs(p[v+1] - Hs[cel(i, j)])); verts++; } }
       const name = o => o === bedGroup ? "bed" : o === landMesh ? "banks" : o === waterMesh ? "water" : o === downMesh ? "water going down" : o === wallMesh ? "water around" : o === L3.pool ? "pit water" : o === skyMesh ? "sky" : o === dust ? "particles" : o === markGroup ? "markers" : "other";
       return { worst, verts, blocks: bedGroup.children.length, objects: scene.children.map(name), markerParts: markGroup.children.length }; },
-    step: dt => { tick(dt); hud(); }, skip: seconds => { for(let k = 0; k < seconds/0.05; k++){ S.time += 0.05; advance(0.05); } draw(); hud(); }, alt: (i, j) => Ms[j*W + i] ? Hs[j*W + i] + META.water : null }; return; }
+    step: dt => { tick(dt); hud(); }, skip: seconds => { for(let k = 0; k < seconds/0.05; k++){ S.time += 0.05; advance(0.05); } draw(); hud(); }, alt: (i, j) => Ms[cel(i, j)] ? Hs[cel(i, j)] + META.water : null }; return; }
   let before = performance.now(), hudT = 0, slow = 0, frames = 0;
   const loop = t => {
     requestAnimationFrame(loop);
@@ -5508,10 +5669,10 @@ async function diveOpen(){
   };
   requestAnimationFrame(loop);
 }
-if(window.__TEST__) window.__map__ = { MAP, draw: mapDraw, fit: mapFit, zoom: mapZoom, lines: mapLines, probe: mapProbe, PIT, PITR, CUT, pitShow, pitSelect, pitAt, cutShow, cutEnds, cutBest: (i, j) => cutBest(DATA, i, j), height: (i, j) => DATA.M[j*W + i] ? -DATA.H[j*W + i] : null };
+if(window.__TEST__) window.__map__ = { MAP, draw: mapDraw, fit: mapFit, zoom: mapZoom, lines: mapLines, probe: mapProbe, PIT, PITR, CUT, pitShow, pitSelect, pitAt, cutShow, cutEnds, cutBest: (i, j) => cutBest(DATA, i, j), height: (i, j) => DATA.M[cel(i, j)] ? -DATA.H[cel(i, j)] : null };
 layStart();
 setLang(firstLang());
-show(location.hash.slice(1) || "home");
+show(viewOf(location.hash.slice(1)) || "home");
 setTimeout(() => { loadData().catch(() => {}); }, 600);   // fetch the survey while the home screen is being read
 </script>
 </body>

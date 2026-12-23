@@ -19,18 +19,21 @@ from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
 ap.add_argument("site"), ap.add_argument("vendor")
+ap.add_argument("--lieu", default="", help="identifiant d'un bief de la page commune (site/lieu/<id>/) ; sans lui, SITE est la page d'un seul spot")
 ap.add_argument("--riviere", default=""), ap.add_argument("--vue3d", default=""), ap.add_argument("--carte", default="")
 a = ap.parse_args()
+DOSSIER = os.path.join(a.site, "lieu", a.lieu) if a.lieu else a.site
 nombres = lambda t: [float(x) for x in t.split(",")] if t else None
 
 CHOIX = r"""() => { const s = __scene__, M = s.META, eau = (i, j) => i >= 0 && j >= 0 && i < M.w && j < M.h && s.alt(Math.round(i), Math.round(j)) !== null;
   const vues = [];
+  for(const large of [16, 10, 6]){ if(vues.length) break;      // 8 m d'eau tout autour de la caméra ; dans un canal étroit, 5 m ou 3 m
   for(let j = 10; j < M.h; j += 20) for(let i = 10; i < M.w; i += 20){
-    let libre = true; for(let k = 0; k < 12 && libre; k++) libre = eau(i + 16*Math.cos(k*Math.PI/6), j + 16*Math.sin(k*Math.PI/6));
-    if(!libre) continue;                         // au moins 8 m d'eau tout autour de la caméra
+    let libre = true; for(let k = 0; k < 12 && libre; k++) libre = eau(i + large*Math.cos(k*Math.PI/6), j + large*Math.sin(k*Math.PI/6));
+    if(!libre) continue;
     for(let c = 0; c < 48; c++){ const cap = c*Math.PI/24; let n = 0;
       for(const e of [-0.16, 0, 0.16]) for(let d = 0; d < 700; d += 8){ if(!eau(i - d*Math.sin(cap + e), j - d*Math.cos(cap + e))) break; n += 8; }
-      vues.push([n, i, j, cap]); } }
+      vues.push([n, i, j, cap]); } } }
   vues.sort((p, q) => q[0] - p[0]); if(!vues.length) return null;
   const un = vues[0], deux = vues.find(v => Math.cos(v[3] - un[3]) < 0.5) || un;
   return [un, deux].map(v => [v[1], v[2], 40, v[3], -0.13]); }"""
@@ -59,7 +62,7 @@ def ouvrir(nav, vue, larg, haut, dpr, pret):
     pg.on("pageerror", lambda e: erreurs.append(str(e)))
     pg.route("**/*", servir)
     pg.add_init_script("window.__TEST__ = true;")
-    pg.goto("http://page.test/index.html#" + vue, timeout=120000)
+    pg.goto("http://page.test/index.html#" + (a.lieu + "-" if a.lieu else "") + vue, timeout=120000)
     pg.wait_for_function(pret, timeout=180000)
     pg.wait_for_timeout(4000)                    # la photo des berges arrive après le reste
     return pg
@@ -75,8 +78,8 @@ def ciel(im):
 
 
 def garder(pg, nom, retouche=lambda im: im):
-    retouche(Image.open(io.BytesIO(pg.screenshot(timeout=120000))).convert("RGB")).save(os.path.join(a.site, nom), quality=84, progressive=True)
-    print(nom, os.path.getsize(os.path.join(a.site, nom)) // 1024, "Ko")
+    retouche(Image.open(io.BytesIO(pg.screenshot(timeout=120000))).convert("RGB")).save(os.path.join(DOSSIER, nom), quality=84, progressive=True)
+    print(nom, os.path.getsize(os.path.join(DOSSIER, nom)) // 1024, "Ko")
 
 
 with sync_playwright() as p:

@@ -285,6 +285,10 @@ def inverser_x_est_retenu_au_rechargement(nav):
 def meta_page():
     """Les données de la page, lues dans index.html."""
     t = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+    if "const META = LIEU.meta" in t:      # page commune des biefs : celui que la page ouvre sans adresse, ou LIEU=<id>
+        ident = os.environ.get("LIEU") or json.loads(open(os.path.join(SITE, "lieux.js"), encoding="utf-8").read().split("=", 1)[1].rstrip(";"))[0]["id"]
+        u = open(os.path.join(SITE, "lieu", ident, "meta.js"), encoding="utf-8").read()
+        return json.JSONDecoder().raw_decode(u[u.index("{"):])[0]["meta"]
     return json.JSONDecoder().raw_decode(t[t.index("const META = ") + 13:])[0]
 
 
@@ -1061,6 +1065,8 @@ PLAFONDS = {"c2": 900, "k2": 900, "c3": 3000, "k3": 1500}    # traits et points 
 def meta_du_site(html=None):
     html = html or open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
     m = re.search(r"const META = (\{.*?\});\nconst \$ = ", html, re.S)
+    if not m and "const META = LIEU.meta" in html:
+        raise Saute("page commune des biefs : META est dans lieu/<id>/meta.js (voir essais_biefs.py)")
     return json.loads(m.group(1)), m
 
 

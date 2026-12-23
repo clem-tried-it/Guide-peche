@@ -89,7 +89,7 @@ def presents(p, liste):
 
 def vers_confluence(p, k=2.4):
     """Carte centrée sur la pointe de la confluence (arrêt « Devant la pointe » de la visite)."""
-    p.js("""k => { const s = __map__.MAP, st = META.eau ? META.start : META.tour.stops[1]; s.cx = st.i; s.cy = st.j; s.s = s.fit*k; __map__.zoom(s.vw/2, s.vh/2, 1); }""", k)
+    p.js("""k => { const s = __map__.MAP, st = META.eau ? META.start : META.tour.stops[1]; s.cx = st.i; s.cy = st.j; s.s = META.tiles ? k/2 : s.fit*k; __map__.zoom(s.vw/2, s.vh/2, 1); }""", k)
     p.pg.wait_for_timeout(300)
 
 

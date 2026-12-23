@@ -1,0 +1,19 @@
+{
+ "id": "sambre-09",
+ "nom": {
+  "fr": "Sambre, de l'abbaye d'Aulne à Landelies",
+  "en": "Sambre from Abbaye d'Aulne to Landelies"
+ },
+ "meta": {
+  "water": 107.5,
+  "usual": 104.668,
+  "depthMedian": 2.83,
+  "depthMax": 4.32
+ },
+ "exemple": {
+  "i": 568,
+  "j": 1473,
+  "prof": 3.09,
+  "ecart": -0.258
+ }
+}
