@@ -29,3 +29,10 @@ Page d'entrée du réseau : toute la Wallonie vue du ciel, le fond relevé par l
 - Gouttière des planches avec perte : 8 px, pour des pavés de 144 px (9 blocs WebP de 16 px). Avec 1 px, la couleur d'un pavé déteint sur le voisin de planche et la jointure se voit de près.
 - `relief.py ouvrages` : l'étape des sas d'écluse manquait dans le dépôt, elle est réécrite ici. Elle met chaque sas à part, puis rend chaque nappe à un seul bief jusqu'au barrage. Le fond médian du bief de Namur passe à 73,82 m (73,92 m sur la page de la confluence).
 - 504 fichiers en ligne sur 512 : regrouper `p1`, `p2` et `p4` avant d'ajouter un niveau. Le nom d'une planche change quand son rangement change (suffixe « b »).
+
+## Biefs entiers en 3D (23/12/2026, 19 h)
+`lieux3d.py` écrit `lieux3d.js` : `window.BIEFS3D = {pages: {nom: adresse}, biefs: {id: [nom de page, [noms des parts]]}}`. Le bouton « Carte 3D » ouvre `adresse#<bief>[-<part>]-3d` ; la carte choisit la part d'après la position (parts égales). Un endroit de `LIEUX3D` (Namur, Blaton) passe avant.
+
+    python3 outils/lieux3d.py "canaux=https://claude.ai/artifact/NKBsgPz75KMVjkNFXrnPd4=DOSSIER" "sambre=https://claude.ai/artifact/WfHTcYe6B44iWXphfpzYyg=DOSSIER"
+
+Pour ajouter une autre page (Meuse, lacs) : compléter `pages` et `biefs`, sans toucher à `carte.js`.

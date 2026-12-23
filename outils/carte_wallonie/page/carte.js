@@ -1,7 +1,7 @@
 /* Carte de Wallonie : moteur (canvas), titre, 3D, recherche, repères. Coordonnées internes : mètres Lambert 72 depuis le coin (x0, y0), y vers le bas. */
 (function () {
 "use strict";
-const C = window.CARTE, G = window.CARREAUX, L3 = window.LIEUX3D || [], Q = window.CHERCHER, TX = window.TEXTES;
+const C = window.CARTE, G = window.CARREAUX, L3 = window.LIEUX3D || [], B3 = window.BIEFS3D || { pages: {}, biefs: {} }, Q = window.CHERCHER, TX = window.TEXTES;
 const $ = i => document.getElementById(i), cv = $("carte"), cx = cv.getContext("2d", { alpha: false });
 const COUL = { r: "#a9dcff", c: "#f5be68", l: "#78f0c4" }, NUIT = "#0b0f14", POLICE = '"Schibsted Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif';
 const FORM = "https://htmlpreview.github.io/?https://github.com/clem-tried-it/Guide-peche/blob/formulaire/demande-spot.html";
@@ -217,13 +217,19 @@ function situer(force) {
   if (loin) { a = t("ou"); b = t("ouSous"); }
   else if (!vu) { let d = 1e12, l = null; for (const o of LIEUX) { if (o.g > "v3") break; const q = (o.x - V.x) ** 2 + (o.y - V.y) ** 2; if (q < d) { d = q; l = o; } } a = l && Math.sqrt(d) < 12000 ? l.n : t("ou"); b = V.e <= FOND ? t("rien") : t("ouSous"); }
   else { a = p.o.nom[lang]; const pres = V.e <= (p.lac ? 45 : FOND); b = p.lac ? p.lac.sous[lang] + " ·\u00a0" + nb(p.lac.ha, p.lac.ha < 50 ? 1 : 0) + "\u00a0" + t("ha") : V.e <= FOND ? B.nom[lang] + " ·\u00a0" + km(B.l / 1000) + (B.m ? "" : " · " + t("nonReleve")) : t("encore"); if (pres && releve) leg = p.lac ? p.lac.ech : serre();
-    if (V.e <= PRES && releve || p.lac && V.e <= 14) { const c = versXY2(); go = L3.find(o => { const q = c(o); return Math.hypot(q.x - V.x, q.y - V.y) < o.rayon_m + .2 * Math.min(W, H) * V.e; }) || p; } }
+    if (V.e <= PRES && releve || p.lac && V.e <= 14) { const c = versXY2(); go = L3.find(o => { const q = c(o); return Math.hypot(q.x - V.x, q.y - V.y) < o.rayon_m + .2 * Math.min(W, H) * V.e; }) || B && bief3d(B, p) || p; } }
   ici = vu ? p : null; const c = go && !go.lien ? versLL(p.x, p.y) : null, clef = [lang, a, b, leg, go ? go.lien || c.la.toFixed(5) + c.lo.toFixed(5) : "", loin, !!pointe].join("|"); if (clef === etat) return; etat = clef;
   $("titre").textContent = a; $("sous").textContent = b; document.body.classList.toggle("loin", loin); $("langue").hidden = !loin; $("familles").hidden = !loin || !!pointe; $("legende").hidden = leg === null; if (leg !== null) { const e = nb(leg, leg % 1 ? 1 : 0); $("lg1").textContent = t("bas", { e }); $("lg2").textContent = t("median"); $("lg3").textContent = t("haut", { e }); }
   const g = $("go"); g.hidden = !go || !!pointe; if (go) { const l = document.createElement("a"), x = document.createElement("b"); l.target = "_blank"; l.rel = "noopener";
-    if (go.lien) { l.href = go.lien; x.textContent = t("c3d"); const s = document.createElement("small"); s.textContent = go.nom[lang]; l.append(x, s); g.replaceChildren(l); }
+    if (go.lien) { l.href = go.lien; x.textContent = t("c3d"); l.append(x); if (go.nom) { const s = document.createElement("small"); s.textContent = go.nom[lang]; l.append(s); } g.replaceChildren(l); }
     else { x.className = "venir"; x.textContent = t("venir"); l.href = FORM + "#" + ["gps=" + encodeURIComponent(c.la.toFixed(6) + ", " + c.lo.toFixed(6)), "nom=" + encodeURIComponent((B ? a + " : " + B.nom[lang] : a).slice(0, 60)), "note=" + encodeURIComponent(t("note")), "lang=" + lang].join("&"); const u = document.createElement("u"); u.textContent = t("demander"); l.append(u); g.replaceChildren(x, l); } }
   zones(); demande();
+}
+/* bief entier en 3D : B3.biefs[id] = [page, noms des parts], les parts étant de même longueur le long de la voie */
+function bief3d(b, p) {
+  const r = B3.biefs[b.id]; if (!r) return null; const n = (r[1] || []).length; let k = 0;
+  if (n) { let l = 0, a = 0, d = Infinity; const q = b.p; for (let i = 0; i + 3 < q.length; i += 2) { const h = Math.hypot(q[i + 2] - q[i], q[i + 3] - q[i + 1]), m = surLigne([q[i], q[i + 1], q[i + 2], q[i + 3]], p.x, p.y); if (m.d < d) { d = m.d; a = l + Math.hypot(m.x - q[i], m.y - q[i + 1]); } l += h; } k = Math.min(n - 1, Math.floor(a / l * n)); }
+  return { lien: B3.pages[r[0]] + "#" + b.id + (n ? "-" + (k + 1) : "") + "-3d", nom: n ? r[1][k] : null };
 }
 const versXY2 = () => o => o.xy || (o.xy = versXY(o.lat, o.lon));
 
@@ -281,7 +287,7 @@ const svg = (p, c, w, h, plein) => { w = w || 46; h = h || 34; const b = boite(p
 const PIN = '<svg width="46" height="34" aria-hidden="true"><path d="M23 6a8 8 0 0 1 8 8c0 6-8 14-8 14s-8-8-8-14a8 8 0 0 1 8-8z" fill="none" stroke="#fff" stroke-width="2"/></svg>', ECL = '<svg width="46" height="34" aria-hidden="true"><path d="M10 8v18M36 8v18M10 17l13-7M36 17l-13-7" fill="none" stroke="#a9dcff" stroke-width="2.2" stroke-linecap="round"/></svg>', CX = '<svg width="46" height="34" aria-hidden="true"><path d="M23 7v20M13 17h20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
 const LISTE = C.voies.filter(v => v.mesure).map(v => ({ nom: v.nom, f: v.f, km: v.km, n: v.biefs.length, v: [v] })); { const a = LISTE.find(l => l.v[0].id === "centre-grand-gabarit"), b = LISTE.find(l => l.v[0].id === "centre-historique"); a.nom = { fr: "Canal du Centre", en: "Canal du Centre" }; a.km += b.km; a.n += b.n; a.v.push(b.v[0]); LISTE.splice(LISTE.indexOf(b), 1); LISTE.sort((x, y) => y.km - x.km); }
 let onglet = "r", INDEX = null, res = [];
-const en3d = b => L3.some(o => { const q = versXY2()(o); return horsBoite(b.bb, q.x, q.y) < o.rayon_m && surLigne(b.p, q.x, q.y).d < o.rayon_m; });
+const en3d = b => !!B3.biefs[b.id] || L3.some(o => { const q = versXY2()(o); return horsBoite(b.bb, q.x, q.y) < o.rayon_m && surLigne(b.p, q.x, q.y).d < o.rayon_m; });
 function indexer() { INDEX = [];
   for (const v of C.voies) INDEX.push({ g: "voie", n: v.nom[lang], k: Q.norme(v.nom[lang]), k2: Q.norme(v.nom.fr + " " + v.nom.en), o: v }); for (const l of C.lacs) INDEX.push({ g: "lac", n: l.nom[lang], k: Q.norme(l.nom.fr), k2: Q.norme(l.nom.fr + " " + l.sous.fr + " " + l.nom.en + " " + l.sous.en), o: l });
   for (const b of BIEFS) INDEX.push({ g: "bief", n: b.nom[lang], k: Q.norme(b.nom[lang]), o: b }); for (const o of OUV) INDEX.push(o); for (const o of LIEUX) INDEX.push(o); for (const o of DITS) INDEX.push(o); for (const o of LIEUX) o.d = o.e >= 0 ? -.6 : 0; for (const o of DITS) o.d = o.e >= 0 ? -1.5 : 0; }
