@@ -6,7 +6,7 @@ window.RELIEF = (() => {
   const RAMPE = [[-1, 12, 52, 110], [-.6, 30, 110, 212], [-.25, 140, 190, 240], [0, 245, 245, 245], [.25, 245, 190, 178], [.6, 226, 62, 58], [1, 140, 24, 24]];   // comme dans atlas.py
   const VS = "attribute vec2 a;uniform vec4 X,U;varying highp vec2 u;void main(){gl_Position=vec4(mix(X.xy,X.zw,a),0.,1.);u=mix(U.xy,U.zw,a);}";
   const FS = `precision highp float;
-uniform sampler2D T,K;uniform vec2 O;uniform float S,L,A,P;varying highp vec2 u;
+uniform sampler2D T,K;uniform vec2 O;uniform float S,L,A,P,Z;varying highp vec2 u;
 void main(){
   vec2 p=u-.5,i=floor(p),f=p-i,g=1.-f;
   vec4 bx=vec4(g.x*g.x*g.x,3.*f.x*f.x*f.x-6.*f.x*f.x+4.,3.*g.x*g.x*g.x-6.*g.x*g.x+4.,f.x*f.x*f.x)/6.,by=vec4(g.y*g.y*g.y,3.*f.y*f.y*f.y-6.*f.y*f.y+4.,3.*g.y*g.y*g.y-6.*g.y*g.y+4.,f.y*f.y*f.y)/6.;
@@ -22,12 +22,12 @@ void main(){
   z/=n;vec2 d=vec2(zx-nx*z,zy-ny*z)/n*2.;                      // pente, en m par m (une maille = 0,5 m)
   float k=smoothstep(.93,1.,n);if(m>.5)z=mix(z,c/m,k);q*=4.*k;d*=.25+.75*smoothstep(.6,1.,n);   // près du bord de l'eau, moyenne des seules mesures présentes
   float e=1.7*L*(d.x+d.y),s=1.+(e>0.?.15:.27)*e/sqrt(1.+e*e);s*=clamp(1.-q*.085*min(L,2.),.78,1.13);   // la lumière vient du nord-ouest ; elle est bornée, pour qu'une berge raide garde sa couleur
-  vec3 r=texture2D(K,vec2(clamp(z/E,-1.,1.)*.498+.5,.5)).rgb;r=min(r*s*.97,1.);o*=A;gl_FragColor=vec4(r*o,o);}`;
+  vec3 r=texture2D(K,vec2(clamp(z/(E*Z),-1.,1.)*.498+.5,.5)).rgb;r=min(r*s*.97,1.);o*=A;gl_FragColor=vec4(r*o,o);}`;
   let cv, gl, N, pr, U = {}, mort = false, envoi = false, pose = 0, verifie = false;
   function preparer() {
     const s = (t, x) => { const o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o) || "shader"); return o; };
     pr = gl.createProgram(); gl.attachShader(pr, s(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, s(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error("programme"); gl.useProgram(pr);
-    for (const x of ["X", "U", "T", "K", "O", "S", "L", "A", "P"]) U[x] = gl.getUniformLocation(pr, x);
+    for (const x of ["X", "U", "T", "K", "O", "S", "Z", "L", "A", "P"]) U[x] = gl.getUniformLocation(pr, x);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); const a = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     const t = new Uint8Array(256 * 4); for (let k = 0; k < 256; k++) { const x = (k / 255 - .5) / .498; let j = 0; while (j < 5 && x > RAMPE[j + 1][0]) j++; const A = RAMPE[j], B = RAMPE[j + 1], w = Math.min(1, Math.max(0, (x - A[0]) / (B[0] - A[0]))); for (let c = 0; c < 3; c++) t[k * 4 + c] = Math.round(A[c + 1] + (B[c + 1] - A[c + 1]) * w); t[k * 4 + 3] = 255; }
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -52,8 +52,8 @@ void main(){
         const t = texture(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, p.im); p.tex = t; p.ok = performance.now(); return true; }
       catch (e) { this.cause = String(e.message || e); mort = true; return false; }
     },
-    pave(p, q, x0, y0, x1, y1, u0, v0, u1, v1, lum, alpha, cpp) {
-      if (envoi) return; const W = cv.width, H = cv.height, c = q % (N.n * N.n); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.uniform4f(U.X, x0 / W * 2 - 1, 1 - y0 / H * 2, x1 / W * 2 - 1, 1 - y1 / H * 2); gl.uniform4f(U.U, u0, v0, u1, v1); gl.uniform2f(U.O, c % N.n * N.w + N.g, (c / N.n | 0) * N.w + N.g); gl.uniform1f(U.S, 1 / (N.n * N.w)); gl.uniform1f(U.L, lum); gl.uniform1f(U.A, alpha); gl.uniform1f(U.P, cpp); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); pose++;
+    pave(p, q, x0, y0, x1, y1, u0, v0, u1, v1, ech, lum, alpha, cpp) {
+      if (envoi) return; const W = cv.width, H = cv.height, c = q % (N.n * N.n); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.uniform4f(U.X, x0 / W * 2 - 1, 1 - y0 / H * 2, x1 / W * 2 - 1, 1 - y1 / H * 2); gl.uniform4f(U.U, u0, v0, u1, v1); gl.uniform2f(U.O, c % N.n * N.w + N.g, (c / N.n | 0) * N.w + N.g); gl.uniform1f(U.S, 1 / (N.n * N.w)); gl.uniform1f(U.Z, ech); gl.uniform1f(U.L, lum); gl.uniform1f(U.A, alpha); gl.uniform1f(U.P, cpp); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); pose++;
     },
     fin(cx) { if (pose && !envoi) cx.drawImage(cv, 0, 0); },
     oublier(p) { if (p.tex) { try { gl.deleteTexture(p.tex); } catch (e) {} p.tex = null; } }

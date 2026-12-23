@@ -66,6 +66,8 @@ function voler(x, y, e, ms) {
   demande();
 }
 const arreter = () => { vol = null; elan = null; };
+/* échelle des couleurs en rivière et en canal : 1,5 m de part et d'autre du fond médian, resserrée jusqu'à 0,5 m de près (le fond d'un canal est presque plat) ; la légende suit */
+const serre = () => NIV.pres && !RELIEF.mort ? Math.round(10 * (.5 + borne(Math.log(V.e / .2) / Math.log(3), 0, 1))) / 10 : 1.5;
 /* m par px pour que la voie d'eau remplisse environ un quart de l'écran */
 const LARG = G.larg || {}, juste = p => p && p.bief ? borne(4 * (LARG[p.bief.id] || 40) / Math.min(W, H), .16, 2) : 1.6, versPoint = (x, y) => { const p = proche(x, y); return p.d < 150 ? borne(juste(p) * 1.5, .3, 2) : 2; };
 function cadrer(b, marge) { const e = Math.max((b[2] - b[0]) / Math.max(60, W - 2 * (marge || 30)), (b[3] - b[1]) / Math.max(60, H - Z.haut - Z.bas - 30)); const y = (b[1] + b[3]) / 2; voler((b[0] + b[2]) / 2, y + e * (Z.bas - Z.haut) / 2, Math.max(e, 1.6)); }
@@ -122,7 +124,7 @@ function fonds() {
       r.vu = tour; const e = z % (M.n * M.n), g = M.c >> s, x0 = px(i * N.L, V.x, W), y0 = px(j * N.L, V.y, H); cx.globalAlpha = f * (1 - (pret ? voile(p) : 0)); cx.drawImage(r.im, e % M.n * M.w + M.g + (i - (u << s)) * g, (e / M.n | 0) * M.w + M.g + (j - (w << s)) * g, g, g, x0, y0, px((i + 1) * N.L, V.x, W) - x0, px((j + 1) * N.L, V.y, H) - y0); break; }
     if (!N.rel) pave(N, i, j, f);
     else if (pret) { const x0 = px(i * N.L, V.x, W), y0 = px(j * N.L, V.y, H), x1 = px((i + 1) * N.L, V.x, W), y1 = px((j + 1) * N.L, V.y, H), cp = V.e / R / N.m, U = (x, o, c, t) => ((x / R - t / 2) * V.e + c - o * N.L) / N.m;   // bords arrondis au pixel, relief placé exactement
-      RELIEF.pave(p, q, x0, y0, x1, y1, U(x0, i, V.x, W), U(y0, j, V.y, H), U(x1, i, V.x, W), U(y1, j, V.y, H), (lac ? 2 : 1) * (1.35 + 1.1 * (1 - pente(V.e, .12, 1))), f * voile(p), cp); }
+      RELIEF.pave(p, q, x0, y0, x1, y1, U(x0, i, V.x, W), U(y0, j, V.y, H), U(x1, i, V.x, W), U(y1, j, V.y, H), lac ? 1 : serre() / 1.5, (lac ? 2 : 1) * (1.35 + 1.1 * (1 - pente(V.e, .12, 1))), f * voile(p), cp); }
   }
   if (N.rel) { cx.globalAlpha = 1; RELIEF.fin(cx); }
   cx.globalAlpha = 1; cx.imageSmoothingQuality = "low";
@@ -214,7 +216,7 @@ function situer(force) {
   const loin = V.e > E0 * .5, q0 = loin ? null : proche(V.x, V.y), clair = p => p && ecranX(p.x) > 8 && ecranX(p.x) < W - 8 && ecranY(p.y) > Z.haut && ecranY(p.y) < H - 84, p = loin ? null : clair(q0) ? q0 : procheVu(), vu = !!p, B = vu && p.bief, releve = vu && (p.lac || B.m); let a, b, leg = null, go = null;
   if (loin) { a = t("ou"); b = t("ouSous"); }
   else if (!vu) { let d = 1e12, l = null; for (const o of LIEUX) { if (o.g > "v3") break; const q = (o.x - V.x) ** 2 + (o.y - V.y) ** 2; if (q < d) { d = q; l = o; } } a = l && Math.sqrt(d) < 12000 ? l.n : t("ou"); b = V.e <= FOND ? t("rien") : t("ouSous"); }
-  else { a = p.o.nom[lang]; const pres = V.e <= (p.lac ? 45 : FOND); b = p.lac ? p.lac.sous[lang] + " ·\u00a0" + nb(p.lac.ha, p.lac.ha < 50 ? 1 : 0) + "\u00a0" + t("ha") : V.e <= FOND ? B.nom[lang] + " ·\u00a0" + km(B.l / 1000) + (B.m ? "" : " · " + t("nonReleve")) : t("encore"); if (pres && releve) leg = p.lac ? p.lac.ech : 1.5;
+  else { a = p.o.nom[lang]; const pres = V.e <= (p.lac ? 45 : FOND); b = p.lac ? p.lac.sous[lang] + " ·\u00a0" + nb(p.lac.ha, p.lac.ha < 50 ? 1 : 0) + "\u00a0" + t("ha") : V.e <= FOND ? B.nom[lang] + " ·\u00a0" + km(B.l / 1000) + (B.m ? "" : " · " + t("nonReleve")) : t("encore"); if (pres && releve) leg = p.lac ? p.lac.ech : serre();
     if (V.e <= PRES && releve || p.lac && V.e <= 14) { const c = versXY2(); go = L3.find(o => { const q = c(o); return Math.hypot(q.x - V.x, q.y - V.y) < o.rayon_m + .2 * Math.min(W, H) * V.e; }) || p; } }
   ici = vu ? p : null; const c = go && !go.lien ? versLL(p.x, p.y) : null, clef = [lang, a, b, leg, go ? go.lien || c.la.toFixed(5) + c.lo.toFixed(5) : "", loin, !!pointe].join("|"); if (clef === etat) return; etat = clef;
   $("titre").textContent = a; $("sous").textContent = b; document.body.classList.toggle("loin", loin); $("langue").hidden = !loin; $("familles").hidden = !loin || !!pointe; $("legende").hidden = leg === null; if (leg !== null) { const e = nb(leg, leg % 1 ? 1 : 0); $("lg1").textContent = t("bas", { e }); $("lg2").textContent = t("median"); $("lg3").textContent = t("haut", { e }); }
