@@ -244,7 +244,8 @@ Sans ce fichier, le choix « Poissons » garde simplement les points.
   2,5 m du fond, ou penchée sur la rivière si toute la carte est montrée. Au retour, la carte se centre là où on était, avec une flèche.
 - **Détecteur de fosses** (section 16, `pitsFind`) : calculé dans la page à partir de `bed.png`, donc sans rien à préparer pour un nouveau
   spot. Trois règles (`PITR`) : au moins 20 % plus creux que le fond habituel du cadre et jamais moins de 50 cm ; au moins 50 m² ; fermée, il
-  faut remonter d'au moins 50 cm pour en sortir. Ouverte d'un côté : « creux », gardé dans la liste (choix de Clément). Contrôles :
+  faut remonter d'au moins 50 cm pour en sortir. Ouverte d'un côté : « creux », gardé dans la liste (choix de Clément). Depuis le 23/12/2026 : si une zone
+  contient de petites fosses fermées mais descend plus bas ailleurs, ce reste est listé aussi, comme « creux » (avant, le point le plus profond pouvait être tu). Contrôles :
   l'essai `fosses_memes_que_celles_refaites_a_part_sur_le_releve` les refait avec scipy ; lancé sur le relevé entier, il retrouve la
   fosse de Huy (46 m de la rive, 4,0 m sous le fond habituel), celle d'Yvoir (53 m de la rive), et les creux connus de Thuin et de Blaton.
   Sur la carte : le vrai contour (trait plein, pointillé pour un creux), numéro et profondeur, ni cercle ni marqueur. En 3D : la rivière se

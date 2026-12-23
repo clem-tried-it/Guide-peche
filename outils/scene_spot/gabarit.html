@@ -5239,9 +5239,11 @@ function pitsFind(d){
       for(let q = 0; q < 9; q++){ const o = (j - 1 + ((q/3) | 0))*W + i - 1 + (q % 3); if(d.M[o]){ s3 -= d.H[o]; k3++; } } if(k3 === 9 && s3/9 > deep){ deep = s3/9; ci = i; cj = j; } }
     if(deep < 0) deep = L[best];
     list.push({ i: ci, j: cj, deep, under: deep - usual, area, long: 4*Math.sqrt(tr/2 + de), wide: 4*Math.sqrt(Math.max(0.01, tr/2 - de)), rim, closed, cut, lev: closed ? Math.max(thr, L[best] - rim) : thr, bank: bankNear(d, land, ci, cj), mi: 2*mx + 0.5, mj: 2*mz + 0.5, id: me, cells }); return true; };
-  for(let s = 0; s < n; s++){ if(lab[s] || !K[s] || L[s] < thr) continue; const cells = piece(s, 0, c => K[c] && L[c] >= thr), me = id; let some = false;
-    for(const o of cells) if(lab[o] === me && F[o] + L[o] > 0.02){ const sub = piece(o, me, c => F[c] + L[c] > 0.02); let rim = 0; for(const c of sub) rim = Math.max(rim, F[c] + L[c]); if(rim >= PITR.rim && add(sub, id, true, rim)) some = true; }
-    if(!some){ let rim = 0; for(const o of cells){ lab[o] = me; rim = Math.max(rim, F[o] + L[o]); } add(cells, me, false, rim); } }
+  for(let s = 0; s < n; s++){ if(lab[s] || !K[s] || L[s] < thr) continue; const cells = piece(s, 0, c => K[c] && L[c] >= thr), me = id, shut = new Set(); let some = false, low = 0;
+    for(const o of cells) if(lab[o] === me && F[o] + L[o] > 0.02){ const sub = piece(o, me, c => F[c] + L[c] > 0.02); let rim = 0; for(const c of sub) rim = Math.max(rim, F[c] + L[c]); if(rim >= PITR.rim && add(sub, id, true, rim)){ some = true; shut.add(id); for(const c of sub) low = Math.max(low, L[c]); } }
+    if(!some){ let rim = 0; for(const o of cells){ lab[o] = me; rim = Math.max(rim, F[o] + L[o]); } add(cells, me, false, rim); }
+    else{ for(const o of cells) if(!shut.has(lab[o])) lab[o] = me;      // what is left of the zone around its closed pits: listed as a hollow when it goes deeper than all of them, never left out (23/12/2026)
+      for(const o of cells) if(lab[o] === me){ const sub = piece(o, me, () => true); let deep = 0, rim = 0; for(const c of sub){ deep = Math.max(deep, L[c]); rim = Math.max(rim, F[c] + L[c]); } if(deep > low + 0.05) add(sub, id, false, rim); } } }
   list.sort((a, b) => b.under - a.under); list.forEach((p, k) => { p.n = k + 1; });
   return { list, thr, usual, lab, L, K };
 }
