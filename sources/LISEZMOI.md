@@ -114,6 +114,12 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 - Aucun nom de vidéaste, aucune phrase recopiée d'une étude, d'un livre ou d'une vidéo.
 - Aucune marque, aucun lien marchand.
 
+## Liens entre les pages
+
+- `roadbook.html#jour=AAAA-MM-JJ` ouvre une sortie ce jour-là ; `#spots=50.36371,4.33310,Nom;…` y dépose des spots (60 au plus). La Carte
+  (fiche d'un point, « Mes repères ») et les vues 3D (fiche « Point GPS ») s'en servent. Le lien porte tout : rien n'est envoyé.
+- `#lang=fr` ou `#lang=en` impose la langue ; les autres paramètres suivent avec `&`.
+
 ## Pièges déjà rencontrés
 
 - `htmlpreview` réécrit les balises `<script` et `<head` : ne pas les écrire dans une chaîne de caractères.

@@ -143,6 +143,20 @@ function decoder(h,S){try{const m=String(h||"").match(/r1\.([\w-]+)/);if(!m)retu
  for(const x of a[6]){const la=x[1]/1e5,lo=x[2]/1e5,dur=borne(+x[3]||60,5,900);if(!isFinite(la)||!isFinite(lo)||!K2[x[0]])continue;if(x[0]==="s"){const sp=x[4]?null:S.find(s=>Math.abs(s.la-la)<.0002&&Math.abs(s.lo-lo)<.0003);P.s.push({k:"spot",la,lo,dur,sp:sp||null,nom:sp?"":String(x[4]||"").slice(0,60),es:x[5]||null})}else P.s.push({k:K2[x[0]],la,lo,dur,nom:String(x[4]||"").slice(0,60),t:x[5],det:+x[6]||0,ouv:x[7]<0?null:x[7],hr:String(x[8]||"").slice(0,40),auto:!!x[9]})}
  return P}catch(e){return null}}
 
+/* --- Spots personnels --- */
+/* La voie d'eau la plus proche (400 m au plus) : ce sont ses débits qui comptent pour ce spot. */
+function eauDe(X,p){const k=Math.cos(p.la*Math.PI/180),seg=(a,b)=>{const ax=(a[1]-p.lo)*k,ay=a[0]-p.la,dx=(b[1]-a[1])*k,dy=b[0]-a[0],n=dx*dx+dy*dy,u=n?borne(-(ax*dx+ay*dy)/n,0,1):0;return Math.hypot(ax+u*dx,ay+u*dy)*111.2};let m=null,d=.4;
+ for(const e of X.eaux)for(const l of e.l)for(let i=1;i<l.length;i++){const x=seg(l[i-1],l[i]);if(x<d){d=x;m={v:e.v,st:e.st}}}
+ for(const l of X.lacs){let dans=false,x=9;for(let i=0,j=l.length-1;i<l.length;j=i++){const a=l[i],b=l[j];x=Math.min(x,seg(a,b));if((a[0]>p.la)!==(b[0]>p.la)&&p.lo<(b[1]-a[1])*(p.la-a[0])/(b[0]-a[0])+a[1])dans=!dans}if(dans||x<Math.min(d,.15)){m={v:null,st:-1};d=0}}
+ return m}
+const NMAX=60;
+/* Envoyés par la Carte ou une vue 3D : #spots=50.36371,4.33310,Nom;… ; rien ne passe par un serveur. */
+function lireSpots(h){const m=String(h||"").match(/[#&]spots=([^&]+)/);if(!m)return[];return m[1].split(";").map(x=>{const[a,b,...n]=x.split(","),p=lirePoint(a+", "+b);let nom="";try{nom=decodeURIComponent(n.join(","))}catch(e){}return p&&!p.err?{la:p.la,lo:p.lo,nom:nom.replace(/\s+/g," ").trim().slice(0,40)}:null}).filter(Boolean).slice(0,NMAX)}
+const coderSpots=L=>"spots="+L.map(e=>e.la.toFixed(5)+","+e.lo.toFixed(5)+","+encodeURIComponent(e.nom||"")).join(";");
+/* Collés à la main : un point seul, ou plusieurs lignes « nom : latitude, longitude ». */
+function lireLignes(s){const L=(s||"").split(/\r?\n/).filter(x=>x.trim());if(L.length<2&&!/^[^:]*[^\d\s:][^:]*[:：]\s*-?\d/.test(L[0]||"")){const p=lirePoint(s);return{ok:p&&!p.err?[{...p,nom:""}]:[],non:p&&!p.err?0:1,err:p&&p.err||"non"}}
+ const ok=[];let non=0;for(const x of L){const m=x.match(/^(.*?)\s*[:：]\s*(-?\d.*)$/),p=lirePoint(m?m[2]:x);if(p&&!p.err)ok.push({la:p.la,lo:p.lo,nom:m?m[1].trim().slice(0,40):""});else non++}return{ok:ok.slice(0,NMAX),non,err:"non"}}
+
 /* --- Coordonnées ou lien de carte collés --- */
 function lirePoint(t){let s=(t||"").trim();if(!s)return null;if(/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs|share\.google)/i.test(s))return{err:"court"};try{s=decodeURIComponent(s)}catch(e){}
  const n="(-?\\d{1,3}\\.\\d+)",m=[...s.matchAll(new RegExp("!3d"+n+"!4d"+n,"g"))].pop()||s.match(new RegExp("[?&](?:q|query|ll|destination|daddr|center|coordinate)=(?:loc:)?\\s*"+n+"\\s*,\\s*"+n))||s.match(new RegExp("@"+n+","+n))||s.match(/(-?\d{1,3}[.,]\d{2,})\s*[°ºNn]?\s*[,;\s]\s*(-?\d{1,3}[.,]\d{2,})/);let a,b;
