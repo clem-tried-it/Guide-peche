@@ -1,4 +1,4 @@
-# Guide pêche – débits Sambre-Meuse
+# Science & Pêche – débits Sambre-Meuse
 
 Relevé horaire des débits de la Sambre et de la Meuse (SPW Hydrométrie), journal en CSV et alertes
 crue / décrue en notification ntfy avec graphiques et estimation du débit à 14 jours.
