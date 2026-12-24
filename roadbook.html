@@ -742,6 +742,8 @@ input.champ{position:relative}input::-webkit-calendar-picker-indicator{position:
 
 .reglettes{display:flex;gap:8px;padding:12px var(--g) 0;background:var(--pan);overflow-x:auto;scrollbar-width:none}.reglettes::-webkit-scrollbar{display:none}
 .reglette{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:44px;padding:0 13px 0 11px;border-radius:9px;background:var(--pan2);font-weight:600;font-size:15.5px;white-space:nowrap}.reglette .ic{width:20px;height:20px;color:var(--eau)}.reglette.vide{color:var(--sable)}.reglette.vide .ic{color:var(--sable)}
+/* sur un téléphone, les trois réglages tiennent sur une ligne ; plus étroit, le troisième passe dessous plutôt que d'être coupé */
+@media(max-width:480px){.reglettes{flex-wrap:wrap;gap:6px}.reglette{gap:5px;padding:0 8.5px 0 8px;font-size:14.5px;letter-spacing:-.012em}.reglette .ic{width:18px;height:18px}}
 #prog .reglettes{padding-top:14px;margin-top:3px}#prog .bloc.haut{margin-top:0;padding-top:10px;padding-bottom:16px}
 .eaux{display:flex;align-items:stretch;gap:8px;padding:10px var(--g) 12px;background:var(--pan);overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 var(--g)}
 .eaux::-webkit-scrollbar{display:none}
