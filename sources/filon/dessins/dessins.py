@@ -1,8 +1,9 @@
 """Dessins du Filon : des formes creusées dans une photo aérienne du SPW (orthophoto 2026, CC BY 4.0), sable au fond, eau bleue.
 Tout se mesure en points d'écran : une image fait 430 x 280 points (1290 x 840 pixels, k = 3). Dessin entre y = 25 et y = 200 : le bas reçoit le texte et le titre.
-Emploi, depuis ce dossier : python3 dessins.py shad|lune|couverture|sol|poste|darse  -> ../img/essai-<nom>.webp
-Nouvelle image : écrire une petite fonction sur le modèle de shad() ou de darse(), regarder le résultat, puis l'enregistrer dans ../img/ sous le nom attendu par le gabarit
-(couverture, semaine, poste, heure, leurre, vraifaux, dossier). Jamais de flèche, de texte ni de logo dans une image."""
+Emploi, depuis ce dossier : python3 dessins.py <nom>…  -> ../img/essai-<nom>.webp
+Noms : shad, lame, crank, dropshot (leurres) ; lune, flocon, goutte ; poste, darse, ile, elargissement (courant calculé, cinq minutes chacun) ; couverture, sol.
+Nouvelle image : écrire une petite fonction sur le modèle de lame() ou de ile(), regarder le résultat, puis l'enregistrer dans ../img/ sous le nom attendu par le gabarit
+(poste, leurre, vraifaux, dossier) ou dans ../img/banque/ pour un numéro suivant. Jamais de flèche, de texte ni de logo dans une image."""
 import numpy as np, cv2, subprocess, sys, os
 from scipy.interpolate import splprep,splev
 ICI=os.path.dirname(os.path.abspath(__file__))+'/'; TMP='/dev/shm/filon-' if os.path.isdir('/dev/shm') else '/tmp/filon-'
@@ -64,12 +65,14 @@ def poisson(x,y,L_,an):
     q=lisse([(0,0),(.10,-.075),(.30,-.115),(.52,-.10),(.74,-.045),(.84,-.03),(1.0,-.13),(.955,0),(1.0,.13),(.84,.035),(.74,.05),(.52,.10),(.30,.105),(.10,.07)],160); q=(q-[.4,0])*L_; ca,sa=np.cos(an),np.sin(an); return np.stack([x+q[:,0]*ca-q[:,1]*sa,y+q[:,0]*sa+q[:,1]*ca],1)
 def simuler(mur,pas=42000,rode=12000):
     """mur : tableau (H, W) d'octets, 1 = terre, 0 = eau ; le courant entre à gauche. Rend la vitesse moyenne (H, W, 2), 1 = vitesse d'entrée. 860 x 330 : environ 5 minutes."""
-    H,W=mur.shape; mur.astype(np.uint8).tofile(TMP+'mur.u8'); subprocess.run([ICI+'courant',TMP+'mur.u8',str(W),str(H),str(pas),str(rode),TMP+'vit.f32'],check=True); return np.nan_to_num(np.fromfile(TMP+'vit.f32',np.float32).reshape(H,W,2))*(mur==0)[...,None]
+    H,W=mur.shape; mur.astype(np.uint8).tofile(TMP+'mur.u8'); subprocess.run([ICI+'courant',TMP+'mur.u8',str(W),str(H),str(pas),str(rode),TMP+'vit.f32'],check=True)
+    v=np.fromfile(TMP+'vit.f32',np.float32).reshape(H,W,2)*(mur==0)[...,None]; assert np.isfinite(v).all() and np.hypot(v[...,0],v[...,1]).max()<4,'le calcul du courant a divergé : adoucir les angles du masque'; return v
 def peindre(v,mur,f,centre=(2000,2050),y0=48.,e=.5,poissons=(),ligne=None,w=1290,hh=840,k=3):
     """L'eau suit la simulation : claire où elle file, foncée où elle dort. poissons : (x, y, longueur, angle) en points ; ligne : tracé en or, en points."""
     c_=cv2.copyMakeBorder((mur==0).astype(np.uint8),0,0,60,60,cv2.BORDER_REPLICATE); c_=(cv2.GaussianBlur(c_.astype(np.float32),(0,0),2.5)>.5).astype(np.uint8)
-    ct=max(cv2.findContours(c_,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=len)[:,0].astype(float)[::3]; riv=np.stack([(ct[:,0]-60)*e,y0+ct[:,1]*e],1)
-    im=forme(w,hh,k,[riv],[],[],centre,None,prof=.8).astype(np.float32); m=np.zeros((hh,w),np.uint8); cv2.fillPoly(m,[np.round(riv*k*16).astype(np.int32)],255,cv2.LINE_AA,4)
+    ct,hi=cv2.findContours(c_,cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE); pt=lambda c:(lambda z:np.stack([(z[:,0]-60)*e,y0+z[:,1]*e],1))(c[:,0].astype(float)[::3]); i0=max((i for i in range(len(ct)) if hi[0][i][3]<0),key=lambda i:len(ct[i]))
+    riv=pt(ct[i0]); iles=[pt(ct[i]) for i in range(len(ct)) if hi[0][i][3]==i0 and len(ct[i])>24]
+    im=forme(w,hh,k,[riv],iles,[],centre,None,prof=.8).astype(np.float32); m=np.zeros((hh,w),np.uint8); cv2.fillPoly(m,[np.round(riv*k*16).astype(np.int32)],255,cv2.LINE_AA,4); [cv2.fillPoly(m,[np.round(i*k*16).astype(np.int32)],0,cv2.LINE_AA,4) for i in iles]
     g=k*e; yy,xx=np.mgrid[0:hh,0:w].astype(np.float32); U,V=xx/g,(yy/k-y0)/e; ech=lambda a:cv2.remap(a.astype(np.float32),U.astype(np.float32),V.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
     vx,vy=ech(cv2.GaussianBlur(v[...,0],(0,0),1.6)),ech(cv2.GaussianBlur(v[...,1],(0,0),1.6)); sp=np.hypot(vx,vy)
     r=np.random.default_rng(5); n=cv2.GaussianBlur(r.standard_normal((hh,w)).astype(np.float32),(0,0),1.25); n/=n.std(); s=n.copy(); W_=np.ones_like(n)
@@ -89,7 +92,7 @@ def peindre(v,mur,f,centre=(2000,2050),y0=48.,e=.5,poissons=(),ligne=None,w=1290
     q=q.astype(np.float32)/255; im=im*(1-.6*np.clip(cv2.GaussianBlur(q,(0,0),4)*1.6,0,1))[...,None]; im=im*(1-q[...,None])+np.array([158,212,240],np.float32)*q[...,None]
     im=np.clip(im,0,255).astype(np.uint8); return garder(im,f)
 def garder(im,f):
-    if f: cv2.imwrite(f,im,[cv2.IMWRITE_WEBP_QUALITY,76]); print(f,im.shape,os.path.getsize(f)//1024,'Ko',flush=True)
+    if f: cv2.imwrite(f,im,[cv2.IMWRITE_WEBP_QUALITY,76] if f.endswith("webp") else []); print(f,im.shape,os.path.getsize(f)//1024,'Ko',flush=True)
     return im
 def suivre(v,x,y,fin,e=.5,y0=48.):
     """Ligne de courant depuis (x, y), en mailles, jusqu'à l'abscisse fin : la limite entre l'eau qui file et l'eau qui tourne quand on part de la pointe."""
@@ -128,5 +131,39 @@ def darse(f):
     b=np.zeros((330,860),np.uint8); cv2.fillPoly(b,[np.array([[352,150],[590,150],[612,302],[360,306]],np.int32)],1); c=cv2.morphologyEx(cv2.copyMakeBorder(b,60,60,60,60,cv2.BORDER_CONSTANT),cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))[60:-60,60:-60]; c[:190]=b[:190]; m[c>0]=0
     m=(cv2.GaussianBlur(m.astype(np.float32),(0,0),4)>.5).astype(np.uint8); m[0]=m[-1]=1; v=simuler(m)
     return peindre(v,m,f,(1750,2350),30.,poissons=[(196,131,20,.10),(232,154,17,-.05),(270,134,22,0),(205,167,15,.12)])
+# --- la banque : des images prêtes pour les numéros suivants
+def adoucir(m): m=(cv2.GaussianBlur(m.astype(np.float32),(0,0),4)>.5).astype(np.uint8); m[0]=m[-1]=1; return m
+def ondes(graine): r=np.random.default_rng(graine); return lambda s,a:(lambda n:n/abs(n).max()*a)(cv2.GaussianBlur(r.standard_normal((1,860)).astype(np.float32),(0,0),s)[0])
+def ile(f):
+    """Une île : deux lignes, une de chaque côté du calme qui la suit."""
+    q=ondes(4); m=berges(860,18+q(45,7),300+q(50,7)); cv2.ellipse(m,(250,158),(92,33),2,0,360,1,-1); m=adoucir(m); v=simuler(m); L=suivre(v,336.,133.,640)
+    return peindre(v,m,f,(1900,1750),32.,poissons=[(188,106,20,.05),(214,118,16,-.06),(238,103,15,.04)],ligne=L)
+def elargissement(f):
+    """Le lit s'élargit d'un coup, comme à la sortie d'une écluse ou d'un pont étroit : l'eau tourne dans les deux coins."""
+    q=ondes(6); x=np.arange(860); s=1/(1+np.exp(-(x-262)/9.)); m=adoucir(berges(860,100-78*s+q(40,5),214+88*s+q(45,5))); v=simuler(m); L=suivre(v,286.,204.,640)
+    return peindre(v,m,f,(1600,2100),32.,poissons=[(168,146,20,.02),(192,157,16,-.08),(170,55,17,.03)],ligne=L)
+def triple(x,y,t=1.):
+    """Un hameçon triple vu de côté, accroché en (x, y)."""
+    a=lambda L:lisse([(x+u*t,y+w*t) for u,w in L],60,False); return[(a([(0,0),(0,7),(0,14),(0,20)]),1.7),(a([(0,17),(-2,25),(-8,27),(-12,22),(-12,13)]),1.5),(a([(0,17),(2,25),(8,27),(12,22),(12,13)]),1.5)]
+def lame(f):
+    """Une lame vibrante : plaque de métal, plomb au menton, trois trous sur le dos."""
+    c=lisse([(98,96),(118,72),(158,52),(196,49),(238,62),(282,80),(306,84),(334,60),(344,64),(334,90),(344,118),(334,122),(304,100),(262,112),(206,128),(152,132),(114,120)]); fil=lisse([(181,58),(172,34),(120,6),(30,-22)],80,False)
+    return forme(1290,840,3,[c,rond(133,108,19)],[rond(124,88,4.4)]+[rond(x_,y_,2.3) for x_,y_ in((166,61),(181,59),(196,60))],[(fil,1.0)]+triple(160,133)+triple(262,113,.9),(1700,2300),f,prof=.8)
+def crank(f):
+    """Un poisson nageur à bavette."""
+    c=lisse([(118,86),(140,58),(186,46),(238,54),(284,78),(312,92),(318,99),(304,104),(262,118),(204,130),(154,126),(126,108)]); b=lisse([(126,101),(112,112),(92,132),(80,150),(90,157),(112,146),(134,126),(142,114)]); fil=lisse([(120,88),(92,70),(50,38),(-10,10)],80,False)
+    return forme(1290,840,3,[c,b],[rond(152,84,5)],[(fil,1.0)]+triple(196,130)+triple(296,107,.85),(2350,1900),f,prof=.95)
+def dropshot(f):
+    """Le montage drop shot : le leurre au-dessus du plomb."""
+    v=lisse([(203,82),(214,76),(246,73),(286,77),(318,82),(336,76),(348,66),(353,70),(346,84),(353,98),(348,102),(334,92),(316,89),(284,91),(246,92),(214,90)]); p=lisse([(196,150),(203,158),(208,174),(204,188),(196,193),(188,188),(184,174),(189,158)]); h=lisse([(197,82),(208,80),(214,71),(209,63),(201,64)],60,False)
+    return forme(1290,840,3,[v,p],[],[([(196,-30),(196,152)],1.0),(h,1.6)],(2200,2200),f,prof=.9)
+def flocon(f):
+    T=[]
+    for i in range(6):
+        a=np.pi/6+i*np.pi/3; d=np.array([np.cos(a),np.sin(a)]); o=np.array([300,112.]); T.append(([o,o+d*78],3.4))
+        for r_,l_ in((34,20),(56,15)):
+            for s_ in(1,-1): b=a+s_*np.pi/3; T.append(([o+d*r_,o+d*r_+l_*np.array([np.cos(b),np.sin(b)])],2.8))
+    return forme(1290,840,3,[],[],T,(1500,1700),f,prof=.8)
+def goutte(f): return forme(1290,840,3,[lisse([(300,30),(312,62),(336,96),(348,128),(338,162),(300,180),(262,162),(252,128),(264,96),(288,62)])],[],[],(1650,1500),f,prof=1.)
 if __name__=='__main__':
     for nom in sys.argv[1:]: globals()[nom](ICI+'../img/essai-'+nom+'.webp')
