@@ -1,6 +1,6 @@
 # Contrôle des estimations quotidiennes
 
-Mis à jour le 24/12/2026 00:00. Erreur = débit estimé comparé au débit moyen mesuré le jour visé (journée complète). Fenêtre glissante : 30 jours.
+Mis à jour le 24/12/2026 10:01. Erreur = débit estimé comparé au débit moyen mesuré le jour visé (journée complète). Fenêtre glissante : 30 jours.
 
 ## Sambre (Landelies)
 - Le 23/12 : estimé la veille nan m³/s, mesuré 14 m³/s (+nan %).

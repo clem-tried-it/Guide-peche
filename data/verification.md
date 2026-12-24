@@ -1,6 +1,6 @@
 # Vérification des estimations émises avec les alertes
 
-Mis à jour le 24/12/2026 00:00. 10 alerte(s) journalisée(s), 126 estimation(s) déjà comparée(s) au débit réel.
+Mis à jour le 24/12/2026 10:01. 11 alerte(s) journalisée(s), 126 estimation(s) déjà comparée(s) au débit réel.
 
 Erreur = écart entre le débit estimé et le débit moyen observé le jour visé. « Débit constant » = ce qu'aurait donné l'hypothèse « le débit ne bouge pas ». Le modèle n'est utile que s'il fait mieux.
 
@@ -36,5 +36,6 @@ Erreur = écart entre le débit estimé et le débit moyen observé le jour vis�
 | 2026-11-23 05:00 | Chooz | décrue | 168 m³/s | estimé 154, réel 101 (+53 %) | estimé 145, réel 75 (+93 %) | estimé 132, réel 56 (+137 %) |
 | 2026-12-03 19:00 | Chooz | décrue | 46 m³/s | estimé 49, réel 45 (+10 %) | estimé 48, réel 41 (+15 %) | estimé 59, réel 40 (+47 %) |
 | 2026-12-19 20:00 | Chooz | crue | 87 m³/s | estimé 100, à venir | estimé 103, réel 123 (-16 %) | estimé 89, à venir |
+| 2026-12-24 07:00 | Chooz | décrue | 106 m³/s | estimé 102, à venir | estimé 99, à venir | estimé 157, à venir |
 
 Limite : ces estimations sont émises au moment des alertes, donc dans les situations les plus difficiles (rivière en mouvement). Les erreurs seront plus fortes que celles du backtest, qui couvre tous les jours.
