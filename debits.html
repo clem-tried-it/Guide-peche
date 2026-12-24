@@ -67,10 +67,10 @@ h1{margin:0;font-weight:800;font-size:min(12.4vw,60px);line-height:1;letter-spac
 .bloc{flex:1;display:flex;flex-direction:column}
 .releve{flex:1;display:flex;flex-direction:column}
 .etat{margin-top:0}
-.courbe{flex:1;display:flex;flex-direction:column;max-height:300px}#trait{flex:1;height:auto;min-height:96px}
+.courbe{flex:1;display:flex;flex-direction:column;max-height:300px}.cadre{flex:1;position:relative;min-height:96px}#trait{position:absolute;inset:0;height:100%}.meteo{min-height:49px}.meteo[hidden]{display:none}
 .sortie{padding-top:4px}
 footer a{white-space:nowrap}footer{padding:11px var(--g) calc(13px + var(--b))}
-@media(min-width:600px){#indice{font-size:64px}.etat p{font-size:18px}#fleuves dt{font-size:17px}#fleuves dd{font-size:25px}h1{font-size:84px}.tete{top:calc(22px + var(--h))}body{--g:max(36px,env(safe-area-inset-left,0px))}#trait{min-height:130px}.meteo li{font-size:20px}}
+@media(min-width:600px){#indice{font-size:64px}.etat p{font-size:18px}#fleuves dt{font-size:17px}#fleuves dd{font-size:25px}h1{font-size:84px}.tete{top:calc(22px + var(--h))}body{--g:max(36px,env(safe-area-inset-left,0px))}.cadre{min-height:130px}.meteo li{font-size:20px}}
 @media(min-width:960px){body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(400px,1fr);grid-template-rows:auto 1fr;gap:0 3px}.pouls{margin:0;padding-top:28px;padding-bottom:26px}.courbe{max-height:none}footer{grid-column:1/-1}}
 @media(max-width:374px){#indice{font-size:42px}#fleuves dt{font-size:13px}#fleuves dd{font-size:16px}}
 </style>
@@ -93,7 +93,7 @@ footer a{white-space:nowrap}footer{padding:11px var(--g) calc(13px + var(--b))}
 <main class="pouls" id="pouls" data-ton="calme"><div class="bloc">
   <div class="releve">
     <div class="etat"><dl><dt data-t="indice">Indice débit</dt><dd id="indice">—</dd></dl><div aria-live="polite"><p id="phase"></p><p id="ecart"></p></div></div>
-    <div class="courbe"><svg id="trait" role="img"></svg><p class="axe"><span id="deb"></span><span id="leg"></span><span id="fin"></span></p></div>
+    <div class="courbe"><div class="cadre"><svg id="trait" role="img"></svg></div><p class="axe"><span id="deb"></span><span id="leg"></span><span id="fin"></span></p></div>
   </div>
   <div class="sortie"><p class="creneau"><b id="quand"></b><span id="soleil"></span></p><ul class="meteo" id="meteo"></ul></div>
 </div></main>
@@ -130,7 +130,7 @@ const moy=(s,fin,a,b)=>{const w=s.filter(p=>p.t>fin-b*H&&p.t<=fin-a*H);return w.
 const evol=s=>{const f=s[s.length-1],a=moy(s,f.t,0,24),b=moy(s,f.t,24,48);if(a&&b)return a/b-1;const p=s.filter(p=>p.t<=f.t-24*H).pop();return p&&p.v?f.v/p.v-1:0};
 /* Une montée est finie dès que le débit a perdu 10 % depuis son pic des dernières 24 h (24/12/2026, comme le widget). */
 const phase=(s,abs)=>{const z=s[s.length-1],f=z.t,a=moy(s,f,0,24),b=moy(s,f,24,48),c=moy(s,f,48,72),d=abs/2;if(a&&b&&a>1.15*b&&a-b>=d)return z.v<.9*Math.max(...s.filter(p=>p.t>f-24*H).map(p=>p.v))?z.v>1.1*b?"decrue":"baisse":c&&b<=1.1*c?"debut":"montee";if(a&&b&&a<.87*b&&b-a>=d&&c&&b>=1.1*c)return"decrue";const e=evol(s);return e>.1?"hausse":e<-.1?"baisse":"stable"};
-let R=null,M=null,panne=false;
+let R=null,M=null,finR=false,finM=false;
 const TS={"301632010":0,"363665010":1,"299988010":2};
 function calculer(d){const S=[[],[],[]];for(const s of Array.isArray(d)?d:[])if(TS[s.ts_id]!=null)S[TS[s.ts_id]]=(s.data||[]).filter(p=>p[1]!=null).map(p=>({t:Date.parse(p[0]),v:+p[1]})).filter(p=>p.t>0&&isFinite(p.v)).sort((a,b)=>a.t-b.t);
  const riv=S.map((s,i)=>{if(s.length<2)return null;const f=s[s.length-1];return{q:f.v,at:f.t,r:Math.round(f.v/normale(RIV[i],f.t)*100)/100,pct:f.v/RIV[i].ideal,ph:phase(s,RIV[i].abs)}}),ok=riv.filter(Boolean);
@@ -158,11 +158,11 @@ function lire(ev){if(!geo)return;const x=ev.clientX-$("trait").getBoundingClient
 const lacher=()=>{if(geo){geo.rep.setAttribute("visibility","hidden");geo.pt.setAttribute("visibility","hidden")}legende()};
 for(const n of["pointerdown","pointermove"])$("trait").addEventListener(n,lire);for(const n of["pointerleave","pointercancel"])$("trait").addEventListener(n,lacher);
 function afficher(){const t=T[l],f=$("fleuves"),q=$("quand"),so=$("soleil"),me=$("meteo");f.textContent=so.textContent=me.textContent=$("phase").textContent=$("ecart").textContent="";
- if(R){const v=verdict();$("pouls").dataset.ton=v.ton;$("indice").textContent=ind(R.ind);$("phase").append(t[v.p],ic(ICO[v.p]));$("ecart").textContent=v.d;$("deb").textContent=court(R.ser[0].t);$("fin").textContent=releve(R.at)}else $("phase").textContent=panne?t.panne:t.attente;
+ if(R){const v=verdict();$("pouls").dataset.ton=v.ton;$("indice").textContent=ind(R.ind);$("phase").append(t[v.p],ic(ICO[v.p]));$("ecart").textContent=v.d;$("deb").textContent=court(R.ser[0].t);$("fin").textContent=releve(R.at)}else $("phase").textContent=finR?t.panne:t.attente;
  RIV.forEach((c,i)=>{const r=R&&R.riv[i],d=el("div",null,c.k);d.append(el("dt",t.noms[i]),el("dd",(r?nb(r.q,r.q<10?1:0):"—")+" m³/s",r&&(r.pct>=1||CHAUD[r.ph])?"vif":""));f.append(d)});legende();
  const vise=jour(Date.now())+(heure(Date.now())>17?1:0),c=(M||[]).find(k=>jour(k.t*1000)===vise),z=n=>String(n).padStart(2,"0"),dt=new Date(vise*J);
  q.textContent=z(dt.getUTCDate())+"."+z(dt.getUTCMonth()+1)+"."+String(dt.getUTCFullYear()).slice(2)+" · 17:00";
- if(!c){if(M||panne)so.textContent=t.perime;return}
+ me.hidden=finM&&!c;if(!c){if(finM)so.textContent=t.perime;return}
  so.append(ic("soleil",t.sol),hm(c.lever)+" – "+hm(c.coucher));
  const s=c.dp>2?2:c.dp<-2?0:1,val=[nb(c.ressenti)+" °C",nb(c.vent)+" km/h",null,t.pluie[c.pluie<.2?0:c.pluie<1?1:c.pluie<4?2:3]];
  ["ressenti","vent","pression","pluie"].forEach((n,i)=>{const li=el("li"),sp=el("span",val[i]);if(i===2)sp.append(nb(c.p),ic(["baisse","droite","hausse"][s],t.dp[s]));li.append(ic(n,t.lab[i]),sp);me.append(li)})}
@@ -170,13 +170,13 @@ function dire(x){l=x;document.documentElement.lang=x;document.title=T[x].titre;d
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{dire(b.dataset.l);garde.ecrire("debits.langue",l)});
 
 /* Lecture en direct, à l'ouverture, au retour sur la page, puis toutes les 10 minutes. */
-const json=async u=>{const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()};
+const json=async u=>{const a=new AbortController(),m=setTimeout(()=>a.abort(),2e4);try{const r=await fetch(u,{signal:a.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(m)}};
 const creneaux=m=>{const h=m.hourly,y=m.daily,a=[];for(let d=1;d<y.time.length;d++){const i=d*24+17;if(h.apparent_temperature[i]==null||h.surface_pressure[i-24]==null)continue;a.push({t:h.time[i],ressenti:h.apparent_temperature[i],vent:h.wind_speed_10m[i],p:h.surface_pressure[i],dp:h.surface_pressure[i]-h.surface_pressure[i-24],pluie:h.precipitation.slice(i,i+3).reduce((x,v)=>x+(v||0),0),lever:y.sunrise[d],coucher:y.sunset[d]})}return a};
 let vu=0;
-async function actualiser(){vu=Date.now();const [a,b]=await Promise.allSettled([json(KIWIS),json(METEO)]);
- if(a.status==="fulfilled"){const r=calculer(a.value);if(r)R=r}
- if(b.status==="fulfilled"&&b.value.hourly)M=creneaux(b.value);
- panne=!R||!M;afficher();trait();if(!R)setTimeout(actualiser,6e4)}
+/* Chaque source s'affiche dès qu'elle répond : une météo lente ne retient pas les débits. */
+async function actualiser(){vu=Date.now();const lu=(u,garder,fin)=>json(u).then(garder).catch(()=>{}).then(()=>{fin();afficher();trait()});
+ await Promise.all([lu(KIWIS,d=>{const r=calculer(d);if(r)R=r},()=>finR=true),lu(METEO,d=>{if(d.hourly)M=creneaux(d)},()=>finM=true)]);
+ if(!R)setTimeout(actualiser,6e4)}
 dire(l);actualiser();setInterval(actualiser,6e5);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-vu>12e4)actualiser()});
 new ResizeObserver(trait).observe($("trait"));
