@@ -147,7 +147,7 @@ function lignes() {
 
 /* ------------------------------------------------ noms posés sur la carte */
 const Z = { haut: 100, bas: 130, r: [] }; let pris = [];
-function zones() { const r = []; for (const e of [$("titre"), $("sous"), $("legende"), $("langue"), $("familles"), $("go"), $("point"), document.querySelector("nav"), $("credit")]) if (e && !e.hidden && e.offsetParent !== null && e.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(), c = e.id === "legende" ? e.getBoundingClientRect() : b; if (b.width) r.push([c.left - 6, c.top - 4, c.right + 6, c.bottom + 4]); }
+function zones() { const r = []; for (const e of [$("maison"), $("titre"), $("sous"), $("legende"), $("langue"), $("familles"), $("go"), $("point"), document.querySelector("nav"), $("credit")]) if (e && !e.hidden && e.offsetParent !== null && e.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(), c = e.id === "legende" ? e.getBoundingClientRect() : b; if (b.width) r.push([c.left - 6, c.top - 4, c.right + 6, c.bottom + 4]); }
   Z.r = r; Z.haut = $("sous").getBoundingClientRect().bottom + 4; Z.bas = H - $("pied").getBoundingClientRect().top; }
 const libre = r => r[0] > 2 && r[1] > 2 && r[2] < W - 2 && r[3] < H - 2 && !pris.some(q => q[0] < r[2] && q[2] > r[0] && q[1] < r[3] && q[3] > r[1]);
 const larg = new Map(), mesure = (s, f) => { const k = f + s; let w = larg.get(k); if (w === undefined) { cx.font = f; w = cx.measureText(s).width; if (larg.size > 6000) larg.clear(); larg.set(k, w); } return w; };
