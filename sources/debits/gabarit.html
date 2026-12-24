@@ -56,7 +56,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--encre);outline-offs
 .meteo li{font-weight:600;white-space:nowrap}.meteo li>.ic{color:var(--sourd);margin-bottom:calc(4*var(--u))}.meteo span{display:flex;align-items:center;gap:calc(4*var(--u))}
 .meteo[hidden]{display:none}
 footer{margin-top:calc(14*var(--u));font-size:max(10.5px,calc(8.6*var(--u)));line-height:1.35;color:var(--sourd)}footer a{color:inherit;text-underline-offset:2px;white-space:nowrap}
-@media(min-width:600px){:root{--u:calc(640px/342)}#maison{left:calc(50vw - 151*var(--u))}#maison,.langues{top:calc(16px + env(safe-area-inset-top,0px))}.langues{right:28px}footer{font-size:13px}}
+@media(min-width:600px){:root{--u:calc(min(640px,100vw)/342)}#maison{left:calc(50vw - 151*var(--u))}#maison,.langues{top:calc(16px + env(safe-area-inset-top,0px))}.langues{right:28px}footer{font-size:13px}}
 @media(min-width:960px){:root{--u:calc(470px/342)}
 .fond{left:auto;right:0;width:78%;-webkit-mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 4%,#000 38%);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 4%,#000 38%);mask-composite:intersect}
 main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}#maison{left:calc(5vw + 20*var(--u))}.langues{right:40px}
