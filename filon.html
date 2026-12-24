@@ -245,7 +245,7 @@ const PAGE="https://htmlpreview.github.io/?https://github.com/clem-tried-it/Guid
 const T={
 fr:{loc:"fr-BE",titre:"Filon",num:n=>"Numéro "+n,beta:"bêta",b:{semaine:"Semaine",poste:"Poste",heure:"Heure",leurre:"Leurre",vf:"Vrai ou faux",dossier:"Dossier"},
  du:(a,b)=>"Du "+a+" au "+b,auj:"Aujourd’hui",r:{s:"la Sambre",m:"la Meuse"},n:{s:"Sambre",m:"Meuse"},et:" et ",
- e:{vite:["monte très vite","montent très vite"],debut:["se réveille","se réveillent"],monte:["monte","montent"],fort:["est forte","sont fortes"],baisse:["redescend","redescendent"],haut:["reste haute","restent hautes"]},calme:"Eau calme",basse:"Eau basse et calme",sans:"Débits pas encore estimés",illis:"Débits illisibles pour l’instant",
+ e:{vite:["monte très vite","montent très vite"],debut:["se réveille","se réveillent"],monte:["monte","montent"],fort:["est forte","sont fortes"],baisse:["redescend","redescendent"],haut:["reste haute","restent hautes"]},calme:"Eau calme",basse:"Eau basse et calme",lit:"Lecture des débits…",sans:"Débits pas encore estimés",illis:"Débits illisibles pour l’instant",
  q:(s,m)=>[s&&"Sambre "+s,m&&"Meuse "+m].filter(Boolean).join(", ")+" m³/s",raf:v=>"rafales à "+v+" km/h",mm:v=>v+" mm de pluie",neige:"neige",gel:v=>v+" °C au petit matin",
  acc:{vite:r=>cap(r)+" monte très vite. Restez loin du bord.",debut:r=>"C’est maintenant : "+r+" se réveille.",monte:r=>cap(r)+" monte : c’est le moment d’y aller.",fort:r=>cap(r)+" est forte : cherchez les darses et les abris.",baisse:r=>cap(r)+" redescend.",reveil:(j,r)=>cap(j)+", "+r+" peut se réveiller.",remonte:j=>cap(j)+", elle peut remonter.",demain:"demain",dort:"L’eau dort.",lent:"Rien ne bouge cette semaine : pêchez lent, au ras du fond.",suite:"C’est un bon moment.",rien:"La semaine de pêche en Wallonie."},
  legende:(s,m)=>"Plus le lit est large, plus le débit est fort. L’eau montre le débit mesuré, puis estimé ; le sable, jusqu’où il peut aller avec l’erreur habituelle"+(s?" ("+s+" % sur la Sambre et "+m+" % sur la Meuse à sept jours)":"")+".",ancien:d=>"Débits du "+d+" : le service ne répond pas.",toucher:"Touchez un jour pour le préparer dans le Roadbook.",
@@ -256,7 +256,7 @@ fr:{loc:"fr-BE",titre:"Filon",num:n=>"Numéro "+n,beta:"bêta",b:{semaine:"Semai
  aria:"La largeur du lit de la Sambre et de la Meuse, des trois derniers jours aux sept prochains. Les valeurs sont écrites jour par jour.",ariaH:(a,b,c,d)=>"La course du soleil. Les bonnes heures : de "+a+" à "+b+", puis de "+c+" à "+d+"."},
 en:{loc:"en-GB",titre:"Filon",num:n=>"Issue "+n,beta:"beta",b:{semaine:"Week",poste:"Place",heure:"Hour",leurre:"Lure",vf:"True or false",dossier:"Report"},
  du:(a,b)=>"From "+a+" to "+b,auj:"Today",r:{s:"the Sambre",m:"the Meuse"},n:{s:"Sambre",m:"Meuse"},et:" and ",
- e:{vite:["is rising very fast","are rising very fast"],debut:["wakes up","wake up"],monte:["is rising","are rising"],fort:["runs high","run high"],baisse:["is dropping","are dropping"],haut:["stays high","stay high"]},calme:"Calm water",basse:"Low, calm water",sans:"No flow estimate yet",illis:"Flows cannot be read right now",
+ e:{vite:["is rising very fast","are rising very fast"],debut:["wakes up","wake up"],monte:["is rising","are rising"],fort:["runs high","run high"],baisse:["is dropping","are dropping"],haut:["stays high","stay high"]},calme:"Calm water",basse:"Low, calm water",lit:"Reading the flows…",sans:"No flow estimate yet",illis:"Flows cannot be read right now",
  q:(s,m)=>[s&&"Sambre "+s,m&&"Meuse "+m].filter(Boolean).join(", ")+" m³/s",raf:v=>"gusts of "+v+" km/h",mm:v=>v+" mm of rain",neige:"snow",gel:v=>v+" °C at dawn",
  acc:{vite:r=>cap(r)+" is rising very fast. Stay well back from the edge.",debut:r=>"It is happening now: "+r+" wakes up.",monte:r=>cap(r)+" is rising: time to go.",fort:r=>cap(r)+" runs high: look for basins and shelter.",baisse:r=>cap(r)+" is dropping.",reveil:(j,r)=>cap(j)+", "+r+" may wake up.",remonte:j=>cap(j)+", it may rise again.",demain:"tomorrow",dort:"The water sleeps.",lent:"Nothing moves this week: fish slow, tight to the bed.",suite:"It is a good time.",rien:"The fishing week in Wallonia."},
  legende:(s,m)=>"The wider the bed, the stronger the flow. Water shows the measured, then the expected flow; sand shows how far it may go with the usual error"+(s?" ("+s+"% on the Sambre and "+m+"% on the Meuse seven days ahead)":"")+".",ancien:d=>"Flows from "+d+": the service is not answering.",toucher:"Tap a day to plan it in the Roadbook.",
@@ -271,16 +271,16 @@ const fmt=(d,o)=>new Intl.DateTimeFormat(T[l].loc,{timeZone:"UTC",...o}).format(
 
 /* --- Les données : en direct, sinon l'instantané de la parution --- */
 const RIV=[{k:"s",base:9,...STA[1]},{k:"m",base:14,...STA[0]}],NJ=8;
-let D=null,M=null,ERR=null,vieux=false;
+let D=null,M=null,ERR=null,vieux=false,lu=false;const frais=()=>Date.now()-I.t*MIN<3*J,secours=pv=>RIV.map(c=>etat(c,I.s[c.id].map(p=>({t:p[0]*MIN,v:p[1]})),pv[c.id]));
 const serieDe=(rep,id)=>{const b=(rep||[]).find(x=>+x.ts_id===id);return b&&b.data?b.data.filter(p=>p[1]!=null).map(p=>({t:Date.parse(p[0]),v:+p[1]})):[]};
 const etat=(c,s,prev)=>s.length<12?null:{q:s[s.length-1].v,at:s[s.length-1].t,m24:moy(s,s[s.length-1].t,0,24)||s[s.length-1].v,ph:phase(s,c.abs),vite:rapide(s,c.abs),s,prev:prev||{}};
 /* l'erreur habituelle : la médiane des écarts entre les estimations passées et le débit réellement mesuré, par nombre de jours d'avance */
 function erreurs(csv){const L=csv.trim().split(/\r?\n/).map(x=>x.split(",")),h=L.shift(),k=n=>h.indexOf(n),o={};for(const c of RIV){const g={};for(const x of L){if(x[k("Station")]!==c.csv||x[k("Erreur_pct")]==="")continue;(g[+x[k("Horizon")]]=g[+x[k("Horizon")]]||[]).push(Math.abs(+x[k("Erreur_pct")]))}o[c.k]=[...Array(NJ+1).keys()].map(j=>{const a=(g[j]||[]).sort((x,y)=>x-y);return a.length>9?a[a.length>>1]/100:null})}
  for(const c of RIV){const a=o[c.k];a[0]=0;for(let j=1;j<=NJ;j++)a[j]=Math.max(a[j]??a[j-1],a[j-1])}return o}
 async function lireDebits(){const u=KIWIS.replace(/ts_id=[\d,]+/,"ts_id="+RIV.map(c=>c.id).join()),[k,p]=await Promise.allSettled([json(u,2e4),fetch(PREV).then(r=>r.ok?r.text():Promise.reject())]);
- let pv=null;if(p.status==="fulfilled"){try{pv=prevues(p.value);ERR=erreurs(p.value)}catch(e){}}pv=pv||(Date.now()-I.t*MIN<3*J?I.prev:{});ERR=ERR||I.err;
+ let pv=null;if(p.status==="fulfilled"){try{pv=prevues(p.value);ERR=erreurs(p.value)}catch(e){}}pv=pv||(frais()?I.prev:{});ERR=ERR||I.err;
  let R=null;if(k.status==="fulfilled")R=RIV.map(c=>etat(c,serieDe(k.value,c.id),pv[c.id]));vieux=!R||!R.some(Boolean);
- if(vieux&&Date.now()-I.t*MIN<3*J)R=RIV.map(c=>etat(c,I.s[c.id].map(p=>({t:p[0]*MIN,v:p[1]})),pv[c.id]));D=R&&R.some(Boolean)?R:null}
+ if(vieux&&frais())R=secours(pv);D=R&&R.some(Boolean)?R:null;lu=true}
 async function lireMeteo(){try{const j=await json("https://api.open-meteo.com/v1/forecast?latitude=50.41&longitude=4.44&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max&timezone=Europe%2FBrussels&forecast_days="+(NJ+1));M=j.daily}catch(e){M=I.meteo}}
 const meteoDe=d=>{const i=M?M.time.indexOf(d):-1;return i<0||M.temperature_2m_max[i]==null?null:{c:M.weather_code[i],t:M.temperature_2m_max[i],n:M.temperature_2m_min[i],p:M.precipitation_sum[i],v:M.wind_gusts_10m_max[i]}};
 
@@ -292,7 +292,7 @@ function lecture(){const d0=jourDe(Date.now()),js=[...Array(NJ)].map((_,i)=>plus
    if(["debut","monte","vite","fort"].includes(e))pic=Math.max(pic,q);o.push({q,n,e})});return o});
  return js.map((d,i)=>({d,i,r:parR.map(x=>x[i])}))}
 const ORDRE=["vite","debut","monte","fort","haut","baisse"];
-function phrase(j){const t=T[l],x=j.r.map((r,k)=>r&&{...r,k:RIV[k].k}).filter(Boolean);if(!x.length)return j.i?t.sans:t.illis;const g=ORDRE.map(e=>[e,x.filter(r=>r.e===e)]).filter(a=>a[1].length);if(!g.length)return x.every(r=>r.n<.6)?t.basse:t.calme;return cap(g.map(([e,a])=>a.map(r=>t.r[r.k]).join(t.et)+" "+t.e[e][a.length>1?1:0]).join(", "))}
+function phrase(j){const t=T[l],x=j.r.map((r,k)=>r&&{...r,k:RIV[k].k}).filter(Boolean);if(!x.length)return lu?(j.i?t.sans:t.illis):t.lit;const g=ORDRE.map(e=>[e,x.filter(r=>r.e===e)]).filter(a=>a[1].length);if(!g.length)return x.every(r=>r.n<.6)?t.basse:t.calme;return cap(g.map(([e,a])=>a.map(r=>t.r[r.k]).join(t.et)+" "+t.e[e][a.length>1?1:0]).join(", "))}
 function ciel(m){const t=T[l],o=[];if(!m)return"";if([71,73,75,77,85,86].includes(m.c))o.push(t.neige);else if(m.p>=8)o.push(t.mm(nb(m.p)));if(m.v>=50)o.push(t.raf(nb(m.v)));if(m.n<=-3)o.push(t.gel(nb(m.n)));return o.join(", ")}
 const NUAGE="M7.500 18.500h9.300a3.700 3.700 0 0 0 .6-7.350 5.500 5.500 0 0 0-10.700-.9A4.200 4.200 0 0 0 7.500 18.500z",HAUT="M7.500 14.500h9.300a3.500 3.500 0 0 0 .5-6.950 5.300 5.300 0 0 0-10.300-.8A3.900 3.900 0 0 0 7.500 14.500z";
 const ICI={soleil:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3.200v1.600M12 19.200v1.600M3.200 12h1.600M19.200 12h1.600M5.800 5.800l1.100 1.100M17.100 17.100l1.100 1.100M18.200 5.800l-1.100 1.100M6.900 17.100l-1.100 1.100",mi:"M8 9.700A3.600 3.600 0 0 1 14.600 7M10.500 2.800v1.300M4.300 9h1.300M5.900 4.500l1 1M15.200 4.500l-1 1M8.500 19.500h8a3.300 3.300 0 0 0 .5-6.550 4.900 4.900 0 0 0-9.500-.7A3.700 3.700 0 0 0 8.500 19.500z",nuage:NUAGE,brume:"M4 9h13M7 13h13M4 17h13",pluie:HAUT+"M9 17.500l-.8 2.500M13 17.500l-.8 2.500M17 17.500l-.8 2.500",neige:HAUT+"M8.500 18h.01M12 20h.01M15.500 18h.01",orage:HAUT+"M12.500 12l-2.200 4h3.200l-2.200 4"};
@@ -350,6 +350,8 @@ function vf(){const t=T[l],N=NUMERO[l].vf,z=$("c-vf");z.textContent="";const ol=
  const n=Object.keys(rep).length;if(n===N.q.length){const s=N.q.filter((q,i)=>rep[i]===q.v).length;const p=el("p","score",N.fin[s]);p.setAttribute("role","status");z.append(p)}}
 $("part").onclick=async()=>{const b=$("part"),d={title:"Filon · Science & Pêche",text:$("accroche").textContent,url:ADRESSE};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);b.textContent=T[l].copie;setTimeout(()=>b.textContent=T[l].part,1800)}}catch(e){}};
 for(const b of document.querySelectorAll("[data-l]"))b.onclick=()=>{l=b.dataset.l;try{localStorage.setItem("langue",l)}catch(e){}textes();semaine_();rivieres();journee()};
+/* tout de suite l'instantané de la parution s'il est récent, puis le direct le remplace */
+if(frais()){D=secours(I.prev);ERR=I.err;M=I.meteo}
 $("maison").href=ACCUEIL;textes();semaine_();
 let tr;const revoir=()=>{clearTimeout(tr);tr=setTimeout(()=>{rivieres();journee()},50)};new ResizeObserver(revoir).observe($("semaine"));new ResizeObserver(revoir).observe($("arc"));
 const charger_=()=>Promise.all([lireDebits(),lireMeteo()].map(p=>p.then(()=>{semaine_();revoir()},()=>{})));charger_();
