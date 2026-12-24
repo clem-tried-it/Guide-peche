@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Les débits</title>
+<title>Débits</title>
 <meta name="description" content="Meuse, Sambre et Eau d'Heure : débits en direct et météo du prochain créneau de 17 h.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#16232b">
@@ -59,7 +59,7 @@ main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}
 <div class="page">
 <img class="fond" id="nuit" width="1290" height="1560" alt=""><img class="fond" id="terre" width="1290" height="1560" alt="">
 <main>
-  <h1 data-t="titre">Les débits</h1>
+  <h1 data-t="titre">Débits</h1>
   <div class="haut"><dl><dt data-t="indice">Indice débit</dt><dd id="indice">—</dd></dl><button type="button" id="encore"></button></div>
   <div class="mot" aria-live="polite"><p id="phase"></p><p id="ecart"></p></div>
   <svg id="trait" role="img"></svg>
@@ -77,13 +77,13 @@ const KIWIS="https://hydrometrie.wallonie.be/services/KiWIS/KiWIS?service=kister
 const METEO="https://api.open-meteo.com/v1/forecast?latitude=50.41&longitude=4.44&hourly=apparent_temperature,surface_pressure,wind_speed_10m,precipitation&daily=sunrise,sunset&past_days=1&forecast_days=3&timezone=Europe%2FBrussels&timeformat=unixtime";   // Charleroi
 const $=i=>document.getElementById(i), TZ="Europe/Brussels", H=36e5, J=864e5;
 const T={
-fr:{loc:"fr-BE",titre:"Les débits",indice:"Indice débit",normal:"débit normal",hier:"hier ",h:n=>n+" h",ecart:"en 24 h",attente:"Lecture en cours",panne:"Relevé indisponible",encore:"Actualiser",
+fr:{loc:"fr-BE",titre:"Débits",indice:"Indice débit",normal:"débit normal",hier:"hier ",h:n=>n+" h",ecart:"en 24 h",attente:"Lecture en cours",panne:"Relevé indisponible",encore:"Actualiser",
  stable:"Stable",hausse:"En hausse",baisse:"En baisse",debut:"Début de montée",montee:"Montée",decrue:"Début de décrue",ideal:"Débit idéal",vite:"Montée rapide",riv:n=>n+" rivières",
  noms:["Meuse","Sambre","Eau d’Heure"],pluie:["Aucune","Faibles","Modérées","Fortes"],perime:"Prévision indisponible",
  lab:["Ressenti","Vent","Pression","Précipitations de 16 à 19 h"],dp:["en baisse sur 24 h","stable sur 24 h","en hausse sur 24 h"],sol:"Lever et coucher du soleil",
  aria:(a,b,c)=>"Indice débit sur 10 jours : entre "+a+" et "+b+", "+c+" au dernier relevé. 1 = débit normal de saison.",
  pied:["Débits et photos aériennes : Service public de Wallonie, CC\u00a0BY\u00a04.0. Météo à Charleroi : ",". Relief\u00a0×\u00a013 : Copernicus."]},
-en:{loc:"en-GB",titre:"River flows",indice:"Flow index",normal:"normal flow",hier:"yesterday ",h:n=>n+":00",ecart:"in 24 h",attente:"Reading…",panne:"No reading available",encore:"Refresh",
+en:{loc:"en-GB",titre:"Flows",indice:"Flow index",normal:"normal flow",hier:"yesterday ",h:n=>n+":00",ecart:"in 24 h",attente:"Reading…",panne:"No reading available",encore:"Refresh",
  stable:"Steady",hausse:"Rising",baisse:"Falling",debut:"Starting to rise",montee:"Still rising",decrue:"Starting to drop",ideal:"Ideal flow",vite:"Rising fast",riv:n=>n+" rivers",
  noms:["Meuse","Sambre","Eau d’Heure"],pluie:["None","Light","Moderate","Heavy"],perime:"No forecast available",
  lab:["Feels like","Wind","Pressure","Precipitation, 16:00 to 19:00"],dp:["falling over 24 h","steady over 24 h","rising over 24 h"],sol:"Sunrise and sunset",
