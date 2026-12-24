@@ -801,8 +801,8 @@ def langue_de_l_appareil_au_premier_lancement(nav):
 @essai
 def accueil_le_bouton_de_langue_change_les_trois_vues(nav):
     p = Page(nav, locale="en-GB", vue="")
-    assert p.js("!!document.querySelector('#langs button[data-lang=fr]')"), "pas de bouton de langue sur l'accueil"
-    p.pg.click("#langs button[data-lang=fr]")
+    assert p.js("!!document.querySelector('.hm-top .langues [data-lang=fr]')"), "pas de bouton de langue sur l'accueil"
+    p.pg.click(".hm-top .langues [data-lang=fr]")
     accueil = (p.texte("#homeTitle"), p.texte("#goMap b i"))
     p.pg.click("#goMap")
     p.attendre("map")
@@ -819,8 +819,8 @@ def accueil_le_bouton_de_langue_change_les_trois_vues(nav):
 @essai
 def langue_choisie_retenue_au_rechargement(nav):
     p = Page(nav, locale="en-GB", vue="")
-    assert p.js("!!document.querySelector('#langs button[data-lang=fr]')"), "pas de bouton de langue sur l'accueil"
-    p.pg.click("#langs button[data-lang=fr]")
+    assert p.js("!!document.querySelector('.hm-top .langues [data-lang=fr]')"), "pas de bouton de langue sur l'accueil"
+    p.pg.click(".hm-top .langues [data-lang=fr]")
     p.ouvrir()
     titre = p.texte("#homeTitle")
     p.fermer()
@@ -830,14 +830,14 @@ def langue_choisie_retenue_au_rechargement(nav):
 @essai
 def langue_changee_dans_la_3d_sans_perdre_la_vue(nav):
     p = Page(nav, locale="en-GB")
-    assert p.js("!!document.getElementById('bLang')"), "pas de bouton de langue dans la 3D"
+    assert p.js("!!document.querySelector('#diveMoreP .langues')"), "pas de bouton de langue dans la 3D"
     p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
     p.eau("teintée")
     a = p.etat()
-    p.pg.click("#bLang")
+    p.pg.click("#diveMoreP .langues [aria-pressed=false]")
     fr = (p.js(BOUTONS), p.texte("#hudBed"))
     b = p.etat()
-    p.pg.click("#bLang")
+    p.pg.click("#diveMoreP .langues [aria-pressed=false]")
     en = p.js(BOUTONS)
     p.fermer()
     assert fr[0] == BOUTONS_FR, "en français : %s" % fr[0]
@@ -849,10 +849,10 @@ def langue_changee_dans_la_3d_sans_perdre_la_vue(nav):
 @essai
 def carte_bouton_de_langue_et_nombres(nav):
     p = Page(nav, locale="en-GB", vue="map")
-    assert p.js("!!document.getElementById('mapLang')"), "pas de bouton de langue sur la carte"
+    assert p.js("!!document.querySelector('#mapMoreP .langues')"), "pas de bouton de langue sur la carte"
     touche_la_carte(p)
     en = (p.texte("#mapTicks"), p.texte("#mapRead"))
-    p.pg.click("#mapLang")              # ouvrir un tiroir enlève la lecture : on touche de nouveau, après le délai du double toucher
+    p.pg.click("#mapMoreP .langues [aria-pressed=false]")              # ouvrir un tiroir enlève la lecture : on touche de nouveau, après le délai du double toucher
     referme(p, "#mapMoreP")
     p.pg.wait_for_timeout(400)
     touche_la_carte(p)
@@ -893,7 +893,7 @@ def langue_changee_pendant_la_visite_sans_l_arreter(nav):
     p.pg.click("#bTour")
     p.js("layLoad()")
     p.avance(10.5)
-    p.js("document.getElementById('bLang').click()")
+    p.js("document.querySelector('#diveMoreP .langues [aria-pressed=false]').click()")
     p.avance(1.8)
     e, bouton, titre = p.etat(), p.texte("#bTour"), p.js("__t.titre()")
     p.fermer()
@@ -906,7 +906,7 @@ def carte_deja_ouverte_puis_langue_changee_dans_la_3d(nav):
     p = Page(nav, locale="en-GB", vue="map")
     p.pg.click("#mapDive")
     p.attendre("3d")
-    p.pg.click("#bLang")
+    p.pg.click("#diveMoreP .langues [aria-pressed=false]")
     p.pg.click("#bMap")
     p.pg.wait_for_timeout(300)
     vu = (p.texte("#mapTicks"), p.texte("#mapTitle"), p.texte("#mapLines b"))
@@ -1002,15 +1002,15 @@ def mode_d_emploi_bouton_de_langue_dans_sa_barre(nav):
     """17/12/2026, Clément : « pas possibilité de le mettre en anglais ». Le bouton propose l'autre langue, écrite dans cette langue."""
     p = Page(nav, locale="fr-BE", vue="")
     p.pg.click("#goGuide")
-    assert p.js("!!document.getElementById('guideLang')"), "pas de bouton de langue dans la barre du mode d'emploi"
+    assert p.js("!!document.querySelector('#guide .gbar .langues')"), "pas de bouton de langue dans la barre du mode d'emploi"
     lire = """(() => { const a = [...document.querySelectorAll('#guide article')].filter(x => x.offsetParent !== null);
-               const b = document.getElementById('guideLang'), r = b.getBoundingClientRect();
+               const b = document.querySelector('#guide .gbar .langues'), r = b.getBoundingClientRect();
                return [document.documentElement.lang, a.map(x => x.dataset.lang), b.textContent.trim(), b.lang, r.top < 80 && r.width > 0, location.hash]; })()"""
     avant = p.js(lire)
-    p.pg.click("#guideLang")
+    p.pg.click("#guide .gbar .langues [aria-pressed=false]")
     apres = p.js(lire)
     garde = p.js("localStorage.getItem('riverbed.lang')")
-    p.pg.click("#guideLang")
+    p.pg.click("#guide .gbar .langues [aria-pressed=false]")
     retour = p.js(lire)
     p.fermer()
     assert avant == ["fr", ["fr"], "EN", "en", True, "#guide"], "avant : %s" % avant
@@ -1327,7 +1327,7 @@ def situation_quatre_choix_et_change_courant_et_carnassiers(nav):
     p.pg.click("#mapDive")
     p.attendre("3d")
     trois = (p.js("[...document.querySelectorAll('#divePanel [role=radio]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.sit)"), p.js("__lay__.etat().sit"))
-    p.pg.click("#bLang")
+    p.pg.click("#diveMoreP .langues [aria-pressed=false]")
     anglais = p.js("[...document.querySelectorAll('#divePanel [role=radio]')].map(b => b.textContent.trim())")
     erreurs = p.erreurs
     p.fermer()
@@ -3022,7 +3022,7 @@ def accueil_onglet_reglementation_ou_la_peche_est_interdite(nav):
         vu = p.js("""(() => { const v = document.getElementById('regl'), a = [...v.querySelectorAll('article')].filter(x => x.offsetParent !== null);
                     return [!v.hidden, location.hash, a.map(x => x.dataset.lang), a[0] ? a[0].querySelector('h1').textContent.trim() : '', a[0] ? a[0].innerText.length : 0,
                       a[0] ? a[0].innerText : '', a[0] ? [...a[0].querySelectorAll('a[href]')].map(l => l.href) : []]; })()""")
-        p.pg.click("#reglLang")
+        p.pg.click("#regl .gbar .langues [aria-pressed=false]")
         autre = p.js("[document.documentElement.lang, [...document.querySelectorAll('#regl article')].filter(x => x.offsetParent !== null).map(x => x.dataset.lang)]")
         p.pg.click("#reglBack")
         retour = p.js("!document.getElementById('home').hidden && document.getElementById('regl').hidden")

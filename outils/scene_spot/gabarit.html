@@ -40,11 +40,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 .hm-hero img{position:absolute;left:0;top:22px;width:100%;height:calc(100% - 22px);object-fit:cover;object-position:46.5% 50%}
 .hm-hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:66px;background:linear-gradient(rgba(21,18,14,0),#15120e)}
 .hm-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:10px 16px 0}
-#maison{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0 -7px;padding-right:12px;font-weight:600;font-size:15px;line-height:1.2}
+#maison{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 -7px;padding-right:12px;font-weight:600;font-size:15px;line-height:1.2}
 #homeKicker{margin:0;padding-top:1px;max-width:29ch;font-size:13.5px;line-height:1.32;color:#dbe2e1}
-#langs{display:flex;flex:none;gap:2px;margin:-4px -8px 0 0}
-#langs button{min-width:44px;height:44px;padding:0;border:0;background:none;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;cursor:pointer;touch-action:manipulation}
-#langs button[aria-pressed="true"]{color:#fff;box-shadow:inset 0 -2px 0 #a9d6e6}
+/* FR EN : même place et même dessin sur chaque page de Science & Pêche */
+.langues{display:flex;flex:none;gap:2px}
+.langues button[data-lang]{position:relative;width:44px;height:44px;padding:0;border:0;background:none;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation}
+.langues button[data-lang][aria-pressed="true"]{color:#fff}
+.langues button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:#a9d6e6}
+.hm-top .langues{position:absolute;top:0;right:calc(8px + env(safe-area-inset-right,0px));text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
 #homeTitle{position:relative;z-index:1;margin:0 16px;max-width:9em;font-weight:800;font-size:clamp(36px,11.9cqw,64px);line-height:.96;letter-spacing:-.035em;color:#fff}
 .hm-body{position:relative;margin-top:-1px;background:#15120e;display:grid;gap:13px;padding:3px 0 13px}
 .hm-lead{margin:0 16px;max-width:62ch;font-size:14.6px;line-height:1.42;color:#ddd5c5}
@@ -68,7 +71,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 @container (max-width:699.9px){.hm-hero{flex-basis:262px}.hm-links{grid-template-columns:1fr 1fr 1fr;gap:3px;margin:0}.hm-link,.hm-link:first-child{flex-direction:column;justify-content:flex-start;gap:5px;padding:10px 6px 9px;border:0;background:#211c16;text-align:center}.hm-link small{display:none}.hm-link b{font-size:13.5px;line-height:1.2}}
 @container (min-width:700px){
 .hm-hero{flex-basis:470px}.hm-hero img{top:38px;height:calc(100% - 38px)}
-.hm-top{padding:22px 36px 0}#homeKicker{max-width:none;font-size:15px;padding-top:10px}#langs{margin-top:0}
+.hm-top{padding:22px 36px 0}#homeKicker{max-width:none;font-size:15px;padding-top:10px}.hm-top .langues{top:16px;right:28px}#maison{margin-top:-6px}
 #homeTitle{margin:0 36px;font-size:clamp(62px,9.4cqw,100px)}
 .hm-body{gap:26px;padding:14px 0 28px}
 .hm-lead{margin:0 36px;font-size:18px}
@@ -82,7 +85,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 }
 @container (min-width:1080px){
 .hm-hero{flex:1 0 440px}.hm-hero img{top:0;height:100%;object-position:50% 38%}
-.hm-top{padding:26px 48px 0}
+.hm-top{padding:26px 48px 0}.hm-top .langues{right:40px}#maison{margin-top:-10px}
 #homeTitle{margin:2px 48px 0;max-width:none;white-space:nowrap;font-size:clamp(72px,6.95cqw,120px)}
 .hm-body{grid-template-columns:minmax(260px,1.02fr) minmax(0,2.35fr) minmax(250px,1fr);gap:0 40px;padding:20px 48px 22px;align-items:stretch}
 .hm-lead{margin:0;font-size:16.5px;line-height:1.5}
@@ -102,7 +105,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     <img src="accueil-riviere.jpg" alt="" fetchpriority="high">
     <div class="hm-top">
       <div><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt" target="_blank" rel="noopener">Science &amp; Pêche</a><p id="homeKicker">Riverbed survey · one point every 50 cm</p></div>
-      <div id="langs" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
+      <div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
     </div>
     <h1 id="homeTitle">%%TITLE%%</h1>
   </header>
@@ -126,8 +129,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 /* Mode d'emploi et réglementation : même habillage que l'accueil */
 #guide,#regl{overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);-webkit-user-select:text;user-select:text;font-family:var(--ui)}
 #guide .gbar,#regl .gbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;height:48px;padding:0 8px 0 2px;background:rgba(21,18,14,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
-#guideBack,#guideLang,#reglBack,#reglLang{flex:none;min-width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;font:600 14.5px/1 var(--ui);color:var(--accent);cursor:pointer;touch-action:manipulation}
-#guideLang,#reglLang{margin-left:auto}
+#guideBack,#reglBack{flex:none;min-width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;font:600 14.5px/1 var(--ui);color:var(--accent);cursor:pointer;touch-action:manipulation}
+.gbar .langues{margin-left:auto}
 #guideBack span,#reglBack span{display:none}
 #guideBack::before,#reglBack::before{content:"";width:11px;height:11px;margin-left:5px;border:solid currentColor;border-width:0 0 2.4px 2.4px;transform:rotate(45deg)}
 #guide .gbar b,#regl .gbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px/1.2 var(--ui);letter-spacing:-.012em;color:#fff}
@@ -184,7 +187,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 #guide .glien{min-height:46px;padding:0 18px;border:0;background:var(--accent);color:var(--on);font:600 15px/1 var(--ui);cursor:pointer}
 </style>
 <section id="guide" class="view" hidden>
-  <div class="gbar"><button type="button" id="guideBack" data-ta="back" aria-label="Back"><span data-t="home">Home</span></button><b data-t="guideBar">How to use this page</b><button type="button" id="guideLang"></button></div>
+  <div class="gbar"><button type="button" id="guideBack" data-ta="back" aria-label="Back"><span data-t="home">Home</span></button><b data-t="guideBar">How to use this page</b><div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div></div>
   <article class="gcarte" data-lang="fr" lang="fr">
     <h1>Mode d'emploi</h1>
     <p class="lead">Cette page sert à préparer une sortie carnassiers. Pour commencer, elle couvre la confluence de la Sambre et de la Meuse, à Namur, qui sert d'exemple dans tout ce mode d'emploi&nbsp;; d'autres coins de rivière suivront. Avant d'arriver au bord de l'eau, elle montre où ça tire, où c'est calme et où le poisson a le plus de chances de se tenir, selon le débit du jour. Elle vous est offerte par Clément.</p>
@@ -2087,7 +2090,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
   </article>
 </section>
 <section id="regl" class="view" hidden>
-  <div class="gbar"><button type="button" id="reglBack" data-ta="back" aria-label="Back"><span data-t="home">Home</span></button><b data-t="reglBar">Fishing rules</b><button type="button" id="reglLang"></button></div>
+  <div class="gbar"><button type="button" id="reglBack" data-ta="back" aria-label="Back"><span data-t="home">Home</span></button><b data-t="reglBar">Fishing rules</b><div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div></div>
   <article data-lang="fr" lang="fr"><h1>Où la pêche est interdite</h1><p class="lead">Ce qui est en rouge sur la carte et dans la 3D, dit en mots.</p><p>Partout en Wallonie, sans qu'aucun panneau ne soit nécessaire, la pêche est interdite&nbsp;:</p><ul><li>dans les <b>écluses</b>&nbsp;;</li><li>dans les <b>passes à poissons</b> et les autres passages aménagés pour les poissons, et à moins de <b>50&nbsp;m</b> autour, sur toute la largeur de l'eau&nbsp;;</li><li>sur les <b>barrages et déversoirs</b>, et jusqu'à <b>50&nbsp;m en aval</b>, en eaux calmes&nbsp;;</li><li>du haut des <b>ponts et passerelles</b> qui enjambent les voies hydrauliques&nbsp;;</li><li>à moins de <b>50&nbsp;m d'un concours</b>, pendant le concours et les deux heures avant.</li></ul><p>S'y ajoutent des lieux nommés&nbsp;:</p><ul><li><b>Meuse, en aval du barrage de Lixhe</b>&nbsp;: en rive droite jusqu'à la limite avec la Flandre, en rive gauche jusqu'au croisement de la rue de Halle et du quai du barrage&nbsp;;</li><li><b>Ourthe</b>&nbsp;: entre le barrage et le pont de Nisramont, et en aval du barrage des Grosses Battes, à Angleur, jusqu'au pont des Grosses Battes&nbsp;;</li><li><b>Amblève</b>&nbsp;: à moins de 50&nbsp;m en aval de la cascade de Coo&nbsp;;</li><li><b>Semois</b>&nbsp;: à Bouillon, de la Vanne des Bains au pont de France, ainsi que sur le barrage à aiguilles et jusqu'à 50&nbsp;m en aval&nbsp;; sur toute la largeur, de 20&nbsp;m en amont de l'embouchure de la noue des Ilions jusqu'au pont de la N832 à Cugnon&nbsp;; et, du 1<sup>er</sup> samedi de mars au vendredi qui précède le 1<sup>er</sup> samedi de juin, en entrant dans le lit&nbsp;;</li><li><b>Ruisseau de Neufchâteau</b>&nbsp;: en aval du moulin Klepper, et dans la partie amont du lac de Neufchâteau, frayère comprise&nbsp;;</li><li>l'<b>île Monsin</b> (sauf le bord de l'esplanade Albert&nbsp;I<sup>er</sup>), les <b>noues</b> sauf celles de la Sambre et du Hemlot, les lacs de la <b>Gileppe</b> et d'<b>Eupen</b>, le <b>Ry de Rome</b>&nbsp;;</li><li>les <b>frayères</b> cartographiées par le SPW&nbsp;: sur la Meuse à Lanaye, Chokier, Maizeret, Moniat, au Colébi, à Hermeton-sur-Meuse et aux îles Dossay et de Bourie&nbsp;; sur la Mehaigne, à sa confluence avec la Meuse&nbsp;; sur la Semois, au Hanneton&nbsp;;</li><li>en zone d'eaux vives, les cours d'eau qui traversent un <b>bois soumis au régime forestier</b>, sauf les parties listées à l'annexe&nbsp;4 de l'arrêté.</li></ul><p>D'autres zones sont signalées sur place par un panneau.</p><p class="src">Sources&nbsp;: Maison wallonne de la pêche, page «&nbsp;Interdictions&nbsp;», mise à jour du 24&nbsp;juin 2026 (<a href="https://www.maisondelapeche.be/fr/pratiques-interdites">maisondelapeche.be</a>)&nbsp;; frayères et zones en rouge sur la carte et dans la 3D&nbsp;: SPW, carte de la législation sur la pêche, lue le 18&nbsp;décembre 2026.</p></article>
   <article data-lang="en" lang="en"><h1>Where fishing is banned</h1><p class="lead">What is red on the map and in the 3D view, put into words.</p><p>Everywhere in Wallonia, with no sign needed, fishing is banned:</p><ul><li>in <b>locks</b>;</li><li>in <b>fish passes</b> and the other ways built for fish, and less than <b>50&nbsp;m</b> around them, across the whole width of the water;</li><li>on <b>weirs and spillways</b>, and up to <b>50&nbsp;m downstream</b>, in slow waters;</li><li>from the top of <b>bridges and footbridges</b> over the waterways;</li><li>less than <b>50&nbsp;m from a competition</b>, while it lasts and for the two hours before.</li></ul><p>Named places are added:</p><ul><li><b>Meuse, downstream of the Lixhe dam</b>: on the right bank as far as the Flemish border, on the left bank as far as where rue de Halle meets the dam quay;</li><li><b>Ourthe</b>: between the dam and the Nisramont bridge, and downstream of the Grosses Battes dam, in Angleur, as far as the Grosses Battes bridge;</li><li><b>Amblève</b>: less than 50&nbsp;m downstream of the Coo waterfall;</li><li><b>Semois</b>: in Bouillon, from the Vanne des Bains to the Pont de France, and on the needle dam and up to 50&nbsp;m downstream; across the whole width, from 20&nbsp;m upstream of the mouth of the Ilions side channel to the N832 bridge in Cugnon; and, from the 1st Saturday of March to the Friday before the 1st Saturday of June, when wading into the riverbed;</li><li><b>Neufchâteau brook</b>: downstream of the Klepper mill, and in the upper part of the Neufchâteau lake, spawning ground included;</li><li><b>Monsin island</b> (except the edge of the Albert I esplanade), <b>side channels</b> except those of the Sambre and the Hemlot, the <b>Gileppe</b> and <b>Eupen</b> lakes, the <b>Ry de Rome</b>;</li><li>the <b>spawning grounds</b> mapped by the SPW: on the Meuse at Lanaye, Chokier, Maizeret, Moniat, the Colébi, Hermeton-sur-Meuse and the Dossay and Bourie islands; on the Mehaigne, where it joins the Meuse; on the Semois, at the Hanneton;</li><li>in fast-water areas, streams running through <b>woods under forest management</b>, except the parts listed in Annex&nbsp;4 of the decree.</li></ul><p>Other areas are signposted on site.</p><p class="src">Sources: Maison wallonne de la pêche, page “Interdictions”, updated 24 June 2026 (<a href="https://www.maisondelapeche.be/fr/pratiques-interdites">maisondelapeche.be</a>); spawning grounds and red areas on the map and in the 3D view: SPW, map of fishing legislation, read on 18 December 2026.</p></article>
 </section>
@@ -2394,7 +2397,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <button id="mapRegl" type="button"><b data-t="homeRegl">Fishing rules</b></button>
       <button data-reach="amont" type="button" hidden><b></b><small></small></button>
       <button data-reach="aval" type="button" hidden><b></b><small></small></button>
-      <button id="mapLang" type="button"></button>
+      <div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
     </div>
   </section>
   <nav id="mapDock" class="dock" aria-label="Tools" data-ta="tools">
@@ -2455,7 +2458,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <button id="bGuide" type="button"><b data-t="homeGuide">How to use this page</b></button>
       <button data-reach="amont" type="button" hidden><b></b><small></small></button>
       <button data-reach="aval" type="button" hidden><b></b><small></small></button>
-      <button id="bLang" type="button"></button>
+      <div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
     </div>
   </section>
   <nav id="diveDock" class="dock" aria-label="Tools" data-ta="tools">
@@ -2850,9 +2853,7 @@ function setLang(to, keep){
   for(const e of document.querySelectorAll("[data-tn]")) e.lastChild.nodeValue = txt(e.dataset.tn);      // the text that follows an icon
   for(const e of document.querySelectorAll("[data-ta]")) e.setAttribute("aria-label", txt(e.dataset.ta));
   for(const e of document.querySelectorAll("[data-tl]")) e.alt = txt(e.dataset.tl);
-  for(const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
-  const other = lang === "fr" ? "en" : "fr";     // inside the views, one button offers the other language, written in that language
-  for(const id of ["mapLang", "bLang", "guideLang", "reglLang"]){ const b = $(id), menu = id === "mapLang" || id === "bLang"; b.innerHTML = menu ? "<b>" + TEXT[other].langName + "</b>" : other.toUpperCase(); b.lang = other; b.setAttribute("aria-label", TEXT[other].switchTo); }
+  for(const b of document.querySelectorAll(".langues button")) b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
   for(const f of REPAINT) f();
 }
 
@@ -2929,7 +2930,6 @@ $("mapGuide").onclick = () => { guidePart("carte"); fromGuide = "map"; go("guide
 $("mapRegl").onclick = () => { fromGuide = "map"; go("regl"); $("regl").scrollTop = 0; };
 $("goRegl").addEventListener("click", e => { e.preventDefault(); fromGuide = "home"; go("regl"); $("regl").scrollTop = 0; });     // the fishing rules tab: to be written with the author
 $("reglBack").addEventListener("click", () => go(fromGuide));
-$("reglLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
 REPAINT.push(() => {                             // the names that come with the data of the spot
   $("homeKicker").textContent = META.place ? named("place") + txt("kickerPlace") : txt("kicker");
   $("homeTitle").textContent = !META.eau ? named("title") : named("title").replace(/([-–])(?=\S)/g, "$1⁠"); $("mapTitle").textContent = $("hudTitle").textContent = named("title"); $("mapGl").setAttribute("aria-label", named("mapTitle"));
@@ -2939,11 +2939,10 @@ for(const b of document.querySelectorAll("[data-reach]")){      // the reaches n
   b.hidden = false; b.onclick = () => goReach(to.id); const k = b.dataset.reach, word = META.sens !== 0 ? k : to.bief === me.bief ? k + "Part" : k + "Bief";      // no upstream nor downstream on a summit reach: previous and next
   REPAINT.push(() => { b.firstElementChild.textContent = txt(word); b.lastElementChild.textContent = to[lang]; });
 }
-for(const b of document.querySelectorAll("#langs button")) b.onclick = () => setLang(b.dataset.lang, true);
+for(const b of document.querySelectorAll(".langues button")) b.onclick = () => setLang(b.dataset.lang, true);
 if($("absentGo")) $("absentGo").onclick = () => go("home");
-$("mapLang").onclick = $("bLang").onclick = () => setLang(lang === "fr" ? "en" : "fr", true);
-$("guideLang").onclick = () => {                 // the guide keeps the reader on the same part, in the other language
-  const g = $("guide"), from = lang, to = lang === "fr" ? "en" : "fr", top = g.getBoundingClientRect().top + 80;
+for(const b of document.querySelectorAll("#guide .langues button")) b.onclick = () => {                 // the guide keeps the reader on the same part, in the other language
+  const g = $("guide"), from = lang, to = b.dataset.lang, top = g.getBoundingClientRect().top + 80; if(to === from) return;
   let here = null; for(const h of g.querySelectorAll('article.' + (g.classList.contains("p3d") ? "g3d" : "gcarte") + '[data-lang="' + from + '"] h2[id]')) if(h.getBoundingClientRect().top <= top) here = h.id;
   setLang(to, true);
   const t = here && $(here.replace(/-(fr|en)$/, "-" + to)); if(t) t.scrollIntoView({block: "start"}); else g.scrollTop = 0;
@@ -4149,7 +4148,7 @@ function frame(){
 /* ---------- 10. 3D: controls ---------- */
 function bind(){
   const cv = $("gl"); let look = null;
-  $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#analyse, #bTour, #bAna, #eau, #bLang, #bHide, #bMore")) tourTouch(); }, true);   // a touch on the scene hands the controls back
+  $("dive").addEventListener("pointerdown", e => { if(TOUR.on && !e.target.closest("#analyse, #bTour, #bAna, #eau, .langues, #bHide, #bMore")) tourTouch(); }, true);   // a touch on the scene hands the controls back
   let lastTap = null;
   cv.addEventListener("pointerdown", e => { if(look) return; look = {id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, t0:performance.now(), moved:false}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
   cv.addEventListener("pointermove", e => { if(!look || e.pointerId !== look.id || LP.fired) return;
