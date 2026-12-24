@@ -20,6 +20,8 @@ Ne jamais corriger une page directement : corriger la source, puis assembler. Le
    Si un import manque : `pip install --break-system-packages -q playwright opencv-python-headless numpy scipy`.
 2. **Ne rien répéter.** Lire tous les fichiers de `sources/filon/numeros/` : un poste, un leurre, une idée reçue ou une étude
    déjà utilisés ne reviennent pas avant trois mois.
+   Exception, le numéro 1 (27 décembre 2026) : la section `leurre` du numéro 0 reste, avec le grub, son image et la phrase de
+   l'auteur, « Rien de tel qu’un grub animé lentement le long d’une cassure ». Le leurre change à partir du numéro 2.
 3. **Choisir** ce qui aide vraiment à pêcher cette semaine-là : un poste, une idée sur l'heure, un leurre, quatre idées reçues.
    Rivières basses et claires, crue annoncée, gel, redoux : le choix en découle, et il se voit dans les textes.
 4. **Vérifier.** Chaque étude citée a été ouverte et lue (résumé au moins, en le disant dans `lues`). Chaque chiffre est dans

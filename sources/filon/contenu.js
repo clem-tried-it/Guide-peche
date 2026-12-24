@@ -10,8 +10,8 @@ fr:{
  heure:{sur:"Il sort quand le soleil se couche, il rentre quand il se lève",
   p:["Des chercheurs tchèques ont suivi cinq sandres tout un été, dans un lac de barrage. Le plus fidèle est sorti 101 fois du même abri, le plus souvent juste avant le coucher du soleil. Il chassait toute la nuit, puis rentrait au même endroit vers le lever."],
   apres:"C’était l’été et sans courant : à vérifier chez nous. En attendant, un sandre touché en plein jour mérite une croix sur la carte. Il y sera sans doute encore demain."},
- leurre:{sur:"Un gros grub qui brasse l’eau",p:["Sa longue queue ondule dès qu’il avance, même au ralenti, et encore quand il descend."],
-  dort:"De 12 à 20 cm, au ras du fond, sur une tête plus légère que d’habitude. Lent, avec de longues poses : les gros prennent souvent après dix secondes d’arrêt.",
+ leurre:{sur:"Rien de tel qu’un grub animé lentement le long d’une cassure",p:["Sa longue queue ondule dès qu’il avance, même au ralenti, et encore quand il descend."],
+  dort:"De 12 à 20 cm, au ras du fond, sur une tête plus légère que d’habitude. Suivez lentement le pied de la cassure, avec de longues poses : les gros prennent souvent après dix secondes d’arrêt.",
   monte:"De 12 à 20 cm, sur une tête ronde de 21 à 28 g. Blanc, puis rose dès que l’eau se teinte. Longez le bord sous la canne et repassez une heure plus tard : ils arrivent avec l’eau.",
   note:"Image : courant calculé autour du leurre. Les tourbillons, c’est sa queue."},
  vf:{sur:"Quatre idées reçues, quatre études",q:[
@@ -33,8 +33,8 @@ en:{
  heure:{sur:"Out at sunset, home at sunrise",
   p:["Czech researchers tracked five zander through a summer in a reservoir. The most faithful left the same shelter 101 times, mostly just before sunset. It hunted all night, then came back to the same place around sunrise."],
   apres:"That was summer, with no current: still to be checked here. Meanwhile, a zander met in broad daylight deserves a cross on the map. It will probably be there again tomorrow."},
- leurre:{sur:"A big grub that stirs the water",p:["Its long tail swims as soon as the lure moves, even very slowly, and keeps going on the drop."],
-  dort:"From 12 to 20 cm, tight to the bed, on a lighter head than usual. Slow, with long stops: big fish often take after ten still seconds.",
+ leurre:{sur:"Nothing beats a grub worked slowly along a drop-off",p:["Its long tail swims as soon as the lure moves, even very slowly, and keeps going on the drop."],
+  dort:"From 12 to 20 cm, tight to the bed, on a lighter head than usual. Follow the foot of the drop-off slowly, with long stops: big fish often take after ten still seconds.",
   monte:"From 12 to 20 cm, on a 21 to 28 g round head. White, then pink once the water colours up. Work along the bank under the rod tip and come back an hour later: they move in with the water.",
   note:"Picture: computed current around the lure. The whirls are its tail’s doing."},
  vf:{sur:"Four common beliefs, four studies",q:[
