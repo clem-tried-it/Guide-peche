@@ -341,7 +341,7 @@ def adapter(page, m):
     page, n = re.subn(r'<script[^>]*today\.js[^>]*></script>\n?', "", page)      # débits du jour : aucun ici, et le fichier manquerait
     assert n == 1, "today.js"
     for lang in ("en", "fr"):      # la phrase d'accueil du premier spot ne reste pas dans la source
-        avant = re.search(r'    homeLead: "Guide pêche, [^"]*",', page)
+        avant = re.search(r'    homeLead: "Science & Pêche, [^"]*",', page)
         assert avant, "homeLead"
         page = page.replace(avant.group(0), "    homeLead: %s," % json.dumps(m["mots"][lang]["homeLead"], ensure_ascii=False), 1).replace("    homeLead: ", "    homeLead : ", 1)
     page = page.replace("    homeLead : ", "    homeLead: ").replace("for pairs of flows (Sambre, Meuse)", "for pairs of flows")

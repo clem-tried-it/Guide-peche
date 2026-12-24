@@ -40,6 +40,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 .hm-hero img{position:absolute;left:0;top:22px;width:100%;height:calc(100% - 22px);object-fit:cover;object-position:46.5% 50%}
 .hm-hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:66px;background:linear-gradient(rgba(21,18,14,0),#15120e)}
 .hm-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:10px 16px 0}
+#maison{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0 -7px;padding-right:12px;font-weight:600;font-size:15px;line-height:1.2}
 #homeKicker{margin:0;padding-top:1px;max-width:29ch;font-size:13.5px;line-height:1.32;color:#dbe2e1}
 #langs{display:flex;flex:none;gap:2px;margin:-4px -8px 0 0}
 #langs button{min-width:44px;height:44px;padding:0;border:0;background:none;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;cursor:pointer;touch-action:manipulation}
@@ -100,13 +101,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
   <header class="hm-hero">
     <img src="accueil-riviere.jpg" alt="" fetchpriority="high">
     <div class="hm-top">
-      <p id="homeKicker">Riverbed survey · one point every 50 cm</p>
+      <div><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt" target="_blank" rel="noopener">Science &amp; Pêche</a><p id="homeKicker">Riverbed survey · one point every 50 cm</p></div>
       <div id="langs" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
     </div>
     <h1 id="homeTitle">%%TITLE%%</h1>
   </header>
   <div class="hm-body">
-    <p class="hm-lead" data-t="homeLead">Guide pêche, a fishing-spot analysis tool designed by Clément. It combines the shape of the bed, the current at today's flow, predator behaviour and the fishing rules, on a map and in 3D. Pick a view.</p>
+    <p class="hm-lead" data-t="homeLead">Science &amp; Pêche, a fishing-spot analysis tool designed by Clément. It combines the shape of the bed, the current at today's flow, predator behaviour and the fishing rules, on a map and in 3D. Pick a view.</p>
     <div id="homeBtns" class="hm-links">
       <a class="hm-link" id="goGuide" href="#guide"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.700v13.600c3.500-.2 6.500.3 8.500 1.800 2-1.500 5-2 8.500-1.800V4.700C17 4.500 14 5 12 6.500z"/><path d="M12 6.500v13.600"/></svg><span><b data-t="homeGuide">How to use this page</b><small data-t="homeGuideSub">Map, 3D, layers, settings: what each one is for</small></span></a>
       <a class="hm-link" id="goRegl" href="#regl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/></svg><span><b data-t="homeRegl">Fishing rules</b><small data-t="homeReglSub">Where fishing is banned</small></span></a>
@@ -2549,7 +2550,7 @@ const TEXT = {
   en: {
     amont: "Upstream", aval: "Downstream", amontPart: "Previous part", avalPart: "Next part", amontBief: "Previous reach", avalBief: "Next reach", wallMap: "Map of Wallonia", wallMapS: "all the rivers and canals", absentH: "This page is not ready yet", absentS: "This stretch of water has no 3D map yet. The map of Wallonia shows the ones that do.", absentGo: "See a reach that is ready", reglRead: d => "(Map read on " + d + ".)", switchTo: "Switch to English", langName: "English", language: "Language", dateLocale: "en-GB",
     kicker: "Riverbed survey · one point every 50 cm", kickerPlace: " · riverbed survey, one point every 50 cm",
-    homeLead: "Guide pêche, a fishing-spot analysis tool designed by Clément. It combines the shape of the bed, the current at today's flow, predator behaviour and the fishing rules, on a map and in 3D. Pick a view.",  // canal or lake: no measured flow, adapt the current part
+    homeLead: "Science & Pêche, a fishing-spot analysis tool designed by Clément. It combines the shape of the bed, the current at today's flow, predator behaviour and the fishing rules, on a map and in 3D. Pick a view.",  // canal or lake: no measured flow, adapt the current part
     homeRegl: "Fishing rules", homeReglSub: "Where fishing is banned", reglBar: "Fishing rules",
     homeAsk: "Request a spot", homeAskSub: "A GPS point, the waiting list",
     regTag: "official", regKey: "no fishing",
@@ -2673,7 +2674,7 @@ const TEXT = {
   fr: {
     amont: "Amont", aval: "Aval", amontPart: "Partie précédente", avalPart: "Partie suivante", amontBief: "Bief précédent", avalBief: "Bief suivant", wallMap: "Carte de Wallonie", wallMapS: "toutes les rivières et tous les canaux", absentH: "Cette page n'est pas encore prête", absentS: "Cet endroit n'a pas encore sa carte 3D. La carte de Wallonie montre ceux qui l'ont.", absentGo: "Voir un bief déjà prêt", reglRead: d => "(Carte lue le " + d + ".)", switchTo: "Passer en français", langName: "Français", language: "Langue", dateLocale: "fr-BE",
     kicker: "Relevé du fond · un point tous les 50 cm", kickerPlace: " · relevé du fond, un point tous les 50 cm",
-    homeLead: "Guide pêche, outil d'analyse de poste conçu par Clément. Il croise le relief du fond, le courant selon le débit du jour, le comportement des carnassiers et la réglementation, sur une carte et en 3D. Choisissez une vue.",  // canal ou lac : pas de débit mesuré, adapter la partie courant
+    homeLead: "Science & Pêche, outil d'analyse de poste conçu par Clément. Il croise le relief du fond, le courant selon le débit du jour, le comportement des carnassiers et la réglementation, sur une carte et en 3D. Choisissez une vue.",  // canal ou lac : pas de débit mesuré, adapter la partie courant
     homeRegl: "Réglementation", homeReglSub: "Où la pêche est interdite", reglBar: "Réglementation",
     homeAsk: "Demander un spot", homeAskSub: "Un point GPS, la file d'attente",
     regTag: "officiel", regKey: "pêche interdite",

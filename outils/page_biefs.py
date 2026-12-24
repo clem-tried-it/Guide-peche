@@ -101,8 +101,8 @@ def mots(m):
     long_ = {q: (nb(km, 1, q) + " km") if km >= 1 else f"{round(m['longueur_m'], -1):.0f} m" for q in ("fr", "en")}
     vers = {1: (", de l'amont vers l'aval", ", from upstream to downstream"), -1: (", de l'aval vers l'amont", ", from downstream to upstream")}.get(m.get("sens"), ("", ""))  # les parts suivent l'abscisse du SPW
     part = {"fr": f" C'est la partie {p[0]} sur {p[1]} de ce bief{vers[0]}." if p else "", "en": f" This is part {p[0]} of {p[1]} of this reach{vers[1]}." if p else ""}
-    fr = {"homeLead": f"Guide pêche, outil d'analyse de poste. Cette page montre le fond {du(voie['fr'])}{'' if seul else ', ' + bas(bief['fr'])}, sur {long_['fr']}, sur une carte et en 3D.{part['fr']} Le courant n'a pas été calculé ici. Choisissez une vue."}
-    en = {"homeLead": f"Guide pêche, a fishing-spot analysis tool. This page shows the bed of the {re.sub('^The ', '', voie['en'])}{'' if seul else ', from ' + bief['en']}, over {long_['en']}, on a map and in 3D.{part['en']} The current was not computed here. Pick a view."}
+    fr = {"homeLead": f"Science & Pêche, outil d'analyse de poste. Cette page montre le fond {du(voie['fr'])}{'' if seul else ', ' + bas(bief['fr'])}, sur {long_['fr']}, sur une carte et en 3D.{part['fr']} Le courant n'a pas été calculé ici. Choisissez une vue."}
+    en = {"homeLead": f"Science & Pêche, a fishing-spot analysis tool. This page shows the bed of the {re.sub('^The ', '', voie['en'])}{'' if seul else ', from ' + bief['en']}, over {long_['en']}, on a map and in 3D.{part['en']} The current was not computed here. Pick a view."}
     pente = m["level"].get("slope")
     if pente is not None and 8 <= abs(pente) <= 100:  # mesurée sur les lectures du relevé laser proches du niveau retenu
         cm, haut = round(abs(pente) / 5) * 5, pente < 0
@@ -237,7 +237,7 @@ def index(sortie, ordre):
         L.append(q)
     poser(os.path.join(sortie, "lieux.js"), "window.LIEUX=" + json.dumps(L, ensure_ascii=False, separators=(",", ":")) + ";")
     h = open(os.path.join(ICI, "scene_spot", "gabarit.html"), encoding="utf-8").read()
-    h = h.replace("/*META*/", "LIEU.meta").replace("%%TITLE%%", "Guide pêche")
+    h = h.replace("/*META*/", "LIEU.meta").replace("%%TITLE%%", "Science &amp; Pêche")
     assert h.count('<script src="today.js"></script>\n') == 1 and h.count('<footer data-t="homeFoot">') == 1 and h.count('<section id="home" class="view">') == 1
     h = h.replace('<footer data-t="homeFoot">', SUITE + '<footer data-t="homeFoot">').replace('<section id="home" class="view">', STYLE + ABSENT + '<section id="home" class="view">')
     h = h.replace('<script src="today.js"></script>\n', CHARGEUR)
