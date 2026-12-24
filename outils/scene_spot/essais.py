@@ -1004,7 +1004,7 @@ def mode_d_emploi_bouton_de_langue_dans_sa_barre(nav):
     p.pg.click("#goGuide")
     assert p.js("!!document.querySelector('#guide .gbar .langues')"), "pas de bouton de langue dans la barre du mode d'emploi"
     lire = """(() => { const a = [...document.querySelectorAll('#guide article')].filter(x => x.offsetParent !== null);
-               const b = document.querySelector('#guide .gbar .langues'), r = b.getBoundingClientRect();
+               const b = document.querySelector('#guide .gbar .langues [aria-pressed=false]'), r = b.getBoundingClientRect();
                return [document.documentElement.lang, a.map(x => x.dataset.lang), b.textContent.trim(), b.lang, r.top < 80 && r.width > 0, location.hash]; })()"""
     avant = p.js(lire)
     p.pg.click("#guide .gbar .langues [aria-pressed=false]")
