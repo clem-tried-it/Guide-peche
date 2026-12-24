@@ -907,9 +907,12 @@ const ouverture=(e,d)=>{const y=+d.slice(0,4),juin=samedi1(y,6);if(e==="silure")
 const TAG=["darse","barrage","rencontre","abri","anse","obstacle","fosse","cassure","pointe","plage","plateau","courbe","plongeante"];
 const lire2=a=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/1e5,y/1e5])}return o};
 const ap=s=>s.replace(/'/g,"’");
+const spotVoisin=(S,v,p,d)=>{let m=null;for(const s of S)if(s.v===v){const x=km(s,p);if(x<d){d=x;m=s}}return m};
 function charger(D){
  const S=D.spots.map((o,i)=>({i,la:o[0]/1e5,lo:o[1]/1e5,v:D.voies[o[2]],st:o[3],sys:o[3]>=0?o[3]:D.voies[o[2]][2]==="l"?"l":o[3]===-2?"y":"c",lieu:ap(D.lieux[o[4]]),rep:o[5]<0?"":ap(D.lieux[o[5]]),riv:o[6],tg:TAG.filter((_,k)=>o[7]>>k&1),eau:o[8]/10,den:o[9]/10,sous:o[10]/10,surf:o[11],note:o[12],fl:o[13],pa:{la:(o[0]+o[14])/1e5,lo:(o[1]+o[15])/1e5},pt:o[16],mar:o[17],lan:o[18],ba:{la:(o[0]+o[19])/1e5,lo:(o[1]+o[20])/1e5}}));
- return{spots:S,eaux:D.eaux.map(e=>({v:D.voies[e[0]],st:e[1],l:e[2].map(lire2)})),lacs:D.lacs.map(lire2),interdit:D.interdit.map(lire2),departs:D.departs.map(x=>({n:ap(x[0]),la:x[1]/1e4,lo:x[2]/1e4,r:x[3],k:plat(x[0])})),arrets:D.arrets.map(a=>({t:a[0][0],auto:a[0].includes("*")||a[0][0]==="a",shop:a[0].includes("+"),la:a[1]/1e4,lo:a[2]/1e4,n:a[3],h:D.horaires[a[4]]}))}}
+ /* chaque morceau de rivière prend la station de ses spots : la Meuse change de station à Namur */
+ const eaux=D.eaux.flatMap(e=>{const v=D.voies[e[0]],o={};for(const l of e[2].map(lire2)){const q=l[l.length>>1],s=e[1]<0?null:spotVoisin(S,v,{la:q[0],lo:q[1]},9);(o[s?s.st:e[1]]=o[s?s.st:e[1]]||[]).push(l)}return Object.entries(o).map(([st,l])=>({v,st:+st,l}))});
+ return{spots:S,eaux,lacs:D.lacs.map(lire2),interdit:D.interdit.map(lire2),departs:D.departs.map(x=>({n:ap(x[0]),la:x[1]/1e4,lo:x[2]/1e4,r:x[3],k:plat(x[0])})),arrets:D.arrets.map(a=>({t:a[0][0],auto:a[0].includes("*")||a[0][0]==="a",shop:a[0].includes("+"),la:a[1]/1e4,lo:a[2]/1e4,n:a[3],h:D.horaires[a[4]]}))}}
 
 /* --- Débits : mêmes règles que le widget « Rivières » et la page des débits --- */
 const STA=[
@@ -1028,7 +1031,7 @@ function decoder(h,S){try{const m=String(h||"").match(/r1\.([\w-]+)/);if(!m)retu
 function eauDe(X,p){const k=Math.cos(p.la*Math.PI/180),seg=(a,b)=>{const ax=(a[1]-p.lo)*k,ay=a[0]-p.la,dx=(b[1]-a[1])*k,dy=b[0]-a[0],n=dx*dx+dy*dy,u=n?borne(-(ax*dx+ay*dy)/n,0,1):0;return Math.hypot(ax+u*dx,ay+u*dy)*111.2};let m=null,d=.4;
  for(const e of X.eaux)for(const l of e.l)for(let i=1;i<l.length;i++){const x=seg(l[i-1],l[i]);if(x<d){d=x;m={v:e.v,st:e.st}}}
  for(const l of X.lacs){let dans=false,x=9;for(let i=0,j=l.length-1;i<l.length;j=i++){const a=l[i],b=l[j];x=Math.min(x,seg(a,b));if((a[0]>p.la)!==(b[0]>p.la)&&p.lo<(b[1]-a[1])*(p.la-a[0])/(b[0]-a[0])+a[1])dans=!dans}if(dans||x<Math.min(d,.15)){m={v:null,st:-1};d=0}}
- return m}
+ if(m&&m.v&&m.st>=0){const s=spotVoisin(X.spots,m.v,p,3);if(s)m.st=s.st}return m}
 const NMAX=60;
 /* Envoyés par la Carte ou une vue 3D : #spots=50.36371,4.33310,Nom;… ; rien ne passe par un serveur. */
 function lireSpots(h){const m=String(h||"").match(/[#&]spots=([^&]+)/);if(!m)return[];return m[1].split(";").map(x=>{const[a,b,...n]=x.split(","),p=lirePoint(a+", "+b);let nom="";try{nom=decodeURIComponent(n.join(","))}catch(e){}return p&&!p.err?{la:p.la,lo:p.lo,nom:nom.replace(/\s+/g," ").trim().slice(0,40)}:null}).filter(Boolean).slice(0,NMAX)}
