@@ -72,11 +72,14 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 |---|---|---|
 | `ile.webp` | `poste.webp` | une île, le calme qui la suit et la limite avec le courant |
 | `elargissement.webp` | `poste.webp` | le lit s'élargit d'un coup (sortie d'écluse, de pont étroit), l'eau dort dans les coins |
+| `shad.webp` | `leurre.webp` | un shad |
 | `lame.webp` | `leurre.webp` | une lame vibrante |
 | `dropshot.webp` | `leurre.webp` | le montage drop shot |
 | `crank.webp` | `leurre.webp` | un poisson nageur à bavette |
 | `flocon.webp`, `goutte.webp` | `vraifaux.webp` | le froid ; la pluie ou l'eau trouble |
 
+- **Un leurre se dessine désormais comme le grub du numéro 0** : sculpté, nageant dans une rivière dont le courant est calculé
+  autour de lui (`dessins/leurre.py`, trois minutes). C'est le style préféré : partir de `grub()` pour les suivants.
 - **Nouvelle image** : `python3 sources/filon/dessins/dessins.py <nom>` dessine un essai `img/essai-<nom>.webp`. Les fonctions déjà
   écrites servent de modèles. Une simulation de courant dure environ cinq minutes.
 - Semaine et heure gardent leur image. La note du poste décrit toujours l'image réellement montrée.

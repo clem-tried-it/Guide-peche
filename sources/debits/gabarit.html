@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Débits</title>
+<title>Débits · Science &amp; Pêche</title>
 <meta name="description" content="Meuse, Sambre et Eau d'Heure : débits en direct et météo du prochain créneau de 17 h.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#16232b">
@@ -111,7 +111,7 @@ function afficher(){const t=T[l],f=$("fleuves"),q=$("quand"),so=$("soleil"),me=$
  so.append(ic("soleil",t.sol),hm(c.lever)+" – "+hm(c.coucher));
  const s=c.dp>2?2:c.dp<-2?0:1,val=[nb(c.ressenti)+" °C",nb(c.vent)+" km/h",null,t.pluie[c.pluie<.2?0:c.pluie<1?1:c.pluie<4?2:3]];
  ["ressenti","vent","pression","pluie"].forEach((n,i)=>{const li=el("li"),sp=el("span",val[i]);if(i===2)sp.append(nb(c.p),ic(["baisse","droite","hausse"][s],t.dp[s]));li.append(ic(n,t.lab[i]),sp);me.append(li)})}
-{const t=T[l],a=el("a","Open-Meteo");document.documentElement.lang=l;document.title=t.titre;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);a.href="https://open-meteo.com/";a.rel="noopener";$("pied").append(t.pied[0],a,t.pied[1]);$("encore").append(ic("encore"));$("encore").setAttribute("aria-label",t.encore)}
+{const t=T[l],a=el("a","Open-Meteo");document.documentElement.lang=l;document.title=t.titre+" · Science & Pêche";document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);a.href="https://open-meteo.com/";a.rel="noopener";$("pied").append(t.pied[0],a,t.pied[1]);$("encore").append(ic("encore"));$("encore").setAttribute("aria-label",t.encore)}
 
 /* Lecture en direct, à l'ouverture, au retour sur la page, puis toutes les 10 minutes. */
 const json=async u=>{const a=new AbortController(),m=setTimeout(()=>a.abort(),2e4);try{const r=await fetch(u,{signal:a.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(m)}};
