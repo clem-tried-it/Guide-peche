@@ -95,7 +95,7 @@ def garder(im,f):
     if f: cv2.imwrite(f,im,[cv2.IMWRITE_WEBP_QUALITY,76] if f.endswith("webp") else []); print(f,im.shape,os.path.getsize(f)//1024,'Ko',flush=True)
     return im
 def suivre(v,x,y,fin,e=.5,y0=48.):
-    """Ligne de courant depuis (x, y), en mailles, jusqu'à l'abscisse fin : la limite entre l'eau qui file et l'eau qui tourne quand on part de la pointe."""
+    """y0 : le même que dans peindre(). Ligne de courant depuis (x, y), en mailles, jusqu'à l'abscisse fin : la limite entre l'eau qui file et l'eau qui tourne quand on part de la pointe."""
     sm=cv2.GaussianBlur(v,(0,0),2.2); L=[(x,y)]
     for _ in range(4000):
         a,b=[cv2.getRectSubPix(sm[...,i].astype(np.float32),(1,1),(float(x),float(y)))[0,0] for i in(0,1)]; n=np.hypot(a,b)+1e-6; x+=.25*a/n; y+=.25*b/n; L.append((x,y))
@@ -136,12 +136,12 @@ def adoucir(m): m=(cv2.GaussianBlur(m.astype(np.float32),(0,0),4)>.5).astype(np.
 def ondes(graine): r=np.random.default_rng(graine); return lambda s,a:(lambda n:n/abs(n).max()*a)(cv2.GaussianBlur(r.standard_normal((1,860)).astype(np.float32),(0,0),s)[0])
 def ile(f):
     """Une île : deux lignes, une de chaque côté du calme qui la suit."""
-    q=ondes(4); m=berges(860,18+q(45,7),300+q(50,7)); cv2.ellipse(m,(250,158),(92,33),2,0,360,1,-1); m=adoucir(m); v=simuler(m); L=suivre(v,336.,133.,640)
-    return peindre(v,m,f,(1900,1750),32.,poissons=[(188,106,20,.05),(214,118,16,-.06),(238,103,15,.04)],ligne=L)
+    q=ondes(4); m=berges(860,18+q(45,7),300+q(50,7)); cv2.ellipse(m,(250,158),(92,33),2,0,360,1,-1); m=adoucir(m); v=simuler(m); np.save(TMP+'ile.npy',v); L=suivre(v,338.,180.,640,y0=32.); H=suivre(v,338.,136.,640,y0=32.)
+    return peindre(v,m,f,(1900,1750),32.,poissons=[(190,111,20,.0),(216,106,16,.03),(243,114,15,-.03)],ligne=L)
 def elargissement(f):
     """Le lit s'élargit d'un coup, comme à la sortie d'une écluse ou d'un pont étroit : l'eau tourne dans les deux coins."""
-    q=ondes(6); x=np.arange(860); s=1/(1+np.exp(-(x-262)/9.)); m=adoucir(berges(860,100-78*s+q(40,5),214+88*s+q(45,5))); v=simuler(m); L=suivre(v,286.,204.,640)
-    return peindre(v,m,f,(1600,2100),32.,poissons=[(168,146,20,.02),(192,157,16,-.08),(170,55,17,.03)],ligne=L)
+    q=ondes(6); x=np.arange(860); s=1/(1+np.exp(-(x-262)/9.)); m=adoucir(berges(860,100-78*s+q(40,5),214+88*s+q(45,5))); v=simuler(m); L=suivre(v,268.,208.,640,y0=32.)
+    return peindre(v,m,f,(1600,2100),32.,poissons=[(L[i,0],L[i,1]+dy,T,.06) for i,dy,T in((int(.20*len(L)),11.5,19),(int(.42*len(L)),12.5,16))]+[(172,54,17,.03)],ligne=L)
 def triple(x,y,t=1.):
     """Un hameçon triple vu de côté, accroché en (x, y)."""
     a=lambda L:lisse([(x+u*t,y+w*t) for u,w in L],60,False); return[(a([(0,0),(0,7),(0,14),(0,20)]),1.7),(a([(0,17),(-2,25),(-8,27),(-12,22),(-12,13)]),1.5),(a([(0,17),(2,25),(8,27),(12,22),(12,13)]),1.5)]

@@ -9,6 +9,8 @@
 <meta name="theme-color" content="#16232b">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/jpeg" sizes="192x192" href="data:image/jpeg;base64,@@ICONE@@"><link rel="apple-touch-icon" href="data:image/jpeg;base64,@@ICONE@@">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600&text=Science%20%26%20P%C3%AAche&display=swap">
 <style>
 /* Le grand format du widget « Rivières », à l'identique (mesures en points du widget × --u), sur l'image du relief.
    Couleurs du widget : neutre ; tout le fond en terracotta, image comprise, seulement si une rivière monte très vite (24/12/2026). */
@@ -25,6 +27,8 @@ main::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;transf
 :root[data-ton=vite] main::before{-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.6) calc(48*var(--u)),rgba(0,0,0,.86) calc(96*var(--u)),rgba(0,0,0,.92) calc(170*var(--u)),rgba(0,0,0,.96) calc(280*var(--u)));mask-image:linear-gradient(transparent,rgba(0,0,0,.6) calc(48*var(--u)),rgba(0,0,0,.86) calc(96*var(--u)),rgba(0,0,0,.92) calc(170*var(--u)),rgba(0,0,0,.96) calc(280*var(--u)))}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 p,dl,dd,dt,ul{margin:0;padding:0}
+/* « Science & Pêche », en haut à gauche de chaque page : le retour à l'accueil */
+#maison{position:absolute;z-index:3;left:calc(20*var(--u));top:calc(4px + env(safe-area-inset-top,0px));display:flex;align-items:center;min-height:44px;padding-right:12px;font:600 15px/1.2 "Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,"Segoe UI",sans-serif;color:var(--encre);text-decoration:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:2px solid var(--encre);outline-offset:2px;border-radius:4px}
 .ic{display:block;flex:none;width:calc(17*var(--u));height:calc(17*var(--u));fill:currentColor}
@@ -46,10 +50,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--encre);outline-offs
 .meteo li{font-weight:600;white-space:nowrap}.meteo li>.ic{color:var(--sourd);margin-bottom:calc(4*var(--u))}.meteo span{display:flex;align-items:center;gap:calc(4*var(--u))}
 .meteo[hidden]{display:none}
 footer{margin-top:calc(14*var(--u));font-size:max(10.5px,calc(8.6*var(--u)));line-height:1.35;color:var(--sourd)}footer a{color:inherit;text-underline-offset:2px;white-space:nowrap}
-@media(min-width:600px){:root{--u:calc(640px/342)}footer{font-size:13px}}
+@media(min-width:600px){:root{--u:calc(640px/342)}#maison{left:calc(50vw - 151*var(--u))}footer{font-size:13px}}
 @media(min-width:960px){:root{--u:calc(470px/342)}
 .fond{left:auto;right:0;width:78%;-webkit-mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 4%,#000 38%);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 4%,#000 38%);mask-composite:intersect}
-main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}
+main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}#maison{left:calc(5vw + 20*var(--u))}
 :root main::before,:root[data-ton=vite] main::before{left:-5vw;width:calc(100% + 14vw);transform:none;top:-100vh;bottom:-100vh;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.94) 58%,transparent);mask-image:linear-gradient(90deg,rgba(0,0,0,.94) 58%,transparent)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -57,6 +61,7 @@ main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>@@SYMBOLES@@</defs></svg>
 <div class="page">
+<a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a>
 <img class="fond" id="nuit" width="1290" height="1560" alt=""><img class="fond" id="terre" width="1290" height="1560" alt="">
 <main>
   <h1 data-t="titre">Débits</h1>

@@ -58,21 +58,37 @@ Il paraît le premier dimanche du mois et reste en place, inchangé, jusqu'au de
 nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier dimanche du mois, `sur` annonce le suivant.
 
 - Janvier 2027 (numéro du 3 janvier) : **les darses en hiver**. Point de départ : l'étude de la Severn (Nolan et al., 2024) et
-  `sources/filon/dossiers/darses.json`, les bassins mesurés sur le relevé du fond du SPW.
+  `sources/filon/dossiers/darses.json`, dix-neuf bassins mesurés sur le relevé du fond du SPW, avec leur contour à l'échelle.
+  Lire ses champs `lecture` et `a_verifier` avant d'en publier un chiffre. Le dossier choisit et compare, il ne recopie pas la liste.
+- Février 2027 : à choisir le 31 janvier (sandre, perche et brochet ferment ce soir-là).
 
 ## Images
 
-`python3 sources/filon/dessins/dessins.py <nom>` dessine une image d'essai `img/essai-<nom>.webp`. Les fonctions déjà écrites servent
-de modèles. `img/banque/` contient des images prêtes : les copier sous le nom attendu (`poste.webp`, `leurre.webp`,
-`vraifaux.webp`). Couverture, semaine et heure ne changent pas. La note du poste décrit toujours l'image réellement montrée.
-Regarder chaque image en grand avant de la garder : une forme qu'on ne reconnaît pas tout de suite est refaite ou abandonnée.
-Ni flèche, ni texte, ni logo dans une image. Une simulation de courant dure environ cinq minutes.
+- **Le grand sandre** au fond de la rivière vidée est l'image du Filon : couverture, page d'accueil, icône (`dessins/fossile.py`).
+  Elle ne change pas d'un numéro à l'autre. L'ancienne croix se redessine avec `dessins.py couverture`.
+- **Réserve** : `img/banque/` contient des images prêtes. Copier celle qui convient sous le nom attendu, puis la retirer de la réserve.
+
+| Réserve | Pour | Ce qu'elle montre |
+|---|---|---|
+| `ile.webp` | `poste.webp` | une île, le calme qui la suit et la limite avec le courant |
+| `elargissement.webp` | `poste.webp` | le lit s'élargit d'un coup (sortie d'écluse, de pont étroit), l'eau dort dans les coins |
+| `lame.webp` | `leurre.webp` | une lame vibrante |
+| `dropshot.webp` | `leurre.webp` | le montage drop shot |
+| `crank.webp` | `leurre.webp` | un poisson nageur à bavette |
+| `flocon.webp`, `goutte.webp` | `vraifaux.webp` | le froid ; la pluie ou l'eau trouble |
+
+- **Nouvelle image** : `python3 sources/filon/dessins/dessins.py <nom>` dessine un essai `img/essai-<nom>.webp`. Les fonctions déjà
+  écrites servent de modèles. Une simulation de courant dure environ cinq minutes.
+- Semaine et heure gardent leur image. La note du poste décrit toujours l'image réellement montrée.
+- Regarder chaque image en grand avant de la garder : une forme qu'on ne reconnaît pas tout de suite est refaite ou abandonnée.
+- Ni flèche, ni texte, ni logo dans une image, et rien qui puisse passer pour une flèche.
 
 ## Règles d'écriture
 
 - Vouvoiement, ton professionnel, phrases courtes. Aucun mot familier, aucune abréviation de message, aucun clin d'œil forcé.
 - Titres en un mot, sans article : Carte, Débits, Roadbook, Filon ; Semaine, Poste, Heure, Leurre, Vrai ou faux, Dossier.
 - Aucune flèche, nulle part.
+- « Science & Pêche », en haut à gauche de chaque page, ramène à la page d'accueil.
 - Dire ce qu'il faut faire, où et avec quoi. Pas de généralité qui vaudrait pour n'importe quelle semaine.
 - Dire « on ne sait pas » quand c'est le cas, et ce qui reste à vérifier dans nos rivières.
 - La terre cuite `#d97757` est réservée à la montée très rapide de l'eau.

@@ -1,6 +1,6 @@
 /* Filon, l'hebdomadaire : la semaine se lit en direct (débits, estimations, météo, heures), le reste vient de contenu.js. */
 const $=i=>document.getElementById(i),el=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x.filter(y=>y!=null&&y!==""));return e};
-const PAGE="https://htmlpreview.github.io/?https://github.com/clem-tried-it/Guide-peche/blob/debits/",CARTE="https://claude.ai/artifact/KSCRcUrtqh6tEjPUVLUvFb",ACCUEIL="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt",ADRESSE=PAGE+"filon.html";
+const PAGE="https://htmlpreview.github.io/?https://github.com/clem-tried-it/Guide-peche/blob/debits/",CARTE="https://claude.ai/artifact/KSCRcUrtqh6tEjPUVLUvFb",ADRESSE=PAGE+"filon.html";
 const T={
 fr:{loc:"fr-BE",titre:"Filon",num:n=>"Numéro "+n,beta:"bêta",b:{semaine:"Semaine",poste:"Poste",heure:"Heure",leurre:"Leurre",vf:"Vrai ou faux",dossier:"Dossier"},
  du:(a,b)=>"Du "+a+" au "+b,auj:"Aujourd’hui",r:{s:"la Sambre",m:"la Meuse"},n:{s:"Sambre",m:"Meuse"},et:" et ",
@@ -114,7 +114,7 @@ $("part").onclick=async()=>{const b=$("part"),d={title:"Filon · Science & Pêch
 for(const b of document.querySelectorAll("[data-l]"))b.onclick=()=>{l=b.dataset.l;try{localStorage.setItem("langue",l)}catch(e){}textes();semaine_();rivieres();journee()};
 /* tout de suite l'instantané de la parution s'il est récent, puis le direct le remplace */
 if(frais()){D=secours(I.prev);ERR=I.err;M=I.meteo}
-$("maison").href=ACCUEIL;textes();semaine_();
+textes();semaine_();
 let tr;const revoir=()=>{clearTimeout(tr);tr=setTimeout(()=>{rivieres();journee()},50)};new ResizeObserver(revoir).observe($("semaine"));new ResizeObserver(revoir).observe($("arc"));
 const charger_=()=>Promise.all([lireDebits(),lireMeteo()].map(p=>p.then(()=>{semaine_();revoir()},()=>{})));charger_();
 let vuLe=Date.now();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-vuLe>9e5){vuLe=Date.now();textes();charger_()}});

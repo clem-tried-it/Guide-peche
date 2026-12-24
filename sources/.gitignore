@@ -2,3 +2,5 @@ filon/dessins/courant
 filon/dessins/relief
 filon/img/essai-*
 __pycache__/
+filon/dessins/*.png
+filon/dessins/icone.jpg
