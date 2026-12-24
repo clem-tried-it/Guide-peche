@@ -25,7 +25,8 @@ en:{loc:"en-GB",titre:"Filon",num:n=>"Issue "+n,beta:"beta",b:{semaine:"Week",po
  sources:["Flows: SPW, hourly readings at Landelies (Sambre) and Chooz (Meuse). Estimates: our own computation from the rain forecast. Weather: Open-Meteo, at Charleroi. Aerial photo: SPW, 2026 orthophotos, CC BY 4.0. Shapes and currents: computed drawings, not to scale."],
  aria:"The width of the Sambre and Meuse beds, from the last three days to the next seven. Values are written day by day.",ariaH:(a,b,c,d)=>"The path of the sun. The good hours: from "+a+" to "+b+", then from "+c+" to "+d+"."}};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1),nb=(v,d=0)=>v.toLocaleString(T[l].loc,{minimumFractionDigits:d,maximumFractionDigits:d}),q3=v=>v==null?"":nb(v,v<10?1:0);
-let l="fr";try{l=localStorage.getItem("langue")||(navigator.language||"fr").slice(0,2)}catch(e){l=(navigator.language||"fr").slice(0,2)}if(!T[l])l="en";
+/* La langue : celle que demande le lien (#lang=en), sinon celle déjà choisie sur une de ces pages, sinon celle du téléphone. */
+let l=null;try{l=(location.hash.match(/\blang=(fr|en)\b/)||[])[1]||null;if(l)localStorage.setItem("langue",l);else l=localStorage.getItem("langue")}catch(e){}if(!T[l])l=/^fr/i.test(navigator.language||"fr")?"fr":"en";
 const fmt=(d,o)=>new Intl.DateTimeFormat(T[l].loc,{timeZone:"UTC",...o}).format(new Date(d+"T12:00:00Z")),jourL=d=>fmt(d,{weekday:"long",day:"numeric"}),jourM=d=>fmt(d,{weekday:"long",day:"numeric",month:"long"}),dateM=d=>fmt(d,{day:"numeric",month:"long"}),hm=m=>T[l].h(Math.floor(m/60),Math.round(m)%60);
 
 /* --- Les données : en direct, sinon l'instantané de la parution --- */

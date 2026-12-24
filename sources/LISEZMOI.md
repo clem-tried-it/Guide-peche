@@ -94,6 +94,9 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 - Titres en un mot, sans article : Carte, Débits, Roadbook, Filon ; Semaine, Poste, Heure, Leurre, Vrai ou faux, Dossier.
 - Aucune flèche, nulle part.
 - « Science & Pêche », en haut à gauche de chaque page, ramène à la page d'accueil.
+- FR EN, en haut à droite de chaque page : le bloc `.langues` est le même partout (accueil, Carte, Débits, Roadbook, Filon, vues 3D,
+  formulaire), à la même place au point près. Le changer sur une page, c'est le changer sur toutes. Le choix est gardé sous `langue`
+  pour les pages de ce dépôt ; `#lang=en` dans un lien l'emporte.
 - Dire ce qu'il faut faire, où et avec quoi. Pas de généralité qui vaudrait pour n'importe quelle semaine.
 - Dire « on ne sait pas » quand c'est le cas, et ce qui reste à vérifier dans nos rivières.
 - La terre cuite `#d97757` est réservée à la montée très rapide de l'eau.

@@ -28,8 +28,14 @@ main::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;transf
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 p,dl,dd,dt,ul{margin:0;padding:0}
 /* « Science & Pêche », en haut à gauche de chaque page : le retour à l'accueil */
-#maison{position:absolute;z-index:3;left:calc(20*var(--u));top:calc(4px + env(safe-area-inset-top,0px));display:flex;align-items:center;min-height:44px;padding-right:12px;font:600 15px/1.2 "Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,"Segoe UI",sans-serif;color:var(--encre);text-decoration:none;touch-action:manipulation}
+#maison{position:absolute;z-index:3;left:calc(20*var(--u));top:env(safe-area-inset-top,0px);display:flex;align-items:center;min-height:44px;padding-right:12px;font:600 15px/1.2 "Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,"Segoe UI",sans-serif;color:var(--encre);text-decoration:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+/* FR EN : même place et même dessin sur chaque page de Science & Pêche */
+.langues{position:absolute;z-index:5;top:env(safe-area-inset-top,0px);right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:2px;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
+.langues button{position:relative;width:44px;height:44px;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;text-align:center}
+.langues [aria-pressed=true]{color:#fff}
+.langues [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:#a9d6e6}
+:root[data-ton=vite] .langues{text-shadow:none}:root[data-ton=vite] .langues button{color:#141413cc}:root[data-ton=vite] .langues [aria-pressed=true]{color:#141413}:root[data-ton=vite] .langues [aria-pressed=true]::after{background:#141413}
 button:focus-visible,a:focus-visible{outline:2px solid var(--encre);outline-offset:2px;border-radius:4px}
 .ic{display:block;flex:none;width:calc(17*var(--u));height:calc(17*var(--u));fill:currentColor}
 .haut{display:flex;justify-content:space-between;align-items:flex-start}
@@ -50,10 +56,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--encre);outline-offs
 .meteo li{font-weight:600;white-space:nowrap}.meteo li>.ic{color:var(--sourd);margin-bottom:calc(4*var(--u))}.meteo span{display:flex;align-items:center;gap:calc(4*var(--u))}
 .meteo[hidden]{display:none}
 footer{margin-top:calc(14*var(--u));font-size:max(10.5px,calc(8.6*var(--u)));line-height:1.35;color:var(--sourd)}footer a{color:inherit;text-underline-offset:2px;white-space:nowrap}
-@media(min-width:600px){:root{--u:calc(640px/342)}#maison{left:calc(50vw - 151*var(--u))}footer{font-size:13px}}
+@media(min-width:600px){:root{--u:calc(640px/342)}#maison{left:calc(50vw - 151*var(--u))}#maison,.langues{top:calc(16px + env(safe-area-inset-top,0px))}.langues{right:28px}footer{font-size:13px}}
 @media(min-width:960px){:root{--u:calc(470px/342)}
 .fond{left:auto;right:0;width:78%;-webkit-mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 4%,#000 38%);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 72%,transparent),linear-gradient(90deg,transparent 4%,#000 38%);mask-composite:intersect}
-main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}#maison{left:calc(5vw + 20*var(--u))}
+main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}#maison{left:calc(5vw + 20*var(--u))}.langues{right:40px}
 :root main::before,:root[data-ton=vite] main::before{left:-5vw;width:calc(100% + 14vw);transform:none;top:-100vh;bottom:-100vh;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.94) 58%,transparent);mask-image:linear-gradient(90deg,rgba(0,0,0,.94) 58%,transparent)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -62,6 +68,7 @@ main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}#maison{left:calc(5
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-droite"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"/></symbol><symbol id="i-hausse"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></symbol><symbol id="i-baisse"><path d="M204,88V192a12,12,0,0,1-12,12H88a12,12,0,0,1,0-24h75L55.51,72.48a12,12,0,0,1,17-17L180,163V88a12,12,0,0,1,24,0Z"/></symbol><symbol id="i-cible"><path d="M229.26,90.4a108,108,0,0,1-177.63,114A108,108,0,0,1,195.41,43.63l20.1-20.11a12,12,0,0,1,17,17l-96,96a12,12,0,1,1-17-17l24-24a36,36,0,1,0,19.76,39.65,12,12,0,0,1,23.53,4.74,60,60,0,1,1-25.73-62L178.3,60.74a84,84,0,1,0,28.46,38,12,12,0,1,1,22.5-8.35Z"/></symbol><symbol id="i-ressenti"><path d="M136,153V88a8,8,0,0,0-16,0v65a32,32,0,1,0,16,0Zm-8,47a16,16,0,1,1,16-16A16,16,0,0,1,128,200Zm40-66V48a40,40,0,0,0-80,0v86a64,64,0,1,0,80,0Zm-40,98a48,48,0,0,1-27.42-87.4A8,8,0,0,0,104,138V48a24,24,0,0,1,48,0v90a8,8,0,0,0,3.42,6.56A48,48,0,0,1,128,232Z"/></symbol><symbol id="i-vent"><path d="M184,184a32,32,0,0,1-32,32c-13.7,0-26.95-8.93-31.5-21.22a8,8,0,0,1,15-5.56C137.74,195.27,145,200,152,200a16,16,0,0,0,0-32H40a8,8,0,0,1,0-16H152A32,32,0,0,1,184,184Zm-64-80a32,32,0,0,0,0-64c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C105.74,60.73,113,56,120,56a16,16,0,0,1,0,32H24a8,8,0,0,0,0,16Zm88-32c-13.7,0-26.95,8.93-31.5,21.22a8,8,0,0,0,15,5.56C193.74,92.73,201,88,208,88a16,16,0,0,1,0,32H32a8,8,0,0,0,0,16H208a32,32,0,0,0,0-64Z"/></symbol><symbol id="i-pression"><path d="M207.06,72.67A111.24,111.24,0,0,0,128,40h-.4C66.07,40.21,16,91,16,153.13V176a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V152A111.25,111.25,0,0,0,207.06,72.67ZM224,176H119.71l54.76-75.3a8,8,0,0,0-12.94-9.42L99.92,176H32V153.13c0-3.08.15-6.12.43-9.13H56a8,8,0,0,0,0-16H35.27c10.32-38.86,44-68.24,84.73-71.66V80a8,8,0,0,0,16,0V56.33A96.14,96.14,0,0,1,221,128H200a8,8,0,0,0,0,16h23.67c.21,2.65.33,5.31.33,8Z"/></symbol><symbol id="i-pluie"><path d="M158.66,196.44l-32,48a8,8,0,1,1-13.32-8.88l32-48a8,8,0,0,1,13.32,8.88ZM232,92a76.08,76.08,0,0,1-76,76H132.28l-29.62,44.44a8,8,0,1,1-13.32-8.88L113.05,168H76A52,52,0,0,1,76,64a53.26,53.26,0,0,1,8.92.76A76.08,76.08,0,0,1,232,92Zm-16,0A60.06,60.06,0,0,0,96,88.46a8,8,0,0,1-16-.92q.21-3.66.77-7.23A38.11,38.11,0,0,0,76,80a36,36,0,0,0,0,72h80A60.07,60.07,0,0,0,216,92Z"/></symbol><symbol id="i-soleil"><path d="M240,152H199.55a73.54,73.54,0,0,0,.45-8,72,72,0,0,0-144,0,73.54,73.54,0,0,0,.45,8H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM72,144a56,56,0,1,1,111.41,8H72.59A56.13,56.13,0,0,1,72,144Zm144,56a8,8,0,0,1-8,8H48a8,8,0,0,1,0-16H208A8,8,0,0,1,216,200ZM72.84,43.58a8,8,0,0,1,14.32-7.16l8,16a8,8,0,0,1-14.32,7.16Zm-56,48.84a8,8,0,0,1,10.74-3.57l16,8a8,8,0,0,1-7.16,14.31l-16-8A8,8,0,0,1,16.84,92.42Zm192,15.16a8,8,0,0,1,3.58-10.73l16-8a8,8,0,1,1,7.16,14.31l-16,8a8,8,0,0,1-10.74-3.58Zm-48-55.16,8-16a8,8,0,0,1,14.32,7.16l-8,16a8,8,0,1,1-14.32-7.16Z"/></symbol><symbol id="i-encore"><path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/></symbol></defs></svg>
 <div class="page">
 <a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a>
+<div class="langues" role="group" aria-label="Langue"><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button><button type="button" data-l="en" lang="en" aria-label="English">EN</button></div>
 <img class="fond" id="nuit" width="1290" height="1560" alt=""><img class="fond" id="terre" width="1290" height="1560" alt="">
 <main>
   <h1 data-t="titre">Débits</h1>
@@ -94,8 +101,8 @@ en:{loc:"en-GB",titre:"Flows",indice:"Flow index",normal:"normal flow",hier:"yes
  lab:["Feels like","Wind","Pressure","Precipitation, 16:00 to 19:00"],dp:["falling over 24 h","steady over 24 h","rising over 24 h"],sol:"Sunrise and sunset",
  aria:(a,b,c)=>"Flow index over 10 days: between "+a+" and "+b+", "+c+" at the last reading. 1 = normal flow for the season.",
  pied:["Flows and aerial photos: Service public de Wallonie, CC\u00a0BY\u00a04.0. Weather at Charleroi: ",". Relief\u00a0×\u00a013: Copernicus."]}};
-/* La langue suit celle du téléphone. */
-const l=/^fr/i.test(navigator.language||"fr")?"fr":"en";
+/* La langue : celle que demande le lien (#lang=en), sinon celle déjà choisie sur une de ces pages, sinon celle du téléphone. */
+let l=null;try{l=(location.hash.match(/\blang=(fr|en)\b/)||[])[1]||null;if(l)localStorage.setItem("langue",l);else l=localStorage.getItem("langue")}catch(e){}if(!T[l])l=/^fr/i.test(navigator.language||"fr")?"fr":"en";
 const nb=(v,d=0)=>new Intl.NumberFormat(T[l].loc,{maximumFractionDigits:d}).format(v), el=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
 const ic=(n,lab)=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("class","ic");s.setAttribute("viewBox","0 0 256 256");if(lab){s.setAttribute("role","img");s.setAttribute("aria-label",lab)}else s.setAttribute("aria-hidden","true");for(const c of $("i-"+n).children)s.append(c.cloneNode(true));return s};
 const part=(ms,o)=>new Intl.DateTimeFormat(T[l].loc,{timeZone:TZ,...o}).format(ms), heure=ms=>+new Intl.DateTimeFormat("en-US",{timeZone:TZ,hour:"numeric",hourCycle:"h23"}).format(ms);
@@ -146,7 +153,9 @@ function afficher(){const t=T[l],f=$("fleuves"),q=$("quand"),so=$("soleil"),me=$
  so.append(ic("soleil",t.sol),hm(c.lever)+" – "+hm(c.coucher));
  const s=c.dp>2?2:c.dp<-2?0:1,val=[nb(c.ressenti)+" °C",nb(c.vent)+" km/h",null,t.pluie[c.pluie<.2?0:c.pluie<1?1:c.pluie<4?2:3]];
  ["ressenti","vent","pression","pluie"].forEach((n,i)=>{const li=el("li"),sp=el("span",val[i]);if(i===2)sp.append(nb(c.p),ic(["baisse","droite","hausse"][s],t.dp[s]));li.append(ic(n,t.lab[i]),sp);me.append(li)})}
-{const t=T[l],a=el("a","Open-Meteo");document.documentElement.lang=l;document.title=t.titre+" · Science & Pêche";document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);a.href="https://open-meteo.com/";a.rel="noopener";$("pied").append(t.pied[0],a,t.pied[1]);$("encore").append(ic("encore"));$("encore").setAttribute("aria-label",t.encore)}
+function textes(){const t=T[l],a=el("a","Open-Meteo");document.documentElement.lang=l;document.title=t.titre+" · Science & Pêche";document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);a.href="https://open-meteo.com/";a.rel="noopener";$("pied").textContent="";$("pied").append(t.pied[0],a,t.pied[1]);$("encore").setAttribute("aria-label",t.encore);for(const b of document.querySelectorAll("[data-l]"))b.setAttribute("aria-pressed",String(b.dataset.l===l))}
+$("encore").append(ic("encore"));textes();
+for(const b of document.querySelectorAll("[data-l]"))b.onclick=()=>{l=b.dataset.l;try{localStorage.setItem("langue",l)}catch(e){}textes();afficher();trait()};
 
 /* Lecture en direct, à l'ouverture, au retour sur la page, puis toutes les 10 minutes. */
 const json=async u=>{const a=new AbortController(),m=setTimeout(()=>a.abort(),2e4);try{const r=await fetch(u,{signal:a.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(m)}};
