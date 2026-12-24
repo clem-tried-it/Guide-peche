@@ -365,7 +365,7 @@ def estimate_flow(station: str, hq, hr, d0, q0: float, q_prev: float, fc_vals: l
         l = float(np.log(q0))
         dl = float(np.log(q0 / q_prev)) if q_prev else 0.0
         out = []
-        for h, rf in enumerate(fc[1:15], start=1):
+        for h, rf in enumerate(fc[1:16], start=1):
             rs.append(rf)
             d = (d0 + pd.Timedelta(days=h)).dayofyear
             dd = float(np.clip(_est_feats(l, dl, [rs[-1], rs[-2], rs[-3], rs[-4], rs[-5]], a, d) @ coef, -0.5, 1.5))
@@ -380,6 +380,56 @@ def estimate_flow(station: str, hq, hr, d0, q0: float, q_prev: float, fc_vals: l
     if scenarios is not None:
         return shown, raw, [sim(s) for s in scenarios]
     return shown, raw
+
+
+def dated_estimate(station: str, hist, obs, s_full, forecast: dict, d0, scenarios=None):
+    """Estimation de J+1 à J+14 (J = d0, jour du dernier relevé) qui part de la veille, seul jour complet, donne à chaque
+    jour sa propre pluie, puis se recale sur les six dernières heures mesurées.
+    Corrigé le 24/12/2026. Avant : la pluie prévue commence le jour du lancement ; quand le dernier relevé datait de la
+    veille (un lancement du matin sur six), toute la pluie était comptée un jour trop tôt. Et le matin, le calcul partait
+    du débit de la nuit comme si la journée était finie, sans la pluie du jour.
+    Rejeu de juin 2024 à décembre 2026 avec la pluie prévue à l'époque (835 jours Sambre, 892 Meuse), erreur médiane de
+    J+1 à J+6 les jours où ça monte : Meuse 20 % (matin) et 21 % (relevé de la veille) -> 17 %, Sambre 29 % -> 28 %.
+    Renvoie (estimation, scénarios), ou None s'il manque un des deux jours précédents (l'ancien calcul sert alors)."""
+    import pandas as pd
+    col = "PluieS" if BASIN[station] == "S" else "PluieM"
+    un = pd.Timedelta(days=1)
+    hier = d0 - un
+    y, yy = obs.get(hier), obs.get(hier - un)
+    if y is None or yy is None or not y > 0 or not yy > 0:
+        return None
+    prevue = {pd.Timestamp(d): float(v) for d, v in forecast.items()}
+    sc = RAIN_SCALE.get(station, 1.0)
+
+    def tombee(d):  # pluie mesurée d'un jour passé ; divisée par l'échelle, que estimate_flow applique à tout
+        v = hist[col].get(d)
+        return float(v) / sc if v is not None and v == v else 0.0
+
+    # la veille, et les jours entre le dernier relevé et le lancement : pluie mesurée ; ensuite, pluie prévue
+    avant = [tombee(hier + i * un) for i in range(max((min(prevue) - hier).days, 0))]
+    fv = (avant + [prevue[d] for d in sorted(prevue) if d >= hier])[:16]
+    ens = [(avant + list(x))[:16] for x in scenarios or []]
+    _, est, ens_q = estimate_flow(station, hist[station], hist[col], hier, float(y), float(yy), fv, scenarios=ens)
+    try:
+        gq, ens_g = gr4j_estimate(station, hier, float(y), fv, scenarios=ens)
+        est = [(a * b) ** 0.5 for a, b in zip(est, gq)]
+        ens_q = [[(a * b) ** 0.5 for a, b in zip(u, v)] for u, v in zip(ens_q, ens_g)]
+    except Exception as e:
+        logger.warning("Modèle GR4J indisponible, modèle statistique seul", error=str(e))
+    # recalage : débit des six dernières heures, comparé à ce que l'estimation donnait au même moment (de midi à midi) ;
+    # l'écart s'efface de 30 % par jour
+    six = s_full[s_full.index > s_full.index[-1] - pd.Timedelta(hours=6)]
+    milieu = s_full.index[-1].tz_localize(None) - pd.Timedelta(hours=2)
+    p = (milieu - hier) / un - 0.5
+    f = [1.0] * len(est)
+    if len(six) >= 3 and 0 <= p < 2 and len(est) >= 2:
+        i = int(p)
+        j = [float(y)] + est
+        a = min(max(float(six.mean()) / (j[i] ** (1 - (p - i)) * j[i + 1] ** (p - i)), 0.2), 5.0)
+        k = 0.5 if milieu.hour >= 12 else 0.0
+        f = [a ** (0.7 ** max(0.0, h - k)) for h in range(len(est))]
+    # est[0] est le jour même (J) : on garde J+1 à J+14
+    return ([v * w for v, w in zip(est, f)][1:15], [[v * w for v, w in zip(x, f)][1:15] for x in ens_q])
 
 
 def make_chart(station: str, flows: dict, rain_series: list, hist, forecast: dict, alert_t: datetime):
@@ -415,14 +465,23 @@ def make_chart(station: str, flows: dict, rain_series: list, hist, forecast: dic
             except Exception as e:
                 logger.warning("Prévision d'ensemble indisponible", error=str(e))
                 ens = []
-            est, est_raw, ens_q = estimate_flow(station, hist[station], hist[col], d0, float(obs.iloc[-1]),
-                                                float(obs.iloc[-2]), fv[:15], scenarios=ens)
+            datee = None
             try:
-                gq, ens_g = gr4j_estimate(station, d0, float(obs.iloc[-1]), fv[:15], scenarios=ens)
-                est = est_raw = [(a * b) ** 0.5 for a, b in zip(est_raw, gq)]
-                ens_q = [[(a * b) ** 0.5 for a, b in zip(x, y)] for x, y in zip(ens_q, ens_g)]
+                datee = dated_estimate(station, hist, obs, s_full, forecast, d0, ens)
             except Exception as e:
-                logger.warning("Modèle GR4J indisponible, modèle statistique seul", error=str(e))
+                logger.warning("Estimation datée impossible, ancien calcul", error=str(e))
+            if datee:
+                est = est_raw = datee[0]
+                ens_q = datee[1]
+            else:
+                est, est_raw, ens_q = estimate_flow(station, hist[station], hist[col], d0, float(obs.iloc[-1]),
+                                                    float(obs.iloc[-2]), fv[:15], scenarios=ens)
+                try:
+                    gq, ens_g = gr4j_estimate(station, d0, float(obs.iloc[-1]), fv[:15], scenarios=ens)
+                    est = est_raw = [(a * b) ** 0.5 for a, b in zip(est_raw, gq)]
+                    ens_q = [[(a * b) ** 0.5 for a, b in zip(x, y)] for x, y in zip(ens_q, ens_g)]
+                except Exception as e:
+                    logger.warning("Modèle GR4J indisponible, modèle statistique seul", error=str(e))
             if len(ens_q) >= 10:
                 # Fourchette centrée sur l'estimation : l'estimation part de la pluie prévue ICON puis ECMWF,
                 # les scénarios de l'ensemble ECMWF seul. Sans recentrage, l'estimation sortait souvent de sa
@@ -781,8 +840,8 @@ def gr4j_estimate(station: str, d0, q0: float, fc_vals: list[float], scenarios=N
         else:
             hi = mid
     R = max((lo + hi) / 2 - tgt, 0.0)
-    ef = list(fut["E"].values[:14])
-    ef += [ef[-1] if ef else 1.0] * (14 - len(ef))
+    ef = list(fut["E"].values[:15])
+    ef += [ef[-1] if ef else 1.0] * (15 - len(ef))
     S0, R0, s1, s2 = S, R, list(b1), list(b2)
 
     def sim(vals):
@@ -790,7 +849,7 @@ def gr4j_estimate(station: str, d0, q0: float, fc_vals: list[float], scenarios=N
         b1[:] = s1
         b2[:] = s2
         out = []
-        for h, p in enumerate(vals[1:15]):
+        for h, p in enumerate(vals[1:16]):
             S, R, q, _ = step(float(p), float(ef[h]), S, R)
             out.append(q * conv)
         return out
