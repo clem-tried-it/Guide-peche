@@ -1350,8 +1350,10 @@ $("chercher").onclick=()=>trouver();$("autres").onclick=()=>trouver(true);$("ajo
 $("chercher").prepend(ic("loupe"));$("ajouter").prepend(ic("plus"));
 
 /* --- Départ : le lien d'abord, puis les débits --- */
+/* Un jour choisi dans le Filon (#jour=AAAA-MM-JJ) : la sortie s'ouvre dessus, aux heures permises ce jour-là. */
+const auJour=h=>{const m=String(h||"").match(/jour=(\d{4}-\d\d-\d\d)/);if(!m||m[1]<jourDe(Date.now())||m[1]>plusJours(jourDe(Date.now()),60))return false;const s=legal(P.d=m[1]);P.a=Math.max(P.a,Math.ceil(s.de/15)*15);if(P.z<=P.a+30)P.z=P.a+240;P.z=Math.min(P.z,Math.floor(s.a/15)*15);return true};
 const recu=decoder(location.hash,X.spots);if(recu&&recu.s.length){P=recu;if(P.c)alertes=false;Z=spotsP().filter(e=>e.sp).map(e=>({s:e.sp,e:e.es,...(evaluer(e.sp,P.e,cond(e.sp.st),P.d)||{tag:e.sp.tg[0]})}));onglet="prog"}
-langue(l);if(recu&&recu.s.length)recaler();
+if(!(recu&&recu.s.length))auJour(location.hash);langue(l);if(recu&&recu.s.length)recaler();
 async function debits(){const[a,b]=await Promise.allSettled([json(KIWIS,2e4),fetch(PREV).then(r=>r.ok?r.text():"")]);if(b.status==="fulfilled"&&b.value)try{V=prevues(b.value)}catch(e){}if(a.status==="fulfilled"){const x=etats(a.value);if(x.some(Boolean))E=x}finE=true;Z=Z.map(z=>({...z,...(evaluer(z.s,P.e,cond(z.s.st),P.d)||{})}));if(onglet==="prep"){eauxChips();props()}else if(onglet==="prog")rendre();if(!E)setTimeout(debits,6e4)}
 debits();setInterval(debits,9e5);
 addEventListener("hashchange",()=>{const p=decoder(location.hash,X.spots);if(p&&p.s.length&&coder(p)!==coder(P)){P=p;Z=[];M=null;cleM="";ouvrir("prog");recaler()}});
