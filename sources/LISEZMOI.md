@@ -84,6 +84,8 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
   autour de lui (`dessins/leurre.py`, trois minutes). C'est le style préféré : partir de `grub()` pour les suivants.
 - **Nouvelle image** : `python3 sources/filon/dessins/dessins.py <nom>` dessine un essai `img/essai-<nom>.webp`. Les fonctions déjà
   écrites servent de modèles. Une simulation de courant dure environ cinq minutes.
+- **La fenêtre** (`dessins/fenetre.py`) : la confluence de Namur, relief et courant réels, avec un carré d'où l'eau a été retirée. C'est
+  l'image de la page Demande (branche `formulaire`).
 - Semaine et heure gardent leur image. La note du poste décrit toujours l'image réellement montrée.
 - Regarder chaque image en grand avant de la garder : une forme qu'on ne reconnaît pas tout de suite est refaite ou abandonnée.
 - Ni flèche, ni texte, ni logo dans une image, et rien qui puisse passer pour une flèche.
