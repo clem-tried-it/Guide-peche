@@ -141,9 +141,9 @@ def darse(f):
 def adoucir(m): m=(cv2.GaussianBlur(m.astype(np.float32),(0,0),4)>.5).astype(np.uint8); m[0]=m[-1]=1; return m
 def ondes(graine): r=np.random.default_rng(graine); return lambda s,a:(lambda n:n/abs(n).max()*a)(cv2.GaussianBlur(r.standard_normal((1,860)).astype(np.float32),(0,0),s)[0])
 def ile(f):
-    """Une île : deux lignes, une de chaque côté du calme qui la suit."""
-    q=ondes(4); m=berges(860,18+q(45,7),300+q(50,7)); cv2.ellipse(m,(250,158),(92,33),2,0,360,1,-1); m=adoucir(m); v=simuler(m); np.save(TMP+'ile.npy',v); L=suivre(v,338.,180.,640,y0=32.); H=suivre(v,338.,136.,640,y0=32.)
-    return peindre(v,m,f,(1900,1750),32.,poissons=[(190,111,20,.0),(216,106,16,.03),(243,114,15,-.03)],ligne=L)
+    """Une île : le calme qui la suit et sa limite avec le courant. La ligne part de l'épaule de l'île, juste à l'extérieur du calme : partie de la pointe, elle tourne en rond."""
+    q=ondes(4); m=berges(860,18+q(45,7),300+q(50,7)); cv2.ellipse(m,(250,158),(92,33),2,0,360,1,-1); m=adoucir(m); v=simuler(m); np.save(TMP+'ile.npy',v); L=suivre(v,300.,204.,640,y0=32.)
+    return peindre(v,m,f,(1900,1750),32.,poissons=[(189,107,18,.0),(213,112,15,.03)],ligne=L)
 def elargissement(f):
     """Le lit s'élargit d'un coup, comme à la sortie d'une écluse ou d'un pont étroit : l'eau tourne dans les deux coins."""
     q=ondes(6); x=np.arange(860); s=1/(1+np.exp(-(x-262)/9.)); m=adoucir(berges(860,100-78*s+q(40,5),214+88*s+q(45,5))); v=simuler(m); L=suivre(v,268.,208.,640,y0=32.)
