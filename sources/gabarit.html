@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Demande · Science &amp; Pêche</title>
+<meta name="description" content="Demander la carte du fond et la vue 3D d'un endroit de pêche en Wallonie, à partir d'un point GPS.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2b3036">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" type="image/jpeg" sizes="192x192" href="data:image/jpeg;base64,@@ICONE@@"><link rel="apple-touch-icon" href="data:image/jpeg;base64,@@ICONE@@">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+/* Même habillage que l'accueil, le Roadbook et le Filon : nuit, sable, bleu d'eau ; la terre cuite reste réservée à une montée très rapide. */
+:root{color-scheme:dark;--fond:#15120e;--pan:#211c16;--pan2:#2c261e;--encre:#f4eee1;--doux:#d3cab9;--sourd:#a59b8a;--filet:rgba(244,238,225,.15);--eau:#a9d6e6;--sable:#e3c793;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px))}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--fond)}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 16px/1.42 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+a{color:inherit;touch-action:manipulation}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--eau);outline-offset:2px}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+[hidden]{display:none!important}
+.page{max-width:760px;margin:0 auto}
+.tete{position:relative;height:196px;overflow:hidden;background:#15222a}
+.tete>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 34%}
+.tete::after,.exemple::after{content:"";position:absolute;inset:auto 0 0;height:118px;background:linear-gradient(rgba(21,18,14,0),rgba(21,18,14,.62) 48%,rgba(21,18,14,.94));pointer-events:none}
+.tete::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:92px;background:linear-gradient(rgba(21,18,14,.78),rgba(21,18,14,.46) 46%,rgba(21,18,14,0));pointer-events:none}
+.mots{position:absolute;z-index:1;left:var(--g);right:var(--g);bottom:11px}
+.mots p{font-size:14px;line-height:1.35;color:#ddd5c5;text-wrap:balance}
+h1{font-weight:800;font-size:34px;line-height:1.08;letter-spacing:-.03em;color:#fff}
+/* « Science & Pêche », en haut à gauche de chaque page : le retour à l'accueil */
+#maison{position:absolute;z-index:2;left:var(--g);top:var(--h);display:flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;line-height:1.2;color:#fff;text-decoration:none;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
+/* FR EN : même place et même dessin sur chaque page de Science & Pêche */
+.langues{position:absolute;z-index:5;top:var(--h);right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:2px;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
+.langues button{position:relative;width:44px;height:44px;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;text-align:center}
+.langues [aria-pressed=true]{color:#fff}
+.langues [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:#a9d6e6}
+main{display:grid;gap:3px}
+.bloc{background:var(--pan);padding:18px var(--g) 20px}
+h2{font-weight:800;font-size:22px;line-height:1.15;letter-spacing:-.02em;color:#fff}
+h2 small{margin-left:8px;font-weight:400;font-size:15px;letter-spacing:0;color:var(--sourd)}
+h3{font-weight:800;font-size:18px;line-height:1.2;letter-spacing:-.01em;color:#fff}
+form,#ok{display:grid;gap:16px}
+label{display:block;margin-bottom:5px;font-size:14px;line-height:1.3;color:var(--doux)}
+input,textarea{display:block;width:100%;height:48px;padding:0 12px;border:1px solid transparent;border-radius:8px;background:var(--pan2);font-size:17px;font-weight:600;-webkit-appearance:none;appearance:none}
+textarea{height:auto;min-height:74px;padding:11px 12px;font-weight:400;line-height:1.4;resize:vertical}
+input:focus,textarea:focus{border-color:var(--eau);outline:0}
+::placeholder{color:var(--sourd);font-weight:400;opacity:1}
+.aide,.state{margin-top:6px;font-size:14.5px;line-height:1.4;color:var(--sourd);text-wrap:pretty}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px 10px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+/* le point lu */
+#lu{margin-top:10px;font-size:15px;line-height:1.42;color:var(--doux)}
+#lu[data-s=ok]{padding-left:13px;border-left:2px solid var(--eau)}
+#lu[data-s=err],#msg[data-s=err]{color:var(--sable)}
+#lu .pt{display:block;margin:1px 0 5px;font-weight:800;font-size:20px;line-height:1.25;letter-spacing:-.015em;color:#fff}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;border-radius:9px;background:var(--pan2);font-weight:600;font-size:15.5px;line-height:1.2;text-decoration:none}
+#send,#again{display:block;width:100%;min-height:50px;padding:0 18px;border-radius:9px;background:var(--eau);color:#14202a;font-weight:600;font-size:17px;line-height:1.2}
+#send:disabled{background:var(--pan2);color:var(--sourd);cursor:default}
+@media(hover:hover){.btn:hover{background:#3a3228}#send:hover:not(:disabled),#again:hover{background:#c0e3ef}}
+#msg{font-size:15px;line-height:1.42;color:var(--doux)}#msg:empty{display:none}
+.sous{margin-top:-8px}
+#secours{display:grid;gap:9px}
+#okTxt{font-size:13.5px;line-height:1.4;color:var(--sourd);overflow-wrap:anywhere}
+/* ce que l'on reçoit */
+.texte{margin-top:8px;color:var(--doux);text-wrap:pretty}.texte b{font-weight:600;color:var(--encre)}
+.parts li{padding:13px 0;border-top:1px solid var(--filet)}.parts li:first-child{border-top:0;padding-top:15px}.parts li:last-child{padding-bottom:0}
+.parts p{margin-top:3px;font-size:15px;line-height:1.42;color:var(--doux);text-wrap:pretty}
+.exemple{position:relative;display:block;height:196px;overflow:hidden;background:#15222a;text-decoration:none}
+.exemple img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.exemple:focus-visible{outline-offset:-4px}
+.exemple h2{font-size:25px}
+/* la file */
+.liste h2+ol,.liste .state+ol{margin-top:4px}
+.liste div>h2{margin-top:22px}
+.liste li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--filet)}
+.liste li:first-child{border-top:0}
+.n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sable);color:#1d1710;font-weight:800;font-size:15px;line-height:1}
+.moi .n{background:var(--eau)}
+.n.p{width:12px;height:12px;margin:6px 9px 0}#faits .n{background:var(--eau)}#manque .n{background:var(--sourd)}
+.b{display:grid;gap:2px}
+.nom{font-weight:800;font-size:18px;line-height:1.25;letter-spacing:-.01em;color:#fff;overflow-wrap:anywhere}
+.qui,.rem{font-size:14px;line-height:1.4;color:var(--sourd);overflow-wrap:anywhere}
+.co{font-size:15px;color:var(--doux)}.co a{display:inline-block;padding:3px 0;text-underline-offset:3px;text-decoration-color:var(--sourd)}
+.note{font-size:15px;line-height:1.42;color:var(--doux);overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.chip{font-weight:600;font-size:15px;line-height:1.4;color:var(--doux)}
+.chip[data-e=cours],.chip[data-e=moi]{color:var(--eau)}.chip[data-e=prete]{color:#fff}.chip[data-e=manque]{color:var(--sable)}
+#maj{margin-top:6px;font-size:13px;line-height:1.45;color:var(--sourd)}
+footer{padding:16px var(--g) calc(22px + var(--b));font-size:13px;line-height:1.45;color:var(--sourd)}
+@media(min-width:760px){.tete{height:270px}.tete>img{object-position:50% 30%}#maison,.langues{top:calc(16px + var(--h))}.langues{right:calc(var(--g) - 8px)}h1{font-size:46px}.mots p{font-size:16px}.exemple{height:260px}:root{--g:28px}.exemple h2{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="tete"><img src="data:image/jpeg;base64,@@BANDE@@" width="1290" height="620" alt=""><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a><div class="langues" role="group" aria-label="Langue"><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button><button type="button" data-l="en" lang="en" aria-label="English">EN</button></div><div class="mots"><p data-t="sous"></p><h1 data-t="title">Demande</h1></div></header>
+<main>
+  <form id="f" class="bloc" novalidate>
+    <div>
+      <label for="gps" data-t="gpsL">Point GPS</label>
+      <input id="gps" name="gps" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="50.462161, 4.870035">
+      <p class="aide" data-t="gpsH"></p>
+      <div id="lu" data-s="" aria-live="polite" hidden></div>
+    </div>
+    <div class="two">
+      <div><label for="nom" data-t="nomL">Nom de l'endroit</label><input id="nom" maxlength="60" autocomplete="off" data-tp="nomP"></div>
+      <div><label for="prenom" data-t="preL">Votre prénom</label><input id="prenom" maxlength="30" autocomplete="given-name"></div>
+    </div>
+    <div><label for="note" data-t="noteL">Ce que vous y pêchez (facultatif)</label><textarea id="note" maxlength="300" data-tp="noteP"></textarea></div>
+    <button type="submit" id="send" disabled data-t="send">Envoyer à Clément</button>
+    <p id="msg" data-s="" aria-live="polite"></p>
+    <div id="secours" hidden>
+      <textarea id="secoursTxt" readonly rows="2"></textarea>
+      <button type="button" class="btn" id="copier" data-t="copy">Copier</button>
+    </div>
+    <p class="aide sous" data-t="cond"></p>
+  </form>
+
+  <section id="ok" class="bloc" hidden aria-live="polite">
+    <h2 data-t="okT">C'est envoyé</h2>
+    <p data-t="okP"></p>
+    <p id="okTxt"></p>
+    <button type="button" id="again" data-t="again">Demander un autre spot</button>
+  </section>
+
+  <section class="bloc">
+    <h2 data-t="resT">Résultat</h2>
+    <p class="texte" data-t="resP" data-html="1"></p>
+    <ul class="parts" id="parts"></ul>
+  </section>
+
+  <a class="exemple" href="https://claude.ai/artifact/RsBfkHDnHRJpjii7AioagA" target="_blank" rel="noopener"><img src="data:image/jpeg;base64,@@EXEMPLE@@" width="1000" height="490" alt="" loading="lazy"><div class="mots"><p data-t="exS"></p><h2 data-t="exT">Exemple</h2></div></a>
+
+  <section class="bloc liste" aria-live="polite">
+    <h2><span data-t="fileT">File d'attente</span><small id="nb"></small></h2>
+    <p class="state" id="st" data-t="loading">Chargement de la file…</p>
+    <ol id="file"></ol>
+    <div id="sFaits" hidden><h2 data-t="faitsT">Pages prêtes</h2><ol id="faits"></ol></div>
+    <div id="sManque" hidden><h2 data-t="manqueT">Pas de relevé à cet endroit</h2><ol id="manque"></ol></div>
+    <p id="maj" hidden></p>
+  </section>
+</main>
+<footer data-t="pied"></footer>
+</div>
+
+<script>
+(() => {
+const TG_API = "@@TELEGRAM@@";                // Clément's Telegram bot « Guide pêche demandes »; revoke with /revoke in @BotFather
+const TG_CHAT = "7951516738";                                           // Clément's chat with the bot
+const LISTE = "https://claude.ai/artifact/27rw3ejACQHExXgxr8a7Dg";      // the shared request list; the request travels in the link (#/…) for Clément to approve
+const T = {
+  fr: { title: "Demande",
+    sous: "Donnez un point GPS, recevez le fond de l'eau en carte et en 3D.", resT: "Résultat", exT: "Exemple", exS: "La confluence de la Sambre et de la Meuse, à Namur",
+    resP: "<b>Science &amp; Pêche</b> est un outil d'analyse de poste conçu par Clément. Pour un point donné, il croise le relief du fond, le courant, le comportement des carnassiers et la réglementation, et en fait une page <b>carte + 3D</b>.",
+    parts: [["Bathymétrie", "Le fond relevé maille par maille (50 cm), rendu comme si l'eau était retirée. Fosses, cassures, bordures et reliefs isolés ressortent par leur écart au fond habituel du secteur."],["Hydraulique", "Un modèle de courant calculé sur ce relief, de la surface au fond et pour plusieurs débits. Il situe les veines rapides, la ligne de cisaillement, les contre-courants et les zones calmes. Sur les canaux et les lacs, sans débit mesuré, cette couche est absente."],["Biologie", "Des règles tirées du comportement des carnassiers (tenue en bordure de courant, à l'abri des cassures, le long du cisaillement) désignent les postes probables. Elles restent à confirmer par les retours de pêche."],["Réglementation", "Les zones où la pêche est interdite (écluses, passes à poissons, aval des barrages, ponts), d'après la cartographie officielle."]],
+    pied: "Relevé du fond et photos aériennes : Service public de Wallonie, CC BY 4.0. Image du haut : la confluence de Namur, avec son relief exagéré et son courant calculé, et un carré d'où l'eau a été retirée.",
+    gpsL: "Point GPS", gpsH: "Dans Google Maps : appui long sur l'endroit, puis copiez les deux nombres qui s'affichent et collez-les ici.",
+    nomL: "Nom de l'endroit", nomP: "écluse de Marcinelle, rive gauche", preL: "Votre prénom",
+    noteL: "Ce que vous y pêchez (facultatif)", noteP: "sandre en hiver, depuis la berge", send: "Envoyer à Clément",
+    cond: "Possible sur les voies navigables (Meuse, Sambre, canaux, Escaut, Lys, Dendre…) et sur cinq lacs (Eau d'Heure, Gileppe, Eupen, Nisramont, Ry de Rome), là où le fond a été relevé. Ailleurs, la demande restera « pas de relevé ».",
+    lu: "Point lu", inWal: "en Wallonie", outWal: "Ce point est hors de Wallonie : le relevé du fond ne couvre que la Wallonie.",
+    swapQ: "Latitude et longitude inversées ?", swap: "Inverser", noRead: "Je ne lis pas deux nombres. Exemple : 50.462161, 4.870035",
+    check: "Vérifiez que c'est le bon endroit :", gmaps: "Google Maps", plans: "Plans (iPhone)",
+    need: "Il manque : ", needNom: "le nom de l'endroit", needPre: "votre prénom", needGps: "un point GPS valable",
+    sending: "Envoi…", failed: "L'envoi n'a pas marché (réseau). Réessayez, ou copiez ce texte et envoyez-le à Clément par message.",
+    copy: "Copier", copied: "Copié : collez-le dans un message à Clément.",
+    okT: "C'est envoyé", okP: "Clément a reçu votre demande sur son téléphone. Il la mettra dans la file d'attente ; la page sera faite dans l'ordre de la file.",
+    again: "Demander un autre spot",
+    fileT: "File d'attente", faitsT: "Pages prêtes", manqueT: "Pas de relevé à cet endroit", loading: "Chargement de la file…",
+    empty: "Personne n'attend encore : la première demande sera la vôtre.", noList: "La file ne s'affiche pas pour l'instant (réseau).",
+    e: { moi: "envoyée, à approuver", attente: "en attente", cours: "en cours", prete: "prête", manque: "pas de relevé" },
+    by: "demandé par ", on: " le ", open: "Ouvrir la page", n1: " demande", nN: " demandes", loc: "fr-BE",
+    maj: d => "File recopiée de la liste de Clément le " + d + ". Une demande envoyée d'ici apparaît chez vous tout de suite, chez les autres après son approbation.",
+    ntfyT: "Demande de spot : ", N: "N", E: "E", S: "S", W: "O" },
+  en: { title: "Request",
+    sous: "Give a GPS point, get the riverbed as a map and in 3D.", resT: "Result", exT: "Example", exS: "Where the Sambre meets the Meuse, in Namur",
+    resP: "<b>Science &amp; Pêche</b> is a fishing-spot analysis tool designed by Clément. For a given point, it combines the shape of the bed, the current, predator behaviour and the regulations into a <b>map + 3D</b> page.",
+    parts: [["Bathymetry", "The bed surveyed cell by cell (50 cm), shown as if the water were drained. Holes, drop-offs, ledges and lone humps stand out by how far they depart from the usual bed of the reach."],["Hydraulics", "A current model computed on that bed, from surface to bottom and for several flows. It locates fast seams, the shear line, back-eddies and slack water. On canals and lakes, with no measured flow, this layer is absent."],["Biology", "Rules drawn from predator behaviour (holding at the edge of the current, sheltered by drop-offs, along the shear line) mark the likely holding spots. They still need confirming by catch reports."],["Regulations", "The areas where fishing is banned (locks, fish passes, below weirs, bridges), from the official mapping."]],
+    pied: "Bed survey and aerial photos: Service public de Wallonie, CC BY 4.0. Top picture: the Namur confluence, with its relief exaggerated and its current computed, and a square where the water has been lifted out.",
+    gpsL: "GPS point", gpsH: "In Google Maps: long-press the place, then copy the two numbers that appear and paste them here.",
+    nomL: "Name of the place", nomP: "Marcinelle lock, left bank", preL: "Your first name",
+    noteL: "What you fish there (optional)", noteP: "zander in winter, from the bank", send: "Send to Clément",
+    cond: "Possible on the navigable waterways (Meuse, Sambre, canals, Scheldt, Lys, Dender…) and on five lakes (Eau d'Heure, Gileppe, Eupen, Nisramont, Ry de Rome), where the bed has been surveyed. Elsewhere the request will stay \"no survey\".",
+    lu: "Point read", inWal: "in Wallonia", outWal: "This point is outside Wallonia: the bed survey only covers Wallonia.",
+    swapQ: "Latitude and longitude swapped?", swap: "Swap", noRead: "I can't read two numbers. Example: 50.462161, 4.870035",
+    check: "Check it is the right place:", gmaps: "Google Maps", plans: "Apple Maps",
+    need: "Missing: ", needNom: "the name of the place", needPre: "your first name", needGps: "a valid GPS point",
+    sending: "Sending…", failed: "Sending didn't work (network). Try again, or copy this text and send it to Clément in a message.",
+    copy: "Copy", copied: "Copied: paste it into a message to Clément.",
+    okT: "Sent", okP: "Clément got your request on his phone. He will put it in the waiting list; pages are made in queue order.",
+    again: "Request another spot",
+    fileT: "Waiting list", faitsT: "Pages ready", manqueT: "No survey at this place", loading: "Loading the list…",
+    empty: "Nobody is waiting yet: the first request will be yours.", noList: "The list can't be shown right now (network).",
+    e: { moi: "sent, awaiting approval", attente: "waiting", cours: "in progress", prete: "ready", manque: "no survey" },
+    by: "asked by ", on: " on ", open: "Open the page", n1: " request", nN: " requests", loc: "en-GB",
+    maj: d => "List copied from Clément's queue on " + d + ". A request sent from here shows for you at once, for others once approved.",
+    ntfyT: "Demande de spot : ", N: "N", E: "E", S: "S", W: "W" }
+};
+const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+/* fields can arrive after # (the page may be served through htmlpreview.github.io, whose ?… holds the file address), or after ? elsewhere */
+const q = new URLSearchParams(location.hash.slice(1));
+if (!location.search.startsWith("?http")) for (const [k, v] of new URLSearchParams(location.search)) if (!q.has(k)) q.set(k, v);
+if (T[q.get("lang")]) store.set("langue", q.get("lang"));      // le choix vaut pour toutes les pages servies à cette adresse
+let lang = q.get("lang") || store.get("langue") || ((navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en");
+if (!T[lang]) lang = "fr";
+let pt = null, busy = false;
+
+/* reading a GPS point: decimal (dot or comma) or degrees-minutes-seconds — same reader as the request list */
+function parse(s) {
+  s = (s || "").trim();
+  if (!s) return null;
+  const dms = [...s.matchAll(/(-?\d+(?:[.,]\d+)?)\s*°\s*(?:(\d+(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:["″”]|'')\s*)?([NSEWO])?/gi)];
+  const num = x => parseFloat(String(x).replace(",", "."));
+  let v;
+  if (dms.length === 2) {
+    v = dms.map(m => { let d = Math.abs(num(m[1])) + (m[2] ? num(m[2]) / 60 : 0) + (m[3] ? num(m[3]) / 3600 : 0);
+      if (m[1].startsWith("-") || /[SWO]/i.test(m[4] || "")) d = -d; return d; });
+  } else {
+    const t = s.includes(".") ? s.match(/-?\d+(?:\.\d+)?/g) : s.match(/-?\d+(?:,\d+)?/g);
+    if (!t || t.length !== 2) return { err: "noRead" };
+    v = t.map(num);
+  }
+  const [a, b] = v;
+  if (!isFinite(a) || !isFinite(b) || Math.abs(a) > 90 || Math.abs(b) > 180) return { err: "noRead" };
+  return { lat: a, lon: b };
+}
+const inWal = (lat, lon) => lat >= 49.45 && lat <= 50.86 && lon >= 2.80 && lon <= 6.45;
+const fmt = (x, d) => (lang === "fr" ? x.toFixed(d).replace(".", ",") : x.toFixed(d));
+const ptText = (lat, lon) => fmt(Math.abs(lat), 6) + "° " + (lat < 0 ? T[lang].S : T[lang].N) + " · " + fmt(Math.abs(lon), 6) + "° " + (lon < 0 ? T[lang].W : T[lang].E);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function link(href, text) { const a = el("a", "btn", text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+
+function showPoint() {
+  const L = T[lang], box = $("lu"), r = parse($("gps").value);
+  box.replaceChildren(); pt = null; box.dataset.s = "";
+  if (!r) { box.hidden = true; return check(); }
+  box.hidden = false;
+  if (r.err) { box.dataset.s = "err"; box.textContent = L[r.err]; return check(); }
+  if (!inWal(r.lat, r.lon)) {
+    box.dataset.s = "err";
+    if (inWal(r.lon, r.lat)) {
+      box.append(el("span", null, L.swapQ + " "));
+      const b = el("button", "btn", L.swap); b.type = "button";
+      b.onclick = () => { $("gps").value = r.lon.toFixed(6) + ", " + r.lat.toFixed(6); showPoint(); };
+      box.append(b);
+    } else box.textContent = L.outWal;
+    return check();
+  }
+  pt = r; box.dataset.s = "ok";
+  box.append(el("span", null, L.lu + " (" + L.inWal + (lang === "fr" ? ") :" : "):")), el("span", "pt", ptText(r.lat, r.lon)), el("span", null, L.check));
+  const ls = el("div", "links");
+  const c = r.lat.toFixed(6) + "," + r.lon.toFixed(6);
+  ls.append(link("https://www.google.com/maps/search/?api=1&query=" + c, L.gmaps), link("https://maps.apple.com/?ll=" + c + "&q=" + c, L.plans));
+  box.append(ls);
+  check();
+}
+function missing() {
+  const L = T[lang], m = [];
+  if (!pt) m.push(L.needGps);
+  if (!$("nom").value.trim()) m.push(L.needNom);
+  if (!$("prenom").value.trim()) m.push(L.needPre);
+  return m;
+}
+function check() { $("send").disabled = busy || missing().length > 0; }
+function say(text, s) { $("msg").textContent = text || ""; $("msg").dataset.s = s || ""; }
+const clean = s => String(s || "").replace(/[|\n\r]/g, "/").trim();
+function ligne() {
+  return "#spot | " + [clean($("nom").value).slice(0, 60), pt.lat.toFixed(6) + ", " + pt.lon.toFixed(6), clean($("prenom").value).slice(0, 30), clean($("note").value).slice(0, 300)].join(" | ");
+}
+
+/* one tap: the request goes to ntfy, and the page says "sent" only when ntfy has confirmed it */
+async function envoyer() {
+  const L = T[lang], m = missing();
+  if (m.length) return say(L.need + m.join(", ") + ".", "err");
+  const t = ligne(), nom = clean($("nom").value).slice(0, 60), prenom = clean($("prenom").value).slice(0, 30);
+  store.set("gps.prenom", prenom);
+  busy = true; check(); say(L.sending, "wait"); $("secours").hidden = true;
+  /* ntfy.sh refuses any publish coming from a web page (Origin, Referer, Sec-Fetch-Site: cross-site): the request goes to Clément's
+     Telegram bot instead, which accepts it from a page. Form-encoded body = no preflight; Telegram answers {"ok":true} when delivered. */
+  const maps = "https://www.google.com/maps/search/?api=1&query=" + pt.lat.toFixed(6) + "," + pt.lon.toFixed(6);
+  const f = new URLSearchParams({ chat_id: TG_CHAT, disable_web_page_preview: "true",
+    text: "🎣 " + L.ntfyT + nom + " (" + prenom + ")\n\n" + t,
+    reply_markup: JSON.stringify({ inline_keyboard: [[{ text: "➕ Ajouter à la file", url: LISTE + "#/" + encodeURIComponent(t) }], [{ text: "📍 Voir le point", url: maps }]] }) });
+  let ok = false;
+  for (let essai = 0; essai < 2 && !ok; essai++) {
+    if (essai) await new Promise(r => setTimeout(r, 1500));
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 20000);
+    try {
+      const r = await fetch(TG_API + "/sendMessage", { method: "POST", body: f, signal: ac.signal });
+      const j = await r.json().catch(() => null);
+      ok = !!(j && j.ok === true);
+      if (j && j.ok === false && r.status !== 429 && r.status < 500) essai = 2;     // refused for good (bad token, bot blocked): no retry
+    } catch (e) { ok = false; }
+    clearTimeout(timer);
+  }
+  busy = false;
+  if (ok) {
+    store.set("gps.envoye", JSON.stringify({ t, quand: Date.now() }));
+    const mes = mesEnvois(); mes.push({ nom, prenom, note: clean($("note").value).slice(0, 300), lat: +pt.lat.toFixed(6), lon: +pt.lon.toFixed(6), cree: new Date().toISOString() });
+    store.set("gps.mes", JSON.stringify(mes.slice(-10))); renderFile();
+    $("f").hidden = true; $("ok").hidden = false; $("okTxt").textContent = t; say("");
+    try { $("ok").scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
+  } else {
+    say(L.failed, "err"); $("secoursTxt").value = t; $("secours").hidden = false; check();
+  }
+}
+$("f").addEventListener("submit", ev => { ev.preventDefault(); if (!busy) envoyer(); });
+$("copier").onclick = async () => { const t = $("secoursTxt"); try { await navigator.clipboard.writeText(t.value); say(T[lang].copied, "err"); } catch (e) { t.focus(); t.select(); } };
+$("again").onclick = () => { $("gps").value = ""; $("nom").value = ""; $("note").value = ""; showPoint(); $("ok").hidden = true; $("f").hidden = false; $("gps").focus(); };
+$("gps").addEventListener("input", showPoint);
+for (const id of ["nom", "prenom"]) $(id).addEventListener("input", () => { check(); say(""); });
+
+/* the waiting list, right under the form: a public copy of Clément's queue (file.json on this branch, refreshed by Claude);
+   the visitor's own recent sends are added until the copy holds them */
+const FILE_URL = "https://raw.githubusercontent.com/clem-tried-it/Guide-peche/formulaire/file.json";
+let fileData = null, fileErr = false;
+function mesEnvois() { try { const a = JSON.parse(store.get("gps.mes") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+const memeDemande = (a, b) => String(a.nom) === String(b.nom) && Math.abs(Number(a.lat) - Number(b.lat)) < 1e-5 && Math.abs(Number(a.lon) - Number(b.lon)) < 1e-5;
+function carte(i, n) {
+  const L = T[lang], li = el("li", i.etat === "moi" ? "moi" : null), bx = el("div", "b");
+  const lat = Number(i.lat), lon = Number(i.lon), d = i.cree ? new Date(i.cree) : null;
+  li.append(n === "·" ? el("div", "n p") : el("div", "n", String(n)), bx);
+  bx.append(el("div", "nom", String(i.nom || "?")));
+  bx.append(el("div", "qui", L.by + String(i.prenom || "?") + (d && !isNaN(d) ? L.on + d.toLocaleDateString(L.loc, { day: "numeric", month: "long" }) : "")));
+  if (isFinite(lat) && isFinite(lon)) { const c = el("div", "co"); const a = el("a", null, ptText(lat, lon)); a.href = "https://www.google.com/maps/search/?api=1&query=" + lat.toFixed(6) + "," + lon.toFixed(6); a.target = "_blank"; a.rel = "noopener"; c.append(a); bx.append(c); }
+  if (i.note) bx.append(el("div", "note", String(i.note)));
+  const e = L.e[i.etat] ? i.etat : "attente", row = el("div", "row"), chip = el("span", "chip", L.e[e]); chip.dataset.e = e; row.append(chip);
+  if (e === "prete" && typeof i.lien === "string" && i.lien.startsWith("https://")) row.append(link(i.lien, L.open));
+  bx.append(row);
+  if (i.remarque) bx.append(el("div", "rem", String(i.remarque)));
+  return li;
+}
+function renderFile() {
+  const L = T[lang], items = fileData && Array.isArray(fileData.demandes) ? fileData.demandes : [];
+  const ordre = (a, b) => String(a.cree).localeCompare(String(b.cree));
+  const enFile = items.filter(i => i.etat === "attente" || i.etat === "cours").sort(ordre);
+  const miens = mesEnvois().filter(m => Date.now() - Date.parse(m.cree) < 14 * 864e5 && !items.some(i => memeDemande(i, m))).map(m => Object.assign({}, m, { etat: "moi" }));
+  const faits = items.filter(i => i.etat === "prete").sort(ordre), manque = items.filter(i => i.etat === "manque").sort(ordre);
+  $("file").replaceChildren(...enFile.map((i, k) => carte(i, k + 1)), ...miens.map(i => carte(i, "·")));
+  $("faits").replaceChildren(...faits.map(i => carte(i, "·"))); $("manque").replaceChildren(...manque.map(i => carte(i, "·")));
+  $("sFaits").hidden = !faits.length; $("sManque").hidden = !manque.length;
+  const n = enFile.length + miens.length; $("nb").textContent = fileData || miens.length ? "· " + n + (n === 1 ? L.n1 : L.nN) : "";
+  const st = $("st");
+  if (!fileData && !fileErr && !miens.length) { st.hidden = false; st.textContent = L.loading; }
+  else if (fileErr && !miens.length) { st.hidden = false; st.textContent = L.noList; }
+  else if (!n) { st.hidden = false; st.textContent = L.empty; }
+  else st.hidden = true;
+  const m = fileData && fileData.maj ? new Date(fileData.maj) : null;
+  $("maj").hidden = !(m && !isNaN(m));
+  if (m && !isNaN(m)) $("maj").textContent = L.maj(m.toLocaleDateString(L.loc, { day: "numeric", month: "long" }) + ", " + m.toLocaleTimeString(L.loc, { hour: "2-digit", minute: "2-digit" }));
+}
+async function chargerFile() {
+  try { const r = await fetch(FILE_URL + "?v=" + Math.floor(Date.now() / 60000), { cache: "no-store" }); if (!r.ok) throw new Error(r.status); fileData = await r.json(); }
+  catch (e) { fileErr = true; }
+  renderFile();
+}
+
+function applyLang() {
+  const L = T[lang];
+  document.documentElement.lang = lang;
+  document.title = L.title + " · Science & Pêche";
+  for (const n of document.querySelectorAll("[data-t]")) { const v = L[n.dataset.t]; if (typeof v !== "string") continue; if (n.dataset.html) n.innerHTML = v; else n.textContent = v; }
+  for (const n of document.querySelectorAll("[data-tp]")) n.placeholder = L[n.dataset.tp];
+  for (const b of document.querySelectorAll("[data-l]")) b.setAttribute("aria-pressed", String(b.dataset.l === lang));
+  document.querySelector(".langues").setAttribute("aria-label", lang === "fr" ? "Langue" : "Language");
+  $("parts").replaceChildren(...L.parts.map(([a, b]) => { const li = el("li"); li.append(el("h3", null, a), el("p", null, b)); return li; }));
+  showPoint(); say(""); renderFile();
+}
+for (const b of document.querySelectorAll("[data-l]")) b.onclick = () => { lang = b.dataset.l; store.set("langue", lang); applyLang(); };
+
+/* fields can arrive in the link (from the request list): #gps=…&nom=…&prenom=…&note=…; with envoi=1 the request is sent at once */
+$("prenom").value = q.get("prenom") || store.get("gps.prenom") || "";
+if (q.get("gps")) $("gps").value = q.get("gps");
+if (q.get("nom")) $("nom").value = q.get("nom");
+if (q.get("note")) $("note").value = q.get("note");
+applyLang();
+chargerFile();
+if (q.get("envoi") === "1") {
+  /* a reload must not send twice: the address cannot always be rewritten (htmlpreview), so the page also remembers its last send for 30 min */
+  try { history.replaceState(null, "", location.pathname + location.search + (q.get("lang") ? "#lang=" + q.get("lang") : "")); } catch (e) {}
+  if (!missing().length) {
+    let deja = null; try { deja = JSON.parse(store.get("gps.envoye") || "null"); } catch (e) {}
+    if (deja && deja.t === ligne() && Date.now() - deja.quand < 30 * 60 * 1000) { $("f").hidden = true; $("ok").hidden = false; $("okTxt").textContent = deja.t; }
+    else envoyer();
+  }
+}
+})();
+</script>
+</body>
+</html>
