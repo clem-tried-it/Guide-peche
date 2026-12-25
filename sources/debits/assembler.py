@@ -2,6 +2,9 @@
 import base64,re,os,sys
 D=os.path.dirname(os.path.abspath(__file__))+'/'; sys.path.insert(0,D+'../commun'); sys.dont_write_bytecode=True; import assemblage
 s=open(D+'accueil-calculs.html').read(); g=open(D+'gabarit.html').read()
+# l'habillage du widget, en dernier pour l'emporter ; le relief vient de sources/widget (Copernicus, tracés OpenStreetMap)
+i=g.index('</style>\n</head>'); g=g[:i]+open(D+'widget.css').read()+g[i:]
+g=g.replace('Débits et photos aériennes : Service public','Débits : Service public').replace('Flows and aerial photos: Service public','Flows: Service public').replace('Relief\\u00a0×\\u00a013 : Copernicus.','Relief\\u00a0×\\u00a09 : Copernicus. Tracés : © OpenStreetMap.').replace('Relief\\u00a0×\\u00a013: Copernicus.','Relief\\u00a0×\\u00a09: Copernicus. River lines: © OpenStreetMap.')
 def entre(a,b): i=s.index(a); return s[i:s.index(b,i)]
 # icônes du widget : Phosphor Icons (licence MIT)
 ph=lambda f:re.search(r'<path d="([^"]+)"',open(D+'icones/'+f.split('/')[1]+'.svg').read())[1]
@@ -17,6 +20,7 @@ def r(a,b):
     global trait
     assert trait.count(a)==1,(trait.count(a),a); trait=trait.replace(a,b)
 r('b=hi+m*.5','b=hi+m'); r('"stop-opacity":.26','"stop-opacity":.3'); r('"stroke-width":2.5','"stroke-width":3'); r('r:9,fill:L','r:10,fill:L'); r('r:5,fill:L}','r:5.5,fill:L}'); r('r:4.5,','r:5,')
+r('stroke:"var(--d)","stroke-width":1.5,"stroke-dasharray":"6 4",opacity:.75','stroke:"#fff","stroke-width":1.25,"stroke-dasharray":"4 4",opacity:.7'); r('"stop-opacity":.3','"stop-opacity":.12')
 calc='''const TS={"301632010":0,"363665010":1,"299988010":2};
 function calculer(d){const S=[[],[],[]];for(const s of Array.isArray(d)?d:[])if(TS[s.ts_id]!=null)S[TS[s.ts_id]]=(s.data||[]).filter(p=>p[1]!=null).map(p=>({t:Date.parse(p[0]),v:+p[1]})).filter(p=>p.t>0&&isFinite(p.v)).sort((a,b)=>a.t-b.t);
  '''+entre('const riv=S.map(','\nconst CHAUD').strip()

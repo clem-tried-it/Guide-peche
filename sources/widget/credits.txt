@@ -1,0 +1,3 @@
+carte-rivieres.jpg : relief en 3D autour de la Meuse, de la Sambre et de l'Eau d'Heure, fond du widget « Rivières ».
+Relief : Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni par l'Union européenne et l'ESA), hauteurs x 9.
+Tracés des rivières et des lacs : © les contributeurs d'OpenStreetMap, ODbL (openstreetmap.org/copyright). Rivières élargies ; l'Eau d'Heure est tracée à la main, approximativement, entre Walcourt et le barrage.
