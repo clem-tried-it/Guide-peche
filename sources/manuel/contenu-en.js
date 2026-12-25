@@ -1,7 +1,7 @@
 /* Manuel d'utilisation, anglais. Même plan et mêmes repères que contenu-fr.js : les deux se modifient ensemble. « Lire l'eau » se dit « reading the water ». */
 const EN={loc:"en-GB",titre:"User manual",sous:"Every function, page by page.",cherche:"Search the manual",ex:"hole, mark, alert…",rien:"Nothing under that word. Try something shorter: hole, mark, flow, alert.",trouve:n=>n+(n>1?" topics":" topic"),effacer:"Clear the search",agrandir:"Enlarge",fermer:"Close",veux:"I want to",ouvrir:"Open the page",
 veuxL:[["ecran","open Science & Pêche like an app"],["pas","plan a trip from A to Z"],["lire","learn to read the water"],["monte","know where to go when the water rises"],["fosses","find the holes and the drop-offs"],["distance","know whether I can cast that far"],["indice","know whether the river is rising"],["versroadbook","send my marks to the Roadbook"],["alertes","be told when to leave"],["envoyer","send the programme to my friends"],["demander","request the 3D of a place"]],
-signe:["© 2026 Clément Filipp","Designed by Clément Filipp, made with the help of Claude"],
+signe:["Idea, design and project direction: Clément Filipp.","Code written with Claude (Anthropic)."],
 pied:"This manual is up to date on 25 December 2026. It follows every change to the pages.",
 parties:[
 {id:"debut",t:"Getting started",s:"What the pages are for, and in which order.",d:"Science & Pêche brings together what you need to plan a trip for predators in Wallonia, and to learn to read the water. This part tells you where to start.",r:[
@@ -85,10 +85,13 @@ parties:[
   {l:["You can write coordinates: 50.3637, 4.3331 or 50°21'49\"N 4°19'59\"E.","The page recognises a full Google Maps link. A short link (maps.app.goo.gl) does not contain the coordinates: open it first, then copy the full address or the coordinates."]}]],
  ["distance","Measuring a distance","metre length cast range bank line ruler",[
   {img:"mesurer",a:"A line drawn from the bank to a bridge pier, in Dinant, with its length"},
-  "**Measure** tells you whether you can reach a place from the bank. The button is at the bottom of the Map, and also at the bottom of the map in every 3D view.",
+  "**Measure** tells you whether you can reach a place from the bank. The button is at the bottom of the Map, and also at the bottom of every 3D view, on the map and in relief.",
   {n:["Tap **Measure**.","Put your finger on the bank, where you will be standing, then drag to the place you are aiming at. A straight line is drawn, and its length in metres shows above your finger.","Lift your finger: the line stays in place. Then drag either of its two ends to aim precisely.","Compare this length with your casting distance."]},
   "Up close, a small tick crosses the line every 10 m. While you measure, one finger draws and two fingers move the map. You can also tap the start, then the end, without dragging.",
-  "**Clear** removes the line. **Close** puts the tool away; in a 3D view, tap Measure a second time. The 3D view also gives you the depth at the far end."]],
+  "**Clear** removes the line. **Close** puts the tool away; in a 3D view, tap Measure a second time. The 3D view also gives you the depth at the far end.",
+  {h:"Measuring in 3D"},
+  "Tap the start, then the place you are aiming at: the line lies on the bed and follows its relief. Drag either end to adjust it. A finger dragged anywhere else still turns the view, and the stick moves you.",
+  "The length is the flat distance, the same as on the map. When both ends are in the water, the page also tells you how much lower or higher the far end is than the start."]],
  ["point","GPS point: press and hold","coordinates copy keep position",[
   {img:"carte-3",a:"The card of a point: coordinates, Copy, Keep as a mark, Roadbook"},
   "Hold your finger on the map for a second. A cross marks the place, and its card opens:",
@@ -141,6 +144,7 @@ parties:[
  ["nager","Moving in 3D","joystick arrows look mini-map height invert settings",[
   {img:"v3d-4",a:"The confluence in 3D, with the river being emptied"},
   {l:["**The joystick**, at the bottom left, moves you forwards, backwards and sideways. The further you push it, the faster you go.","**The two buttons on the right** take you up and down, from 40 cm above the bed to the aerial view.","**Dragging a finger** turns your gaze.","**Two quick taps** on a place take you there, 2.5 m above the bed.","**The mini-map**, at the top right, shows where you are and where you are looking. Tap it to go elsewhere.","**The two numbers**, at the top left, give the true depth below you, then your height above the bed."]},
+  "The **Measure** button, at the bottom, gives the [[distance|distance]] between two points of the relief.",
   "The **Settings** button, at the bottom, holds two ready-made viewpoints, **Overview** and **On the bed**. It also holds the **Lamp**, as well as **Invert X** and **Invert Y** if the view turns the wrong way."]],
  ["eau3d","Emptying the river, lighting the bed","clear tinted empty lamp relief exaggerated",[
   {l:["**Empty** lowers the river until it disappears. It is the best setting for reading the relief: the places where water stays last are the deepest.","**Tinted** is close to reality, with 3 to 4 m of visibility. **Clear** lets you see everything.","**Pits** keeps water only in the pits, at its true level.","**The lamp** lights the bed ahead of you. You will find it in Settings."]},

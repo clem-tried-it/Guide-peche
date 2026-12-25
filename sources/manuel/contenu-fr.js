@@ -4,7 +4,7 @@
    Écriture (l'auteur, 25/12/2026) : de vraies phrases, avec un sujet et un verbe ; « lire l'eau », jamais « lire une rivière ». L'Aide de chaque page reprend ces textes (commun/assemblage.py). */
 const FR={loc:"fr-BE",titre:"Manuel d’utilisation",sous:"Toutes les fonctions, page par page.",cherche:"Chercher dans le manuel",ex:"fosse, repère, alerte…",rien:"Rien sous ce mot. Essayez plus court : fosse, repère, débit, alerte.",trouve:n=>n+(n>1?" rubriques":" rubrique"),effacer:"Effacer la recherche",agrandir:"Agrandir",fermer:"Fermer",veux:"Je veux",ouvrir:"Ouvrir la page",
 veuxL:[["ecran","ouvrir Science & Pêche comme une application"],["pas","préparer une sortie de A à Z"],["lire","apprendre à lire l’eau"],["monte","savoir où aller quand l’eau monte"],["fosses","trouver les creux et les cassures"],["distance","savoir si je peux lancer jusque-là"],["indice","savoir si la rivière monte"],["versroadbook","envoyer mes repères dans le Roadbook"],["alertes","être prévenu quand partir"],["envoyer","envoyer le programme à mes amis"],["demander","demander la 3D d’un endroit"]],
-signe:["© 2026 Clément Filipp","Conçu par Clément Filipp, réalisé avec l’aide de Claude"],
+signe:["Idée, conception et direction du projet : Clément Filipp.","Code écrit avec Claude (Anthropic)."],
 pied:"Ce manuel est à jour au 25 décembre 2026. Il suit chaque changement des pages.",
 parties:[
 {id:"debut",t:"Bien commencer",s:"À quoi servent les pages, et dans quel ordre.",d:"Science & Pêche réunit ce qu’il faut pour préparer une sortie aux carnassiers en Wallonie, et pour apprendre à lire l’eau. Cette partie vous dit par où commencer.",r:[
@@ -88,10 +88,13 @@ parties:[
   {l:["Vous pouvez écrire des coordonnées : 50.3637, 4.3331 ou 50°21'49\"N 4°19'59\"E.","La page reconnaît un lien Google Maps complet. Un lien court (maps.app.goo.gl) ne contient pas les coordonnées : ouvrez-le d’abord, puis copiez l’adresse entière ou les coordonnées."]}]],
  ["distance","Mesurer une distance","mètre longueur lancer portée bord segment règle",[
   {img:"mesurer",a:"Un segment tracé de la rive à une pile de pont, à Dinant, avec sa longueur"},
-  "**Mesurer** vous dit si vous pouvez atteindre un endroit depuis le bord. Le bouton se trouve en bas de la Carte, et aussi en bas de la carte de chaque vue 3D.",
+  "**Mesurer** vous dit si vous pouvez atteindre un endroit depuis le bord. Le bouton se trouve en bas de la Carte, et aussi en bas de chaque vue 3D, sur la carte comme en relief.",
   {n:["Touchez **Mesurer**.","Posez le doigt sur le bord, là où vous serez, puis glissez jusqu’à l’endroit visé. Un segment de droite se trace, et sa longueur en mètres s’affiche au-dessus de votre doigt.","Levez le doigt : le segment reste en place. Glissez ensuite un de ses deux bouts pour viser juste.","Comparez cette longueur à votre distance de lancer."]},
   "De près, un petit trait coupe le segment tous les 10 m. Pendant la mesure, un doigt trace et deux doigts déplacent la carte. Vous pouvez aussi toucher le départ, puis l’arrivée, sans glisser.",
-  "**Effacer** retire le segment. **Fermer** range l’outil ; dans une vue 3D, touchez Mesurer une seconde fois. La vue 3D vous donne aussi la profondeur à l’arrivée."]],
+  "**Effacer** retire le segment. **Fermer** range l’outil ; dans une vue 3D, touchez Mesurer une seconde fois. La vue 3D vous donne aussi la profondeur à l’arrivée.",
+  {h:"Mesurer en 3D"},
+  "Touchez le départ, puis l’endroit visé : le segment se pose sur le fond et en suit le relief. Glissez un de ses bouts pour l’ajuster. Un doigt qui glisse ailleurs tourne toujours la vue, et la manette vous déplace.",
+  "La longueur est la distance à plat, la même que sur la carte. Quand les deux bouts sont dans l’eau, la page vous dit aussi de combien l’arrivée est plus basse ou plus haute que le départ."]],
  ["point","Point GPS : l’appui long","coordonnées copier garder position",[
   {img:"carte-3",a:"La fiche d’un point : coordonnées, Copier, Garder comme repère, Roadbook"},
   "Gardez le doigt une seconde sur la carte. Une croix marque l’endroit, et sa fiche s’ouvre :",
@@ -144,6 +147,7 @@ parties:[
  ["nager","Se déplacer en 3D","manette flèches regard petite carte hauteur inverser réglages",[
   {img:"v3d-4",a:"La confluence en 3D, avec la rivière en train de se vider"},
   {l:["**La manette**, en bas à gauche, vous fait avancer, reculer et aller sur les côtés. Plus vous la poussez loin, plus vous allez vite.","**Les deux boutons de droite** vous font monter et descendre, de 40 cm du fond jusqu’à la vue aérienne.","**Un doigt qui glisse** tourne votre regard.","**Deux touchers rapides** sur un endroit vous y emmènent, à 2,5 m du fond.","**La petite carte**, en haut à droite, montre où vous êtes et où vous regardez. Touchez-la pour vous rendre ailleurs.","**Les deux nombres**, en haut à gauche, donnent la profondeur réelle sous vous, puis votre hauteur au-dessus du fond."]},
+  "Le bouton **Mesurer**, en bas, donne la [[distance|distance]] entre deux points du relief.",
   "Le bouton **Réglages**, en bas, contient deux points de vue tout faits, **Vue d’ensemble** et **Au fond**. Il contient aussi la **Lampe**, ainsi que **Inverser X** et **Inverser Y** si le regard part du mauvais côté."]],
  ["eau3d","Vider la rivière, éclairer le fond","claire teintée vide lampe relief exagéré",[
   {l:["**Vide** fait descendre la rivière jusqu’à ce qu’elle disparaisse. C’est le meilleur réglage pour lire le relief : les endroits où l’eau reste en dernier sont les plus creux.","**Teintée** se rapproche de la réalité, avec 3 à 4 m de visibilité. **Claire** laisse tout voir.","**Fosses** ne garde l’eau que dans les fosses, à leur vrai niveau.","**La lampe** éclaire le fond devant vous. Elle se trouve dans Réglages."]},

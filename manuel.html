@@ -58,7 +58,9 @@
 @media(prefers-reduced-motion:reduce){.sp-aide .sp-rub>summary::after{transition:none}}
 /* la mention de l'auteur, en bas à droite de chaque page */
 .sp-droits.sp-droits{margin:0;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px));font:400 12px/1.3 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:normal;text-align:right;color:#a59b8a;pointer-events:none}
-#credit+.sp-droits{padding:2px 0 0;font-size:10.5px;color:#9ba5ab;text-shadow:0 1px 4px #000}
+#credit{text-align:left}
+#credit+.sp-droits{margin-top:-1.3em;padding:0;font-size:10.5px;color:#9ba5ab;text-shadow:0 1px 4px #000}
+@media(max-width:359px){#credit+.sp-droits{margin-top:0}}
 #filon>.sp-droits{position:absolute;z-index:2;right:0;bottom:0;padding-bottom:max(7px,env(safe-area-inset-bottom,0px));color:#c9c0af}
 main>.sp-droits.sp-droits{padding-right:0}
 .hm-body>.sp-droits{grid-column:1/-1}
@@ -168,8 +170,8 @@ a.bandeau::after{display:none}
 .veux ul{columns:2;column-gap:28px}.veux li{break-inside:avoid;border-top:1px solid var(--filet)}
 #grand{display:none}#grand[open]{display:grid;place-items:center}#grand img{width:auto;height:min(96vh,1248px)}
 }
-/* la signature, tout au début : une ligne, coupée au point sur un téléphone */
-.signe{padding:11px var(--g) 0;margin-bottom:-3px;background:var(--pan);font-size:13.5px;line-height:1.4;color:var(--doux)}.signe span{display:inline-block}@media(max-width:559px){.signe i{display:none}.signe span{display:block}}
+/* la signature, tout au début : une ligne, deux sur un téléphone */
+.signe{padding:11px var(--g) 0;margin-bottom:-3px;background:var(--pan);font-size:13px;line-height:1.4;color:var(--doux)}.signe span{display:inline-block}@media(max-width:559px){.signe span{display:block}}
 
 </style>
 </head>
@@ -246,7 +248,7 @@ const IMG=["https://cdn.jsdelivr.net/gh/clem-tried-it/Guide-peche@d6940f837bf584
    Écriture (l'auteur, 25/12/2026) : de vraies phrases, avec un sujet et un verbe ; « lire l'eau », jamais « lire une rivière ». L'Aide de chaque page reprend ces textes (commun/assemblage.py). */
 const FR={loc:"fr-BE",titre:"Manuel d’utilisation",sous:"Toutes les fonctions, page par page.",cherche:"Chercher dans le manuel",ex:"fosse, repère, alerte…",rien:"Rien sous ce mot. Essayez plus court : fosse, repère, débit, alerte.",trouve:n=>n+(n>1?" rubriques":" rubrique"),effacer:"Effacer la recherche",agrandir:"Agrandir",fermer:"Fermer",veux:"Je veux",ouvrir:"Ouvrir la page",
 veuxL:[["ecran","ouvrir Science & Pêche comme une application"],["pas","préparer une sortie de A à Z"],["lire","apprendre à lire l’eau"],["monte","savoir où aller quand l’eau monte"],["fosses","trouver les creux et les cassures"],["distance","savoir si je peux lancer jusque-là"],["indice","savoir si la rivière monte"],["versroadbook","envoyer mes repères dans le Roadbook"],["alertes","être prévenu quand partir"],["envoyer","envoyer le programme à mes amis"],["demander","demander la 3D d’un endroit"]],
-signe:["© 2026 Clément Filipp","Conçu par Clément Filipp, réalisé avec l’aide de Claude"],
+signe:["Idée, conception et direction du projet : Clément Filipp.","Code écrit avec Claude (Anthropic)."],
 pied:"Ce manuel est à jour au 25 décembre 2026. Il suit chaque changement des pages.",
 parties:[
 {id:"debut",t:"Bien commencer",s:"À quoi servent les pages, et dans quel ordre.",d:"Science & Pêche réunit ce qu’il faut pour préparer une sortie aux carnassiers en Wallonie, et pour apprendre à lire l’eau. Cette partie vous dit par où commencer.",r:[
@@ -330,10 +332,13 @@ parties:[
   {l:["Vous pouvez écrire des coordonnées : 50.3637, 4.3331 ou 50°21'49\"N 4°19'59\"E.","La page reconnaît un lien Google Maps complet. Un lien court (maps.app.goo.gl) ne contient pas les coordonnées : ouvrez-le d’abord, puis copiez l’adresse entière ou les coordonnées."]}]],
  ["distance","Mesurer une distance","mètre longueur lancer portée bord segment règle",[
   {img:"mesurer",a:"Un segment tracé de la rive à une pile de pont, à Dinant, avec sa longueur"},
-  "**Mesurer** vous dit si vous pouvez atteindre un endroit depuis le bord. Le bouton se trouve en bas de la Carte, et aussi en bas de la carte de chaque vue 3D.",
+  "**Mesurer** vous dit si vous pouvez atteindre un endroit depuis le bord. Le bouton se trouve en bas de la Carte, et aussi en bas de chaque vue 3D, sur la carte comme en relief.",
   {n:["Touchez **Mesurer**.","Posez le doigt sur le bord, là où vous serez, puis glissez jusqu’à l’endroit visé. Un segment de droite se trace, et sa longueur en mètres s’affiche au-dessus de votre doigt.","Levez le doigt : le segment reste en place. Glissez ensuite un de ses deux bouts pour viser juste.","Comparez cette longueur à votre distance de lancer."]},
   "De près, un petit trait coupe le segment tous les 10 m. Pendant la mesure, un doigt trace et deux doigts déplacent la carte. Vous pouvez aussi toucher le départ, puis l’arrivée, sans glisser.",
-  "**Effacer** retire le segment. **Fermer** range l’outil ; dans une vue 3D, touchez Mesurer une seconde fois. La vue 3D vous donne aussi la profondeur à l’arrivée."]],
+  "**Effacer** retire le segment. **Fermer** range l’outil ; dans une vue 3D, touchez Mesurer une seconde fois. La vue 3D vous donne aussi la profondeur à l’arrivée.",
+  {h:"Mesurer en 3D"},
+  "Touchez le départ, puis l’endroit visé : le segment se pose sur le fond et en suit le relief. Glissez un de ses bouts pour l’ajuster. Un doigt qui glisse ailleurs tourne toujours la vue, et la manette vous déplace.",
+  "La longueur est la distance à plat, la même que sur la carte. Quand les deux bouts sont dans l’eau, la page vous dit aussi de combien l’arrivée est plus basse ou plus haute que le départ."]],
  ["point","Point GPS : l’appui long","coordonnées copier garder position",[
   {img:"carte-3",a:"La fiche d’un point : coordonnées, Copier, Garder comme repère, Roadbook"},
   "Gardez le doigt une seconde sur la carte. Une croix marque l’endroit, et sa fiche s’ouvre :",
@@ -386,6 +391,7 @@ parties:[
  ["nager","Se déplacer en 3D","manette flèches regard petite carte hauteur inverser réglages",[
   {img:"v3d-4",a:"La confluence en 3D, avec la rivière en train de se vider"},
   {l:["**La manette**, en bas à gauche, vous fait avancer, reculer et aller sur les côtés. Plus vous la poussez loin, plus vous allez vite.","**Les deux boutons de droite** vous font monter et descendre, de 40 cm du fond jusqu’à la vue aérienne.","**Un doigt qui glisse** tourne votre regard.","**Deux touchers rapides** sur un endroit vous y emmènent, à 2,5 m du fond.","**La petite carte**, en haut à droite, montre où vous êtes et où vous regardez. Touchez-la pour vous rendre ailleurs.","**Les deux nombres**, en haut à gauche, donnent la profondeur réelle sous vous, puis votre hauteur au-dessus du fond."]},
+  "Le bouton **Mesurer**, en bas, donne la [[distance|distance]] entre deux points du relief.",
   "Le bouton **Réglages**, en bas, contient deux points de vue tout faits, **Vue d’ensemble** et **Au fond**. Il contient aussi la **Lampe**, ainsi que **Inverser X** et **Inverser Y** si le regard part du mauvais côté."]],
  ["eau3d","Vider la rivière, éclairer le fond","claire teintée vide lampe relief exagéré",[
   {l:["**Vide** fait descendre la rivière jusqu’à ce qu’elle disparaisse. C’est le meilleur réglage pour lire le relief : les endroits où l’eau reste en dernier sont les plus creux.","**Teintée** se rapproche de la réalité, avec 3 à 4 m de visibilité. **Claire** laisse tout voir.","**Fosses** ne garde l’eau que dans les fosses, à leur vrai niveau.","**La lampe** éclaire le fond devant vous. Elle se trouve dans Réglages."]},
@@ -536,7 +542,7 @@ parties:[
 /* Manuel d'utilisation, anglais. Même plan et mêmes repères que contenu-fr.js : les deux se modifient ensemble. « Lire l'eau » se dit « reading the water ». */
 const EN={loc:"en-GB",titre:"User manual",sous:"Every function, page by page.",cherche:"Search the manual",ex:"hole, mark, alert…",rien:"Nothing under that word. Try something shorter: hole, mark, flow, alert.",trouve:n=>n+(n>1?" topics":" topic"),effacer:"Clear the search",agrandir:"Enlarge",fermer:"Close",veux:"I want to",ouvrir:"Open the page",
 veuxL:[["ecran","open Science & Pêche like an app"],["pas","plan a trip from A to Z"],["lire","learn to read the water"],["monte","know where to go when the water rises"],["fosses","find the holes and the drop-offs"],["distance","know whether I can cast that far"],["indice","know whether the river is rising"],["versroadbook","send my marks to the Roadbook"],["alertes","be told when to leave"],["envoyer","send the programme to my friends"],["demander","request the 3D of a place"]],
-signe:["© 2026 Clément Filipp","Designed by Clément Filipp, made with the help of Claude"],
+signe:["Idea, design and project direction: Clément Filipp.","Code written with Claude (Anthropic)."],
 pied:"This manual is up to date on 25 December 2026. It follows every change to the pages.",
 parties:[
 {id:"debut",t:"Getting started",s:"What the pages are for, and in which order.",d:"Science & Pêche brings together what you need to plan a trip for predators in Wallonia, and to learn to read the water. This part tells you where to start.",r:[
@@ -620,10 +626,13 @@ parties:[
   {l:["You can write coordinates: 50.3637, 4.3331 or 50°21'49\"N 4°19'59\"E.","The page recognises a full Google Maps link. A short link (maps.app.goo.gl) does not contain the coordinates: open it first, then copy the full address or the coordinates."]}]],
  ["distance","Measuring a distance","metre length cast range bank line ruler",[
   {img:"mesurer",a:"A line drawn from the bank to a bridge pier, in Dinant, with its length"},
-  "**Measure** tells you whether you can reach a place from the bank. The button is at the bottom of the Map, and also at the bottom of the map in every 3D view.",
+  "**Measure** tells you whether you can reach a place from the bank. The button is at the bottom of the Map, and also at the bottom of every 3D view, on the map and in relief.",
   {n:["Tap **Measure**.","Put your finger on the bank, where you will be standing, then drag to the place you are aiming at. A straight line is drawn, and its length in metres shows above your finger.","Lift your finger: the line stays in place. Then drag either of its two ends to aim precisely.","Compare this length with your casting distance."]},
   "Up close, a small tick crosses the line every 10 m. While you measure, one finger draws and two fingers move the map. You can also tap the start, then the end, without dragging.",
-  "**Clear** removes the line. **Close** puts the tool away; in a 3D view, tap Measure a second time. The 3D view also gives you the depth at the far end."]],
+  "**Clear** removes the line. **Close** puts the tool away; in a 3D view, tap Measure a second time. The 3D view also gives you the depth at the far end.",
+  {h:"Measuring in 3D"},
+  "Tap the start, then the place you are aiming at: the line lies on the bed and follows its relief. Drag either end to adjust it. A finger dragged anywhere else still turns the view, and the stick moves you.",
+  "The length is the flat distance, the same as on the map. When both ends are in the water, the page also tells you how much lower or higher the far end is than the start."]],
  ["point","GPS point: press and hold","coordinates copy keep position",[
   {img:"carte-3",a:"The card of a point: coordinates, Copy, Keep as a mark, Roadbook"},
   "Hold your finger on the map for a second. A cross marks the place, and its card opens:",
@@ -676,6 +685,7 @@ parties:[
  ["nager","Moving in 3D","joystick arrows look mini-map height invert settings",[
   {img:"v3d-4",a:"The confluence in 3D, with the river being emptied"},
   {l:["**The joystick**, at the bottom left, moves you forwards, backwards and sideways. The further you push it, the faster you go.","**The two buttons on the right** take you up and down, from 40 cm above the bed to the aerial view.","**Dragging a finger** turns your gaze.","**Two quick taps** on a place take you there, 2.5 m above the bed.","**The mini-map**, at the top right, shows where you are and where you are looking. Tap it to go elsewhere.","**The two numbers**, at the top left, give the true depth below you, then your height above the bed."]},
+  "The **Measure** button, at the bottom, gives the [[distance|distance]] between two points of the relief.",
   "The **Settings** button, at the bottom, holds two ready-made viewpoints, **Overview** and **On the bed**. It also holds the **Lamp**, as well as **Invert X** and **Invert Y** if the view turns the wrong way."]],
  ["eau3d","Emptying the river, lighting the bed","clear tinted empty lamp relief exaggerated",[
   {l:["**Empty** lowers the river until it disappears. It is the best setting for reading the relief: the places where water stays last are the deepest.","**Tinted** is close to reality, with 3 to 4 m of visibility. **Clear** lets you see everything.","**Pits** keeps water only in the pits, at its true level.","**The lamp** lights the bed ahead of you. You will find it in Settings."]},
@@ -855,7 +865,7 @@ function chercher(){const m=norme($("q").value).split(/[^a-z0-9³²/]+/).filter(
  $("combien").textContent=L.length?t.trouve(L.length):"";
  const g=new Map();for(const o of L)g.set(o.p,[...(g.get(o.p)||[]),o.r]);
  $("trouve").replaceChildren(...L.length?[...g].flatMap(([p,r])=>[el("h2",null,p.t),...r.map(x=>rubrique(x,false))]):[el("p",{class:"rien"},fin(t.rien))]);if(L.length===1){const d=$("trouve").querySelector("details");d.remplir();d.open=true}}
-function langue(x){l=x;t=T[x];document.documentElement.lang=x;document.title=t.titre+" · Science & Pêche";$("titre").textContent=t.titre;$("sous").textContent=t.sous;$("signe").replaceChildren(...t.signe.flatMap((x,i)=>[i?el("i",null," · "):"",el("span",null,x)]));$("q").placeholder=t.ex;$("q").setAttribute("aria-label",t.cherche);$("effacer").setAttribute("aria-label",t.effacer);$("fermer").setAttribute("aria-label",t.fermer);
+function langue(x){l=x;t=T[x];document.documentElement.lang=x;document.title=t.titre+" · Science & Pêche";$("titre").textContent=t.titre;$("sous").textContent=t.sous;$("signe").replaceChildren(...t.signe.flatMap((x,i)=>[i?" ":"",el("span",null,x)]));$("q").placeholder=t.ex;$("q").setAttribute("aria-label",t.cherche);$("effacer").setAttribute("aria-label",t.effacer);$("fermer").setAttribute("aria-label",t.fermer);
  document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===x)));parties();chercher();
  $("veuxT").textContent=t.veux;$("veuxL").replaceChildren(...t.veuxL.map(([id,s])=>el("li",null,el("button",{type:"button",onclick:()=>aller(id)},fin(s)))));$("pied").textContent=t.pied}
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("langue",b.dataset.l)}catch(e){}langue(b.dataset.l)});

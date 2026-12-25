@@ -49,5 +49,5 @@ a.bandeau::after{display:none}
 .veux ul{columns:2;column-gap:28px}.veux li{break-inside:avoid;border-top:1px solid var(--filet)}
 #grand{display:none}#grand[open]{display:grid;place-items:center}#grand img{width:auto;height:min(96vh,1248px)}
 }
-/* la signature, tout au début : une ligne, coupée au point sur un téléphone */
-.signe{padding:11px var(--g) 0;margin-bottom:-3px;background:var(--pan);font-size:13.5px;line-height:1.4;color:var(--doux)}.signe span{display:inline-block}@media(max-width:559px){.signe i{display:none}.signe span{display:block}}
+/* la signature, tout au début : une ligne, deux sur un téléphone */
+.signe{padding:11px var(--g) 0;margin-bottom:-3px;background:var(--pan);font-size:13px;line-height:1.4;color:var(--doux)}.signe span{display:inline-block}@media(max-width:559px){.signe span{display:block}}

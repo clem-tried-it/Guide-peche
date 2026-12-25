@@ -30,7 +30,7 @@ function chercher(){const m=norme($("q").value).split(/[^a-z0-9³²/]+/).filter(
  $("combien").textContent=L.length?t.trouve(L.length):"";
  const g=new Map();for(const o of L)g.set(o.p,[...(g.get(o.p)||[]),o.r]);
  $("trouve").replaceChildren(...L.length?[...g].flatMap(([p,r])=>[el("h2",null,p.t),...r.map(x=>rubrique(x,false))]):[el("p",{class:"rien"},fin(t.rien))]);if(L.length===1){const d=$("trouve").querySelector("details");d.remplir();d.open=true}}
-function langue(x){l=x;t=T[x];document.documentElement.lang=x;document.title=t.titre+" · Science & Pêche";$("titre").textContent=t.titre;$("sous").textContent=t.sous;$("signe").replaceChildren(...t.signe.flatMap((x,i)=>[i?el("i",null," · "):"",el("span",null,x)]));$("q").placeholder=t.ex;$("q").setAttribute("aria-label",t.cherche);$("effacer").setAttribute("aria-label",t.effacer);$("fermer").setAttribute("aria-label",t.fermer);
+function langue(x){l=x;t=T[x];document.documentElement.lang=x;document.title=t.titre+" · Science & Pêche";$("titre").textContent=t.titre;$("sous").textContent=t.sous;$("signe").replaceChildren(...t.signe.flatMap((x,i)=>[i?" ":"",el("span",null,x)]));$("q").placeholder=t.ex;$("q").setAttribute("aria-label",t.cherche);$("effacer").setAttribute("aria-label",t.effacer);$("fermer").setAttribute("aria-label",t.fermer);
  document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===x)));parties();chercher();
  $("veuxT").textContent=t.veux;$("veuxL").replaceChildren(...t.veuxL.map(([id,s])=>el("li",null,el("button",{type:"button",onclick:()=>aller(id)},fin(s)))));$("pied").textContent=t.pied}
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("langue",b.dataset.l)}catch(e){}langue(b.dataset.l)});

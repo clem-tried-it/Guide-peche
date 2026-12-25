@@ -22,7 +22,7 @@ Le manuel et la Législation partagent `sources/commun/page.css`.
   Manuel d'utilisation, Législation. Pas d'autre langue tant que toutes les pages ne sont pas traduites et relues par quelqu'un dont c'est la langue.
 - **L'Aide** d'une page est la partie du manuel qui la concerne : un seul texte, dans `sources/manuel/contenu-*.js`, que `commun/assemblage.py`
   découpe. Ne jamais écrire une aide à part. Changer le manuel, c'est réassembler toutes les pages.
-- **Mesurer** (`commun/mesurer.js`) : un segment de droite et sa longueur en mètres, sur la Carte et sur la carte des vues 3D.
+- **Mesurer** (`commun/mesurer.js`) : un segment de droite et sa longueur en mètres, sur la Carte, sur la carte des vues 3D et, depuis le 25/12/2026, dans la 3D elle-même (`MES3`, dans la page).
 - Les pages de ce dépôt prennent ces fichiers à l'assemblage. Les autres (accueil, Carte, vues 3D : pages publiées à part ; Demande : branche
   `formulaire`) les reçoivent de `python3 sources/commun/artefacts.py <dossier> --formulaire <racine de la branche>`, à republier avec elles.
 
