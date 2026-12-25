@@ -42,3 +42,11 @@
 .sp-aide .sp-suite{display:block;box-sizing:border-box;width:100%;margin:0;border:0;background:none;text-align:left;border-top:1px solid rgba(244,238,225,.15);padding:17px 16px;color:#a9d6e6;font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:4px}
 @media(min-width:700px){.sp-aide{inset:0 0 0 auto;width:min(540px,100vw);height:100vh;height:100dvh;border-radius:0}.sp-aide .sp-tete{padding:16px 16px 14px 28px}.sp-aide .sp-tete h2{font-size:30px}.sp-aide .sp-dit{padding:20px 28px}.sp-aide .sp-rub>summary{padding:12px 28px}.sp-aide .sp-texte{padding:0 28px 22px}.sp-aide .sp-suite{padding:19px 28px}}
 @media(prefers-reduced-motion:reduce){.sp-aide .sp-rub>summary::after{transition:none}}
+/* la mention de l'auteur, en bas à droite de chaque page */
+.sp-droits.sp-droits{margin:0;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px));font:400 12px/1.3 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:normal;text-align:right;color:#a59b8a;pointer-events:none}
+#credit+.sp-droits{padding:2px 0 0;font-size:10.5px;color:#9ba5ab;text-shadow:0 1px 4px #000}
+#filon>.sp-droits{position:absolute;z-index:2;right:0;bottom:0;padding-bottom:max(7px,env(safe-area-inset-bottom,0px));color:#c9c0af}
+main>.sp-droits.sp-droits{padding-right:0}
+.hm-body>.sp-droits{grid-column:1/-1}
+@media(min-width:700px){#filon>.sp-droits{padding:0 24px 24px}}
+@media(min-width:1080px){.hm-body>.sp-droits{padding:4px 0 0}}

@@ -4,6 +4,7 @@
    lignes(langue) ajoute au menu des lignes propres à la page, suite(langue) des liens sous l'aide : [[texte, précision, action ou adresse],…].
    La langue affichée suit <html lang>. Une langue n'entre dans LANGUES que quand toutes les pages existent dans cette langue. */
 const SP=(()=>{
+const DROITS="©\u00a02026 Clément\u00a0Filipp";
 const LANGUES=[["fr","Français"],["en","English"]];
 const H="https://htmlpreview.github.io/?https://github.com/clem-tried-it/Guide-peche/blob/",A="https://claude.ai/artifact/";
 const PAGES={accueil:A+"Vw8BhLYt3vxieQBn7j9TKt",carte:A+"KSCRcUrtqh6tEjPUVLUvFb",namur:A+"RsBfkHDnHRJpjii7AioagA",sambre:A+"WfHTcYe6B44iWXphfpzYyg",canaux:A+"NKBsgPz75KMVjkNFXrnPd4",blaton:A+"JANovS4nXkvSutvXvvr3b4",
@@ -40,6 +41,8 @@ function poser({page,dans,aide,lignes,suite}){
   corps.replaceChildren(...[dit&&el("p",{class:"sp-dit"},riche(dit,o)),...rub.map(([id,ti,c])=>{const d=el("details",{class:"sp-rub","data-r":id,open:ouvertes.has(id)},el("summary",null,el("h3",null,fin(ti))),el("div",{class:"sp-texte"},c.map(x=>bloc(x,o))));d.addEventListener("toggle",()=>d.open?ouvertes.add(id):ouvertes.delete(id));return d}),...(suite?suite(l()):[]).map(x=>libre(x,"sp-suite")),page!=="manuel"&&el("a",{class:"sp-suite",href:adresse("manuel"),target:"_blank",rel:"noopener"},t.manuel)].filter(Boolean))}
  function montrer(id){if(!feuille){feuille=el("dialog",{class:"sp-aide",onclick:e=>{if(e.target===feuille)feuille.close()}},el("div",{class:"sp-tete"},el("h2"),el("button",{type:"button",class:"sp-ferme",onclick:()=>feuille.close()},svg(22,'<path d="M4 4l16 16M20 4L4 20" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>'))),el("div",{class:"sp-corps"}));feuille.addEventListener("close",()=>{document.documentElement.style.overflow="";b.focus({preventScroll:true})});document.body.append(feuille)}
   remplir();feuille.showModal();document.documentElement.style.overflow="hidden";feuille.lastChild.scrollTop=0;if(typeof id==="string"){const d=feuille.querySelector('[data-r="'+id+'"]');if(d){d.open=true;d.scrollIntoView({block:"start"})}}}
+ /* la mention de l'auteur, en bas à droite de chaque page : sous le pied de page, sous les crédits de la Carte, dans le dernier bloc de l'accueil, sinon à la fin */
+ const droits=el("p",{class:"sp-droits"},DROITS),sous=document.querySelector("footer")||document.getElementById("credit");if(page==="accueil")document.getElementById("filon").append(droits);else(sous||document.querySelector("main")).after(droits);
  new MutationObserver(maj).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});maj();
  return{aide:montrer,fermer,boutons,volet}}
 return{poser,adresse,el,fin,riche,bloc,PAGES}})();
