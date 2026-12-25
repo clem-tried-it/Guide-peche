@@ -1,6 +1,7 @@
 /* Manuel d'utilisation, anglais. Même plan et mêmes repères que contenu-fr.js : les deux se modifient ensemble. « Lire l'eau » se dit « reading the water ». */
 const EN={loc:"en-GB",titre:"User manual",sous:"Every function, page by page.",cherche:"Search the manual",ex:"hole, mark, alert…",rien:"Nothing under that word. Try something shorter: hole, mark, flow, alert.",trouve:n=>n+(n>1?" topics":" topic"),effacer:"Clear the search",agrandir:"Enlarge",fermer:"Close",veux:"I want to",ouvrir:"Open the page",
 veuxL:[["ecran","open Science & Pêche like an app"],["pas","plan a trip from A to Z"],["lire","learn to read the water"],["monte","know where to go when the water rises"],["fosses","find the holes and the drop-offs"],["distance","know whether I can cast that far"],["indice","know whether the river is rising"],["versroadbook","send my marks to the Roadbook"],["alertes","be told when to leave"],["envoyer","send the programme to my friends"],["demander","request the 3D of a place"]],
+signe:["© 2026 Clément Filipp","Designed by Clément Filipp, made with the help of Claude"],
 pied:"This manual is up to date on 25 December 2026. It follows every change to the pages.",
 parties:[
 {id:"debut",t:"Getting started",s:"What the pages are for, and in which order.",d:"Science & Pêche brings together what you need to plan a trip for predators in Wallonia, and to learn to read the water. This part tells you where to start.",r:[

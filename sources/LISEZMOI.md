@@ -148,7 +148,7 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 
 ## Règles de fond
 
-- Page publique : aucun prénom, sauf une fois, au tout début du manuel (« Science & Pêche vous est offert par… »). Aucun nom de personne, aucun spot personnel, aucune sortie, rien sur la vie privée de l'auteur.
+- Page publique : le nom de l'auteur figure dans la mention « © 2026 Clément Filipp », en bas à droite de chaque page (`DROITS` dans `commun/menu.js`), et dans la signature au début du manuel (`signe`). Son prénom apparaît aussi dans « Science & Pêche vous est offert par… ». Nulle part ailleurs. Aucun autre nom de personne, aucun spot personnel, aucune sortie, rien sur la vie privée de l'auteur.
 - Sandre, perche et brochet sont fermés du 1er février au premier samedi de juin (`ouverture` dans `moteur.js`). Pendant la
   fermeture (en 2027 : du 1er février au 4 juin), aucun conseil pour les chercher ni pour les attirer. En eaux calmes (Meuse, Sambre, canaux),
   **les leurres et les poissons-appâts sont alors interdits pour toutes les espèces**, sauf un leurre de 7 cm au plus lancé à la mouche :

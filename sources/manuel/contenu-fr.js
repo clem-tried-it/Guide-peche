@@ -4,6 +4,7 @@
    Écriture (l'auteur, 25/12/2026) : de vraies phrases, avec un sujet et un verbe ; « lire l'eau », jamais « lire une rivière ». L'Aide de chaque page reprend ces textes (commun/assemblage.py). */
 const FR={loc:"fr-BE",titre:"Manuel d’utilisation",sous:"Toutes les fonctions, page par page.",cherche:"Chercher dans le manuel",ex:"fosse, repère, alerte…",rien:"Rien sous ce mot. Essayez plus court : fosse, repère, débit, alerte.",trouve:n=>n+(n>1?" rubriques":" rubrique"),effacer:"Effacer la recherche",agrandir:"Agrandir",fermer:"Fermer",veux:"Je veux",ouvrir:"Ouvrir la page",
 veuxL:[["ecran","ouvrir Science & Pêche comme une application"],["pas","préparer une sortie de A à Z"],["lire","apprendre à lire l’eau"],["monte","savoir où aller quand l’eau monte"],["fosses","trouver les creux et les cassures"],["distance","savoir si je peux lancer jusque-là"],["indice","savoir si la rivière monte"],["versroadbook","envoyer mes repères dans le Roadbook"],["alertes","être prévenu quand partir"],["envoyer","envoyer le programme à mes amis"],["demander","demander la 3D d’un endroit"]],
+signe:["© 2026 Clément Filipp","Conçu par Clément Filipp, réalisé avec l’aide de Claude"],
 pied:"Ce manuel est à jour au 25 décembre 2026. Il suit chaque changement des pages.",
 parties:[
 {id:"debut",t:"Bien commencer",s:"À quoi servent les pages, et dans quel ordre.",d:"Science & Pêche réunit ce qu’il faut pour préparer une sortie aux carnassiers en Wallonie, et pour apprendre à lire l’eau. Cette partie vous dit par où commencer.",r:[
