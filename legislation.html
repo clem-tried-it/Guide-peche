@@ -145,7 +145,7 @@ const sansLeurre=d=>{const o=ouverture("brochet",d);return o.ok?null:o.le};
 
 /* Législation : tous les textes, en français et en anglais. Chaque règle a été relue le 25 décembre 2026 sur les textes cités en bas de page.
    Une rubrique : [id, titre, contenu]. Un contenu est un texte, {h:"sous-titre"}, {l:[…]} une liste, {t:[[…],…]} un tableau (première ligne : en-têtes), {b:[[texte, adresse],…]} des boutons. **gras** dans un texte. */
-const LIENS={carte:"https://portalarcgis.spw.wallonie.be/portail/apps/webappviewer/index.html?id=49f3afa6301b4457a3c6d4e7c3f6e808",permis:"https://permisdepeche.be/fr",societe:"https://cartedepeche.be/fr",mwp:"https://www.maisondelapeche.be/fr/les-sous-bassin",actu:"https://www.maisondelapeche.be/fr/actualites",brochure:"https://www.maisondelapeche.be/ressources/78",texte:"https://wallex.wallonie.be/eli/arrete/2016/12/08/2016027335",a2024:"https://etaamb.openjustice.be/fr/arrete-du-gouvernement-wallon-du-19-avril-2024_n2024203784.html",a2022:"https://etaamb.openjustice.be/fr/arrete-du-gouvernement-wallon-du-06-octobre-2022_n2022206606.html",bateau:"https://www.maisondelapeche.be/fr/pecher-en-embarcation"};
+const LIENS={carte:"https://portalarcgis.spw.wallonie.be/portail/apps/webappviewer/index.html?id=49f3afa6301b4457a3c6d4e7c3f6e808",permis:"https://permisdepeche.be/fr",avis:"https://www.maisondelapeche.be/fr/blog/site-des-permis-de-peche-indisponible",societe:"https://cartedepeche.be/fr",mwp:"https://www.maisondelapeche.be/fr/les-sous-bassin",actu:"https://www.maisondelapeche.be/fr/actualites",brochure:"https://www.maisondelapeche.be/ressources/78",texte:"https://wallex.wallonie.be/eli/arrete/2016/12/08/2016027335",a2024:"https://etaamb.openjustice.be/fr/arrete-du-gouvernement-wallon-du-19-avril-2024_n2024203784.html",a2022:"https://etaamb.openjustice.be/fr/arrete-du-gouvernement-wallon-du-06-octobre-2022_n2022206606.html",bateau:"https://www.maisondelapeche.be/fr/pecher-en-embarcation"};
 const T={
 fr:{loc:"fr-BE",titre:"Législation",sous:"Ce qui est permis aujourd’hui en Wallonie, puis toutes les règles.",
  heures:"Pêche permise",hAide:"D’une heure avant le lever officiel du soleil à une heure après son coucher.",a:"à",autre:"Autre jour",retour:"Aujourd’hui",
@@ -186,13 +186,14 @@ fr:{loc:"fr-BE",titre:"Législation",sous:"Ce qui est permis aujourd’hui en Wa
   "Anguille, bouvière, chabot, able de Heckel, aloses, bondelle, écrevisse à pieds rouges, épinochette, esturgeon, flet, lamproies, loche de rivière, loche d’étang, lote, saumon atlantique, truite de mer. Prises par accident, elles repartent à l’eau aussitôt."]],
  ["permis","Permis",[
   "Il est obligatoire, personnel, et vaut pour l’année civile : **un nouveau permis chaque 1er janvier**. On le porte sur soi avec une pièce d’identité. Il ne se vend qu’en ligne.",
+  "**Au 25 décembre 2026, les deux sites de vente sont fermés** pour maintenance, depuis le 22 octobre. En attendant, la Maison wallonne de la pêche répond au 081 41 15 70.",
   {t:[["Permis","Pour quoi","Prix 2026"],["A","Du bord, deux lignes","20 €"],["B","Aussi hors du bord : dans l’eau, en barque, en float tube, d’un ponton","45 €"],["C","Comme B, et la carpe jour et nuit, trois lignes","110 €"],["T","Comme B, quatorze jours de suite","25 €"],["L","Une journée en barque sur la Plate Taille, deux par barque, tout à relâcher","15 €"],["J","Moins de 15 ans, seul : du bord, une ligne, un hameçon simple sans ardillon","Gratuit"]]},
   "Les prix sont indexés chaque année à partir du 1er janvier 2027 : le montant exact est sur le site des permis.",
   "Avec un adulte qui a son permis, les moins de 15 ans pêchent sans permis, aux mêmes conditions que lui, à quatre enfants au plus.",
   {h:"Où ce permis suffit"},
   "La Meuse, la Dérivation à Liège, la Sambre, l’Escaut, la Lys, la Haine canalisée, la Dendre en aval d’Ath, tous les canaux, les Grands Larges de Mons et de Péronnes, les lacs de l’Eau d’Heure et de Nisramont, l’Ourthe en aval de Nisramont, l’Amblève en aval du pont de Remouchamps, la Lesse en aval du premier barrage fixe, la Semois en aval du moulin Deleau à Herbeumont.",
   "Ailleurs, par exemple dans la rivière Eau d’Heure, il faut aussi la carte de la société de pêche ou l’accord du propriétaire de la rive.",
-  {b:[["Acheter un permis","permis"],["Carte de société","societe"]]}]],
+  {b:[["Acheter un permis","permis"],["Carte de société","societe"],["Avis de fermeture","avis"]]}]],
  ["nuit","La nuit",[
   "Seule la **carpe commune** se pêche la nuit, toute l’année, avec le permis C.",
   {l:["Du bord seulement, en eaux calmes, dans le cours principal.","Trois lignes au plus, avec des appâts végétaux ou des farines.","Pas de bourriche. Pas depuis les îles de la Meuse.","Interdite aux lacs et étangs suivants : Nisramont, étang du Bocq à Scy, étangs de Happe à Ciney, à Habay la Trapperie, le pont d’Oyes, le Châtelet, la Fabrique et Remy, étang de Poix à Poix-Saint-Hubert."]}]],
@@ -251,13 +252,14 @@ en:{loc:"en-GB",titre:"Regulations",sous:"What you may do today in Wallonia, the
   "Eel, bitterling, bullhead, sunbleak, shads, whitefish (bondelle), noble crayfish, ninespine stickleback, sturgeon, flounder, lampreys, spined loach, weatherfish, burbot, Atlantic salmon, sea trout. Caught by accident, they go straight back."]],
  ["permis","Permits",[
   "A permit is compulsory, personal, and valid for the calendar year: **a new one every 1 January**. Carry it with proof of identity. It is only sold online.",
+  "**As of 25 December 2026, both sales sites are closed** for maintenance, since 22 October. In the meantime, the Maison wallonne de la pêche answers on 081 41 15 70.",
   {t:[["Permit","What it covers","2026 price"],["A","From the bank, two lines","€20"],["B","Also away from the bank: wading, boat, float tube, jetty","€45"],["C","As B, plus carp day and night, three lines","€110"],["T","As B, for fourteen days in a row","€25"],["L","One day by boat on La Plate Taille, two per boat, release only","€15"],["J","Under 15, alone: from the bank, one line, one single barbless hook","Free"]]},
   "Prices are indexed every year from 1 January 2027: the permit website gives the exact amount.",
   "With an adult who holds a permit, children under 15 fish without one, on the same terms, four children at most.",
   {h:"Where this permit is enough"},
   "The Meuse, the Dérivation in Liège, the Sambre, the Escaut, the Lys, the canalised Haine, the Dendre below Ath, all canals, the Grands Larges of Mons and Péronnes, the Eau d’Heure lakes and Lake Nisramont, the Ourthe below Nisramont, the Amblève below the bridge at Remouchamps, the Lesse below its first fixed weir, the Semois below the Deleau mill at Herbeumont.",
   "Elsewhere, for instance on the river Eau d’Heure, you also need the local club’s card or the bank owner’s consent.",
-  {b:[["Buy a permit","permis"],["Club card","societe"]]}]],
+  {b:[["Buy a permit","permis"],["Club card","societe"],["Closure notice","avis"]]}]],
  ["nuit","At night",[
   "Only **common carp** may be fished for at night, all year, with permit C.",
   {l:["From the bank only, in calm waters, in the main channel.","Three lines at most, with plant baits or paste.","No keepnet. Not from the islands of the Meuse.","Banned on these lakes and ponds: Nisramont, Bocq pond at Scy, Happe ponds at Ciney, at Habay the Trapperie, Pont d’Oyes, Châtelet, Fabrique and Remy ponds, Poix pond at Poix-Saint-Hubert."]}]],

@@ -34,7 +34,8 @@ Toute page modifiée (accueil, Carte, vues 3D, Débits, Roadbook, Filon, Demande
 Les textes à relire : l'arrêté du Gouvernement wallon du 8 décembre 2016 et ses modifications, la brochure et les pages de la Maison
 wallonne de la pêche. Chaque chiffre vient d'un de ces textes ; ce qui n'y est pas confirmé n'est pas écrit. À refaire :
 
-- en janvier 2027 : le prix des permis, indexé à partir du 1er janvier 2027 (la page donne les prix de 2026 et le dit) ;
+- dès que permisdepeche.be rouvre (fermé depuis le 22 octobre 2026) : retirer la phrase datée et le bouton « Avis de fermeture » de la
+  rubrique Permis, et mettre les prix de 2027, indexés à partir du 1er janvier (la page donne ceux de 2026 et le dit) ;
 - avant le 31 décembre 2027 : le brochet à relâcher en eaux calmes prend fin ce jour-là, et la page prévient qu'elle est périmée après ;
 - dès qu'un nouvel arrêté paraît. Changer la date « Relu le… » dans `contenu.js`.
 
