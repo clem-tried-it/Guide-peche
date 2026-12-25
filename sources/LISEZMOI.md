@@ -23,7 +23,8 @@ Toute page modifiée (accueil, Carte, vues 3D, Débits, Roadbook, Filon, Demande
 1. `sources/manuel/contenu-fr.js` et `contenu-en.js`, les deux ensemble : même plan, mêmes renvois (l'assemblage le vérifie). Reprendre
    mot pour mot les noms des boutons, dans chaque langue. La date du bas de page (`pied`) change aussi.
 2. Si l'écran a changé, sa capture, en français et en anglais : 400 × 780 points à l'échelle 2, PNG de 800 × 1560, sans donnée
-   personnelle, puis `python3 sources/manuel/images.py <dossier>`. **Commiter `manuel/` avant d'assembler** : la page demande chaque
+   personnelle. Les scripts de `sources/essais/captures/` les refont à partir de copies locales des pages (dossier `SITES`), sans rien envoyer.
+   Puis `python3 sources/manuel/images.py <dossier>`. **Commiter `manuel/` avant d'assembler** : la page demande chaque
    capture à l'adresse du commit qui l'a apportée (jsDelivr, sinon GitHub).
 3. Assembler, essayer sur téléphone et sur ordinateur, dans les deux langues.
 

@@ -57,7 +57,7 @@ parties:[
   "When you are close enough to a place that has its 3D view, **3D map** shows at the bottom of the screen. Elsewhere the page says “3D to come”: **Request 3D here** opens the form, with the point already filled in."]]]},
 {id:"v3d",t:"3D views",s:"The measured bed, flat then in relief: holes, sections, tour, current.",r:[
  ["ou3d","Where they exist","Sambre Blaton Ath Péronnes Mons Namur list reaches",[
-  {l:["[[>namur|The confluence of the Sambre and the Meuse]], in Namur: the most complete, with the current, the predators and the tour.","[[>sambre|Sambre]]: its eighteen reaches, from the border to Namur.","[[>canaux|Blaton–Ath canal]]: its twenty-one reaches, and a [[>blaton|separate view]] at Blaton.","[[>canaux|Nimy–Blaton–Péronnes canal]]: its three reaches.","[[>canaux|Grands Larges]] of Mons and Péronnes."]},
+  {l:["[[>namur|The confluence of the Sambre and the Meuse]], in Namur: the most complete, with the current, the predators and the automatic analysis.","[[>sambre|Sambre]]: its eighteen reaches, from the border to Namur.","[[>canaux|Blaton–Ath canal]]: its twenty-one reaches, and a [[>blaton|separate view]] at Blaton.","[[>canaux|Nimy–Blaton–Péronnes canal]]: its three reaches.","[[>canaux|Grands Larges]] of Mons and Péronnes."]},
   "The easiest way in is the [[>carte|Map]], at the place you want. Long reaches are cut into parts: in the three dots, **Upstream** and **Downstream** go to the next part."]],
  ["entrer","From the map to the 3D","dive back",[
   "Each view has two screens, **Map** and **3D**, at the top right. The 3D opens above what the map was showing, then goes down. When you come back, the map centres on where you were.",
@@ -91,7 +91,7 @@ parties:[
   "The relief is drawn three times deeper than it is, otherwise a one-metre hollow would not show. The figures displayed are the true ones."]],
  ["visite","Tour and automatic analysis","guide film next previous",[
   {img:"v3d-8",a:"The automatic analysis stopped at a place"},
-  "**Tour**: the page shows the place by itself, in about three minutes. The river empties, the pits go by one at a time. Touch the screen to take over. **Resume the tour** starts again from where you left it; **Tour from the start** is in the three dots.",
+  "**Tour**: the page shows the place by itself, in two to three minutes. The river empties, the pits go by one at a time. Touch the screen to take over. **Resume the tour** starts again from where you left it; **Tour from the start** is in the three dots.",
   "**Automatic analysis** (Namur confluence): the page goes to the most likely places for predators, three at most per flow, and says why in one sentence. **Previous** and **Next** move from one to the other; Low, Normal, Flood and Major flood go straight to that flow. The cross ends the analysis."]],
  ["courant","Layers: the current","streaks lines surface middle bottom back eddy trend",[
   {img:"v3d-6",a:"The Current layer on the map of the confluence"},
@@ -131,7 +131,7 @@ parties:[
  ["meteo","The weather at 17:00","wind pressure rain sun feels like",[
   "The bottom of the page gives the 17:00 slot, today, or tomorrow once 17:00 has passed, in the Charleroi area: the feels-like temperature, the wind, the pressure and its 24 h trend, the rain or snow from 16:00 to 19:00, sunrise and sunset."]],
  ["sourcesd","Where the figures come from","SPW Chooz Landelies Jamioulx refresh failure",[
-  "The Service public de Wallonie publishes the flows of the Meuse at Chooz, the Sambre at Landelies and the Eau d’Heure at Jamioulx. The page reads them when it opens, when you come back to it and every ten minutes. The round button, to the right of the index, reads again at once.",
+  "The Service public de Wallonie publishes the flows of the Meuse at Chooz, the Sambre at Landelies and the Eau d’Heure at Jamioulx. The page reads them when it opens, when you come back to it and every ten minutes. The button to the right of the index reads again at once.",
   "“No reading available” or “No forecast available”: the service is not answering. The page tries again by itself."]]]},
 {id:"roadbook",t:"Roadbook",s:"The day organised the night before: spots, times, drives, GPS, alerts.",page:"roadbook",r:[
  ["principe","How it works, in a minute","tabs plan programme settings",[
@@ -143,7 +143,7 @@ parties:[
   "From 1 February to the first Saturday in June, a notice recalls that lures and fish baits are banned. The Roadbook then suggests only catfish, on worms."]],
  ["depart","Start, anglers, coffee, fuel, meal","village position stop petrol",[
   {img:"rb-2",a:"The Start sheet: village, coffee, fuel, meal, number of anglers"},
-  {l:["Type your town or your village. The round button takes the village nearest to where you are.","**Coffee**, **Fuel** and **Meal**: the page picks the stop on your route, with the real detour in minutes and the opening hours when they are known.","**Anglers**: from one to nine, to share the cost of the drive."]},
+  {l:["Type your town or your village. The target, next to it, takes the village nearest to where you are.","**Coffee**, **Fuel** and **Meal**: the page picks the stop on your route, with the real detour in minutes and the opening hours when they are known.","**Anglers**: from one to nine, to share the cost of the drive."]},
   "With no start, the programme is still made, without the drive there or the coffee."]],
  ["eau","Choosing the water and the area","river map photo no fishing areas advice",[
   {img:"rb-1",a:"The Plan tab: the rivers in order and the map"},
@@ -187,7 +187,7 @@ parties:[
   "A new issue every Sunday evening, at the same address. On the first Sunday of the month it opens a new report."]],
  ["semaine","Week","days expected flow sand error",[
   {img:"filon-2",a:"The week: eight days, with the Sambre and the Meuse drawn on the right"},
-  "Eight days, with the weather, the state of the water and the expected flow. On the right, the two rivers: the wider the bed, the stronger the flow. The water is the measured, then the expected flow; the sand shows how far it may go with the usual error. The day in colour is the one to watch.",
+  "Eight days, with the weather, the state of the water and the expected flow. On the right, the two rivers: the wider the bed, the stronger the flow. The water is the measured, then the expected flow; the sand shows how far it may go with the usual error. The day written in sand colour is the one when a river should start to rise.",
   "Tap a day: it opens in the Roadbook."]],
  ["conseils","Place, Hour, Lure","advice water sleeps rises",[
   "**Place**: a type of spot, how to recognise it and fish it. **Hour**: when to fish this week, with the hours allowed day by day. **Lure**: one lure, its sizes and weights.",

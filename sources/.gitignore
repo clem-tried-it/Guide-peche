@@ -4,3 +4,5 @@ filon/img/essai-*
 __pycache__/
 filon/dessins/*.png
 filon/dessins/icone.jpg
+essais/captures/cap/
+essais/captures/cache/

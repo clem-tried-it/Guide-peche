@@ -25,8 +25,8 @@ const bandeau=(n,p,o)=>el(n,{class:"bandeau",...o},el("img",{src:BANDES[p.id],wi
 function parties(){$("parties").replaceChildren(...t.parties.map(p=>{if(!p.r)return bandeau("a",p,{href:adresse(p.page)});
  const d=el("details",{class:"partie",id:"p-"+p.id,open:ouvertes.has(p.id)},bandeau("summary",p),p.page&&el("a",{class:"ouvrir",href:adresse(p.page)},t.ouvrir),p.r.map(r=>rubrique(r,true)));d.addEventListener("toggle",()=>d.open?ouvertes.add(p.id):ouvertes.delete(p.id));return d}))}
 /* aller à une partie ou à une rubrique */
-function aller(id){const p=t.parties.find(p=>p.id===id||(p.r||[]).some(r=>r[0]===id));if(!p||!p.r)return false;if($("q").value){$("q").value="";chercher()}
- $("p-"+p.id).open=true;let c=$("p-"+p.id);if(p.id!==id){c=$("r-"+id);c.remplir();c.open=true}requestAnimationFrame(()=>{c.scrollIntoView({block:"start"});c.querySelector("summary").focus({preventScroll:true})});return true}
+function aller(id,arrivee){const p=t.parties.find(p=>p.id===id||(p.r||[]).some(r=>r[0]===id));if(!p||!p.r)return false;if($("q").value){$("q").value="";chercher()}
+ $("p-"+p.id).open=true;let c=$("p-"+p.id);if(p.id!==id){c=$("r-"+id);c.remplir();c.open=true}requestAnimationFrame(()=>{c.scrollIntoView({block:"start"});if(!arrivee)c.querySelector("summary").focus({preventScroll:true})});return true}
 /* --- la recherche : tous les mots, dans les titres d'abord, puis dans les textes --- */
 const norme=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/œ/g,"oe").toLowerCase(),plat=c=>typeof c==="string"?c:[c.h,c.a,...(c.l||[]),...(c.n||[]),...(c.t||[]).flat()].filter(Boolean).join(" ");
 const INDEX={},index=()=>INDEX[l]||(INDEX[l]=t.parties.flatMap(p=>(p.r||[]).map(r=>({p,r,a:norme(r[1]+" "+r[2]),b:norme(p.t+" "+r[3].map(plat).join(" ").replace(/\*\*|\[\[.+?\||\]\]/g,""))}))));
@@ -42,6 +42,6 @@ document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{try{localStorage
 $("q").oninput=chercher;$("q").onkeydown=e=>{if(e.key==="Enter")$("q").blur();if(e.key==="Escape"){$("q").value="";chercher()}};$("effacer").onclick=()=>{$("q").value="";chercher();$("q").focus()};
 $("grand").onclick=()=>$("grand").close();large.addEventListener("change",()=>langue(l));
 /* #voir=carte ou #voir=fosses ; htmlpreview sert la page avec une balise <base>, les ancres ordinaires n'y marchent pas */
-const voir=()=>{const m=location.hash.match(/\bvoir=(\w+)/);if(m)aller(m[1])};
+const voir=()=>{const m=location.hash.match(/\bvoir=(\w+)/);if(m)aller(m[1],true)};
 langue(l);voir();addEventListener("hashchange",voir);
 }

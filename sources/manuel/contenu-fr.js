@@ -59,7 +59,7 @@ parties:[
   "Quand vous êtes assez près d’un endroit qui a sa vue 3D, **Carte 3D** s’affiche en bas de l’écran. Ailleurs, la page écrit « 3D à venir » : **Demander la 3D ici** ouvre le formulaire, avec le point déjà rempli."]]]},
 {id:"v3d",t:"Vues 3D",s:"Le fond mesuré, à plat puis en relief : fosses, coupes, visite, courant.",r:[
  ["ou3d","Où elles existent","Sambre Blaton Ath Péronnes Mons Namur liste biefs",[
-  {l:["[[>namur|Confluence de la Sambre et de la Meuse]], à Namur : la plus complète, avec le courant, les carnassiers et la visite.","[[>sambre|Sambre]] : ses dix-huit biefs, de la frontière à Namur.","[[>canaux|Canal Blaton-Ath]] : ses vingt et un biefs, et une [[>blaton|vue à part]] à Blaton.","[[>canaux|Canal Nimy-Blaton-Péronnes]] : ses trois biefs.","[[>canaux|Grands Larges]] de Mons et de Péronnes."]},
+  {l:["[[>namur|Confluence de la Sambre et de la Meuse]], à Namur : la plus complète, avec le courant, les carnassiers et l’analyse automatique.","[[>sambre|Sambre]] : ses dix-huit biefs, de la frontière à Namur.","[[>canaux|Canal Blaton-Ath]] : ses vingt et un biefs, et une [[>blaton|vue à part]] à Blaton.","[[>canaux|Canal Nimy-Blaton-Péronnes]] : ses trois biefs.","[[>canaux|Grands Larges]] de Mons et de Péronnes."]},
   "Le plus simple est d’y entrer par la [[>carte|Carte]], à l’endroit voulu. Les biefs longs sont coupés en parties : dans les trois points, **Amont** et **Aval** passent à la partie voisine."]],
  ["entrer","Passer de la carte à la 3D","plonger retour",[
   "Chaque vue a deux écrans, **Carte** et **3D**, en haut à droite. La 3D s’ouvre au-dessus de ce que montrait la carte, puis descend. Au retour, la carte se recentre là où vous étiez.",
@@ -93,7 +93,7 @@ parties:[
   "Le relief est dessiné trois fois plus profond qu’il ne l’est, sinon un creux d’un mètre ne se verrait pas. Les chiffres affichés, eux, sont les vrais."]],
  ["visite","Visite et analyse automatique","guide film suivant précédent",[
   {img:"v3d-8",a:"L’analyse automatique arrêtée sur un endroit"},
-  "**Visite** : la page présente l’endroit toute seule, en trois minutes environ. La rivière se vide, les fosses passent une par une. Touchez l’écran pour prendre la main. **Reprendre la visite** repart d’où vous l’avez quittée ; **Visite depuis le début** est dans les trois points.",
+  "**Visite** : la page présente l’endroit toute seule, en deux à trois minutes. La rivière se vide, les fosses passent une par une. Touchez l’écran pour prendre la main. **Reprendre la visite** repart d’où vous l’avez quittée ; **Visite depuis le début** est dans les trois points.",
   "**Analyse automatique** (confluence de Namur) : la page va aux endroits les plus probables pour les carnassiers, trois au plus par débit, et dit pourquoi en une phrase. **Précédent** et **Suivant** passent de l’un à l’autre ; Étiage, Normal, Crue et Grosse crue vont droit à ce débit. La croix arrête l’analyse."]],
  ["courant","Couches : le courant","traits lignes surface milieu fond contre-courant tendance",[
   {img:"v3d-6",a:"La couche Courant sur la carte de la confluence"},
@@ -133,7 +133,7 @@ parties:[
  ["meteo","La météo de 17 h","vent pression pluie soleil ressenti",[
   "Le bas de la page donne le créneau de 17 h, aujourd’hui, ou demain si 17 h est passé, dans la région de Charleroi : la température ressentie, le vent, la pression et sa tendance sur 24 h, les précipitations de 16 à 19 h, le lever et le coucher du soleil."]],
  ["sourcesd","D’où viennent les chiffres","SPW Chooz Landelies Jamioulx actualiser panne",[
-  "Le Service public de Wallonie publie les débits de la Meuse à Chooz, de la Sambre à Landelies et de l’Eau d’Heure à Jamioulx. La page les lit à l’ouverture, au retour et toutes les dix minutes. Le bouton rond, à droite de l’indice, relit tout de suite.",
+  "Le Service public de Wallonie publie les débits de la Meuse à Chooz, de la Sambre à Landelies et de l’Eau d’Heure à Jamioulx. La page les lit à l’ouverture, au retour et toutes les dix minutes. Le bouton à droite de l’indice relit tout de suite.",
   "« Relevé indisponible » ou « Prévision indisponible » : le service ne répond pas. La page réessaie toute seule."]]]},
 {id:"roadbook",t:"Roadbook",s:"La journée organisée la veille : spots, horaires, trajets, GPS, alertes.",page:"roadbook",r:[
  ["principe","Le principe, en une minute","onglets préparer programme réglages",[
@@ -145,7 +145,7 @@ parties:[
   "Du 1er février au premier samedi de juin, un avertissement rappelle que les leurres et les poissons-appâts sont interdits. Le Roadbook ne propose alors que le silure, au ver."]],
  ["depart","Départ, pêcheurs, café, plein, repas","village position arrêt essence",[
   {img:"rb-2",a:"La feuille Départ : village, café, plein, repas, nombre de pêcheurs"},
-  {l:["Tapez votre ville ou votre village. Le bouton rond prend le village le plus proche de votre position.","**Café**, **Plein** et **Repas** : la page choisit l’arrêt sur votre trajet, avec le vrai détour en minutes et l’horaire du commerce quand il est connu.","**Pêcheurs** : de un à neuf, pour partager les frais de route."]},
+  {l:["Tapez votre ville ou votre village. Le viseur, à côté, prend le village le plus proche de votre position.","**Café**, **Plein** et **Repas** : la page choisit l’arrêt sur votre trajet, avec le vrai détour en minutes et l’horaire du commerce quand il est connu.","**Pêcheurs** : de un à neuf, pour partager les frais de route."]},
   "Sans départ, le programme se fait quand même, sans trajet d’approche ni café."]],
  ["eau","Choisir l’eau et la zone","rivière carte photo zones interdites conseil",[
   {img:"rb-1",a:"L’onglet Préparer : les rivières classées et la carte"},
@@ -189,7 +189,7 @@ parties:[
   "Un nouveau numéro chaque dimanche soir, à la même adresse. Le premier dimanche du mois, il ouvre un nouveau dossier."]],
  ["semaine","Semaine","jours débit prévu sable erreur",[
   {img:"filon-2",a:"La semaine : huit jours, avec la Sambre et la Meuse dessinées à droite"},
-  "Huit jours, avec le temps, l’état de l’eau et le débit prévu. À droite, les deux rivières : plus le lit est large, plus le débit est fort. L’eau est le débit mesuré, puis estimé ; le sable montre jusqu’où il peut aller avec l’erreur habituelle. Le jour en couleur est celui à surveiller.",
+  "Huit jours, avec le temps, l’état de l’eau et le débit prévu. À droite, les deux rivières : plus le lit est large, plus le débit est fort. L’eau est le débit mesuré, puis estimé ; le sable montre jusqu’où il peut aller avec l’erreur habituelle. Le jour écrit en couleur sable est celui où une rivière doit se mettre à monter.",
   "Touchez un jour : il s’ouvre dans le Roadbook."]],
  ["conseils","Poste, Heure, Leurre","conseil eau dort monte",[
   "**Poste** : un type d’endroit, comment le reconnaître et le pêcher. **Heure** : quand pêcher cette semaine, avec les heures permises jour par jour. **Leurre** : un leurre, ses tailles et ses poids.",
