@@ -12,7 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
 <style>
-/* Même habillage que l'accueil, le Roadbook et le Filon : nuit, sable, bleu d'eau ; la terre cuite reste réservée à une montée très rapide. */
+@@MENUCSS@@
+</style>
+<style>
+/* Même habillage que l'accueil, le Roadbook et le Filon : nuit, sable, bleu d'eau ; le rouge reste réservé à une montée très rapide. */
 :root{color-scheme:dark;--fond:#15120e;--pan:#211c16;--pan2:#2c261e;--encre:#f4eee1;--doux:#d3cab9;--sourd:#a59b8a;--filet:rgba(244,238,225,.15);--eau:#a9d6e6;--sable:#e3c793;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px))}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--fond)}
@@ -33,11 +36,8 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
 h1{font-weight:800;font-size:34px;line-height:1.08;letter-spacing:-.03em;color:#fff}
 /* « Science & Pêche », en haut à gauche de chaque page : le retour à l'accueil */
 #maison{position:absolute;z-index:2;left:var(--g);top:var(--h);display:flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;line-height:1.2;color:#fff;text-decoration:none;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
-/* FR EN : même place et même dessin sur chaque page de Science & Pêche */
+/* le menu à trois points : même place sur chaque page (menu.css, menu.js, aide.json : copiés de la branche debits par sources/commun/artefacts.py) */
 .langues{position:absolute;z-index:5;top:var(--h);right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:2px;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
-.langues button{position:relative;width:44px;height:44px;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;text-align:center}
-.langues [aria-pressed=true]{color:#fff}
-.langues [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:#a9d6e6}
 main{display:grid;gap:3px}
 .bloc{background:var(--pan);padding:18px var(--g) 20px}
 h2{font-weight:800;font-size:22px;line-height:1.15;letter-spacing:-.02em;color:#fff}
@@ -98,7 +98,7 @@ footer{padding:16px var(--g) calc(22px + var(--b));font-size:13px;line-height:1.
 </head>
 <body>
 <div class="page">
-<header class="tete"><img src="data:image/jpeg;base64,@@BANDE@@" width="1290" height="620" alt=""><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a><div class="langues" role="group" aria-label="Langue"><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button><button type="button" data-l="en" lang="en" aria-label="English">EN</button></div><div class="mots"><p data-t="sous"></p><h1 data-t="title">Demande</h1></div></header>
+<header class="tete"><img src="data:image/jpeg;base64,@@BANDE@@" width="1290" height="620" alt=""><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a><div class="langues"></div><div class="mots"><p data-t="sous"></p><h1 data-t="title">Demande</h1></div></header>
 <main>
   <form id="f" class="bloc" novalidate>
     <div>
@@ -148,6 +148,10 @@ footer{padding:16px var(--g) calc(22px + var(--b));font-size:13px;line-height:1.
 <footer data-t="pied"></footer>
 </div>
 
+<script>
+@@MENUJS@@
+SP.poser({page:"demande",dans:document.querySelector(".langues"),aide:@@AIDE@@});
+</script>
 <script>
 (() => {
 const TG_API = "@@TELEGRAM@@";                // Clément's Telegram bot « Guide pêche demandes »; revoke with /revoke in @BotFather
@@ -368,7 +372,6 @@ function applyLang() {
   for (const n of document.querySelectorAll("[data-t]")) { const v = L[n.dataset.t]; if (typeof v !== "string") continue; if (n.dataset.html) n.innerHTML = v; else n.textContent = v; }
   for (const n of document.querySelectorAll("[data-tp]")) n.placeholder = L[n.dataset.tp];
   for (const b of document.querySelectorAll("[data-l]")) b.setAttribute("aria-pressed", String(b.dataset.l === lang));
-  document.querySelector(".langues").setAttribute("aria-label", lang === "fr" ? "Langue" : "Language");
   $("parts").replaceChildren(...L.parts.map(([a, b]) => { const li = el("li"); li.append(el("h3", null, a), el("p", null, b)); return li; }));
   showPoint(); say(""); renderFile();
 }
