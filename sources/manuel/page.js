@@ -23,13 +23,13 @@ const rubrique=([id,ti,,c],ici)=>{const d=el("details",{class:"rub",id:ici&&"r-"
  if(d.open)remplir();d.querySelector("summary").addEventListener("click",remplir);d.addEventListener("toggle",()=>{if(d.open)remplir();if(ici)d.open?ouvertes.add(id):ouvertes.delete(id)});d.remplir=remplir;return d};
 const bandeau=(n,p,o)=>el(n,{class:"bandeau",...o},el("img",{src:BANDES[p.id],width:1000,height:270,alt:""}),el("div",null,el("p",null,fin(p.s)),el("h2",null,p.t)));
 function parties(){$("parties").replaceChildren(...t.parties.map(p=>{if(!p.r)return bandeau("a",p,{href:adresse(p.page)});
- const d=el("details",{class:"partie",id:"p-"+p.id,open:ouvertes.has(p.id)},bandeau("summary",p),p.page&&el("a",{class:"ouvrir",href:adresse(p.page)},t.ouvrir),p.r.map(r=>rubrique(r,true)));d.addEventListener("toggle",()=>d.open?ouvertes.add(p.id):ouvertes.delete(p.id));return d}))}
+ const d=el("details",{class:"partie",id:"p-"+p.id,open:ouvertes.has(p.id)},bandeau("summary",p),p.d&&el("div",{class:"intro"},el("p",null,riche(p.d)),p.page&&el("a",{class:"ouvrir",href:adresse(p.page)},t.ouvrir)),p.r.map(r=>rubrique(r,true)));d.addEventListener("toggle",()=>d.open?ouvertes.add(p.id):ouvertes.delete(p.id));return d}))}
 /* aller à une partie ou à une rubrique */
 function aller(id,arrivee){const p=t.parties.find(p=>p.id===id||(p.r||[]).some(r=>r[0]===id));if(!p||!p.r)return false;if($("q").value){$("q").value="";chercher()}
  $("p-"+p.id).open=true;let c=$("p-"+p.id);if(p.id!==id){c=$("r-"+id);c.remplir();c.open=true}requestAnimationFrame(()=>{c.scrollIntoView({block:"start"});if(!arrivee)c.querySelector("summary").focus({preventScroll:true})});return true}
 /* --- la recherche : tous les mots, dans les titres d'abord, puis dans les textes --- */
 const norme=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/œ/g,"oe").toLowerCase(),plat=c=>typeof c==="string"?c:[c.h,c.a,...(c.l||[]),...(c.n||[]),...(c.t||[]).flat()].filter(Boolean).join(" ");
-const INDEX={},index=()=>INDEX[l]||(INDEX[l]=t.parties.flatMap(p=>(p.r||[]).map(r=>({p,r,a:norme(r[1]+" "+r[2]),b:norme(p.t+" "+r[3].map(plat).join(" ").replace(/\*\*|\[\[.+?\||\]\]/g,""))}))));
+const INDEX={},index=()=>INDEX[l]||(INDEX[l]=t.parties.flatMap(p=>(p.r||[]).map((r,i)=>({p,r,a:norme(r[1]+" "+r[2]),b:norme(p.t+" "+(i?"":p.s+" "+(p.d||"")+" ")+r[3].map(plat).join(" ").replace(/\*\*|\[\[.+?\||\]\]/g,""))}))));
 function chercher(){const m=norme($("q").value).split(/[^a-z0-9³²/]+/).filter(x=>x.length>1),on=m.length>0;$("effacer").hidden=!$("q").value;$("tout").hidden=on;$("trouve").hidden=!on;if(!on){$("combien").textContent="";return}
  const debut=(s,x)=>(" "+s).includes(" "+x),R=index().map(o=>({...o,n:m.every(x=>debut(o.a,x)||debut(o.b,x))?m.reduce((s,x)=>s+(debut(o.a,x)?3:1),0):0})).filter(o=>o.n),max=Math.max(0,...R.map(o=>o.n)),bons=R.length>9?R.filter(o=>o.n>=max):R,L=(bons.length?bons:R).slice(0,16);
  $("combien").textContent=L.length?t.trouve(L.length):"";

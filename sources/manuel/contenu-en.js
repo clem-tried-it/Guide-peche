@@ -1,15 +1,27 @@
 /* Manuel d'utilisation, anglais. Même plan et mêmes repères que contenu-fr.js : les deux se modifient ensemble. */
 const EN={loc:"en-GB",titre:"User manual",sous:"Every function, page by page.",cherche:"Search the manual",ex:"hole, mark, alert…",rien:"Nothing under that word. Try something shorter: hole, mark, flow, alert.",trouve:n=>n+(n>1?" topics":" topic"),effacer:"Clear the search",agrandir:"Enlarge",fermer:"Close",veux:"I want to",ouvrir:"Open the page",
-veuxL:[["pas","plan a trip from A to Z"],["fosses","find the holes and the drop-offs"],["indice","know whether the river is rising"],["versroadbook","send my marks to the Roadbook"],["courant","see where the current runs"],["alertes","be told when to leave"],["envoyer","send the programme to my friends"],["demander","request the 3D of a place"]],
+veuxL:[["pas","plan a trip from A to Z"],["monte","know where to go when the water rises"],["fosses","find the holes and the drop-offs"],["indice","know whether the river is rising"],["versroadbook","send my marks to the Roadbook"],["courant","see where the current runs"],["alertes","be told when to leave"],["envoyer","send the programme to my friends"],["demander","request the 3D of a place"]],
 pied:"Manual up to date on 25 December 2026. It follows every change to the pages.",
 parties:[
 {id:"debut",t:"Getting started",s:"What the pages are for, and in which order.",r:[
  ["but","What Science & Pêche is for","purpose idea author tool",[
   "Science & Pêche is offered to you by Clément. From the bank you see neither the bed nor what the current does below. These pages answer before you leave:",
-  {l:["**Map**: what the bed is like, everywhere it has been surveyed in Wallonia, and the 3D views.","**Flows**: how the Meuse, the Sambre and the Eau d’Heure are doing right now.","**Roadbook**: where to go, in which order, at what time, with GPS and alerts.","**Filon**: every Sunday evening, the week ahead, a place, a lure, common beliefs put to the test."]},
+  {l:["**Map**: a tool for exploring the bed of Wallonia’s rivers, canals and lakes.","**3D views**: a tool for reading a spot underwater, before you go.","**Flows**: a tool for analysing the state of the rivers, and knowing whether they are rising.","**Roadbook**: a tool for planning a trip, with GPS and alerts.","**Filon**: a weekly for choosing the day, the place and the lure.","**Regulations**: a tool for checking what is allowed, day by day."]},
   "The bed is measured. The current is computed. Where the fish are is a hypothesis. It is a tool for choosing where to cast, not a promise of a catch."]],
  ["pas","A trip, step by step","plan evening order steps",[
-  {n:["**Flows.** Look at the state of the river. If it is rising very fast, choose a canal or a lake.","**Map.** Tap the river, then move closer until the colours appear. Dark blue: a hole. Where blue turns to red: a drop-off.","**3D map**, if the button shows. Tap Pits, then Section. Switch to 3D and empty the river.","**You like the place?** Press and hold it, then “Keep as a mark” or “Roadbook”.","**Roadbook.** Choose the day, the start and the fish. Tick your spots, add those the page suggests, then “Make the programme”.","**Share.** “Send the link” to your friends, then “Schedule the alerts”.","**On the day**, the Roadbook counts down the time left and opens the GPS to the next spot.","**Back home**, note the date, the flow, the place and the catch. That is what tells you whether the spot was good."]}]],
+  {n:["**Flows.** Look at the state of the river. **If the water is rising, go**: it is often the best moment, above all for zander and catfish.","**Map.** Tap the river, move closer, and look for the interesting places. [[monte|The water is rising]]: where the slack touches the current. [[basse|The water is low]]: the holes, in dark blue, and the drop-offs, where blue turns to red.","**3D map**, if the button shows. Tap Pits, then Section. Switch to 3D and empty the river.","**You like the place?** Press and hold it, then “Keep as a mark” or “Roadbook”.","**Roadbook**, the planning tool. Choose the day, the start and the fish. Tick your spots, add those the page suggests, then “Make the programme”.","**Share.** “Send the link” to your friends, then “Schedule the alerts”.","**On the day**, the Roadbook counts down the time left and opens the GPS to the next spot.","**Back home**, note the date, the flow, the place and the catch. That is what tells you whether the spot was good."]}]],
+ ["monte","The water is rising: where to go","flood rise fast river map basin backwater harbour back eddy edge confluence island zander catfish",[
+  "Do not avoid a rising river. The main current becomes too hard to hold in: small fish leave it for the edge and the slack areas, and predators follow them. So the fish gather in a few places, and the Map helps you find them.",
+  {h:"What to look for on the Map"},
+  {l:["**The mouth of a basin, a harbour or a backwater.** Fish the narrows first, where the current rubs the still water, then the inside.","**A confluence.** The band where the two waters rub, on the slower river’s side.","**Downstream of a point, an island, a bridge pier or a barge.** The water slows there: work along the edge of the current.","**A hollow in the bank**, even a few metres wide.","**The inside of a bend**, where the current eases.","**The edge**, 2 to 5 m from the bank, along a wall or a stone facing."]},
+  {t:[["The river","Where to fish"],["It is starting to rise","Edges, back eddies, basin mouths, confluences. The best moment for zander and catfish"],["It is rising fast, or for the second day","The same places, closer to the slack. Catfish stay active beside the strong current"],["It is at its highest","The calmest shelters, and the very edge, sometimes in less than a metre of water"],["It is starting to drop","The edges, then the ways out of the slack areas"]]},
+  "Pike and perch move into the slack: basins, coves, back eddies.",
+  "**Stay well back from the edge and keep a way out behind you**: the bank is slippery and timber drifts by. On the Meuse and the Sambre, a fish caught in a basin, a backwater or a harbour must be released ([[>loi|rules]]).",
+  "These are fishing rules and the author’s observations, not measurements."]],
+ ["basse","The water is low or steady: where to go","low water normal relief drop-off hole channel bridge pier shade",[
+  "The current is weak: the fish settle on the relief. This is when the colours of the Map help most.",
+  {l:["**Low river**: drop-offs, holes, the edge of the channel, bridge piers, shaded areas. In very cold water, inside the holes.","**Normal flow**: behind whatever sticks out, such as a point, an island, a bridge pier or a drop-off."]},
+  "Start with the edge at your feet, casting along the bank. No take in 20 to 30 minutes? Change technique before you change place. The Roadbook says [[fiche|with what and how]], spot by spot."]],
  ["accueil","The home page","four blocks normal flow terracotta sources",[
   {img:"accueil",a:"The home page on a phone, with its four blocks"},
   "Each block opens its page. At the bottom: this manual, the regulations and the sources of the data.",
@@ -24,7 +36,7 @@ parties:[
   "No account. Your marks, your settings and the language stay in your browser. Nobody sees your spots until you send a link.",
   "To work, the pages ask other services for some data:",
   {l:["the route service (OSRM) receives the points of the drive;","the weather service (Open-Meteo) receives their position, to within a kilometre;","the base maps come from OpenStreetMap and the Service public de Wallonie;","the alerts go through ntfy, on a channel only you know;","a 3D request sends the author the point, the name of the place, your first name and your note."]}]]]},
-{id:"carte",t:"Map",s:"The bed of Wallonia’s rivers, canals and lakes, seen from the sky.",page:"carte",r:[
+{id:"carte",t:"Map",s:"A tool for exploring the bed of rivers, canals and lakes.",d:"The Map shows the bed seen from the sky, everywhere it has been surveyed in Wallonia: where it is deep, where it drops, where it comes up. You look for a place, keep your marks, send them to the Roadbook, and open the 3D views from there.",page:"carte",r:[
  ["deplacer","Moving around","zoom drag pinch tap gestures",[
   {l:["**Tap** a river, a canal or a lake: the map goes there. Tap the water again to come closer, then once more to see the bed up close.","**Drag** with one finger to move the map. **Spread two fingers** to come closer, pinch to move away. Tapping twice also comes closer.","On a computer: the wheel to zoom, the four arrow keys to move."]},
   "At the bottom of the full map, “Rivers”, “Canals” and “Lakes” light up a single family. Light blue: rivers. Orange: canals. Green: lakes.",
@@ -50,12 +62,13 @@ parties:[
   "**My marks**, at the bottom left, shows every point you kept.",
   {l:["Tap a name to change it.","**Go** takes the map there. **Copy** gives its coordinates. **Delete** removes it.","**Copy my marks** gives the list as text, one mark per line. Keep it in your notes: it is your backup.","**Paste marks** brings back a copied list, yours or a friend’s."]},
   "The marks live in this browser only. They disappear if you clear its data. Those of the Map and those of the 3D views are kept apart."]],
- ["versroadbook","Sending your marks to the Roadbook","marked spots transfer programme",[
+ ["versroadbook","Sending your marks to the Roadbook","marked spots transfer programme planning",[
+  "The Roadbook, the planning tool, takes your marks as spots for the trip.",
   {l:["**One**: the “Roadbook” button on the card of the point, or next to the mark in the list.","**All**: in “My marks”, tap “All into the Roadbook” (60 at most).","**From a 3D view**: press and hold the place, then “Roadbook”."]},
   "They arrive under “The spots”, with their names. If they fit in the day, they are ticked for you; if not, tick the ones for this trip. Each point follows the flow of the nearest river, less than 400 m away."]],
  ["ouvrir3d","Opening the 3D, or requesting it","button 3D map to come",[
   "When you are close enough to a place that has its 3D view, **3D map** shows at the bottom of the screen. Elsewhere the page says “3D to come”: **Request 3D here** opens the form, with the point already filled in."]]]},
-{id:"v3d",t:"3D views",s:"The measured bed, flat then in relief: holes, sections, tour, current.",r:[
+{id:"v3d",t:"3D views",s:"A tool for reading a spot underwater: pits, sections, current.",d:"The 3D views empty the river and show the measured bed, flat then in relief: the pits, the drop-offs, the slope of the banks. You move through them as if swimming. In Namur, they also show the current and the most likely places for predators.",r:[
  ["ou3d","Where they exist","Sambre Blaton Ath Péronnes Mons Namur list reaches",[
   {l:["[[>namur|The confluence of the Sambre and the Meuse]], in Namur: the most complete, with the current, the predators and the automatic analysis.","[[>sambre|Sambre]]: its eighteen reaches, from the border to Namur.","[[>canaux|Blaton–Ath canal]]: its twenty-one reaches, and a [[>blaton|separate view]] at Blaton.","[[>canaux|Nimy–Blaton–Péronnes canal]]: its three reaches.","[[>canaux|Grands Larges]] of Mons and Péronnes."]},
   "The easiest way in is the [[>carte|Map]], at the place you want. Long reaches are cut into parts: in the three dots, **Upstream** and **Downstream** go to the next part."]],
@@ -111,30 +124,26 @@ parties:[
  ["lire","Reading a river: where the slack is","edge fast island bend basin bridge weir",[
   "One rule holds everywhere: **in the slack, at the edge of the fast**. The fish rest in slow water and watch the food go by.",
   {t:[["Place","The slack","The edge"],["Confluence","At the tip of the point, on the slower river’s side","The band where the two waters rub"],["Island, upstream end","Right in front of the point","Along both flanks"],["Island, downstream end","A V-shaped slack area","Where the two streams of water meet"],["Bend","On the inside","Between the inside and the stream that runs outside"],["Mouth of a basin or harbour","The whole inside","The narrows, where the current rubs the still water"],["Drop-off, edge of the channel","On the shallow, and at the foot of the step","Along the edge of the channel"],["Bridge pier, barge, fallen tree","Just downstream, in shelter","Both sides of that shelter"]]}]],
- ["phase","Where to look when the flow changes","low water normal rising flood dropping places edge lure",[
-  {t:[["The river","Where to look"],["Steady low water","The relief: drop-offs, holes, edge of the channel, bridge piers, shaded areas"],["Normal flow","Behind whatever sticks out: points, islands, piers, drop-offs"],["Starting to rise","The best moment. Edges, back eddies, downstream of obstacles, basin mouths, confluences"],["Major flood","The calmest shelters: basins, harbours, backwaters, and the very edge"],["Starting to drop","The edges, then the ways out of the slack areas"]]},
-  "Start with the edge at your feet, casting along the bank. In a flood, cast downstream: upstream, the current brings the lure back too fast. No take in 20 to 30 minutes? Change technique before you change place.",
-  "When the river rises, the bank is slippery and timber drifts by: stay well back from the edge."]],
  ["traque","The hunt","game catfish horror heart difficulty",[
   "A small horror game, at the Namur confluence: red button, at the top of the screen. A 3 m catfish is hiding. Find it by the sound of its heart, then touch its tail.",
   "Three levels: Easy, Medium, Hard. The harder it is, the more precisely you have to aim. Wear headphones."]],
  ["preuve","Measured, computed or assumed","reliability confidence proof",[
   {t:[["What you see","Where it comes from","What it is worth"],["The bed","Sonar survey by the Service public de Wallonie","Measured, on the date of the survey"],["The current","Computed on that bed, with the measured flows","Trend"],["The predators","Fishing rules and observations","Hypothesis"],["The fishing rules","Official fishing map","Official, on the date shown"]]},
   "Each view also has its own, longer guide, with the studies and the limits of each computation: three dots, then How to use this page."]]]},
-{id:"debits",t:"Flows",s:"The Meuse, the Sambre and the Eau d’Heure live, and the weather at 17:00.",page:"debits",r:[
+{id:"debits",t:"Flows",s:"A tool for analysing the state of the rivers: flow, rise, fall.",d:"Flows reads the Meuse, the Sambre and the Eau d’Heure live, compares them with the normal flow for the season, and says in one word whether the water is rising, falling or steady. The weather at 17:00 is underneath.",page:"debits",r:[
  ["indice","The index and the curve","times normal flow ten days m3/s rising falling",[
   {img:"debits",a:"The Flows page: the index, the state, the ten-day curve and the three rivers"},
   {l:["**The index**: the flow right now, divided by the normal flow for this date. 1: normal. 0.5: half. 2: double. It is the average of the three rivers.","**The state**: one word, explained [[etats|just below]].","**To the right of the word**: the change in 24 h, or the river concerned.","**The curve**: ten days. The dotted line is the normal flow, the dot is the latest reading.","**The three rivers**, in cubic metres per second."]}]],
  ["etats","What each word means","steady rising falling starting drop ideal fast",[
   {t:[["Word","What is happening"],["Steady","The flow moves by less than 10% in 24 h"],["Rising, Falling","It moves by more than 10%"],["Starting to rise","The water has just begun to rise clearly"],["Still rising","It has been rising for two days or more"],["Starting to drop","It is coming down: 10% below its peak of the last 24 h"],["Ideal flow","A river reaches or exceeds the flow the author prefers: 440 m³/s on the Meuse, 49 on the Sambre, 6.8 on the Eau d’Heure"],["Rising fast","More than 50% in 12 h: the page changes colour"]]},
-  "A river that is **rising fast** can catch you out at the water’s edge. Stay well back and keep a way out behind you."]],
+  "A rising river is often the right moment: see [[monte|where to go]]. When it is **rising fast**, it can also catch you out: stay well back from the edge and keep a way out behind you."]],
  ["meteo","The weather at 17:00","wind pressure rain sun feels like",[
   "The bottom of the page gives the 17:00 slot, today, or tomorrow once 17:00 has passed, in the Charleroi area: the feels-like temperature, the wind, the pressure and its 24 h trend, the rain or snow from 16:00 to 19:00, sunrise and sunset."]],
  ["sourcesd","Where the figures come from","SPW Chooz Landelies Jamioulx refresh failure",[
   "The Service public de Wallonie publishes the flows of the Meuse at Chooz, the Sambre at Landelies and the Eau d’Heure at Jamioulx. The page reads them when it opens, when you come back to it and every ten minutes. The button to the right of the index reads again at once.",
   "“No reading available” or “No forecast available”: the service is not answering. The page tries again by itself."]]]},
-{id:"roadbook",t:"Roadbook",s:"The day organised the night before: spots, times, drives, GPS, alerts.",page:"roadbook",r:[
- ["principe","How it works, in a minute","tabs plan programme settings",[
+{id:"roadbook",t:"Roadbook",s:"A tool for planning a trip: spots, times, GPS, alerts.",d:"The Roadbook is the planning tool: it prepares the day the night before, alone or with friends. It suggests spots to suit the flows, works out the times and the drives, starts the GPS from one spot to the next and tells you when to leave.",page:"roadbook",r:[
+ ["principe","How it works, in a minute","planning plan trip tabs programme settings",[
   {n:["**Plan** tab: the day, the fish, the start.","The river to try first is at the top. Frame the map, then “Find spots here”.","Tick, untick, add your own, then “Make the programme”.","**Programme** tab: the times, the drives, the GPS. Change whatever you like.","“Send the link”: your friends open the same programme, no account needed."]},
   "The whole programme is in the link. Open it again, change it, send it again."]],
  ["jour","The day, the times and the fish","date closed season best bet zander perch pike catfish lures",[
@@ -176,13 +185,13 @@ parties:[
   "At the top of the programme, a box says where you stand: the time before you leave, then before the next change of spot.",
   {l:["**15 more min**: they are biting, we stay.","**Move now**: we leave earlier. The rest adjusts, and the end time holds."]}]],
  ["avis","The warnings","flow changed legal time rising",[
-  {l:["**Rising fast**: stay well back from the edge and keep a way out behind you.","**The flow has changed** since you planned: the page offers to review the spots.","**The end is past the legal time**, or past the end you chose: **Even out the times** shares out the time.","**Too many stops**: remove a spot, or finish later."]}]],
+  {l:["**Rising fast**: [[monte|the right moment]], but stay well back from the edge and keep a way out behind you.","**The flow has changed** since you planned: the page offers to review the spots.","**The end is past the legal time**, or past the end you chose: **Even out the times** shares out the time.","**Too many stops**: remove a spot, or finish later."]}]],
  ["reglages","Settings","consumption fuel margin reminder channel remember",[
   {img:"rb-7",a:"The Settings tab of the Roadbook"},
   {l:["The GPS app, the reminder before each departure, the margin for packing and loading.","The length of the coffee and the meal, the car’s fuel use, the price of fuel.","The ntfy channel.","**Remember my start and channel**: on this phone only, if you turn it on."]}]],
  ["limitesrb","What it does not know","traffic roadworks access check",[
   {l:["Traffic and roadworks: drive times are those of a clear road.","The state of tracks, gates and car parks. “No access” replaces a spot in two taps.","An exceptional ban on fishing: see the [[>loi|regulations]].","The weather, more than about two weeks ahead."]}]]]},
-{id:"filon",t:"Filon",s:"The weekly: an issue every Sunday evening, a report every month.",page:"filon",r:[
+{id:"filon",t:"Filon",s:"A weekly for choosing the day, the place and the lure.",d:"Filon follows the week ahead, day by day. Each issue explains a type of place and a lure, and compares four common beliefs with scientific studies. One report a month digs into a single subject.",page:"filon",r:[
  ["parution","When it comes out","sunday issue",[
   "A new issue every Sunday evening, at the same address. On the first Sunday of the month it opens a new report."]],
  ["semaine","Week","days expected flow sand error",[
@@ -196,7 +205,7 @@ parties:[
   "Four common beliefs. Answer, then read what a scientific study says about them, with its link. The score shows at the end."]],
  ["dossier","Report and sharing","monthly read share",[
   "The **report** of the month digs into a single subject. “Read the report” unfolds it. **Share this issue** sends the link."]]]},
-{id:"demande",t:"Request",s:"Asking for the map and the 3D of a place that does not have them yet.",page:"demande",r:[
+{id:"demande",t:"Request",s:"A form for requesting the 3D of a new place.",d:"Request is for getting the map of the bed and the 3D of a place that does not have them yet. A GPS point is enough. The waiting list says how far each request has got.",page:"demande",r:[
  ["demander","Requesting a 3D view","form gps point first name note",[
   {img:"demande",a:"The request form"},
   "The easiest way: on the [[ouvrir3d|Map]], move close to the place, then “Request 3D here”. The point is already filled in. Add your first name, a note if you like, then send.",
@@ -217,5 +226,5 @@ parties:[
   "The browser must be allowed to read the position. If it was refused once, allow it again in the browser’s settings, or simply type your village."]],
  ["mots","The words of the manual","glossary definition reach low water median basin backwater",[
   {l:["**Reach**: the part of a waterway between two locks or two weirs.","**Drop-off**: a place where the bed falls away sharply.","**Basin** (darse): a dock dug beside the river, for boats.","**Flow**: the water that passes every second, in cubic metres (m³/s).","**Normal flow**: the usual flow for this date, from readings since 2021.","**Low water**: the lowest flows.","**Median bed**: the level that half of the bed rises above.","**Pit, hole**: a place clearly deeper than what surrounds it.","**Main channel**: the course of the river, without basins, backwaters and side arms.","**Backwater** (noue): a calm arm connected to the river.","**Survey**: the measurement of the bed, one point every 50 cm."]}]]]},
-{id:"loi",t:"Regulations",s:"What you may do today, then all the rules.",page:"legislation"}
+{id:"loi",t:"Regulations",s:"A tool for checking what is allowed, day by day.",page:"legislation"}
 ]};

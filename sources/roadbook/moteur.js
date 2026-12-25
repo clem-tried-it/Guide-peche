@@ -69,11 +69,13 @@ sandre:{B:[2,3,2,1,1,3,3,4,2,0,1,1,1],M:[3,3,4,4,3,3,1,2,2,1,0,1,1],F:[4,0,3,4,4
 perche:{B:[3,3,2,2,2,4,3,3,2,0,2,1,1],M:[4,1,2,3,4,3,1,1,1,0,0,0,0],F:[4,0,1,2,4,0,0,0,0,0,0,0,0],D:[3,1,3,3,3,3,1,2,2,1,0,1,0],C:[4,2,2,2,3,4,2,3,2,0,1,0,2]},
 brochet:{B:[3,1,2,2,4,2,2,2,2,2,1,0,1],M:[4,0,2,3,4,2,0,1,1,2,0,0,0],F:[4,0,2,3,4,0,0,0,0,0,0,0,0],D:[4,1,2,3,4,2,0,1,1,3,0,0,0],C:[4,0,2,2,4,3,1,2,2,2,1,0,1]},
 silure:{B:[2,4,2,2,1,3,4,2,1,0,0,2,1],M:[3,3,4,4,2,2,3,1,1,0,0,1,0],F:[3,1,4,4,3,1,1,0,0,0,0,0,0],D:[2,3,4,4,2,2,3,1,1,0,0,1,0],C:[3,2,2,2,2,2,4,2,1,0,0,0,1]}};
+/* Une rivière qui monte, ou qui commence à redescendre, attire : elle ne passe jamais derrière un canal ou un lac pour cette raison. Autour du pic, eau haute et stable : pas de règle, donc rien. */
+const elan=(c,e)=>(c.g==="M"?2.6:c.g==="D"?1.8:c.g==="F"&&(c.vite||c.ph==="montee")?2.8:0)*(e==="sandre"||e==="silure"?1:.8);
 const froid=d=>[12,1,2,3].includes(+d.slice(5,7));
 function noter(s,e,c,d){   // s spot, e poisson, c groupe de conditions, d date
  const w=POIDS[e][c.g],t=s.tg.map(k=>[w[TAG.indexOf(k)],k]).sort((a,b)=>b[0]-a[0]);let n=2.2*t[0][0]+Math.min(3,t.slice(1).reduce((x,y)=>x+(y[0]>1?y[0]-1:0),0))*.5+.32*Math.min(s.note,12);
  if(froid(d)&&(c.g==="B"||c.g==="C")){n+=s.eau>=6?1.2:s.eau>=4?.8:s.eau&&s.eau<1.5?-1.2:0;if(e==="silure")n*=.8}
- n-=Math.max(0,s.lan-45)/20+s.mar/250;if(s.pt==="p")n+=.5;let p=t[0];if(p[1]==="abri"){const q=t.find(x=>x[1]==="darse"&&x[0]>=2)||t.find(x=>x[1]==="anse"&&x[0]>=2);if(q)p=q}const calme=["darse","anse","abri"],u=t.find(x=>x!==p&&x[0]>=2&&!["plateau","courbe","plage","plongeante","pointe"].includes(x[1])&&!(calme.includes(p[1])&&calme.includes(x[1])));return{n,tag:p[1],tag2:u?u[1]:null,e}}
+ n+=elan(c,e);n-=Math.max(0,s.lan-45)/20+s.mar/250;if(s.pt==="p")n+=.5;let p=t[0];if(p[1]==="abri"){const q=t.find(x=>x[1]==="darse"&&x[0]>=2)||t.find(x=>x[1]==="anse"&&x[0]>=2);if(q)p=q}const calme=["darse","anse","abri"],u=t.find(x=>x!==p&&x[0]>=2&&!["plateau","courbe","plage","plongeante","pointe"].includes(x[1])&&!(calme.includes(p[1])&&calme.includes(x[1])));return{n,tag:p[1],tag2:u?u[1]:null,e}}
 const PREF={B:["perche","sandre","brochet","silure"],C:["perche","brochet","sandre","silure"],M:["sandre","silure","brochet","perche"],D:["sandre","silure","brochet","perche"],F:["silure","sandre","brochet","perche"]};
 function evaluer(s,esp,c,d){const L=esp==="mix"?PREF[c.g]:[esp];let m=null;L.forEach((e,i)=>{if(!ouverture(e,d).ok&&esp==="mix")return;if(e==="silure"&&(s.fl&48)&&d>=samedi1(+d.slice(0,4),3)&&d<samedi1(+d.slice(0,4),6))return;const r=noter(s,e,c,d);if(esp==="mix")r.n-=i*.35+(e==="silure"&&froid(d)?(c.g==="F"?.4:2.2):0);if(!m||r.n>m.n)m=r});return m}
 /* Les meilleurs spots d'une zone, espacés et variés. zone(s) -> vrai si le spot est dans le cadre de la carte. */

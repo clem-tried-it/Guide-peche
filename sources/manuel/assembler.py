@@ -4,7 +4,7 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'
 r=lambda f:open(D+f,encoding='utf-8').read(); b=lambda f:base64.b64encode(open(D+f,'rb').read()).decode()
 CONTROLE='''const fs=require("fs"),L=["fr","en"].map(l=>eval(fs.readFileSync(process.argv[1]+"contenu-"+l+".js","utf8")+";"+l.toUpperCase()));
 const forme=c=>typeof c==="string"?"p":c.l?"l"+c.l.length:c.n?"n"+c.n.length:c.t?"t"+c.t.map(x=>x.length).join("."):c.h?"h":"i"+c.img,liens=s=>[...JSON.stringify(s).matchAll(/\\[\\[(>?\\w+)\\|[^\\[\\]]*?\\]\\]/g)].map(m=>m[1]);
-const plan=x=>JSON.stringify([x.veuxL.map(v=>v[0]),x.parties.map(p=>[p.id,p.page||"",(p.r||[]).map(r=>[r[0],r[3].map(forme),liens(r[3])])])]);if(plan(L[0])!==plan(L[1]))throw "les deux plans diffèrent";
+const plan=x=>JSON.stringify([x.veuxL.map(v=>v[0]),x.parties.map(p=>[p.id,p.page||"",!!p.d,(p.r||[]).map(r=>[r[0],r[3].map(forme),liens(r[3])])])]);if(plan(L[0])!==plan(L[1]))throw "les deux plans diffèrent";
 const ids=new Set(L[0].parties.flatMap(p=>[p.id,...(p.r||[]).map(r=>r[0])])),n=L[0].parties.reduce((s,p)=>s+1+(p.r||[]).length,0);if(ids.size!==n)throw "deux rubriques ont le même nom";
 for(const x of [...L[0].veuxL.map(v=>v[0]),...liens(L[0]).filter(x=>x[0]!==">")])if(!ids.has(x))throw "renvoi mort : "+x;
 const pages=fs.readFileSync(process.argv[1]+"page.js","utf8").match(/PAGES=\\{(.*?)\\};/s)[1];for(const x of [...liens(L[0]).filter(x=>x[0]===">").map(x=>x.slice(1)),...L[0].parties.map(p=>p.page).filter(Boolean)])if(!new RegExp("(^|,)"+x+":").test(pages))throw "page inconnue : "+x;

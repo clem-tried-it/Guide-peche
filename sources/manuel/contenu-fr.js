@@ -1,17 +1,29 @@
-/* Manuel d'utilisation, français. Une partie : id, t le titre, s ce qu'elle contient, page la page qu'elle décrit, r ses rubriques. Son bandeau est bandes/<id>.webp.
+/* Manuel d'utilisation, français. Une partie : id, t le titre, s ce que l'outil permet de faire (« Outil permettant de… », deux lignes sur un téléphone), d la même chose développée, page la page qu'elle décrit, r ses rubriques. Son bandeau est bandes/<id>.webp.
    Une rubrique : [id, titre, mots pour la recherche, contenu]. Un contenu est un texte, {h:"sous-titre"}, {l:[…]} une liste, {n:[…]} des étapes, {t:[[…],…]} un tableau, {img:"nom",a:"ce que montre la capture"}.
    **gras** dans un texte ; [[id|mots]] renvoie à une autre rubrique, [[>page|mots]] à une page (liste PAGES de page.js). Toute page modifiée met à jour ce fichier et contenu-en.js. */
 const FR={loc:"fr-BE",titre:"Manuel d’utilisation",sous:"Toutes les fonctions, page par page.",cherche:"Chercher dans le manuel",ex:"fosse, repère, alerte…",rien:"Rien sous ce mot. Essayez plus court : fosse, repère, débit, alerte.",trouve:n=>n+(n>1?" rubriques":" rubrique"),effacer:"Effacer la recherche",agrandir:"Agrandir",fermer:"Fermer",veux:"Je veux",ouvrir:"Ouvrir la page",
-veuxL:[["pas","préparer une sortie de A à Z"],["fosses","trouver les creux et les cassures"],["indice","savoir si la rivière monte"],["versroadbook","envoyer mes repères dans le Roadbook"],["courant","voir où passe le courant"],["alertes","être prévenu quand partir"],["envoyer","envoyer le programme à mes amis"],["demander","demander la 3D d’un endroit"]],
+veuxL:[["pas","préparer une sortie de A à Z"],["monte","savoir où aller quand l’eau monte"],["fosses","trouver les creux et les cassures"],["indice","savoir si la rivière monte"],["versroadbook","envoyer mes repères dans le Roadbook"],["courant","voir où passe le courant"],["alertes","être prévenu quand partir"],["envoyer","envoyer le programme à mes amis"],["demander","demander la 3D d’un endroit"]],
 pied:"Manuel à jour au 25 décembre 2026. Il suit chaque changement des pages.",
 parties:[
 {id:"debut",t:"Bien commencer",s:"À quoi servent les pages, et dans quel ordre.",r:[
  ["but","À quoi sert Science & Pêche","objectif idée auteur outil",[
   "Science & Pêche vous est offert par Clément. Au bord de l’eau, on ne voit ni le fond, ni ce que fait le courant en dessous. Ces pages répondent avant le départ :",
-  {l:["**Carte** : comment est le fond, partout où il a été relevé en Wallonie, et les vues 3D.","**Débits** : comment vont la Meuse, la Sambre et l’Eau d’Heure en ce moment.","**Roadbook** : où aller, dans quel ordre, à quelle heure, avec le GPS et les alertes.","**Filon** : chaque dimanche soir, la semaine qui vient, un poste, un leurre, des idées reçues à vérifier."]},
+  {l:["**Carte** : outil permettant d’explorer le fond des rivières, des canaux et des lacs de Wallonie.","**Vues 3D** : outil permettant de lire un poste sous l’eau, avant d’y aller.","**Débits** : outil permettant d’analyser l’état des rivières, et de savoir si elles montent.","**Roadbook** : outil permettant de planifier une sortie, avec le GPS et les alertes.","**Filon** : hebdomadaire permettant de choisir le jour, le poste et le leurre.","**Législation** : outil permettant de vérifier ce qui est permis, jour par jour."]},
   "Le fond est mesuré. Le courant est calculé. La place du poisson est une hypothèse. C’est un outil pour choisir où lancer, pas une promesse de prise."]],
  ["pas","Une sortie, pas à pas","préparer soirée ordre étapes",[
-  {n:["**Débits.** Regardez l’état de la rivière. Si elle monte très vite, choisissez un canal ou un lac.","**Carte.** Touchez la rivière, puis approchez jusqu’aux couleurs. Bleu foncé : un creux. Le passage du bleu au rouge : une cassure.","**Carte 3D**, si le bouton s’affiche. Touchez Fosses, puis Coupe. Passez en 3D et videz la rivière.","**Le poste vous plaît ?** Appui long dessus, puis « Garder comme repère » ou « Roadbook ».","**Roadbook.** Choisissez le jour, le départ et le poisson. Cochez vos spots, ajoutez ceux que la page propose, puis « Faire le programme ».","**Partagez.** « Envoyer le lien » à vos amis, puis « Programmer les alertes ».","**Le jour même**, le Roadbook compte le temps qui reste et ouvre le GPS vers le spot suivant.","**Au retour**, notez la date, le débit, l’endroit et la prise. C’est ce qui dit si le poste était bon."]}]],
+  {n:["**Débits.** Regardez l’état de la rivière. **Si l’eau monte, allez-y** : c’est souvent le meilleur moment, surtout pour le sandre et le silure.","**Carte.** Touchez la rivière, approchez, et cherchez les endroits intéressants. [[monte|L’eau monte]] : là où le calme touche le courant. [[basse|L’eau est basse]] : les creux, en bleu foncé, et les cassures, là où le bleu passe au rouge.","**Carte 3D**, si le bouton s’affiche. Touchez Fosses, puis Coupe. Passez en 3D et videz la rivière.","**Le poste vous plaît ?** Appui long dessus, puis « Garder comme repère » ou « Roadbook ».","**Roadbook**, l’outil de planification. Choisissez le jour, le départ et le poisson. Cochez vos spots, ajoutez ceux que la page propose, puis « Faire le programme ».","**Partagez.** « Envoyer le lien » à vos amis, puis « Programmer les alertes ».","**Le jour même**, le Roadbook compte le temps qui reste et ouvre le GPS vers le spot suivant.","**Au retour**, notez la date, le débit, l’endroit et la prise. C’est ce qui dit si le poste était bon."]}]],
+ ["monte","L’eau monte : où aller","crue montée rapide rivière carte darse noue port contre-courant bordure confluence île sandre silure",[
+  "N’évitez pas une rivière qui monte. Le plein courant devient trop dur à tenir : le petit poisson le quitte pour le bord et les zones calmes, et les carnassiers le suivent. Le poisson se regroupe donc à quelques endroits, et la Carte aide à les trouver.",
+  {h:"Ce qu’il faut chercher sur la Carte"},
+  {l:["**L’entrée d’une darse, d’un port ou d’une noue.** Pêchez d’abord le goulet, où le courant frotte l’eau calme, puis l’intérieur.","**Une confluence.** La bande où les deux eaux se frottent, du côté de la rivière la plus lente.","**L’aval d’une pointe, d’une île, d’une pile de pont ou d’une péniche.** L’eau y ralentit : longez la limite avec le courant.","**Un creux dans la berge**, même de quelques mètres.","**L’intérieur d’un virage**, là où le courant faiblit.","**La bordure**, à 2 à 5 m du bord, le long d’un mur ou d’un perré."]},
+  {t:[["La rivière","Où pêcher"],["Elle commence à monter","Bordures, contre-courants, sorties de darse, confluences. Le meilleur moment pour le sandre et le silure"],["Elle monte vite, ou depuis deux jours","Les mêmes endroits, plus près du calme. Le silure reste actif au bord du courant fort"],["Elle est au plus haut","Les abris les plus calmes, et l’extrême bordure, parfois dans moins d’un mètre d’eau"],["Elle commence à redescendre","Les bordures, puis les sorties des zones calmes"]]},
+  "Le brochet et la perche se mettent au calme : darses, anses, contre-courants.",
+  "**Restez en retrait du bord et gardez une sortie derrière vous** : la berge glisse et du bois dérive. En Meuse et en Sambre, un poisson pris dans une darse, une noue ou un port se relâche ([[>loi|règles]]).",
+  "Ce sont des règles de pêche et des observations de l’auteur, pas des mesures."]],
+ ["basse","L’eau est basse ou stable : où aller","étiage normal relief cassure fosse chenal pile de pont ombre",[
+  "Le courant est faible : le poisson se cale sur le relief. C’est là que les couleurs de la Carte servent le plus.",
+  {l:["**Rivière basse** : les cassures, les fosses, le bord du chenal, les piles de pont, les zones d’ombre. En eau très froide, dans les fosses.","**Débit normal** : derrière ce qui dépasse, comme une pointe, une île, une pile de pont ou une cassure."]},
+  "Commencez par la bordure à vos pieds, avec un lancer le long de la berge. Sans touche en 20 à 30 minutes, changez de technique avant de changer de poste. Le Roadbook dit [[fiche|avec quoi et comment]], spot par spot."]],
  ["accueil","La page d’accueil","quatre blocs débit normal terre cuite sources",[
   {img:"accueil",a:"La page d’accueil sur un téléphone, avec ses quatre blocs"},
   "Chaque bloc ouvre sa page. En bas : ce manuel, la législation et les sources des données.",
@@ -26,7 +38,7 @@ parties:[
   "Aucun compte. Vos repères, vos réglages et la langue restent dans votre navigateur. Personne ne voit vos spots tant que vous n’envoyez pas un lien.",
   "Pour travailler, les pages demandent quelques données à d’autres services :",
   {l:["le calcul d’itinéraire (OSRM) reçoit les points du trajet ;","la météo (Open-Meteo) reçoit leur position, à un kilomètre près ;","les fonds de carte viennent d’OpenStreetMap et du Service public de Wallonie ;","les alertes passent par ntfy, sur un canal que vous seul connaissez ;","une demande de 3D envoie à l’auteur le point, le nom de l’endroit, votre prénom et votre note."]}]]]},
-{id:"carte",t:"Carte",s:"Le fond des rivières, des canaux et des lacs de Wallonie, vu du ciel.",page:"carte",r:[
+{id:"carte",t:"Carte",s:"Outil permettant d’explorer le fond des rivières, des canaux et des lacs.",d:"La Carte montre le fond de l’eau vu du ciel, partout où il a été relevé en Wallonie : où il est creux, où il casse, où il remonte. On y cherche un endroit, on y garde ses repères, on les envoie au Roadbook, et l’on y ouvre les vues 3D.",page:"carte",r:[
  ["deplacer","Se déplacer","zoom glisser pincer toucher gestes",[
   {l:["**Toucher** un cours d’eau, un canal ou un lac : la carte y va. Toucher l’eau encore une fois approche, puis une dernière fois montre le fond de près.","**Glisser** d’un doigt déplace la carte. **Écarter deux doigts** approche, les resserrer éloigne. Toucher deux fois de suite approche aussi.","Sur ordinateur : la molette pour approcher, les quatre touches de direction pour se déplacer."]},
   "En bas de la carte entière, « Cours d’eau », « Canaux » et « Lacs » éclairent une seule famille. Bleu clair : les cours d’eau. Orange : les canaux. Vert : les lacs.",
@@ -52,12 +64,13 @@ parties:[
   "**Mes repères**, en bas à gauche, montre tous les points gardés.",
   {l:["Touchez un nom pour le changer.","**Aller** y ramène la carte. **Copier** donne ses coordonnées. **Supprimer** l’efface.","**Copier mes repères** donne la liste en texte, un repère par ligne. Gardez-la dans vos notes : c’est votre copie de secours.","**Coller des repères** remet une liste copiée, la vôtre ou celle d’un ami."]},
   "Les repères vivent dans ce navigateur seulement. Ils disparaissent si vous effacez ses données. Ceux de la Carte et ceux des vues 3D sont rangés à part."]],
- ["versroadbook","Envoyer ses repères dans le Roadbook","spots marqués transférer programme",[
+ ["versroadbook","Envoyer ses repères dans le Roadbook","spots marqués transférer programme planification",[
+  "Le Roadbook, l’outil de planification, reprend vos repères comme spots de la sortie.",
   {l:["**Un seul** : bouton « Roadbook » sur la fiche du point, ou à côté du repère dans la liste.","**Tous** : dans « Mes repères », touchez « Tous dans le Roadbook » (60 au plus).","**Depuis une vue 3D** : appui long sur le poste, puis « Roadbook »."]},
   "Ils arrivent sous « Les spots », avec leur nom. S’ils tiennent dans la journée, ils sont cochés d’office ; sinon, cochez ceux de la sortie. Chaque point suit les débits de la rivière la plus proche, à moins de 400 m."]],
  ["ouvrir3d","Ouvrir la 3D, ou la demander","bouton carte 3D à venir",[
   "Quand vous êtes assez près d’un endroit qui a sa vue 3D, **Carte 3D** s’affiche en bas de l’écran. Ailleurs, la page écrit « 3D à venir » : **Demander la 3D ici** ouvre le formulaire, avec le point déjà rempli."]]]},
-{id:"v3d",t:"Vues 3D",s:"Le fond mesuré, à plat puis en relief : fosses, coupes, visite, courant.",r:[
+{id:"v3d",t:"Vues 3D",s:"Outil permettant de lire un poste sous l’eau : fosses, coupes, courant.",d:"Les vues 3D vident la rivière et montrent le fond mesuré, à plat puis en relief : les fosses, les cassures, la pente des berges. On s’y déplace comme en nageant. À Namur, elles montrent aussi le courant et les endroits les plus probables pour les carnassiers.",r:[
  ["ou3d","Où elles existent","Sambre Blaton Ath Péronnes Mons Namur liste biefs",[
   {l:["[[>namur|Confluence de la Sambre et de la Meuse]], à Namur : la plus complète, avec le courant, les carnassiers et l’analyse automatique.","[[>sambre|Sambre]] : ses dix-huit biefs, de la frontière à Namur.","[[>canaux|Canal Blaton-Ath]] : ses vingt et un biefs, et une [[>blaton|vue à part]] à Blaton.","[[>canaux|Canal Nimy-Blaton-Péronnes]] : ses trois biefs.","[[>canaux|Grands Larges]] de Mons et de Péronnes."]},
   "Le plus simple est d’y entrer par la [[>carte|Carte]], à l’endroit voulu. Les biefs longs sont coupés en parties : dans les trois points, **Amont** et **Aval** passent à la partie voisine."]],
@@ -113,30 +126,26 @@ parties:[
  ["lire","Lire une rivière : où est le calme","poste limite rapide île méandre darse pont barrage",[
   "Une règle vaut partout : **dans le calme, à la limite du rapide**. Le poisson se repose dans l’eau lente et regarde passer la nourriture.",
   {t:[["Endroit","Le calme","La limite"],["Confluence","Au bout de la pointe, côté de la rivière lente","La bande où les deux eaux se frottent"],["Île, vers l’amont","Juste devant la pointe","Le long des deux flancs"],["Île, vers l’aval","Une zone calme en V","Là où les deux veines d’eau se rejoignent"],["Méandre","À l’intérieur du virage","Entre l’intérieur et la veine qui file dehors"],["Entrée de darse ou de port","Tout l’intérieur","Le goulet, où le courant frotte l’eau calme"],["Cassure, bord du chenal","Sur le haut-fond, et au pied de la marche","Le long du bord du chenal"],["Pile de pont, péniche, arbre couché","Juste en aval, à l’abri","Les deux côtés de cet abri"]]}]],
- ["phase","Où chercher quand le débit change","étiage normal montée crue décrue postes bordure leurre",[
-  {t:[["La rivière","Où chercher"],["Étiage stable","Le relief : cassures, fosses, bord du chenal, piles de pont, zones d’ombre"],["Débit normal","Derrière ce qui dépasse : pointes, îles, piles, cassures"],["Début de montée","Le meilleur moment. Bordures, contre-courants, aval des obstacles, entrées de darse, confluences"],["Grosse crue","Les abris les plus calmes : darses, ports, bras morts, et l’extrême bordure"],["Début de décrue","Les bordures, puis les sorties des zones calmes"]]},
-  "Commencez par la bordure à vos pieds, avec un lancer le long de la berge. En crue, lancez vers l’aval : vers l’amont, le courant ramène le leurre trop vite. Sans touche en 20 à 30 minutes, changez de technique avant de changer de poste.",
-  "En montée, la berge glisse et du bois dérive : restez loin du bord."]],
  ["traque","La traque","jeu silure horreur cœur difficulté",[
   "Un petit jeu d’horreur, à la confluence de Namur : bouton rouge, en haut de l’écran. Un silure de 3 m se cache. Trouvez-le au son de son cœur, puis touchez-lui la queue.",
   "Trois niveaux : Facile, Moyen, Difficile. Plus c’est difficile, plus il faut viser juste. Mettez un casque."]],
  ["preuve","Mesuré, calculé ou supposé","fiabilité confiance preuve",[
   {t:[["Ce que vous voyez","D’où ça vient","Ce que ça vaut"],["Le fond","Relevé du Service public de Wallonie, au sonar","Mesuré, à la date du relevé"],["Le courant","Calcul sur ce fond, avec les débits mesurés","Tendance"],["Les carnassiers","Règles de pêche et observations","Hypothèse"],["La réglementation","Carte officielle de la pêche","Officiel, à la date indiquée"]]},
   "Chaque vue a aussi son propre mode d’emploi, plus long, avec les études et les limites de chaque calcul : trois points, puis Mode d’emploi."]]]},
-{id:"debits",t:"Débits",s:"La Meuse, la Sambre et l’Eau d’Heure en direct, et la météo de 17 h.",page:"debits",r:[
+{id:"debits",t:"Débits",s:"Outil permettant d’analyser l’état des rivières : débit, montée, décrue.",d:"Débits lit en direct la Meuse, la Sambre et l’Eau d’Heure, les compare au débit normal de la saison et dit en un mot si l’eau monte, descend ou ne bouge pas. La météo de 17 h est en dessous.",page:"debits",r:[
  ["indice","L’indice et la courbe","fois débit normal dix jours m3/s monte baisse",[
   {img:"debits",a:"La page Débits : l’indice, l’état, la courbe de dix jours et les trois rivières"},
   {l:["**L’indice** : le débit du moment, divisé par le débit normal à cette date. 1 : normal. 0,5 : la moitié. 2 : le double. C’est la moyenne des trois rivières.","**L’état** : un mot, expliqué [[etats|juste après]].","**À droite du mot** : l’écart en 24 h, ou la rivière concernée.","**La courbe** : dix jours. Le pointillé est le débit normal, le point est le dernier relevé.","**Les trois rivières**, en mètres cubes par seconde."]}]],
  ["etats","Ce que veut dire chaque mot","stable hausse baisse montée décrue idéal rapide",[
   {t:[["Mot","Ce qui se passe"],["Stable","Le débit bouge de moins de 10 % en 24 h"],["En hausse, En baisse","Il bouge de plus de 10 %"],["Début de montée","L’eau vient de commencer à monter nettement"],["Montée","Elle monte pour le deuxième jour au moins"],["Début de décrue","Elle redescend : 10 % de moins que son pic des dernières 24 h"],["Débit idéal","Une rivière atteint ou dépasse le débit que l’auteur préfère : 440 m³/s sur la Meuse, 49 sur la Sambre, 6,8 sur l’Eau d’Heure"],["Montée rapide","Plus de 50 % en 12 h : la page change de couleur"]]},
-  "Une rivière en **montée rapide** peut surprendre au bord de l’eau. Restez loin du bord et gardez une sortie derrière vous."]],
+  "Une rivière qui monte est souvent le bon moment : voir [[monte|où aller]]. En **montée rapide**, elle peut aussi surprendre : restez loin du bord et gardez une sortie derrière vous."]],
  ["meteo","La météo de 17 h","vent pression pluie soleil ressenti",[
   "Le bas de la page donne le créneau de 17 h, aujourd’hui, ou demain si 17 h est passé, dans la région de Charleroi : la température ressentie, le vent, la pression et sa tendance sur 24 h, les précipitations de 16 à 19 h, le lever et le coucher du soleil."]],
  ["sourcesd","D’où viennent les chiffres","SPW Chooz Landelies Jamioulx actualiser panne",[
   "Le Service public de Wallonie publie les débits de la Meuse à Chooz, de la Sambre à Landelies et de l’Eau d’Heure à Jamioulx. La page les lit à l’ouverture, au retour et toutes les dix minutes. Le bouton à droite de l’indice relit tout de suite.",
   "« Relevé indisponible » ou « Prévision indisponible » : le service ne répond pas. La page réessaie toute seule."]]]},
-{id:"roadbook",t:"Roadbook",s:"La journée organisée la veille : spots, horaires, trajets, GPS, alertes.",page:"roadbook",r:[
- ["principe","Le principe, en une minute","onglets préparer programme réglages",[
+{id:"roadbook",t:"Roadbook",s:"Outil permettant de planifier une sortie : spots, horaires, GPS, alertes.",d:"Le Roadbook est l’outil de planification : il prépare la journée la veille, seul ou à plusieurs. Il propose les spots selon les débits, calcule les horaires et les trajets, lance le GPS d’un spot à l’autre et prévient quand il faut partir.",page:"roadbook",r:[
+ ["principe","Le principe, en une minute","planification planifier onglets préparer programme réglages",[
   {n:["Onglet **Préparer** : le jour, le poisson, le départ.","La rivière à choisir d’abord est en tête. Cadrez la carte, puis « Trouver les spots ici ».","Cochez, décochez, ajoutez les vôtres, puis « Faire le programme ».","Onglet **Programme** : les heures, les trajets, le GPS. Changez ce que vous voulez.","« Envoyer le lien » : vos amis ouvrent le même programme, sans compte."]},
   "Tout le programme tient dans le lien. Rouvrez-le, modifiez-le, renvoyez-le."]],
  ["jour","Le jour, les heures et le poisson","date fermeture au mieux sandre perche brochet silure leurres",[
@@ -178,13 +187,13 @@ parties:[
   "En haut du programme, un encadré dit où vous en êtes : le temps avant le départ, puis avant le prochain changement de spot.",
   {l:["**15 min de plus** : ça mord, on reste.","**Partir** : on s’en va plus tôt. La suite se recale, et l’heure de fin tient."]}]],
  ["avis","Les avertissements","débit changé heure légale montée",[
-  {l:["**Montée rapide** : restez loin du bord et gardez une sortie derrière vous.","**Le débit a changé** depuis le plan : la page propose de revoir les spots.","**La fin dépasse l’heure légale**, ou votre heure de fin : **Rééquilibrer les durées** répartit le temps.","**Trop d’étapes** : retirez un spot, ou finissez plus tard."]}]],
+  {l:["**Montée rapide** : [[monte|le bon moment]], mais restez loin du bord et gardez une sortie derrière vous.","**Le débit a changé** depuis le plan : la page propose de revoir les spots.","**La fin dépasse l’heure légale**, ou votre heure de fin : **Rééquilibrer les durées** répartit le temps.","**Trop d’étapes** : retirez un spot, ou finissez plus tard."]}]],
  ["reglages","Réglages","consommation carburant marge rappel canal retenir",[
   {img:"rb-7",a:"L’onglet Réglages du Roadbook"},
   {l:["L’application GPS, le rappel avant chaque départ, la marge pour ranger et charger.","La durée du café et du repas, la consommation de la voiture, le prix du carburant.","Le canal ntfy.","**Retenir mon départ et mon canal** : sur ce téléphone seulement, si vous l’activez."]}]],
  ["limitesrb","Ce qu’il ne sait pas","bouchons travaux accès vérifier",[
   {l:["Les bouchons et les travaux : les temps de route sont ceux d’une route libre.","L’état des chemins, des barrières et des parkings. « Pas d’accès » remplace un spot en deux touches.","Une fermeture exceptionnelle de la pêche : voir la [[>loi|législation]].","La météo, au-delà de deux semaines environ."]}]]]},
-{id:"filon",t:"Filon",s:"L’hebdomadaire : un numéro chaque dimanche soir, un dossier chaque mois.",page:"filon",r:[
+{id:"filon",t:"Filon",s:"Hebdomadaire permettant de choisir le jour, le poste et le leurre.",d:"Filon suit la semaine qui vient, jour par jour. Chaque numéro explique un type de poste et un leurre, et compare quatre idées reçues à des études scientifiques. Un dossier par mois creuse un seul sujet.",page:"filon",r:[
  ["parution","Quand il paraît","dimanche numéro",[
   "Un nouveau numéro chaque dimanche soir, à la même adresse. Le premier dimanche du mois, il ouvre un nouveau dossier."]],
  ["semaine","Semaine","jours débit prévu sable erreur",[
@@ -198,7 +207,7 @@ parties:[
   "Quatre idées reçues. Répondez, puis lisez ce qu’en dit une étude scientifique, dont le lien est donné. Le score s’affiche à la fin."]],
  ["dossier","Dossier et partage","mensuel lire partager",[
   "Le **dossier** du mois creuse un seul sujet. « Lire le dossier » le déplie. **Partager ce numéro** envoie le lien."]]]},
-{id:"demande",t:"Demande",s:"Demander la carte et la 3D d’un endroit qui ne les a pas encore.",page:"demande",r:[
+{id:"demande",t:"Demande",s:"Formulaire permettant de demander la 3D d’un nouvel endroit.",d:"Demande sert à obtenir la carte du fond et la 3D d’un endroit qui ne les a pas encore. Un point GPS suffit. La file d’attente dit où en est chaque demande.",page:"demande",r:[
  ["demander","Demander une vue 3D","formulaire point gps prénom note",[
   {img:"demande",a:"Le formulaire de demande"},
   "Le plus simple : sur la [[ouvrir3d|Carte]], approchez de l’endroit, puis « Demander la 3D ici ». Le point est déjà rempli. Ajoutez votre prénom, une note si vous voulez, puis envoyez.",
@@ -219,5 +228,5 @@ parties:[
   "Le navigateur doit avoir le droit de lire la position. S’il l’a refusé une fois, rétablissez-le dans ses réglages, ou tapez simplement votre village."]],
  ["mots","Les mots du manuel","glossaire définition bief étiage médian darse noue",[
   {l:["**Bief** : la partie d’une voie d’eau entre deux écluses ou deux barrages.","**Cassure** : l’endroit où le fond descend d’un coup.","**Darse** : un bassin creusé à côté de la rivière, pour les bateaux.","**Débit** : l’eau qui passe chaque seconde, en mètres cubes (m³/s).","**Débit normal** : le débit habituel à cette date, d’après les relevés depuis 2021.","**Étiage** : les eaux les plus basses.","**Fond médian** : le niveau que la moitié du fond dépasse.","**Fosse** : un endroit nettement plus creux que ce qui l’entoure.","**Lit principal** : le cours de la rivière, sans les darses, les noues et les bras morts.","**Noue** : un bras calme relié à la rivière.","**Relevé** : la mesure du fond, un point tous les 50 cm."]}]]]},
-{id:"loi",t:"Législation",s:"Ce qui est permis aujourd’hui, puis toutes les règles.",page:"legislation"}
+{id:"loi",t:"Législation",s:"Outil permettant de vérifier ce qui est permis, jour par jour.",page:"legislation"}
 ]};
