@@ -1,7 +1,7 @@
 # Fabriquer les pages de Science & Pêche
 
-Tout ce qu'il faut pour refaire les trois pages publiques qui sont à la racine de la branche `debits`.
-Chaque page est un seul fichier, servi à l'adresse
+Tout ce qu'il faut pour refaire les pages publiques qui sont à la racine de la branche `debits`.
+Chaque page est un seul fichier (les captures du manuel, dans `manuel/`, sont les seules images à part), servi à l'adresse
 `https://htmlpreview.github.io/?https://github.com/clem-tried-it/Guide-peche/blob/debits/<page>.html`.
 
 | Page | Sources | Commande (depuis la racine du dépôt) |
@@ -9,9 +9,33 @@ Chaque page est un seul fichier, servi à l'adresse
 | `filon.html`, l'hebdomadaire | `sources/filon/` | `python3 sources/filon/assembler.py` |
 | `roadbook.html`, le programme d'une sortie | `sources/roadbook/` | `python3 sources/roadbook/assembler.py` |
 | `debits.html`, les débits en direct | `sources/debits/` | `python3 sources/debits/assembler.py` |
+| `manuel.html`, le manuel d'utilisation | `sources/manuel/` | `python3 sources/manuel/assembler.py` |
+| `legislation.html`, les règles de pêche | `sources/legislation/` | `python3 sources/legislation/assembler.py` |
 
 Ne jamais corriger une page directement : corriger la source, puis assembler. Le Filon reprend les calculs de
-`sources/roadbook/moteur.js` (heures, saisons, stations, état de la rivière) : les changer là change les deux pages.
+`sources/roadbook/moteur.js` (heures, saisons, stations, état de la rivière), la Législation aussi (heures, dates) : les changer là, puis réassembler les trois.
+Le manuel et la Législation partagent `sources/commun/page.css`.
+
+## Le manuel suit chaque changement
+
+Toute page modifiée (accueil, Carte, vues 3D, Débits, Roadbook, Filon, Demande) met à jour le manuel dans le même envoi :
+
+1. `sources/manuel/contenu-fr.js` et `contenu-en.js`, les deux ensemble : même plan, mêmes renvois (l'assemblage le vérifie). Reprendre
+   mot pour mot les noms des boutons, dans chaque langue. La date du bas de page (`pied`) change aussi.
+2. Si l'écran a changé, sa capture, en français et en anglais : 400 × 780 points à l'échelle 2, PNG de 800 × 1560, sans donnée
+   personnelle, puis `python3 sources/manuel/images.py <dossier>`. **Commiter `manuel/` avant d'assembler** : la page demande chaque
+   capture à l'adresse du commit qui l'a apportée (jsDelivr, sinon GitHub).
+3. Assembler, essayer sur téléphone et sur ordinateur, dans les deux langues.
+
+## La législation, à relire chaque année
+
+`contenu.js` porte les règles, `page.js` les périodes des trois zones (tableau `P`), `moteur.js` les dates mobiles et les heures.
+Les textes à relire : l'arrêté du Gouvernement wallon du 8 décembre 2016 et ses modifications, la brochure et les pages de la Maison
+wallonne de la pêche. Chaque chiffre vient d'un de ces textes ; ce qui n'y est pas confirmé n'est pas écrit. À refaire :
+
+- en janvier 2027 : le prix des permis, indexé à partir du 1er janvier 2027 (la page donne les prix de 2026 et le dit) ;
+- avant le 31 décembre 2027 : le brochet à relâcher en eaux calmes prend fin ce jour-là, et la page prévient qu'elle est périmée après ;
+- dès qu'un nouvel arrêté paraît. Changer la date « Relu le… » dans `contenu.js`.
 
 ## Le numéro du dimanche, pas à pas
 
@@ -93,7 +117,7 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 ## Règles d'écriture
 
 - Vouvoiement, ton professionnel, phrases courtes. Aucun mot familier, aucune abréviation de message, aucun clin d'œil forcé.
-- Titres en un mot, sans article : Carte, Débits, Roadbook, Filon ; Semaine, Poste, Heure, Leurre, Vrai ou faux, Dossier.
+- Titres sans article, en un mot quand c'est possible : Carte, Débits, Roadbook, Filon, Législation ; Semaine, Poste, Heure, Leurre, Vrai ou faux, Dossier.
 - Aucune flèche, nulle part.
 - « Science & Pêche », en haut à gauche de chaque page, ramène à la page d'accueil.
 - FR EN, en haut à droite de chaque page : le bloc `.langues` est le même partout (accueil, Carte, Débits, Roadbook, Filon, vues 3D,
@@ -106,9 +130,11 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 
 ## Règles de fond
 
-- Page publique : aucun prénom, aucun nom de personne, aucun spot personnel, aucune sortie, rien sur la vie privée de l'auteur.
+- Page publique : aucun prénom, sauf une fois, au tout début du manuel (« Science & Pêche vous est offert par… »). Aucun nom de personne, aucun spot personnel, aucune sortie, rien sur la vie privée de l'auteur.
 - Sandre, perche et brochet sont fermés du 1er février au premier samedi de juin (`ouverture` dans `moteur.js`). Pendant la
-  fermeture, aucun conseil pour les chercher ni pour les attirer : parler des espèces ouvertes, du repérage, de la lecture de
+  fermeture (en 2027 : du 1er février au 4 juin), aucun conseil pour les chercher ni pour les attirer. En eaux calmes (Meuse, Sambre, canaux),
+  **les leurres et les poissons-appâts sont alors interdits pour toutes les espèces**, sauf un leurre de 7 cm au plus lancé à la mouche :
+  aucun conseil au leurre. Le silure reste ouvert, au ver par exemple. Parler des espèces ouvertes, du repérage, de la lecture de
   l'eau, du matériel. Vérifier chaque année le règlement sur le site officiel de la Wallonie.
 - Sécurité : quand la rivière monte très vite, la page dit de rester loin du bord. Aucun conseil ne pousse à s'approcher.
 - Aucun nom de vidéaste, aucune phrase recopiée d'une étude, d'un livre ou d'une vidéo.
@@ -118,6 +144,7 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 
 - `roadbook.html#jour=AAAA-MM-JJ` ouvre une sortie ce jour-là ; `#spots=50.36371,4.33310,Nom;…` y dépose des spots (60 au plus). La Carte
   (fiche d'un point, « Mes repères ») et les vues 3D (fiche « Point GPS ») s'en servent. Le lien porte tout : rien n'est envoyé.
+- `manuel.html#voir=carte` ouvre une partie, `manuel.html#voir=fosses` une rubrique ; `legislation.html#voir=darses` de même.
 - `#lang=fr` ou `#lang=en` impose la langue ; les autres paramètres suivent avec `&`.
 
 ## Pièges déjà rencontrés

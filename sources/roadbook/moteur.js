@@ -22,6 +22,8 @@ const ferie=d=>{const p=paques(+d.slice(0,4));return["01-01","05-01","07-21","08
 const samedi1=(y,m)=>{const j=(6-new Date(Date.UTC(y,m-1,1)).getUTCDay()+7)%7+1;return y+"-"+String(m).padStart(2,"0")+"-"+String(j).padStart(2,"0")};
 const ESP=["sandre","perche","brochet","silure"];
 const ouverture=(e,d)=>{const y=+d.slice(0,4),juin=samedi1(y,6);if(e==="silure")return{ok:true};return d>=y+"-02-01"&&d<juin?{ok:false,le:juin}:{ok:true,fin:(d>=juin?y+1:y)+"-01-31"}};
+/* Tant que le brochet est fermé, leurres et poissons employés comme appâts sont interdits (Maison wallonne de la pêche, 2026) : renvoie le jour de réouverture, sinon null. */
+const sansLeurre=d=>{const o=ouverture("brochet",d);return o.ok?null:o.le};
 
 /* --- Données --- */
 const TAG=["darse","barrage","rencontre","abri","anse","obstacle","fosse","cassure","pointe","plage","plateau","courbe","plongeante"];
