@@ -579,7 +579,7 @@ def un_oeil_toujours_a_l_ecran_cache_tout_puis_fait_tout_revenir(nav):
 @essai
 def trois_points_cache_tout_sauf_la_manette_et_les_fleches(nav):
     p = Page(nav, locale="fr-BE", taille=(390, 844))
-    p.pg.click("#bInfo")                       # un panneau ouvert doit disparaître aussi
+    infos(p)                       # un panneau ouvert doit disparaître aussi
     p.js("document.getElementById('bHide').click()")
     encore = [s for s in CACHE_3D + ["#caption", "#intro", "#info", "#diveMoreP"] if p.pg.is_visible(s)]
     garde = [s for s in GARDE_3D + ["#bHide"] if not p.pg.is_visible(s)]
@@ -725,8 +725,8 @@ RELEVE = r"""() => { const vus = new Set(), racine = document.documentElement;
   for(const a of ['aria-label', 'alt', 'title']) for(const e of document.querySelectorAll('[' + a + ']')) if(!autreLangue(e)) ajoute(e.getAttribute(a));
   return [...vus]; }"""
 BOUTONS = "[...document.querySelectorAll('#diveDock button, #eau button, #tools button')].map(b => (b.querySelector('b') || b).textContent.replace(/\\s+/g, ' ').trim())"
-BOUTONS_EN = ["Clear", "Tinted", "Empty", "Tour from the start", "Overview", "On the bed", "Lamp", "Invert X", "Invert Y", "Sources & limits", "How to use this page", "Français", "Pits", "Zones", "Layers", "More"]
-BOUTONS_FR = ["Claire", "Teintée", "Vide", "Visite depuis le début", "Vue d'ensemble", "Au fond", "Lampe", "Inverser X", "Inverser Y", "Sources et limites", "Mode d'emploi", "English", "Fosses", "Zones", "Couches", "Plus"]
+BOUTONS_EN = ["Clear", "Tinted", "Empty", "Tour from the start", "Overview", "On the bed", "Lamp", "Invert X", "Invert Y", "Pits", "Zones", "Layers", "Settings"]
+BOUTONS_FR = ["Claire", "Teintée", "Vide", "Visite depuis le début", "Vue d'ensemble", "Au fond", "Lampe", "Inverser X", "Inverser Y", "Fosses", "Zones", "Couches", "Réglages"]
 GRADUATIONS_EN = "≤ −1.5 m−1.0 m−0.5 m0.0 m+0.5 m+1.0 m≥ +1.5 m"
 GRADUATIONS_FR = "≤ −1,5 m−1,0 m−0,5 m0,0 m+0,5 m+1,0 m≥ +1,5 m"
 # Mots anglais qui n'existent pas en français : aucun ne doit rester quand la page est en français.
@@ -753,7 +753,7 @@ def textes_carte(nav, locale):
     vus = set(p.js(RELEVE))
     p.pg.click("#mapLines")
     vus.update(p.js(RELEVE))
-    referme(p, "#mapMoreP")
+    referme(p, "#mapPanel")
     touche_la_carte(p)
     vus.update(p.js(RELEVE))
     p.pg.click("#mapIn")
@@ -766,7 +766,7 @@ def textes_carte(nav, locale):
 def textes_3d(nav, locale):
     p = Page(nav, locale=locale)
     vus = set(p.js(RELEVE))
-    p.pg.click("#bInfo")
+    infos(p)
     vus.update(p.js(RELEVE))
     p.pg.click("#bCloseInfo")
     for b in ("#bTint", "#bEmpty", "#bClear", "#bLamp", "#bLamp", "#bInvertX", "#bInvertX", "#bInvert", "#bInvert"):
@@ -801,8 +801,8 @@ def langue_de_l_appareil_au_premier_lancement(nav):
 @essai
 def accueil_le_bouton_de_langue_change_les_trois_vues(nav):
     p = Page(nav, locale="en-GB", vue="")
-    assert p.js("!!document.querySelector('.hm-top .langues [data-lang=fr]')"), "pas de bouton de langue sur l'accueil"
-    p.pg.click(".hm-top .langues [data-lang=fr]")
+    assert p.js("!!document.querySelector('.hm-top .sp-points')"), "pas de bouton de langue sur l'accueil"
+    langue(p, "fr")
     accueil = (p.texte("#homeTitle"), p.texte("#goMap b i"))
     p.pg.click("#goMap")
     p.attendre("map")
@@ -819,8 +819,8 @@ def accueil_le_bouton_de_langue_change_les_trois_vues(nav):
 @essai
 def langue_choisie_retenue_au_rechargement(nav):
     p = Page(nav, locale="en-GB", vue="")
-    assert p.js("!!document.querySelector('.hm-top .langues [data-lang=fr]')"), "pas de bouton de langue sur l'accueil"
-    p.pg.click(".hm-top .langues [data-lang=fr]")
+    assert p.js("!!document.querySelector('.hm-top .sp-points')"), "pas de bouton de langue sur l'accueil"
+    langue(p, "fr")
     p.ouvrir()
     titre = p.texte("#homeTitle")
     p.fermer()
@@ -830,14 +830,14 @@ def langue_choisie_retenue_au_rechargement(nav):
 @essai
 def langue_changee_dans_la_3d_sans_perdre_la_vue(nav):
     p = Page(nav, locale="en-GB")
-    assert p.js("!!document.querySelector('#diveMoreP .langues')"), "pas de bouton de langue dans la 3D"
+    assert p.js("!!document.querySelector('#diveHead .sp-points')"), "pas de bouton de langue dans la 3D"
     p.pose(COULOIR["x"], COULOIR["z"], 2.0, COULOIR["yaw"])
     p.eau("teintée")
     a = p.etat()
-    p.pg.click("#diveMoreP .langues [aria-pressed=false]")
+    langue(p)
     fr = (p.js(BOUTONS), p.texte("#hudBed"))
     b = p.etat()
-    p.pg.click("#diveMoreP .langues [aria-pressed=false]")
+    langue(p)
     en = p.js(BOUTONS)
     p.fermer()
     assert fr[0] == BOUTONS_FR, "en français : %s" % fr[0]
@@ -849,14 +849,13 @@ def langue_changee_dans_la_3d_sans_perdre_la_vue(nav):
 @essai
 def carte_bouton_de_langue_et_nombres(nav):
     p = Page(nav, locale="en-GB", vue="map")
-    assert p.js("!!document.querySelector('#mapMoreP .langues')"), "pas de bouton de langue sur la carte"
+    assert p.js("!!document.querySelector('#mapHead .sp-points')"), "pas de bouton de langue sur la carte"
     touche_la_carte(p)
     en = (p.texte("#mapTicks"), p.texte("#mapRead"))
-    p.pg.click("#mapMoreP .langues [aria-pressed=false]")              # ouvrir un tiroir enlève la lecture : on touche de nouveau, après le délai du double toucher
-    referme(p, "#mapMoreP")
+    langue(p)              # le menu enlève la lecture : on touche de nouveau, après le délai du double toucher
     p.pg.wait_for_timeout(400)
     touche_la_carte(p)
-    fr = (p.texte("#mapTicks"), p.texte("#mapLines b"), p.texte("#mapRead"))
+    fr = (p.texte("#mapTicks"), p.texte("#mapLines"), p.texte("#mapRead"))
     p.fermer()
     assert en[0] == GRADUATIONS_EN, "graduations en anglais : %r" % en[0]
     assert re.fullmatch(r"\d\.\d m deep[−+]\d\.\d\d m from the median bedDive hereSection here", en[1]), "lecture en anglais : %r" % en[1]
@@ -893,7 +892,7 @@ def langue_changee_pendant_la_visite_sans_l_arreter(nav):
     p.pg.click("#bTour")
     p.js("layLoad()")
     p.avance(10.5)
-    p.js("document.querySelector('#diveMoreP .langues [aria-pressed=false]').click()")
+    langue(p)
     p.avance(1.8)
     e, bouton, titre = p.etat(), p.texte("#bTour"), p.js("__t.titre()")
     p.fermer()
@@ -906,10 +905,10 @@ def carte_deja_ouverte_puis_langue_changee_dans_la_3d(nav):
     p = Page(nav, locale="en-GB", vue="map")
     p.pg.click("#mapDive")
     p.attendre("3d")
-    p.pg.click("#diveMoreP .langues [aria-pressed=false]")
+    langue(p)
     p.pg.click("#bMap")
     p.pg.wait_for_timeout(300)
-    vu = (p.texte("#mapTicks"), p.texte("#mapTitle"), p.texte("#mapLines b"))
+    vu = (p.texte("#mapTicks"), p.texte("#mapTitle"), p.texte("#mapLines"))
     p.fermer()
     assert vu == (GRADUATIONS_FR, "Confluence Sambre–Meuse", "Lignes de niveau"), "carte après retour : %s" % (vu,)
 
@@ -999,22 +998,23 @@ def accueil_mode_d_emploi_bien_visible(nav):
 
 @essai
 def mode_d_emploi_bouton_de_langue_dans_sa_barre(nav):
-    """17/12/2026, Clément : « pas possibilité de le mettre en anglais ». Le bouton propose l'autre langue, écrite dans cette langue."""
+    """17/12/2026, Clément : « pas possibilité de le mettre en anglais ». Depuis le 25/12/2026, la langue est dans les trois points : le menu marque celle du texte affiché."""
     p = Page(nav, locale="fr-BE", vue="")
     p.pg.click("#goGuide")
-    assert p.js("!!document.querySelector('#guide .gbar .langues')"), "pas de bouton de langue dans la barre du mode d'emploi"
+    assert p.js("!!document.querySelector('#guide .gbar .sp-points')"), "pas de bouton de langue dans la barre du mode d'emploi"
     lire = """(() => { const a = [...document.querySelectorAll('#guide article')].filter(x => x.offsetParent !== null);
-               const b = document.querySelector('#guide .gbar .langues [aria-pressed=false]'), r = b.getBoundingClientRect();
-               return [document.documentElement.lang, a.map(x => x.dataset.lang), b.textContent.trim(), b.lang, r.top < 80 && r.width > 0, location.hash]; })()"""
+               const b = document.querySelector('#guide .gbar .sp-points'), r = b.getBoundingClientRect();
+               const m = [...document.querySelectorAll('.sp-lgs button')].filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.dataset.lang);
+               return [document.documentElement.lang, a.map(x => x.dataset.lang), m, r.top < 80 && r.width >= 40, location.hash]; })()"""
     avant = p.js(lire)
-    p.pg.click("#guide .gbar .langues [aria-pressed=false]")
+    langue(p)
     apres = p.js(lire)
     garde = p.js("localStorage.getItem('riverbed.lang')")
-    p.pg.click("#guide .gbar .langues [aria-pressed=false]")
+    langue(p)
     retour = p.js(lire)
     p.fermer()
-    assert avant == ["fr", ["fr"], "EN", "en", True, "#guide"], "avant : %s" % avant
-    assert apres == ["en", ["en"], "FR", "fr", True, "#guide"] and garde == "en", "après un appui : %s, langue gardée %s" % (apres, garde)
+    assert avant == ["fr", ["fr"], ["fr"], True, "#guide"], "avant : %s" % avant
+    assert apres == ["en", ["en"], ["en"], True, "#guide"] and garde == "en", "après un appui : %s, langue gardée %s" % (apres, garde)
     assert retour == avant, "après deux appuis : %s" % retour
 
 
@@ -1110,6 +1110,18 @@ def couche(nom):
 
 def panneau_de(vue):
     return ("#mapLay", "#mapPanel", "#mapPanel .laykey") if vue == "map" else ("#bLay", "#divePanel", "#divePanel .laykey")
+
+
+def langue(p, code=None):
+    """Change de langue par les trois points de l'écran affiché (menu commun à toutes les pages, 25/12/2026) ; sans code : l'autre langue."""
+    p.js("[...document.querySelectorAll('.sp-points')].find(b => b.offsetParent).click()")
+    p.pg.wait_for_timeout(150)
+    p.js("c => [...document.querySelectorAll('.sp-lgs button')].find(b => c ? b.dataset.lang === c : b.getAttribute('aria-pressed') !== 'true').click()", code)
+
+
+def infos(p):
+    """« Sources et limites » : sous l'Aide des trois points depuis le 25/12/2026."""
+    p.js("infoOpen()")
 
 
 def referme(p, panneau):
@@ -1327,7 +1339,7 @@ def situation_quatre_choix_et_change_courant_et_carnassiers(nav):
     p.pg.click("#mapDive")
     p.attendre("3d")
     trois = (p.js("[...document.querySelectorAll('#divePanel [role=radio]')].filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.sit)"), p.js("__lay__.etat().sit"))
-    p.pg.click("#diveMoreP .langues [aria-pressed=false]")
+    langue(p)
     anglais = p.js("[...document.querySelectorAll('#divePanel [role=radio]')].map(b => b.textContent.trim())")
     erreurs = p.erreurs
     p.fermer()
@@ -1664,7 +1676,7 @@ def courant_methode_et_niveau_dans_l_info(nav):
     for locale in ("fr-BE", "en-GB"):
         p = Page(nav, locale=locale)
         exige(p)
-        p.pg.click("#bInfo")
+        infos(p)
         info = p.texte("#info")
         p.pg.click("#bCloseInfo")
         vus[locale[:2]] = (info, info, p.erreurs)
@@ -1836,7 +1848,7 @@ def carnassiers_les_trous_sont_listes_dans_l_info(nav):
     for locale in ("fr-BE", "en-GB"):
         p = Page(nav, locale=locale)
         exige(p)
-        p.pg.click("#bInfo")
+        infos(p)
         vus[locale[:2]] = (p.texte("#info"), p.erreurs)
         p.fermer()
     for langue, (info, erreurs) in vus.items():
@@ -2184,7 +2196,7 @@ def textes_des_couches(nav, locale):
     p.pg.click("#gpsShut")
     p.pg.click("#mapDive")
     p.attendre("3d")
-    p.pg.click("#bInfo")
+    infos(p)
     vus.update(p.js(RELEVE))
     p.pg.click("#bCloseInfo")
     p.pg.click("#bLay")
@@ -2312,7 +2324,7 @@ def info_arrivees_une_phrase_propre_par_jeu_de_donnees_dans_les_deux_langues(nav
     for locale in ("fr-BE", "en-GB"):
         p = Page(nav, locale=locale)
         exige(p)
-        p.pg.click("#bInfo")
+        infos(p)
         texte, erreurs = propre(p.texte("#infoOut")), p.erreurs
         p.fermer()
         langue = locale[:2]
@@ -2383,7 +2395,7 @@ def courant_note_sur_les_contre_courants_dite_dans_l_info(nav):
         for modif in (avec, sans):
             p = PageModifiee(nav, changer_meta(modif), locale=locale)
             exige(p)
-            p.pg.click("#bInfo")
+            infos(p)
             vus.append((propre(p.texte("#infoFlow")), p.erreurs))
             p.fermer()
         langue = locale[:2]
@@ -2394,7 +2406,7 @@ def courant_note_sur_les_contre_courants_dite_dans_l_info(nav):
     if reel:                                                      # et sur ce site, avec ses propres données
         for locale in ("fr-BE", "en-GB"):
             p = Page(nav, locale=locale)
-            p.pg.click("#bInfo")
+            infos(p)
             texte = propre(p.texte("#infoFlow"))
             p.fermer()
             assert propre(reel[locale[:2]]) in texte, "%s : la note du site (%r) n'est pas dans l'info" % (locale[:2], reel[locale[:2]])
@@ -3022,7 +3034,7 @@ def accueil_onglet_reglementation_ou_la_peche_est_interdite(nav):
         vu = p.js("""(() => { const v = document.getElementById('regl'), a = [...v.querySelectorAll('article')].filter(x => x.offsetParent !== null);
                     return [!v.hidden, location.hash, a.map(x => x.dataset.lang), a[0] ? a[0].querySelector('h1').textContent.trim() : '', a[0] ? a[0].innerText.length : 0,
                       a[0] ? a[0].innerText : '', a[0] ? [...a[0].querySelectorAll('a[href]')].map(l => l.href) : []]; })()""")
-        p.pg.click("#regl .gbar .langues [aria-pressed=false]")
+        langue(p)
         autre = p.js("[document.documentElement.lang, [...document.querySelectorAll('#regl article')].filter(x => x.offsetParent !== null).map(x => x.dataset.lang)]")
         p.pg.click("#reglBack")
         retour = p.js("!document.getElementById('home').hidden && document.getElementById('regl').hidden")
@@ -3317,7 +3329,7 @@ def v2_textes_nouveaux_dans_les_deux_langues_sans_chiffre(nav):
         referme(p, "#mapZonesP")
         p.pg.click("#mapDive")
         p.attendre("3d")
-        p.pg.click("#bInfo")
+        infos(p)
         textes.update(p.js(RELEVE))
         info = p.texte("#infoFlow")
         vus[locale[:2]] = (sorted(textes), cles, panneau, zones, info, p.erreurs)
@@ -3932,7 +3944,7 @@ def fosses_coupe_et_menu_utilisables_sur_tous_les_ecrans(nav):
         for locale in ("fr-BE", "en-GB"):
             p = Page(nav, locale=locale, taille=taille, vue="map")
             nom = "%d x %d %s" % (taille[0], taille[1], locale[:2])
-            for bouton, tiroir in (("#mapPits", "#mapPitsP"), ("#mapCut", "#mapCutP"), ("#mapMore", "#mapMoreP")):
+            for bouton, tiroir in (("#mapPits", "#mapPitsP"), ("#mapCut", "#mapCutP"), ("#mapMes", "#mapMesP")):
                 p.pg.click(bouton)
                 p.pg.wait_for_timeout(200)
                 etapes = ["liste", "fiche"] if tiroir == "#mapPitsP" else [""]

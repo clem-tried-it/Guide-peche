@@ -288,6 +288,17 @@ Sans ce fichier, le choix « Poissons » garde simplement les points.
 - Les couches, le débit et la zone choisis par l'utilisateur sont remis comme avant à la fin ou au premier toucher.
 - Essais : huit nouveaux (`visite_…`, `analyse_…`), dont un qui relit les zones dans l'image sans passer par la page.
 
+## Changements du 25/12/2026 — trois points en haut à droite, Mesurer, Réglages (demandes de Clément)
+
+- **Quatre fichiers communs** à toutes les pages de Science & Pêche, à publier à côté de `index.html` : `menu.css`, `menu.js`, `aide.js`, `mesurer.js`. Leur source est
+  sur la branche `debits` (`sources/commun/`) ; `python3 sources/commun/artefacts.py DOSSIER` les écrit pour la Carte, la confluence, la Sambre, les canaux et Blaton.
+  L'aide vient du manuel : la refaire après chaque changement du manuel. Sans ces fichiers, la page ne démarre pas.
+- **Les trois points**, en haut à droite de chaque écran (`SP.poser`, un bouton par `.langues`) : FR EN, Aide, Manuel d'utilisation, Législation, et Amont ou Aval sur les biefs.
+  Sous l'Aide : le mode d'emploi détaillé de la vue, où la pêche est interdite, sources et limites. Les anciens tiroirs `#mapMoreP` et `#bInfo`, `#bGuide`… n'existent plus.
+- **Carte** : le cinquième bouton du bas est **Mesurer** (`#mapMes`, `#mapMesP`, `MES`) ; les lignes de niveau sont le dernier mot de Couches (`#mapLines`).
+  **3D** : le dernier bouton est **Réglages** (`#bMore`, `#diveMoreP`) : Vue d'ensemble, Au fond, Lampe, Inverser X et Y, Visite depuis le début.
+- Essais : `langue(p)` change de langue par les trois points, `infos(p)` ouvre Sources et limites. Les captures numérotées ont deux repères de plus.
+
 ## Changements du 23/12/2026 — plus aucun cadre, deux niveaux, un seul débit (décisions de Clément)
 
 - **Plus aucun cadre** sur la carte et dans la 3D : des mots et des signes posés sur la rivière, une ombre pour les lire, deux voiles en haut et en bas

@@ -21,9 +21,9 @@ BUT = {
     <p><b>What it does not show.</b> The current was not computed for these reaches: no current, so no likely places for predators either. The page says what the bed is like, not where the fish are.</p>
     <p>It is a tool for choosing where to cast, not a promise of a catch.</p>"""}
 VOISIN = {
-    "fr": """    <p>Dans les <b>trois points</b>, <b>Amont</b> et <b>Aval</b> ouvrent le bief voisin, dans la même vue. Ils n'apparaissent que si ce bief est prêt.</p>
+    "fr": """    <p>Dans les <b>trois points</b>, en haut à droite, <b>Amont</b> et <b>Aval</b> ouvrent le bief voisin, dans la même vue. Ils n'apparaissent que si ce bief est prêt.</p>
 """,
-    "en": """    <p>In the <b>three dots</b>, <b>Upstream</b> and <b>Downstream</b> open the next reach, in the same view. They only appear when that reach is ready.</p>
+    "en": """    <p>In the <b>three dots</b>, top right, <b>Upstream</b> and <b>Downstream</b> open the next reach, in the same view. They only appear when that reach is ready.</p>
 """}
 COUCHES = {
     "fr": """    <p>Le bouton <b>Couches</b> pose quelques mots au bas de l'écran. Touchez un mot&nbsp;: la couche s'affiche. Touchez-le encore&nbsp;: elle disparaît. Vos choix restent quand vous passez de la carte à la 3D.</p>
@@ -54,7 +54,7 @@ VISITE = {
     </ul>
     <ul>
       <li><b>Touchez l'écran</b> pour prendre la main, là où vous êtes.</li>
-      <li><b>Reprendre la visite</b>, sous la petite carte, repart du lieu où vous l'avez quittée. Pour la revoir en entier&nbsp;: trois points, puis <b>Visite depuis le début</b>.</li>
+      <li><b>Reprendre la visite</b>, sous la petite carte, repart du lieu où vous l'avez quittée. Pour la revoir en entier&nbsp;: <b>Réglages</b>, puis <b>Visite depuis le début</b>.</li>
       <li>Vous avez choisi un endroit sur la carte, ou les fosses sont affichées&nbsp;: la 3D y va directement, sans visite. Elle ne part pas non plus seule si votre appareil demande moins d'animations.</li>
     </ul>""",
     "en": """    <p>The 3D view opens with the tour: the page shows the reach on its own, from upstream to downstream, in about two minutes. The water runs out, only the pits keep theirs, and everything else on the screen disappears. The name of each place appears while the camera is on its way there.</p>
@@ -70,7 +70,7 @@ VISITE = {
     </ul>
     <ul>
       <li><b>Touch the screen</b> to take over, where you are.</li>
-      <li><b>Resume the tour</b>, below the mini-map, starts again from the place where you left it. To see it all again: three dots, then <b>Tour from the start</b>.</li>
+      <li><b>Resume the tour</b>, below the mini-map, starts again from the place where you left it. To see it all again: <b>Settings</b>, then <b>Tour from the start</b>.</li>
       <li>If you picked a spot on the map, or if the pits are on, the 3D view goes straight there, with no tour. It does not start by itself either if your device asks for less motion.</li>
     </ul>"""}
 NEUTRE = (("le canal se vide, le relief se lit à sec", "l'eau s'en va, le relief se lit à sec"), ("le canal se vide. Tournez", "l'eau s'en va. Tournez"), ("elle montre les lieux qui se distinguent sur le fond, avec leurs chiffres", "elle montre les fosses et les lieux qui se distinguent sur le fond, de l'amont vers l'aval"),
@@ -125,6 +125,7 @@ def _article(a, m, ex, nom):
     if trois:
         a.section("visite", "La visite" if f else "The tour", VISITE[a.lang])
     if f:
+        a.change("la langue, l'Aide, le manuel complet et la législation.", "la langue, l'Aide, le manuel complet et la législation. <b>Amont</b> et <b>Aval</b> ouvrent le bief voisin.")
         a.change("Le fond vu du dessus, les couches, préparer une sortie", "Le fond vu du dessus, les fosses, la coupe")
         a.change("Se déplacer sous l'eau, la visite, le courant en relief", "Se déplacer sous l'eau, la visite, l'eau qui s'en va")
         a.change("<b>Couches</b>&nbsp;: courant, réglementation, vos repères", "<b>Couches</b>&nbsp;: réglementation, vos repères")
@@ -135,7 +136,7 @@ def _article(a, m, ex, nom):
             a.change("En bas&nbsp;: la source de chaque donnée.", "En bas&nbsp;: le bief voisin, la carte de Wallonie, et la source de chaque donnée.")
             a.change("Elle vous est offerte par Clément.", "Elle vous est offerte par l'auteur.")
             a.change("Dans le cadre, la moitié du fond", "Dans l'exemple, la moitié du fond")
-            a.change("avec ses dix commandes numérotées", "avec ses neuf commandes numérotées")
+            a.change("avec ses onze commandes numérotées", "avec ses dix commandes numérotées")
             a.change("pour ne laisser que la rivière.", "pour ne laisser que l'eau.")
             a.change("73,92 m dans le référentiel", nb(m["usual"], 2) + " m, dans l'exemple, dans le référentiel")
             a.change("1,1 m de fond, +3,71 m par rapport", "%s m de fond, %s m par rapport" % (nb(ex["prof"], 1), ("+" if ex["ecart"] >= 0 else "−") + nb(abs(ex["ecart"]), 2)))
@@ -152,7 +153,7 @@ def _article(a, m, ex, nom):
             a.change("La 3D montre le fond de la rivière en relief", "La 3D montre le fond en relief")
             a.change("la forme d'une cassure, la profondeur d'une fosse, le chemin du courant près du fond. Exemple dans tout ce mode d'emploi&nbsp;: la confluence de la Sambre et de la Meuse, à Namur.", "la forme d'une cassure, la profondeur d'une fosse, le bord du chenal. Exemple dans tout ce mode d'emploi&nbsp;: la " + nom["fr"] + ".")
             a.change("la rivière se vide et la visite vous présente l'endroit", "l'eau s'en va et la visite vous présente le bief")
-            a.change("avec ses treize commandes numérotées", "avec ses douze commandes numérotées")
+            a.change("avec ses quatorze commandes numérotées", "avec ses treize commandes numérotées")
             a.change('<b>Visite</b> et <b>Analyse automatique</b>&nbsp;: la page montre l\'endroit à votre place (voir <a href="#g3-visite-fr">La visite</a> et <a href="#g3-analyse-fr">L\'analyse automatique</a>).', '<b>Visite</b>&nbsp;: la page montre le bief à votre place (voir <a href="#g3-visite-fr">La visite</a>).')
             a.change("«&nbsp;Vide&nbsp;»&nbsp;: la rivière descend et disparaît", "«&nbsp;Vide&nbsp;»&nbsp;: l'eau descend et disparaît")
             a.change("<b>Fosses</b>&nbsp;: la rivière se vide et l'eau ne reste que dans les fosses (voir", "<b>Fosses</b>&nbsp;: l'eau s'en va et ne reste que dans les fosses (voir")
@@ -163,6 +164,7 @@ def _article(a, m, ex, nom):
             a.change("(ici 0,96 m, jamais moins de 50 cm), 50 m² au moins, et 50 cm à remonter pour en sortir de tous les côtés&nbsp;; ouverte d'un côté, c'est un <b>creux</b>.", "(%s m dans l'exemple, jamais moins de 50 cm), 50 m² au moins, et 50 cm à remonter pour en sortir de tous les côtés." % seuil)
             a.change("Pour remettre la rivière, touchez", "Pour remettre l'eau, touchez")
     else:
+        a.change("the language, the Help, the full manual and the regulations.", "the language, the Help, the full manual and the regulations. <b>Upstream</b> and <b>Downstream</b> open the next reach.")
         a.change("The bed seen from above, the layers, planning a trip", "The bed seen from above, the pits, the section")
         a.change("Moving under water, the tour, the current in relief", "Moving under water, the tour, the water running out")
         a.change("<b>Layers</b>: current, fishing rules, your waypoints", "<b>Layers</b>: fishing rules, your waypoints")
@@ -173,7 +175,7 @@ def _article(a, m, ex, nom):
             a.change("At the bottom: the source of each dataset.", "At the bottom: the next reach, the map of Wallonia, and the source of each dataset.")
             a.change("Brought to you by Clément.", "Brought to you by the author.")
             a.change("<b>Map</b>: the riverbed seen", "<b>Map</b>: the bed seen"); a.change("<b>3D</b>: the riverbed in relief", "<b>3D</b>: the bed in relief")
-            a.change("with its ten numbered controls", "with its nine numbered controls")
+            a.change("with its eleven numbered controls", "with its ten numbered controls")
             a.change("and leaves only the river.", "and leaves only the water.")
             a.change("<b>median riverbed level</b>", "<b>median bed</b>"); a.change("73.92 m in the Belgian", nb(m["usual"], 2) + " m, in the example, in the Belgian"); a.change("the median level of the bed in the frame", "the median level of the bed in the reach")
             a.change("1.1 m deep, +3.71 m from", "%s m deep, %s m from" % (nb(ex["prof"], 1), ("+" if ex["ecart"] >= 0 else "−") + nb(abs(ex["ecart"]), 2)))
@@ -189,7 +191,7 @@ def _article(a, m, ex, nom):
         else:
             a.html, n = re.subn(r'(<p class="lead">).*?(</p>)', lambda k: k.group(1) + "The 3D view shows the bed in relief, and you move through it as if swimming. It helps you understand a spot before you go: the shape of a drop-off, the depth of a pit, the edge of the channel. Example throughout this guide: the " + nom["en"] + "." + k.group(2), a.html, count=1, flags=re.S)
             a.change("the river empties and the tour shows you the place", "the water runs out and the tour shows you the reach")
-            a.change("with its thirteen numbered controls", "with its twelve numbered controls")
+            a.change("with its fourteen numbered controls", "with its thirteen numbered controls")
             a.change('<b>Tour</b> and <b>Automatic analysis</b>: the page shows the place for you (see <a href="#g3-visite-en">The tour</a> and <a href="#g3-analyse-en">The automatic analysis</a>).', '<b>Tour</b>: the page shows the reach for you (see <a href="#g3-visite-en">The tour</a>).')
             a.change("“Empty”: the river goes down and disappears", "“Empty”: the water goes down and disappears")
             a.change("<b>Pits</b>: the river runs out and the water stays in the pits only", "<b>Pits</b>: the water runs out and stays in the pits only")

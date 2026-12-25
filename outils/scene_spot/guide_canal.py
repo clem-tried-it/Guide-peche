@@ -136,7 +136,7 @@ def _but(lang):
 PAS = {
     ("fr", False): """    <ol>
       <li><b>Regardez les couleurs</b>. En bleu, le chenal, plus creux que le reste. En blanc et en rouge, ce qui est moins profond. Là où la couleur change vite, le fond casse.</li>
-      <li>Dans les <b>trois points</b>, touchez <b>Lignes de niveau</b>&nbsp;: des lignes serrées marquent une pente raide.</li>
+      <li>Dans <b>Couches</b>, touchez <b>Lignes de niveau</b>&nbsp;: des lignes serrées marquent une pente raide.</li>
       <li>Touchez <b>Coupe</b>, puis l'eau devant votre poste&nbsp;: profondeur, plus forte cassure et distance à la rive. Vous savez à combien de mètres lancer.</li>
       <li>Touchez un endroit, puis <b>Plonger ici</b>&nbsp;: la 3D s'ouvre au même endroit et descend juste au-dessus du fond. Touchez <b>Vide</b>&nbsp;: le canal se vide, le relief se lit à sec.</li>
       <li>Dans <b>Couches</b>, allumez <b>Réglementation</b>&nbsp;: en rouge, là où la pêche est interdite.</li>
@@ -144,7 +144,7 @@ PAS = {
     </ol>""",
     ("en", False): """    <ol>
       <li><b>Look at the colours</b>. In blue, the channel, deeper than the rest. In white and red, what is shallower. Where the colour changes fast, the bed drops off.</li>
-      <li>In the <b>three dots</b>, tap <b>Contour lines</b>: lines close together mark a steep slope.</li>
+      <li>In <b>Layers</b>, tap <b>Contour lines</b>: lines close together mark a steep slope.</li>
       <li>Tap <b>Section</b>, then the water in front of your spot: depth, steepest break and distance to the bank. You know how far to cast.</li>
       <li>Tap a place, then <b>Dive here</b>: the 3D view opens at the same place and goes down to just above the bed. Tap <b>Empty</b>: the canal drains and the relief reads dry.</li>
       <li>In <b>Layers</b>, turn on <b>Fishing rules</b>: in red, where fishing is banned.</li>
@@ -152,14 +152,14 @@ PAS = {
     </ol>""",
     ("fr", True): """    <ol>
       <li><b>Laissez passer la visite</b> une fois&nbsp;: elle montre les lieux qui se distinguent sur le fond, avec leurs chiffres.</li>
-      <li>Dans les <b>trois points</b>, touchez <b>Vue d'ensemble</b> pour voir tout le secteur de haut.</li>
+      <li>Dans <b>Réglages</b>, touchez <b>Vue d'ensemble</b> pour voir tout le secteur de haut.</li>
       <li><b>Touchez deux fois</b> le poste choisi&nbsp;: vous y êtes, à 2,5&nbsp;m du fond. Touchez <b>Vide</b>&nbsp;: le canal se vide. Tournez autour avec la manette pour lire la cassure&nbsp;: de quel côté le fond plonge, à quelle profondeur.</li>
       <li>Descendez avec la flèche du bas, jusqu'à 40 cm du fond, pour voir le poste à hauteur du leurre.</li>
       <li>Faites un <b>appui long</b> sur le poste choisi&nbsp;: gardez-le comme repère, envoyez-le dans le Roadbook, ou ouvrez Waze, Google Maps ou Plans pour y aller.</li>
     </ol>""",
     ("en", True): """    <ol>
       <li><b>Let the tour run</b> once: it shows the places that stand out on the bed, with their figures.</li>
-      <li>In the <b>three dots</b>, tap <b>Overview</b> to see the whole area from high up.</li>
+      <li>In <b>Settings</b>, tap <b>Overview</b> to see the whole area from high up.</li>
       <li><b>Double-tap</b> the spot you chose: you are there, 2.5&nbsp;m above the bed. Tap <b>Empty</b>: the canal drains. Move around it with the stick to read the drop-off: which side the bed falls away, and how deep.</li>
       <li>Sink with the down arrow, to 40 cm above the bed, to see the spot at lure height.</li>
       <li><b>Press and hold</b> the spot you chose: keep it as a waypoint, send it to the Roadbook, or open Waze, Google Maps or Apple Maps to go there.</li>
@@ -182,7 +182,7 @@ def _visite(lang, m):
     </ul>
     <ul>
       <li><b>Touchez l'écran</b> pour prendre la main, là où vous êtes.</li>
-      <li><b>Reprendre la visite</b>, sous la petite carte, repart du lieu où vous l'avez quittée. Pour la revoir en entier&nbsp;: trois points, puis <b>Visite depuis le début</b>.</li>
+      <li><b>Reprendre la visite</b>, sous la petite carte, repart du lieu où vous l'avez quittée. Pour la revoir en entier&nbsp;: <b>Réglages</b>, puis <b>Visite depuis le début</b>.</li>
       <li>Vous avez choisi un endroit sur la carte&nbsp;: la 3D y va directement, sans visite. Elle ne part pas non plus seule si votre appareil demande moins d'animations.</li>
     </ul>""" % lieux
     return """    <p>The 3D view opens with the tour: the page shows the place on its own, in about a minute. The canal empties and everything else on the screen disappears. Each place lights up, and its name appears while the camera is on its way there. In order:</p>
@@ -196,7 +196,7 @@ def _visite(lang, m):
     </ul>
     <ul>
       <li><b>Touch the screen</b> to take over, where you are.</li>
-      <li><b>Resume the tour</b>, below the mini-map, starts again from the place where you left it. To see it all again: three dots, then <b>Tour from the start</b>.</li>
+      <li><b>Resume the tour</b>, below the mini-map, starts again from the place where you left it. To see it all again: <b>Settings</b>, then <b>Tour from the start</b>.</li>
       <li>If you picked a spot on the map, the 3D view goes straight there, with no tour. It does not start by itself either if your device asks for less motion.</li>
     </ul>""" % lieux
 
@@ -221,7 +221,7 @@ def carte(a, m):
         a.change("Pour commencer, elle couvre la confluence de la Sambre et de la Meuse, à Namur, qui sert d'exemple dans tout ce mode d'emploi&nbsp;; d'autres coins de rivière suivront. Avant d'arriver au bord de l'eau, elle montre où ça tire, où c'est calme et où le poisson a le plus de chances de se tenir, selon le débit du jour.", m["mots"]["fr"]["guideLead"])
         a.change("Le fond vu du dessus, les couches, préparer une sortie", "Le fond vu du dessus, la coupe, préparer une sortie")
         a.change("Se déplacer sous l'eau, la visite, le courant en relief", "Se déplacer sous l'eau, la visite, le canal vidé")
-        a.change("avec ses dix commandes numérotées", "avec ses neuf commandes numérotées")
+        a.change("avec ses onze commandes numérotées", "avec ses dix commandes numérotées")
         a.retire_ligne("<li><b>Zones</b>&nbsp;: les carnassiers et les endroits qui comptent")
         a.change("<b>Couches</b>&nbsp;: courant, réglementation, vos repères", "<b>Couches</b>&nbsp;: réglementation, vos repères")
         a.change("<b>Fosses</b>&nbsp;: les endroits nettement plus creux que le reste (voir", "<b>Fosses</b>&nbsp;: les endroits nettement plus creux que le reste&nbsp;; ici, il n'y en a pas (voir")
@@ -240,7 +240,7 @@ def carte(a, m):
         a.change("The bed seen from above, the layers, planning a trip", "The bed seen from above, the section, planning a trip")
         a.change("Moving under water, the tour, the current in relief", "Moving under water, the tour, the canal drained")
         a.change("<b>Map</b>: the riverbed seen", "<b>Map</b>: the bed seen"); a.change("<b>3D</b>: the riverbed in relief", "<b>3D</b>: the bed in relief")
-        a.change("with its ten numbered controls", "with its nine numbered controls")
+        a.change("with its eleven numbered controls", "with its ten numbered controls")
         a.retire_ligne("<li><b>Zones</b>: the predators and the places that matter")
         a.change("<b>Layers</b>: current, fishing rules, your waypoints", "<b>Layers</b>: fishing rules, your waypoints")
         a.change("<b>Pits</b>: the places clearly deeper than the rest (see", "<b>Pits</b>: the places clearly deeper than the rest; here there are none (see")
@@ -274,7 +274,7 @@ def trois_d(a, m):
         a.change("Le fond vu du dessus, les couches, préparer une sortie", "Le fond vu du dessus, la coupe, préparer une sortie")
         a.change("Se déplacer sous l'eau, la visite, le courant en relief", "Se déplacer sous l'eau, la visite, le canal vidé")
         a.change("la rivière se vide et la visite vous présente l'endroit", "le canal se vide et la visite vous présente l'endroit")
-        a.change("avec ses treize commandes numérotées", "avec ses douze commandes numérotées")
+        a.change("avec ses quatorze commandes numérotées", "avec ses treize commandes numérotées")
         a.change('<b>Visite</b> et <b>Analyse automatique</b>&nbsp;: la page montre l\'endroit à votre place (voir <a href="#g3-visite-fr">La visite</a> et <a href="#g3-analyse-fr">L\'analyse automatique</a>).', '<b>Visite</b>&nbsp;: la page montre l\'endroit à votre place (voir <a href="#g3-visite-fr">La visite</a>).')
         a.change("«&nbsp;Vide&nbsp;»&nbsp;: la rivière descend et disparaît", "«&nbsp;Vide&nbsp;»&nbsp;: l'eau descend et disparaît")
         a.change("<b>Fosses</b>&nbsp;: la rivière se vide et l'eau ne reste que dans les fosses (voir", "<b>Fosses</b>&nbsp;: les endroits nettement plus creux que le reste&nbsp;; ici, il n'y en a pas (voir")
@@ -289,7 +289,7 @@ def trois_d(a, m):
         a.change("The bed seen from above, the layers, planning a trip", "The bed seen from above, the section, planning a trip")
         a.change("Moving under water, the tour, the current in relief", "Moving under water, the tour, the canal drained")
         a.change("the river empties and the tour shows you the place", "the canal empties and the tour shows you the place")
-        a.change("with its thirteen numbered controls", "with its twelve numbered controls")
+        a.change("with its fourteen numbered controls", "with its thirteen numbered controls")
         a.change('<b>Tour</b> and <b>Automatic analysis</b>: the page shows the place for you (see <a href="#g3-visite-en">The tour</a> and <a href="#g3-analyse-en">The automatic analysis</a>).', '<b>Tour</b>: the page shows the place for you (see <a href="#g3-visite-en">The tour</a>).')
         a.change("“Empty”: the river goes down and disappears", "“Empty”: the water goes down and disappears")
         a.change("<b>Pits</b>: the river runs out and the water stays in the pits only (see", "<b>Pits</b>: the places clearly deeper than the rest; here there are none (see")

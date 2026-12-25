@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Riverbed of a river confluence, built from the Service public de Wallonie bathymetry survey measured every 50 cm. A home screen offers a guide, the fishing rules, a link to request another spot, and two views: a zoomable map of depth differences with a pit finder (depth, area, distance to the bank), a measured section from bank to bank and optional contour lines every 0.5 m, and an explorable 3D scene of the riverbed where you dive from the map, fly over, drain and refill the river or take an automatic tour, with flow layers such as streamlines coloured by speed. Dark aerial photo, blue and red depth map, green underwater 3D; bathymetry viewer, depth chart, virtual dive, relief model.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="menu.css">
 <style>
 /* Every view (home, map, 3D, guide, rules) wears the same clothes, those of the home screen « Rivière vidée » (the author, 22 Dec 2026): one typeface, one accent, flat panels. */
 :root{
@@ -42,11 +43,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 .hm-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:10px 16px 0}
 #maison{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 -7px;padding-right:12px;font-weight:600;font-size:15px;line-height:1.2}
 #homeKicker{margin:0;padding-top:1px;max-width:29ch;font-size:13.5px;line-height:1.32;color:#dbe2e1}
-/* FR EN : même place et même dessin sur chaque page de Science & Pêche */
+/* le menu à trois points : même place sur chaque page (menu.js, aide.js : fichiers communs, sources/commun du dépôt, branche debits) */
 .langues{display:flex;flex:none;gap:2px}
-.langues button[data-lang]{position:relative;width:44px;height:44px;padding:0;border:0;background:none;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation}
-.langues button[data-lang][aria-pressed="true"]{color:#fff}
-.langues button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:#a9d6e6}
 .hm-top .langues{position:absolute;top:0;right:calc(8px + env(safe-area-inset-right,0px));text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
 #homeTitle{position:relative;z-index:1;margin:0 16px;max-width:9em;font-weight:800;font-size:clamp(36px,11.9cqw,64px);line-height:.96;letter-spacing:-.035em;color:#fff}
 .hm-body{position:relative;margin-top:-1px;background:#15120e;display:grid;gap:13px;padding:3px 0 13px}
@@ -105,7 +103,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
     <img src="accueil-riviere.jpg" alt="" fetchpriority="high">
     <div class="hm-top">
       <div><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt" target="_blank" rel="noopener">Science &amp; Pêche</a><p id="homeKicker">Riverbed survey · one point every 50 cm</p></div>
-      <div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
+      <div class="langues"></div>
     </div>
     <h1 id="homeTitle">%%TITLE%%</h1>
   </header>
@@ -187,7 +185,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 #guide .glien{min-height:46px;padding:0 18px;border:0;background:var(--accent);color:var(--on);font:600 15px/1 var(--ui);cursor:pointer}
 </style>
 <section id="guide" class="view" hidden>
-  <div class="gbar"><button type="button" id="guideBack" data-ta="back" aria-label="Back"><span data-t="home">Home</span></button><b data-t="guideBar">How to use this page</b><div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div></div>
+  <div class="gbar"><button type="button" id="guideBack" data-ta="back" aria-label="Back"><span data-t="home">Home</span></button><b data-t="guideBar">How to use this page</b><div class="langues"></div></div>
   <article class="gcarte" data-lang="fr" lang="fr">
     <h1>Mode d'emploi</h1>
     <p class="lead">Cette page sert à préparer une sortie carnassiers. Pour commencer, elle couvre la confluence de la Sambre et de la Meuse, à Namur, qui sert d'exemple dans tout ce mode d'emploi&nbsp;; d'autres coins de rivière suivront. Avant d'arriver au bord de l'eau, elle montre où ça tire, où c'est calme et où le poisson a le plus de chances de se tenir, selon le débit du jour. Elle vous est offerte par Clément.</p>
@@ -274,7 +272,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 
     <h2 id="g-carte-fr">La carte</h2>
     <figure>
-      <img src="guide-carte-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la carte sur téléphone, avec ses dix commandes numérotées">
+      <img src="guide-carte-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la carte sur téléphone, avec ses onze commandes numérotées">
       <figcaption>La carte à l'ouverture, sur un téléphone.</figcaption>
     </figure>
     <ol class="num">
@@ -284,9 +282,10 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Légende</b> des couleurs et source du relevé.</li>
       <li><b>Fosses</b>&nbsp;: les endroits nettement plus creux que le reste (voir <a href="#g-fosses-fr">Les fosses</a>).</li>
       <li><b>Zones</b>&nbsp;: les carnassiers et les endroits qui comptent, un mot chacun (voir <a href="#g-zones-fr">Les zones d'intérêt</a>).</li>
-      <li><b>Couches</b>&nbsp;: courant, réglementation, vos repères (voir <a href="#g-couches-fr">Les couches</a>).</li>
+      <li><b>Couches</b>&nbsp;: courant, réglementation, vos repères et <b>lignes de niveau</b>, une tous les 0,5 m de profondeur. Des lignes serrées marquent une pente raide, donc une cassure&nbsp;; des lignes écartées, un fond plat (voir <a href="#g-couches-fr">Les couches</a>).</li>
       <li><b>Coupe</b>&nbsp;: le profil du fond d'une rive à l'autre, avec ses mesures (voir <a href="#g-coupe-fr">La coupe</a>).</li>
-      <li><b>Trois points</b>&nbsp;: <b>Lignes de niveau</b> (une ligne tous les 0,5 m de profondeur&nbsp;; lignes serrées&nbsp;: pente raide, donc cassure&nbsp;; lignes écartées&nbsp;: fond plat), Sources et limites, Mode d'emploi, Réglementation et la langue.</li>
+      <li><b>Mesurer</b>&nbsp;: un segment de droite et sa longueur en mètres, pour savoir si un endroit est à portée de lancer. Posez le doigt sur le bord, puis glissez jusqu'à l'endroit visé&nbsp;; la page donne aussi la profondeur à l'arrivée. Les deux bouts se déplacent ensuite.</li>
+      <li><b>Trois points</b>, en haut à droite&nbsp;: la langue, l'Aide, le manuel complet et la législation. Ce mode d'emploi, les lieux interdits et les sources sont au bas de l'Aide.</li>
       <li><b>Œil barré</b>&nbsp;: cache tous les mots pour ne laisser que la rivière. Le même bouton les ramène.</li>
     </ol>
     <p>Une fois la carte agrandie, un bouton à droite, quatre coins, revient à la <b>carte entière</b>. Sur ordinateur, <b>− et +</b> s'ajoutent à côté.</p>
@@ -360,7 +359,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Hauteur</b>, avec les traits&nbsp;: Surface, Milieu, Fond, seuls ou ensemble (au départ&nbsp;: Milieu et Fond). Il en reste toujours un.</li>
       <li><b>Arrivées</b> d'égouts et de bassins d'orage.</li>
     </ol>
-    <p>Comment chaque couche est faite et ce qu'elle vaut&nbsp;: <b>trois points</b>, puis <b>Sources et limites</b>.</p>
+    <p>Comment chaque couche est faite et ce qu'elle vaut&nbsp;: <b>trois points</b>, <b>Aide</b>, puis <b>Sources et limites</b>.</p>
     <figure>
       <img src="guide-crue-fr.jpg" width="780" height="1688" loading="lazy" alt="Carte de la confluence en crue avec le courant, la ligne de cisaillement et les carnassiers">
       <figcaption>La confluence en crue, avec Courant, Cisaillement et Carnassiers. Les commandes sont cachées avec l'œil barré.</figcaption>
@@ -575,7 +574,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <ul>
       <li>Faites travailler le leurre côté calme, au ras de la limite, ou faites-lui traverser lentement la limite.</li>
       <li>Commencez par la bordure à vos pieds&nbsp;: un premier lancer parallèle à la berge, puis plus au large.</li>
-      <li>En crue, lancez trois quarts aval plutôt que vers l'amont&nbsp;: le courant ramènerait le leurre trop vite.</li>
+      <li>En crue, essayez les deux sens&nbsp;: trois quarts amont, puis trois quarts aval. Vers l'amont, le leurre revient avec le courant&nbsp;: ramenez plus vite pour garder le contact. Vers l'aval, il nage contre le courant et reste plus longtemps sur le poste.</li>
       <li>Sans touche en 20 à 30 minutes, changez de technique avant de changer de poste.</li>
       <li>En montée, attention aux berges glissantes et au bois qui dérive.</li>
     </ul>
@@ -626,7 +625,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>«&nbsp;Chargement…&nbsp;» qui ne finit pas, ou un message d'erreur</b>&nbsp;: rechargez la page&nbsp;; vérifiez la connexion.</li>
       <li><b>«&nbsp;WebGL indisponible&nbsp;»</b>&nbsp;: le navigateur ne sait pas dessiner la carte ou la 3D. Essayez avec Safari ou Chrome à jour.</li>
       <li><b>La 3D saccade</b>&nbsp;: la page baisse d'elle-même la finesse de l'image si l'appareil peine. Fermez les autres onglets.</li>
-      <li><b>Le regard part à l'envers</b>&nbsp;: dans les trois points, utilisez Inverser X ou Inverser Y.</li>
+      <li><b>Le regard part à l'envers</b>&nbsp;: dans la 3D, touchez Réglages, puis Inverser X ou Inverser Y.</li>
       <li><b>L'appui long ne fait rien</b>&nbsp;: gardez le doigt immobile environ une demi-seconde, sur la carte ou la scène, pas sur un bouton.</li>
       <li><b>«&nbsp;Copie bloquée&nbsp;»</b>&nbsp;: sélectionnez le texte de la fiche à la main.</li>
       <li><b>Waze, Google Maps ou Plans ne s'ouvre pas</b>&nbsp;: la fiche affiche l'adresse à copier.</li>
@@ -743,7 +742,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 
     <h2 id="g-carte-en">The map</h2>
     <figure>
-      <img src="guide-carte-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the map on a phone, with its ten numbered controls">
+      <img src="guide-carte-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the map on a phone, with its eleven numbered controls">
       <figcaption>The map when it opens, on a phone.</figcaption>
     </figure>
     <ol class="num">
@@ -753,9 +752,10 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Colour key</b> and source of the survey.</li>
       <li><b>Pits</b>: the places clearly deeper than the rest (see <a href="#g-fosses-en">The pits</a>).</li>
       <li><b>Zones</b>: the predators and the places that matter, one word each (see <a href="#g-zones-en">The zones of interest</a>).</li>
-      <li><b>Layers</b>: current, fishing rules, your waypoints (see <a href="#g-couches-en">The layers</a>).</li>
+      <li><b>Layers</b>: current, fishing rules, your waypoints and <b>contour lines</b>, one every 0.5 m of depth. Lines close together mark a steep slope, so a drop-off; lines far apart, a flat bed (see <a href="#g-couches-en">The layers</a>).</li>
       <li><b>Section</b>: the profile of the bed from bank to bank, with its measurements (see <a href="#g-coupe-en">The section</a>).</li>
-      <li><b>Three dots</b>: <b>Contour lines</b> (one line every 0.5 m of depth; lines close together: a steep slope, so a drop-off; lines far apart: a flat bed), Sources &amp; limits, How to use this page, Fishing rules and the language.</li>
+      <li><b>Measure</b>: a straight line and its length in metres, to know whether a place is within casting distance. Put your finger on the bank, then drag to the place you are aiming at; the page also gives the depth at the far end. Both ends can be moved afterwards.</li>
+      <li><b>Three dots</b>, top right: the language, the Help, the full manual and the regulations. This guide, the banned places and the sources are at the bottom of the Help.</li>
       <li><b>Crossed-out eye</b>: hides every word and leaves only the river. The same button brings them back.</li>
     </ol>
     <p>Once the map is enlarged, a button on the right, four corners, goes back to the <b>whole map</b>. On a computer, <b>− and +</b> stand next to it.</p>
@@ -829,7 +829,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Height</b>, with the streaks: Surface, Middle, Bottom, alone or together (at first: Middle and Bottom). One always stays on.</li>
       <li><b>Outlets</b>: sewers and storm basins.</li>
     </ol>
-    <p>How each layer is made and what it is worth: <b>three dots</b>, then <b>Sources &amp; limits</b>.</p>
+    <p>How each layer is made and what it is worth: <b>three dots</b>, <b>Help</b>, then <b>Sources and limits</b>.</p>
     <figure>
       <img src="guide-crue-en.jpg" width="780" height="1688" loading="lazy" alt="Map of the confluence in flood with the current, the shear line and the predators">
       <figcaption>The confluence in flood, with Current, Shear layer and Predators. The controls are hidden with the crossed-out eye.</figcaption>
@@ -1044,7 +1044,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <ul>
       <li>Work the lure on the calm side, skimming the edge, or bring it slowly across the edge.</li>
       <li>Start with the margin at your feet: a first cast parallel to the bank, then further out.</li>
-      <li>In a flood, cast three-quarters downstream rather than upstream: the current would bring the lure back too fast.</li>
+      <li>In a flood, try both ways: three-quarters upstream, then three-quarters downstream. Upstream, the lure comes back with the current: retrieve faster to stay in touch with it. Downstream, it swims against the current and stays longer over the spot.</li>
       <li>No bite in 20 to 30 minutes? Change technique before changing spot.</li>
       <li>On a rising river, watch for slippery banks and drifting wood.</li>
     </ul>
@@ -1095,7 +1095,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>“Loading…” never ends, or an error message</b>: reload the page; check the connection.</li>
       <li><b>“WebGL unavailable”</b>: the browser cannot draw the map or the 3D view. Try an up-to-date Safari or Chrome.</li>
       <li><b>The 3D view stutters</b>: the page lowers the image sharpness by itself when the device struggles. Close other tabs.</li>
-      <li><b>The view turns the wrong way</b>: in the three dots, use Invert X or Invert Y.</li>
+      <li><b>The view turns the wrong way</b>: in the 3D view, tap Settings, then Invert X or Invert Y.</li>
       <li><b>Press and hold does nothing</b>: keep your finger still for about half a second, on the map or the scene, not on a button.</li>
       <li><b>“Copy is blocked here”</b>: select the text on the card by hand.</li>
       <li><b>Waze, Google Maps or Apple Maps does not open</b>: the card shows the address to copy.</li>
@@ -1192,7 +1192,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Les deux rivières ne tombent pas dans la même ligne&nbsp;?</b> Par exemple, Sambre en crue et Meuse en débit normal. Ce cas n'est pas calculé pour les couches à situations (les lignes de courant, elles, le calculent&nbsp;: réglez les deux curseurs). À la confluence, c'est la Meuse qui mène&nbsp;: elle pousse 4 à 12 fois plus fort que la Sambre. Prenez donc plutôt la ligne de la Meuse, en sachant que près de l'embouchure de la Sambre, le dessin peut s'écarter. C'est un conseil tiré du calcul, pas encore vérifié au bord de l'eau.</li>
       <li>La page part du <b>débit du jour</b>. Pour en essayer un autre&nbsp;: <b>Zones</b> ou <b>Couches</b>, puis <b>Simulation</b>, au bout de la ligne de mots.</li>
       <li>Touchez <b>Zones</b>, puis <b>Carnassiers</b>&nbsp;: les nuages rouges montrent les postes les plus probables. Puis <b>Cisaillement</b>&nbsp;: en rose, la bande où les deux eaux se frottent, et en jaune son côté lent.</li>
-      <li>Dans les <b>trois points</b>, touchez <b>Vue d'ensemble</b> pour voir tout le secteur de haut. Touchez un nuage rouge pour lire la règle qui l'a placé.</li>
+      <li>Dans <b>Réglages</b>, touchez <b>Vue d'ensemble</b> pour voir tout le secteur de haut. Touchez un nuage rouge pour lire la règle qui l'a placé.</li>
       <li>Touchez <b>Fosses</b>&nbsp;: les endroits nettement plus creux que le reste, du plus creux au moins creux, avec leur profondeur et leur distance à la rive.</li>
       <li><b>Touchez deux fois</b> le poste choisi&nbsp;: vous y êtes, à 2,5&nbsp;m du fond. Touchez <b>Vide</b>&nbsp;: la rivière se vide. Tournez autour avec la manette pour lire la cassure&nbsp;: de quel côté le fond plonge, à quelle profondeur.</li>
       <li>Dans <b>Couches</b>, allumez <b>Courant</b>, puis <b>Simulation</b> pour choisir la hauteur&nbsp;: <b>Fond</b> si votre leurre travaille près du fond, <b>Milieu</b> s'il nage plus haut, <b>Surface</b> pour un leurre de surface.</li>
@@ -1210,7 +1210,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 
     <h2 id="g3-ecran-fr">L'écran de la 3D</h2>
         <figure>
-      <img src="guide-3d-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la vue 3D sur téléphone, avec ses treize commandes numérotées">
+      <img src="guide-3d-fr.jpg" width="780" height="1688" loading="lazy" alt="Capture de la vue 3D sur téléphone, avec ses quatorze commandes numérotées">
       <figcaption>La 3D en «&nbsp;Vue d'ensemble&nbsp;», sur un téléphone.</figcaption>
     </figure>
     <ol class="num">
@@ -1226,7 +1226,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Fosses</b>&nbsp;: la rivière se vide et l'eau ne reste que dans les fosses (voir <a href="#g3-fosses-fr">Les fosses</a>).</li>
       <li><b>Zones</b>&nbsp;: les carnassiers et les endroits qui comptent, un mot chacun (voir <a href="#g3-zones-fr">Les zones d'intérêt</a>).</li>
       <li><b>Couches</b>&nbsp;: courant, réglementation, vos repères (voir <a href="#g3-couches-fr">Les couches</a>).</li>
-      <li><b>Trois points</b>&nbsp;: <b>Vue d'ensemble</b> et <b>Au fond</b>, deux points de vue tout faits&nbsp;; <b>Lampe</b>, qui éclaire le fond devant vous quand l'eau est sombre&nbsp;; <b>Inverser X</b> et <b>Inverser Y</b>, si le regard part dans le mauvais sens quand vous glissez le doigt&nbsp;; Sources et limites, Mode d'emploi et la langue.</li>
+      <li><b>Réglages</b>&nbsp;: <b>Vue d'ensemble</b> et <b>Au fond</b>, deux points de vue tout faits&nbsp;; <b>Lampe</b>, qui éclaire le fond devant vous quand l'eau est sombre&nbsp;; <b>Inverser X</b> et <b>Inverser Y</b>, si le regard part dans le mauvais sens quand vous glissez le doigt.</li>
+      <li><b>Trois points</b>, en haut à droite&nbsp;: la langue, l'Aide, le manuel complet et la législation.</li>
     </ol>
     <a class="gtop" href="#gtoc3-fr">Sommaire</a>
 
@@ -1237,8 +1238,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Les deux flèches</b>, en bas à droite&nbsp;: monter et descendre, de 40 cm au-dessus du fond jusqu'à la vue aérienne.</li>
       <li><b>Toucher deux fois</b> un endroit&nbsp;: vous y allez. La vue s'arrête 4&nbsp;m avant, face à lui, à 2,5&nbsp;m du fond.</li>
       <li><b>Mini-carte</b>&nbsp;: la flèche, c'est vous. Touchez un endroit pour vous y rendre.</li>
-      <li><b>Vue d'ensemble</b> et <b>Au fond</b>, dans les <b>trois points</b>&nbsp;: deux points de vue tout faits, pour se resituer.</li>
-      <li><b>Inverser X</b> et <b>Inverser Y</b>, dans les <b>trois points</b>&nbsp;: si, en glissant le doigt, le regard part dans le mauvais sens. Le choix est gardé pour la prochaine fois.</li>
+      <li><b>Vue d'ensemble</b> et <b>Au fond</b>, dans <b>Réglages</b>&nbsp;: deux points de vue tout faits, pour se resituer.</li>
+      <li><b>Inverser X</b> et <b>Inverser Y</b>, dans <b>Réglages</b>&nbsp;: si, en glissant le doigt, le regard part dans le mauvais sens. Le choix est gardé pour la prochaine fois.</li>
       <li><b>Toucher</b> une fois&nbsp;: rouvre la fiche d'un repère, ou, avec la couche Carnassiers allumée, affiche la règle du nuage touché.</li>
       <li><b>Appui long</b>&nbsp;: point GPS de l'endroit visé (voir <a href="#g3-gps-fr">Point GPS et repères</a>).</li>
     </ul>
@@ -1258,7 +1259,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     </ul>
     <ul>
       <li><b>Touchez l'écran</b> pour prendre la main, là où vous êtes. Vos couches reviennent comme avant la visite.</li>
-      <li><b>Reprendre la visite</b>, sous la petite carte, repart du lieu où vous l'avez quittée. Pour la revoir en entier&nbsp;: trois points, puis <b>Visite depuis le début</b>.</li>
+      <li><b>Reprendre la visite</b>, sous la petite carte, repart du lieu où vous l'avez quittée. Pour la revoir en entier&nbsp;: <b>Réglages</b>, puis <b>Visite depuis le début</b>.</li>
       <li>Vous avez choisi un endroit sur la carte, ou les fosses sont affichées&nbsp;: la 3D y va directement, sans visite. Elle ne part pas non plus seule si votre appareil demande moins d'animations.</li>
     </ul>
     <a class="gtop" href="#gtoc3-fr">Sommaire</a>
@@ -1315,7 +1316,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Hauteur</b>, avec les traits&nbsp;: Surface, Milieu, Fond, seuls ou ensemble (au départ&nbsp;: Milieu et Fond). Il en reste toujours un.</li>
       <li><b>Arrivées</b> d'égouts et de bassins d'orage.</li>
     </ol>
-    <p>Comment chaque couche est faite et ce qu'elle vaut&nbsp;: <b>trois points</b>, puis <b>Sources et limites</b>.</p>
+    <p>Comment chaque couche est faite et ce qu'elle vaut&nbsp;: <b>trois points</b>, <b>Aide</b>, puis <b>Sources et limites</b>.</p>
     <figure>
       <img src="guide-3d-couches-fr.jpg" width="780" height="1688" loading="lazy" alt="Vue 3D de la pointe de la confluence en crue, avec le courant et les carnassiers allumés">
       <figcaption>En crue, avec Courant et Carnassiers allumés&nbsp;: vue depuis l'aval, face à la pointe. Le nuage rouge colle au courant, juste en aval de la pointe.</figcaption>
@@ -1523,7 +1524,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <ul>
       <li>Faites travailler le leurre côté calme, au ras de la limite, ou faites-lui traverser lentement la limite.</li>
       <li>Commencez par la bordure à vos pieds&nbsp;: un premier lancer parallèle à la berge, puis plus au large.</li>
-      <li>En crue, lancez trois quarts aval plutôt que vers l'amont&nbsp;: le courant ramènerait le leurre trop vite.</li>
+      <li>En crue, essayez les deux sens&nbsp;: trois quarts amont, puis trois quarts aval. Vers l'amont, le leurre revient avec le courant&nbsp;: ramenez plus vite pour garder le contact. Vers l'aval, il nage contre le courant et reste plus longtemps sur le poste.</li>
       <li>Sans touche en 20 à 30 minutes, changez de technique avant de changer de poste.</li>
       <li>En montée, attention aux berges glissantes et au bois qui dérive.</li>
     </ul>
@@ -1574,8 +1575,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>«&nbsp;Chargement…&nbsp;» qui ne finit pas, ou un message d'erreur</b>&nbsp;: rechargez la page&nbsp;; vérifiez la connexion.</li>
       <li><b>«&nbsp;WebGL indisponible&nbsp;»</b>&nbsp;: le navigateur ne sait pas dessiner la 3D. Essayez avec Safari ou Chrome à jour.</li>
       <li><b>La 3D saccade</b>&nbsp;: la page baisse d'elle-même la finesse de l'image si l'appareil peine. Fermez les autres onglets.</li>
-      <li><b>Le regard part à l'envers</b>&nbsp;: dans les trois points, utilisez Inverser X ou Inverser Y.</li>
-      <li><b>Le fond est trop sombre</b>&nbsp;: allumez la Lampe, dans les trois points, ou touchez Vide.</li>
+      <li><b>Le regard part à l'envers</b>&nbsp;: dans la 3D, touchez Réglages, puis Inverser X ou Inverser Y.</li>
+      <li><b>Le fond est trop sombre</b>&nbsp;: allumez la Lampe, dans Réglages, ou touchez Vide.</li>
       <li><b>Les boutons cachent la scène</b>&nbsp;: touchez l'œil barré, au-dessus des flèches. Il ne reste que la manette et les flèches&nbsp;; le même bouton fait tout revenir.</li>
       <li><b>L'appui long ne fait rien</b>&nbsp;: gardez le doigt immobile environ une demi-seconde sur la scène, ni sur la manette, ni pendant la visite.</li>
       <li><b>«&nbsp;Copie bloquée&nbsp;»</b>&nbsp;: sélectionnez le texte de la fiche à la main.</li>
@@ -1673,7 +1674,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>The two rivers fall in different rows?</b> For example, the Sambre in flood and the Meuse at normal flow. That case is not calculated for the layers with flow levels (streamlines do calculate it: set the two sliders). At the confluence, the Meuse leads: it pushes 4 to 12 times harder than the Sambre. So go by the Meuse's row, knowing that near the mouth of the Sambre the picture may differ. This advice comes from the calculation and has not been checked at the water yet.</li>
       <li>The page starts from <b>today's flow</b>. To try another one: <b>Zones</b> or <b>Layers</b>, then <b>Simulation</b>, at the end of the line of words.</li>
       <li>Tap <b>Zones</b>, then <b>Predators</b>: the red clouds show the most likely spots. Then <b>Shear layer</b>: in pink, the band where the two flows rub, and in yellow its slow side.</li>
-      <li>In the <b>three dots</b>, tap <b>Overview</b> to see the whole stretch from above. Tap a red cloud to read the rule that placed it.</li>
+      <li>In <b>Settings</b>, tap <b>Overview</b> to see the whole stretch from above. Tap a red cloud to read the rule that placed it.</li>
       <li>Tap <b>Pits</b>: the places clearly deeper than the rest, from the deepest to the least deep, with their depth and their distance to the bank.</li>
       <li><b>Double-tap</b> the spot you chose: you are there, 2.5&nbsp;m above the bed. Tap <b>Empty</b>: the river runs out. Circle around with the stick to read the drop-off: which way the bed falls away, how deep.</li>
       <li>In <b>Layers</b>, turn on <b>Current</b>, then <b>Simulation</b> to pick the height: <b>Bottom</b> if your lure works near the bed, <b>Middle</b> if it swims higher, <b>Surface</b> for a topwater lure.</li>
@@ -1691,7 +1692,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 
     <h2 id="g3-ecran-en">The 3D screen</h2>
         <figure>
-      <img src="guide-3d-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the 3D view on a phone, with its thirteen numbered controls">
+      <img src="guide-3d-en.jpg" width="780" height="1688" loading="lazy" alt="Screenshot of the 3D view on a phone, with its fourteen numbered controls">
       <figcaption>The 3D view in “Overview”, on a phone.</figcaption>
     </figure>
     <ol class="num">
@@ -1707,7 +1708,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Pits</b>: the river runs out and the water stays in the pits only (see <a href="#g3-fosses-en">The pits</a>).</li>
       <li><b>Zones</b>: the predators and the places that matter, one word each (see <a href="#g3-zones-en">The zones of interest</a>).</li>
       <li><b>Layers</b>: current, fishing rules, your waypoints (see <a href="#g3-couches-en">The layers</a>).</li>
-      <li><b>Three dots</b>: <b>Overview</b> and <b>On the bed</b>, two ready-made viewpoints; <b>Lamp</b>, which lights up the bed in front of you when the water is dark; <b>Invert X</b> and <b>Invert Y</b>, if the view turns the wrong way when you drag a finger; Sources &amp; limits, How to use this page and the language.</li>
+      <li><b>Settings</b>: <b>Overview</b> and <b>On the bed</b>, two ready-made viewpoints; <b>Lamp</b>, which lights up the bed in front of you when the water is dark; <b>Invert X</b> and <b>Invert Y</b>, if the view turns the wrong way when you drag a finger.</li>
+      <li><b>Three dots</b>, top right: the language, the Help, the full manual and the regulations.</li>
     </ol>
     <a class="gtop" href="#gtoc3-en">Contents</a>
 
@@ -1718,8 +1720,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>The two arrows</b>, bottom right: rise and sink, from 40&nbsp;cm above the bed to a bird's-eye view.</li>
       <li><b>Double-tap</b> a spot: you go there. The view stops 4&nbsp;m short of it, facing it, 2.5&nbsp;m above the bed.</li>
       <li><b>Mini-map</b>: the arrow is you. Tap a spot to go there.</li>
-      <li><b>Overview</b> and <b>On the bed</b>, in the <b>three dots</b>: two ready-made viewpoints, to find your bearings.</li>
-      <li><b>Invert X</b> and <b>Invert Y</b>, in the <b>three dots</b>: if, when you drag a finger, the view turns the wrong way. Your choice is kept for next time.</li>
+      <li><b>Overview</b> and <b>On the bed</b>, in <b>Settings</b>: two ready-made viewpoints, to find your bearings.</li>
+      <li><b>Invert X</b> and <b>Invert Y</b>, in <b>Settings</b>: if, when you drag a finger, the view turns the wrong way. Your choice is kept for next time.</li>
       <li><b>Tap</b> once: reopens a waypoint's card, or, with the Predators layer on, shows the rule of the cloud you tapped.</li>
       <li><b>Press and hold</b>: GPS position of the spot you point at (see <a href="#g3-gps-en">GPS position and waypoints</a>).</li>
     </ul>
@@ -1739,7 +1741,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     </ul>
     <ul>
       <li><b>Touch the screen</b> to take over, where you are. Your layers come back as they were before the tour.</li>
-      <li><b>Resume the tour</b>, below the mini-map, starts again from the place where you left it. To see it all again: three dots, then <b>Tour from the start</b>.</li>
+      <li><b>Resume the tour</b>, below the mini-map, starts again from the place where you left it. To see it all again: <b>Settings</b>, then <b>Tour from the start</b>.</li>
       <li>If you picked a spot on the map, or if the pits are on, the 3D view goes straight there, with no tour. It does not start by itself either if your device asks for less motion.</li>
     </ul>
     <a class="gtop" href="#gtoc3-en">Contents</a>
@@ -1796,7 +1798,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>Height</b>, with the streaks: Surface, Middle, Bottom, alone or together (at first: Middle and Bottom). One always stays on.</li>
       <li><b>Outlets</b>: sewers and storm basins.</li>
     </ol>
-    <p>How each layer is made and what it is worth: <b>three dots</b>, then <b>Sources &amp; limits</b>.</p>
+    <p>How each layer is made and what it is worth: <b>three dots</b>, <b>Help</b>, then <b>Sources and limits</b>.</p>
     <figure>
       <img src="guide-3d-couches-en.jpg" width="780" height="1688" loading="lazy" alt="3D view of the point of the confluence in flood, with the current and predators layers on">
       <figcaption>In flood, with Current and Predators on: seen from downstream, facing the point. The red cloud hugs the current, just below the point.</figcaption>
@@ -2004,7 +2006,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <ul>
       <li>Work the lure on the calm side, skimming the edge, or bring it slowly across the edge.</li>
       <li>Start with the margin at your feet: a first cast parallel to the bank, then further out.</li>
-      <li>In a flood, cast three-quarters downstream rather than upstream: the current would bring the lure back too fast.</li>
+      <li>In a flood, try both ways: three-quarters upstream, then three-quarters downstream. Upstream, the lure comes back with the current: retrieve faster to stay in touch with it. Downstream, it swims against the current and stays longer over the spot.</li>
       <li>No bite in 20 to 30 minutes? Change technique before changing spot.</li>
       <li>On a rising river, watch for slippery banks and drifting wood.</li>
     </ul>
@@ -2055,8 +2057,8 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <li><b>“Loading…” never ends, or an error message</b>: reload the page; check the connection.</li>
       <li><b>“WebGL unavailable”</b>: the browser cannot draw the 3D view. Try an up-to-date Safari or Chrome.</li>
       <li><b>The 3D view stutters</b>: the page lowers the image detail by itself if the device struggles. Close other tabs.</li>
-      <li><b>The view turns the wrong way</b>: in the three dots, use Invert X or Invert Y.</li>
-      <li><b>The bed is too dark</b>: turn on the Lamp, in the three dots, or tap Empty.</li>
+      <li><b>The view turns the wrong way</b>: in the 3D view, tap Settings, then Invert X or Invert Y.</li>
+      <li><b>The bed is too dark</b>: turn on the Lamp, in Settings, or tap Empty.</li>
       <li><b>The buttons hide the scene</b>: tap the crossed-out eye, above the arrows. Only the stick and the arrows stay; the same button brings everything back.</li>
       <li><b>Press and hold does nothing</b>: keep your finger still for about half a second on the scene, not on the stick, and not during the tour.</li>
       <li><b>“Copy blocked”</b>: select the text of the card by hand.</li>
@@ -2090,7 +2092,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
   </article>
 </section>
 <section id="regl" class="view" hidden>
-  <div class="gbar"><button type="button" id="reglBack" data-ta="back" aria-label="Back"><span data-t="home">Home</span></button><b data-t="reglBar">Fishing rules</b><div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div></div>
+  <div class="gbar"><button type="button" id="reglBack" data-ta="back" aria-label="Back"><span data-t="home">Home</span></button><b data-t="reglBar">Fishing rules</b><div class="langues"></div></div>
   <article data-lang="fr" lang="fr"><h1>Où la pêche est interdite</h1><p class="lead">Ce qui est en rouge sur la carte et dans la 3D, dit en mots.</p><p>Partout en Wallonie, sans qu'aucun panneau ne soit nécessaire, la pêche est interdite&nbsp;:</p><ul><li>dans les <b>écluses</b>&nbsp;;</li><li>dans les <b>passes à poissons</b> et les autres passages aménagés pour les poissons, et à moins de <b>50&nbsp;m</b> autour, sur toute la largeur de l'eau&nbsp;;</li><li>sur les <b>barrages et déversoirs</b>, et jusqu'à <b>50&nbsp;m en aval</b>, en eaux calmes&nbsp;;</li><li>du haut des <b>ponts et passerelles</b> qui enjambent les voies hydrauliques&nbsp;;</li><li>à moins de <b>50&nbsp;m d'un concours</b>, pendant le concours et les deux heures avant.</li></ul><p>S'y ajoutent des lieux nommés&nbsp;:</p><ul><li><b>Meuse, en aval du barrage de Lixhe</b>&nbsp;: en rive droite jusqu'à la limite avec la Flandre, en rive gauche jusqu'au croisement de la rue de Halle et du quai du barrage&nbsp;;</li><li><b>Ourthe</b>&nbsp;: entre le barrage et le pont de Nisramont, et en aval du barrage des Grosses Battes, à Angleur, jusqu'au pont des Grosses Battes&nbsp;;</li><li><b>Amblève</b>&nbsp;: à moins de 50&nbsp;m en aval de la cascade de Coo&nbsp;;</li><li><b>Semois</b>&nbsp;: à Bouillon, de la Vanne des Bains au pont de France, ainsi que sur le barrage à aiguilles et jusqu'à 50&nbsp;m en aval&nbsp;; sur toute la largeur, de 20&nbsp;m en amont de l'embouchure de la noue des Ilions jusqu'au pont de la N832 à Cugnon&nbsp;; et, du 1<sup>er</sup> samedi de mars au vendredi qui précède le 1<sup>er</sup> samedi de juin, en entrant dans le lit&nbsp;;</li><li><b>Ruisseau de Neufchâteau</b>&nbsp;: en aval du moulin Klepper, et dans la partie amont du lac de Neufchâteau, frayère comprise&nbsp;;</li><li>l'<b>île Monsin</b> (sauf le bord de l'esplanade Albert&nbsp;I<sup>er</sup>), les <b>noues</b> sauf celles de la Sambre et du Hemlot, les lacs de la <b>Gileppe</b> et d'<b>Eupen</b>, le <b>Ry de Rome</b>&nbsp;;</li><li>les <b>frayères</b> cartographiées par le SPW&nbsp;: sur la Meuse à Lanaye, Chokier, Maizeret, Moniat, au Colébi, à Hermeton-sur-Meuse et aux îles Dossay et de Bourie&nbsp;; sur la Mehaigne, à sa confluence avec la Meuse&nbsp;; sur la Semois, au Hanneton&nbsp;;</li><li>en zone d'eaux vives, les cours d'eau qui traversent un <b>bois soumis au régime forestier</b>, sauf les parties listées à l'annexe&nbsp;4 de l'arrêté.</li></ul><p>D'autres zones sont signalées sur place par un panneau.</p><p class="src">Sources&nbsp;: Maison wallonne de la pêche, page «&nbsp;Interdictions&nbsp;», mise à jour du 24&nbsp;juin 2026 (<a href="https://www.maisondelapeche.be/fr/pratiques-interdites">maisondelapeche.be</a>)&nbsp;; frayères et zones en rouge sur la carte et dans la 3D&nbsp;: SPW, carte de la législation sur la pêche, lue le 18&nbsp;décembre 2026.</p></article>
   <article data-lang="en" lang="en"><h1>Where fishing is banned</h1><p class="lead">What is red on the map and in the 3D view, put into words.</p><p>Everywhere in Wallonia, with no sign needed, fishing is banned:</p><ul><li>in <b>locks</b>;</li><li>in <b>fish passes</b> and the other ways built for fish, and less than <b>50&nbsp;m</b> around them, across the whole width of the water;</li><li>on <b>weirs and spillways</b>, and up to <b>50&nbsp;m downstream</b>, in slow waters;</li><li>from the top of <b>bridges and footbridges</b> over the waterways;</li><li>less than <b>50&nbsp;m from a competition</b>, while it lasts and for the two hours before.</li></ul><p>Named places are added:</p><ul><li><b>Meuse, downstream of the Lixhe dam</b>: on the right bank as far as the Flemish border, on the left bank as far as where rue de Halle meets the dam quay;</li><li><b>Ourthe</b>: between the dam and the Nisramont bridge, and downstream of the Grosses Battes dam, in Angleur, as far as the Grosses Battes bridge;</li><li><b>Amblève</b>: less than 50&nbsp;m downstream of the Coo waterfall;</li><li><b>Semois</b>: in Bouillon, from the Vanne des Bains to the Pont de France, and on the needle dam and up to 50&nbsp;m downstream; across the whole width, from 20&nbsp;m upstream of the mouth of the Ilions side channel to the N832 bridge in Cugnon; and, from the 1st Saturday of March to the Friday before the 1st Saturday of June, when wading into the riverbed;</li><li><b>Neufchâteau brook</b>: downstream of the Klepper mill, and in the upper part of the Neufchâteau lake, spawning ground included;</li><li><b>Monsin island</b> (except the edge of the Albert I esplanade), <b>side channels</b> except those of the Sambre and the Hemlot, the <b>Gileppe</b> and <b>Eupen</b> lakes, the <b>Ry de Rome</b>;</li><li>the <b>spawning grounds</b> mapped by the SPW: on the Meuse at Lanaye, Chokier, Maizeret, Moniat, the Colébi, Hermeton-sur-Meuse and the Dossay and Bourie islands; on the Mehaigne, where it joins the Meuse; on the Semois, at the Hanneton;</li><li>in fast-water areas, streams running through <b>woods under forest management</b>, except the parts listed in Annex&nbsp;4 of the decree.</li></ul><p>Other areas are signposted on site.</p><p class="src">Sources: Maison wallonne de la pêche, page “Interdictions”, updated 24 June 2026 (<a href="https://www.maisondelapeche.be/fr/pratiques-interdites">maisondelapeche.be</a>); spawning grounds and red areas on the map and in the 3D view: SPW, map of fishing legislation, read on 18 December 2026.</p></article>
 </section>
@@ -2112,7 +2114,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 .barre > *{pointer-events:auto}
 .barre .retour{flex:none;width:46px;height:46px;padding:0;border:0;background:none;color:var(--lit);display:grid;place-items:center;cursor:pointer}
 .barre h1{flex:1;min-width:0;margin:0 0 0 2px;font:600 17px/1.2 var(--ui);letter-spacing:-.012em;color:var(--lit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bascule{flex:none;display:flex}
+.bascule{flex:none;display:flex;margin-left:auto} .barre .langues{margin-right:-4px} .mesure .dit{text-wrap:balance}
 .bascule > *{min-width:44px;height:46px;padding:0 9px;border:0;background:none;display:grid;place-items:center;font:600 16.5px/1 var(--ui);color:var(--bas)}
 .bascule button{cursor:pointer}
 .bascule .ici{color:var(--lit);font-weight:800}
@@ -2324,7 +2326,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 .dit{margin:0;padding:0 19px 5px;font:400 14px/1.4 var(--ui);color:rgba(255,255,255,.93)} .dit b{font-weight:800} .dit.aide,.dit.regle{color:rgba(255,255,255,.80);font-size:12.5px}
 .actes{display:flex;gap:2px;padding:0 9px} .actes button{min-height:44px;padding:0 10px;font:600 15.5px/1 var(--ui);white-space:nowrap} .actes button.fort{color:var(--accent);font-weight:800}
 .profil{display:block;width:calc(100% - 38px);margin:3px 19px 4px;touch-action:none;cursor:ew-resize;filter:drop-shadow(0 1px 6px rgba(var(--nuit),.5))} .profil text{font:600 11.5px/1 var(--ui);fill:#f0eadc;paint-order:stroke;stroke:rgba(var(--nuit),.55);stroke-width:2.4px} .profil .lu{fill:#fff;font-size:12.5px}
-/* trois points */
+/* réglages de la 3D */
 .menu .sw{display:grid;grid-template-columns:1fr 1fr;padding:0 9px 4px}
 .menu .sw > button{min-width:0;min-height:44px;padding:3px 10px;text-align:left;display:grid;align-content:center;gap:1px}
 .menu .sw b{font:600 16px/1.15 var(--ui);letter-spacing:-.01em;color:#fff} .menu .sw small{font:400 12px/1.15 var(--ui);color:var(--bas)} .menu .sw small:empty,.menu .sw i{display:none}
@@ -2335,7 +2337,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
 @media (min-width:760px) and (min-height:521px){
   .vue{--bar:56px;--dock:76px} .barre{padding:0 16px 0 8px} .barre h1{font-size:19px} .bascule > *{font-size:17.5px;padding:0 12px}
   .dock{left:50%;right:auto;width:min(620px,calc(100% - 32px));transform:translateX(-50%)} .dock button{font-size:13.5px} .dock svg{width:26px;height:26px}
-  .laypanel{left:50%;right:auto;width:min(820px,calc(100% - 440px));min-width:min(560px,100%);transform:translateX(-50%)} .file{justify-content:safe center} .laykey,.dit,.opt .jour{text-align:center} .opt{width:min(560px,100%);margin:0 auto;box-sizing:border-box} .opt .jour{margin-left:0} .actes{justify-content:center} .menu .sw{grid-template-columns:repeat(4,auto);justify-content:center} .laykey{justify-items:center}
+  .laypanel{left:50%;right:auto;width:min(820px,calc(100% - 440px));min-width:min(560px,100%);transform:translateX(-50%)} .file{justify-content:safe center} .laykey,.dit,.opt .jour{text-align:center} .opt{width:min(560px,100%);margin:0 auto;box-sizing:border-box} .opt .jour{margin-left:0} .actes{justify-content:center} .menu .sw{grid-template-columns:repeat(3,auto);justify-content:center} .laykey{justify-items:center}
   #hud{left:24px} #hud dd{font-size:27px} #hud dd small{font-size:14px} #side{right:24px} #side button{font-size:17px;min-height:42px}
   #stick{left:32px;bottom:34px} #lift{right:26px;bottom:34px} #dive .nu,#dive.bare .nu{right:32px;bottom:150px} #dive.haut #stick,#dive.haut #lift,#dive.haut .nu{opacity:1;pointer-events:auto}
   #credit{font-size:10px} #titre{bottom:12vh} #caption,#diveRead{bottom:calc(var(--dock) + 96px);max-width:min(620px,calc(100% - 360px))}
@@ -2367,6 +2369,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <button class="retour" id="mapHome" type="button" aria-label="Back to the home screen" data-ta="backHome"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 3.500 6 10l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1 id="mapTitle"></h1>
     <nav class="bascule" aria-label="Views" data-ta="views"><span class="ici" aria-current="page" data-t="map">Map</span><button id="mapDive" type="button" aria-label="See it in 3D" data-ta="mapDive">3D</button></nav>
+    <div class="langues"></div>
   </header>
   <div id="mapFoot">
     <div class="rang">
@@ -2389,23 +2392,13 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
   <section id="mapCutP" class="laypanel coupe" hidden aria-label="Cross-section" data-ta="cut"></section>
   <section id="mapPanel" class="laypanel" hidden aria-label="Layers" data-ta="layers"></section>
   <section id="mapZonesP" class="laypanel zonepanel" hidden aria-label="Zones of interest" data-ta="zonesH"></section>
-  <section id="mapMoreP" class="laypanel menu" hidden aria-label="More" data-ta="more">
-    <div class="sw">
-      <button id="mapLines" type="button" role="switch" aria-checked="false"><b data-t="linesB">Contour lines</b><small data-t="linesS">every 0.5 m</small><i></i></button>
-      <button id="mapInfo" type="button"><b data-t="info">Sources &amp; limits</b></button>
-      <button id="mapGuide" type="button"><b data-t="homeGuide">How to use this page</b></button>
-      <button id="mapRegl" type="button"><b data-t="homeRegl">Fishing rules</b></button>
-      <button data-reach="amont" type="button" hidden><b></b><small></small></button>
-      <button data-reach="aval" type="button" hidden><b></b><small></small></button>
-      <div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
-    </div>
-  </section>
+  <section id="mapMesP" class="laypanel mesure" hidden aria-label="Measure" data-ta="mes"><p class="dit lecture" role="status"></p><p class="dit aide"></p><div class="actes"><button id="mesEfface" type="button" data-t="mesEfface">Clear</button></div></section>
   <nav id="mapDock" class="dock" aria-label="Tools" data-ta="tools">
     <button id="mapPits" type="button" aria-expanded="false" aria-controls="mapPitsP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h4.500c2.500 0 2.200 9 5.500 9s3-9 5.500-9H22"/><path d="M8.300 12.300h7.400" stroke-width="1.500"/></svg><span data-t="pits">Pits</span></button>
     <button id="mapZones" type="button" aria-expanded="false" aria-controls="mapZonesP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10c3-5 6 2 9-2.500S18 9 21 5.500"/><path d="M3 15c3-5 6 2 9-2.500s6 1.500 9-2"/><path d="M3 20c3-5 6 2 9-2.500s6 1.500 9-2"/></svg><span data-t="zonesBtn">Zones</span></button>
     <button id="mapLay" type="button" aria-expanded="false" aria-controls="mapPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500 21 8l-9 4.500L3 8z"/><path d="M3.500 12.500 12 16.800l8.500-4.300M3.500 16.500 12 20.800l8.500-4.300"/></svg><span data-t="layers">Layers</span></button>
     <button id="mapCut" type="button" aria-expanded="false" aria-controls="mapCutP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14h18"/><path d="M6.500 8c3 .5 3.500 7 6.500 7s4-4.500 7-5"/></svg><span data-t="cut">Section</span></button>
-    <button id="mapMore" type="button" aria-expanded="false" aria-controls="mapMoreP"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="lu-seul" data-t="more">More</span></button>
+    <button id="mapMes" type="button" aria-expanded="false" aria-controls="mapMesP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 16.500 16.500 2.500l5 5-14 14z"/><path d="M6.300 12.700l2.300 2.300M9.600 9.400l2.300 2.300M12.900 6.100l2.300 2.300"/></svg><span data-t="mes">Measure</span></button>
   </nav>
   <button id="mapHide" class="nu" type="button" aria-label="Hide all"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.8"/><path class="barre" d="M4.500 3.500l15 17"/></svg></button>
 </section>
@@ -2417,6 +2410,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
     <button class="retour" id="bHome" type="button" aria-label="Back to the home screen" data-ta="backHome"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 3.500 6 10l6.500 6.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <h1 id="hudTitle"></h1>
     <nav class="bascule" aria-label="Views" data-ta="views"><button id="bMap" type="button" data-t="map">Map</button><span class="ici" aria-current="page">3D</span></nav>
+    <div class="langues"></div>
   </header>
   <section id="hud" aria-live="off">
     <dl>
@@ -2446,7 +2440,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
   <section id="divePitsP" class="laypanel fosses" hidden aria-label="Pits" data-ta="pits"></section>
   <section id="divePanel" class="laypanel" hidden aria-label="Layers" data-ta="layers"></section>
   <section id="diveZonesP" class="laypanel zonepanel" hidden aria-label="Zones of interest" data-ta="zonesH"></section>
-  <section id="diveMoreP" class="laypanel menu" hidden aria-label="More" data-ta="more">
+  <section id="diveMoreP" class="laypanel menu" hidden aria-label="Settings" data-ta="reglages">
     <div class="sw" id="tools" role="group" aria-label="View settings" data-ta="toolsAria">
       <button id="bTour0" type="button" hidden><b data-t="tour0">Tour from the start</b></button>
       <button id="bTop" type="button"><b data-t="top">Overview</b><small data-t="topS">from high up</small></button>
@@ -2454,18 +2448,13 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
       <button id="bLamp" type="button" role="switch" aria-checked="false"><b data-t="lamp">Lamp</b><i></i></button>
       <button id="bInvertX" type="button" role="switch" aria-checked="false"><b></b><small data-t="invertXS">look left and right</small><i></i></button>
       <button id="bInvert" type="button" role="switch" aria-checked="false"><b></b><small data-t="invertYS">look up and down</small><i></i></button>
-      <button id="bInfo" type="button"><b data-t="info">Sources &amp; limits</b></button>
-      <button id="bGuide" type="button"><b data-t="homeGuide">How to use this page</b></button>
-      <button data-reach="amont" type="button" hidden><b></b><small></small></button>
-      <button data-reach="aval" type="button" hidden><b></b><small></small></button>
-      <div class="langues" role="group" aria-label="Language" data-ta="language"><button type="button" data-lang="fr" lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button></div>
     </div>
   </section>
   <nav id="diveDock" class="dock" aria-label="Tools" data-ta="tools">
     <button id="bPits" type="button" aria-expanded="false" aria-controls="divePitsP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h4.500c2.500 0 2.200 9 5.500 9s3-9 5.500-9H22"/><path d="M8.300 12.300h7.400" stroke-width="1.500"/></svg><span data-t="pits">Pits</span></button>
     <button id="bZones" type="button" aria-expanded="false" aria-controls="diveZonesP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10c3-5 6 2 9-2.500S18 9 21 5.500"/><path d="M3 15c3-5 6 2 9-2.500s6 1.500 9-2"/><path d="M3 20c3-5 6 2 9-2.500s6 1.500 9-2"/></svg><span data-t="zonesBtn">Zones</span></button>
     <button id="bLay" type="button" aria-expanded="false" aria-controls="divePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500 21 8l-9 4.500L3 8z"/><path d="M3.500 12.500 12 16.800l8.500-4.300M3.500 16.500 12 20.800l8.500-4.300"/></svg><span data-t="layers">Layers</span></button>
-    <button id="bMore" type="button" aria-expanded="false" aria-controls="diveMoreP"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="lu-seul" data-t="more">More</span></button>
+    <button id="bMore" type="button" aria-expanded="false" aria-controls="diveMoreP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h9M18.500 7H21M3 17h2.500M12 17h9"/><circle cx="15.200" cy="7" r="2.700"/><circle cx="8.800" cy="17" r="2.700"/></svg><span data-t="reglages">Settings</span></button>
   </nav>
   <button id="bHide" class="nu" type="button" aria-label="Hide all"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.8"/><path class="barre" d="M4.500 3.500l15 17"/></svg></button>
   <div id="titre" hidden aria-live="polite"><b></b><span></span></div>
@@ -2524,6 +2513,7 @@ html[lang="fr"] #guide article[data-lang="en"],html[lang="en"] #guide article[da
   <p id="gpsMsg" role="status"></p>
 </section>
 
+<script src="menu.js"></script><script src="aide.js"></script><script src="mesurer.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="today.js"></script>
 <script>
@@ -2618,7 +2608,7 @@ const TEXT = {
     napInfo: "Three layers of water, at the surface, mid-depth and near the bottom, on one scale, so the bottom looks slower. Tick one or more. Streaks move faster where the flow is stronger and turn back in return currents; at the surface, boils push them sideways; no figures are shown.",
     tools: "Tools",
     back: "Back",
-    more: "More",
+    reglages: "Settings", mes: "Measure", mesEfface: "Clear", mesDit: "Put your finger on the bank, then drag to the place you are aiming at.", mesSuite: "Now tap the place you are aiming at.", mesFait: "Drag an end to adjust it. Two fingers move the map.", mesFond: d => d + " deep there.",
     method: "Where it comes from, and its limits",
     hideAllS: "the map alone",
     hideAllS3: "the view, the stick, the arrows",
@@ -2742,7 +2732,7 @@ const TEXT = {
     napInfo: "Trois nappes, en surface, à mi-hauteur et près du fond, sur une même échelle : le fond paraît donc plus lent. Cochez-en une ou plusieurs. Les traits vont plus vite là où le courant est plus fort et se retournent dans les contre-courants ; en surface, les bouillons les poussent de côté ; aucun chiffre n'est affiché.",
     tools: "Outils",
     back: "Retour",
-    more: "Plus",
+    reglages: "Réglages", mes: "Mesurer", mesEfface: "Effacer", mesDit: "Posez le doigt sur le bord, puis glissez jusqu'à l'endroit visé.", mesSuite: "Touchez maintenant l'endroit visé.", mesFait: "Glissez un bout pour l'ajuster. Deux doigts déplacent la carte.", mesFond: d => d + " de fond à l'arrivée.",
     method: "D'où ça vient, et les limites",
     hideAllS: "la carte seule",
     hideAllS3: "la vue, la manette, les flèches",
@@ -2853,7 +2843,6 @@ function setLang(to, keep){
   for(const e of document.querySelectorAll("[data-tn]")) e.lastChild.nodeValue = txt(e.dataset.tn);      // the text that follows an icon
   for(const e of document.querySelectorAll("[data-ta]")) e.setAttribute("aria-label", txt(e.dataset.ta));
   for(const e of document.querySelectorAll("[data-tl]")) e.alt = txt(e.dataset.tl);
-  for(const b of document.querySelectorAll(".langues button")) b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
   for(const f of REPAINT) f();
 }
 
@@ -2925,9 +2914,6 @@ function guidePart(p){                         // two guides, the map and the 3D
   for(const b of g.querySelectorAll(".gchoix [data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === p));
 }
 $("goGuide3d").addEventListener("click", e => { e.preventDefault(); guidePart("3d"); fromGuide = "3d"; go("guide"); $("guide").scrollTop = 0; });
-$("bGuide").onclick = () => { guidePart("3d"); fromGuide = "3d"; go("guide"); $("guide").scrollTop = 0; };
-$("mapGuide").onclick = () => { guidePart("carte"); fromGuide = "map"; go("guide"); $("guide").scrollTop = 0; };
-$("mapRegl").onclick = () => { fromGuide = "map"; go("regl"); $("regl").scrollTop = 0; };
 $("goRegl").addEventListener("click", e => { e.preventDefault(); fromGuide = "home"; go("regl"); $("regl").scrollTop = 0; });     // the fishing rules tab: to be written with the author
 $("reglBack").addEventListener("click", () => go(fromGuide));
 REPAINT.push(() => {                             // the names that come with the data of the spot
@@ -2939,9 +2925,16 @@ for(const b of document.querySelectorAll("[data-reach]")){      // the reaches n
   b.hidden = false; b.onclick = () => goReach(to.id); const k = b.dataset.reach, word = META.sens !== 0 ? k : to.bief === me.bief ? k + "Part" : k + "Bief";      // no upstream nor downstream on a summit reach: previous and next
   REPAINT.push(() => { b.firstElementChild.textContent = txt(word); b.lastElementChild.textContent = to[lang]; });
 }
-for(const b of document.querySelectorAll(".langues button")) b.onclick = () => setLang(b.dataset.lang, true);
+/* The three dots, top right on every screen (menu.js): language, help, manual, regulations. The help comes from the manual (aide.js); under it, what belongs to this page. */
+const fromHere = () => { if(view === "map" || view === "3d" || view === "home") fromGuide = view; };
+SP.poser({ page: "namur", dans: document.querySelectorAll(".langues"), aide: window.AIDE,
+  lignes: l => { const me = REACHES.find(q => q.id === HERE); return me ? ["amont", "aval"].map(k => { const to = REACHES.find(q => q.id === me[k]); return to && [TEXT[l][META.sens !== 0 ? k : to.bief === me.bief ? k + "Part" : k + "Bief"], to[l], () => goReach(to.id)]; }).filter(Boolean) : []; },      // the reaches next door, only when they are ready
+  suite: l => [[l === "fr" ? "Mode d’emploi détaillé de cette vue" : "Detailed guide to this view", "", () => { guidePart(view === "3d" ? "3d" : "carte"); fromHere(); go("guide"); $("guide").scrollTop = 0; }],
+    [l === "fr" ? "Où la pêche est interdite" : "Where fishing is banned", "", () => { fromHere(); go("regl"); $("regl").scrollTop = 0; }],
+    [l === "fr" ? "Sources et limites" : "Sources and limits", "", infoOpen]] });
 if($("absentGo")) $("absentGo").onclick = () => go("home");
-for(const b of document.querySelectorAll("#guide .langues button")) b.onclick = () => {                 // the guide keeps the reader on the same part, in the other language
+for(const b of document.querySelectorAll(".sp-lgs button")) b.onclick = () => {                 // the guide keeps the reader on the same part, in the other language
+  if(view !== "guide"){ setLang(b.dataset.lang, true); return; }
   const g = $("guide"), from = lang, to = b.dataset.lang, top = g.getBoundingClientRect().top + 80; if(to === from) return;
   let here = null; for(const h of g.querySelectorAll('article.' + (g.classList.contains("p3d") ? "g3d" : "gcarte") + '[data-lang="' + from + '"] h2[id]')) if(h.getBoundingClientRect().top <= top) here = h.id;
   setLang(to, true);
@@ -3151,17 +3144,19 @@ function mapBind(cv){
   const pts = new Map(); let pinch = null, travel = 0, lastTap = 0;
   const at = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
   const two = () => { const [a, b] = [...pts.values()]; return {x:(a.x+b.x)/2, y:(a.y+b.y)/2, d:Math.max(1, Math.hypot(a.x-b.x, a.y-b.y))}; };
-  cv.addEventListener("pointerdown", e => { try{ cv.setPointerCapture(e.pointerId); }catch(_){} MAP.fly = null; MAP.all = false; pts.set(e.pointerId, at(e)); travel = 0; pinch = pts.size === 2 ? two() : null; if(pts.size === 1){ const q = at(e); cutGrab(q.x, q.y); } else CUT.drag = null; cv.classList.add("drag"); e.preventDefault(); });
+  cv.addEventListener("pointerdown", e => { try{ cv.setPointerCapture(e.pointerId); }catch(_){} MAP.fly = null; MAP.all = false; pts.set(e.pointerId, at(e)); travel = 0; pinch = pts.size === 2 ? two() : null; if(pts.size === 1){ const q = at(e); if(MES.ouvert) MES.saisir(q.x, q.y); else cutGrab(q.x, q.y); } else { CUT.drag = null; if(MES.ouvert) MES.lacher(); } cv.classList.add("drag"); e.preventDefault(); });
   cv.addEventListener("pointermove", e => {
     const p = pts.get(e.pointerId), q = at(e);
     if(LP.fired) return;                         // a long press has just given a GPS position: the finger no longer moves the map
-    if(!p){ if(e.pointerType === "mouse" && !(MAP.probe && MAP.probe.pin) && !CUT.on && !pitAt(q.x, q.y)) mapProbe(q.x, q.y); return; }      // a pinned reading waits for the next click
+    if(!p){ if(e.pointerType === "mouse" && !(MAP.probe && MAP.probe.pin) && !CUT.on && !MES.ouvert && !pitAt(q.x, q.y)) mapProbe(q.x, q.y); return; }      // a pinned reading waits for the next click
+    if(MES.ouvert && pts.size === 1){ travel += Math.abs(q.x - p.x) + Math.abs(q.y - p.y); p.x = q.x; p.y = q.y; if(travel > 6) MES.tirer(q.x, q.y); return; }      // one finger draws the line, two move the map
     if(CUT.drag && pts.size === 1){ travel += Math.abs(q.x - p.x) + Math.abs(q.y - p.y); p.x = q.x; p.y = q.y; cutPull(q.x, q.y); return; }
     if(pts.size === 1){ MAP.cx -= (q.x - p.x)/MAP.s; MAP.cy -= (q.y - p.y)/MAP.s; travel += Math.abs(q.x - p.x) + Math.abs(q.y - p.y); p.x = q.x; p.y = q.y; mapChanged(); }
     else if(pts.size === 2 && pinch){ p.x = q.x; p.y = q.y; const n = two(); mapZoom(pinch.x, pinch.y, n.d/pinch.d);
       MAP.cx -= (n.x - pinch.x)/MAP.s; MAP.cy -= (n.y - pinch.y)/MAP.s; pinch = n; travel += 9; mapChanged(); }
   });
   const end = e => { const p = pts.get(e.pointerId); if(!p) return; pts.delete(e.pointerId); pinch = null; const pulled = CUT.drag; if(!pts.size){ cv.classList.remove("drag"); CUT.drag = null; }
+    if(MES.ouvert){ if(!pts.size) MES.relacher(p.x, p.y, { annule: e.type !== "pointerup", toucher: travel <= 6 }); return; }
     if(e.type === "pointerup" && travel < 7 && !pts.size && !LP.fired && !pulled){ const now = performance.now(), hit = pitAt(p.x, p.y);
       if(now - lastTap < 320){ mapZoom(p.x, p.y, 2); lastTap = 0; return; } lastTap = now;
       if(CUT.on){ const i = Math.round(MAP.cx + (p.x - MAP.vw/2)/MAP.s), j = Math.round(MAP.cy + (p.y - MAP.vh/2)/MAP.s); if(i >= 0 && j >= 0 && i < W && j < HH && MAP.data.M[cel(i, j)]) cutShow(true, {i, j}); }      // section on: a tap moves the line there
@@ -3173,7 +3168,6 @@ function mapBind(cv){
   $("mapIn").onclick = () => mapZoom(MAP.vw/2, MAP.vh/2, 1.7);
   $("mapOut").onclick = () => mapZoom(MAP.vw/2, MAP.vh/2, 1/1.7);
   $("mapFit").onclick = () => { probeOff(); MAP.fly = null; mapFit(); };
-  $("mapLines").onclick = () => mapLines(!MAP.lines);
   const bare = on => {                           // "…": the map alone, on the whole screen; the same button brings everything back
     const atFit = Math.abs(MAP.s - MAP.fit) < 1e-6;
     MAP.bare = on; $("map").classList.toggle("bare", on); paintBare();
@@ -3191,10 +3185,10 @@ function mapBind(cv){
     e.preventDefault(); });
 }
 function mapLines(on){
-  MAP.lines = on; $("mapLines").setAttribute("aria-checked", on ? "true" : "false");
+  MAP.lines = on; layPaint();
   paintLines(); mapChanged();
 }
-function paintLines(){ $("mapLines").setAttribute("aria-checked", MAP.lines ? "true" : "false"); }
+function paintLines(){ const b = $("mapLines"); if(b){ b.textContent = txt("linesB"); b.setAttribute("aria-checked", MAP.lines ? "true" : "false"); } }
 
 /* ---------- 4. 3D: shaders ---------- */
 const TOP = TL ? clamp(0.42*Math.max(W*CX, HH*CZ), 260, 900) : 260;      // how high one can fly (m); a whole reach is seen from higher, moves faster and has a thinner haze
@@ -4408,7 +4402,7 @@ function layPaint(){                             // the words, the sentence unde
   for(const u of document.querySelectorAll(".opt [data-rg]")) u.textContent = txt("rows")[u.dataset.rg];
   for(const b of document.querySelectorAll(".laypanel .simu")) b.lastElementChild.textContent = txt("simu");
   const zoned = !!(zs || LAY.on.carnassiers || LAY.on.cisaillement); for(const id of ["mapZones", "bZones"]) $(id).classList.toggle("on", zoned);
-  for(const id of ["mapLay", "bLay"]) $(id).classList.toggle("on", ["courant", "reglementation", "egouts", "bassins"].some(i => LAY.on[i]));
+  for(const id of ["mapLay", "bLay"]) $(id).classList.toggle("on", ["courant", "reglementation", "egouts", "bassins"].some(i => LAY.on[i]) || (id === "mapLay" && MAP.lines)); paintLines();
   const need = { debit: true, courant: LAY.on.courant, traits: LAY.on.courant && LAY.dessin !== "lignes", carnassiers: LAY.on.carnassiers };
   for(const g of document.querySelectorAll(".laypanel [data-si]")) if(g.dataset.si in need) g.hidden = !need[g.dataset.si];      // an option shows only when its layer does
   const speed = !!(LAYERS.lignes && LAY.on.courant && LAY.dessin === "lignes"); if($("mapLegend").classList.contains("vitesse") !== speed) $("mapLegend").classList.toggle("vitesse", speed);      // the colours of the map are then those of the speed, not of the depth
@@ -4437,20 +4431,20 @@ function sheetFit(){                             // how tall the open strip is: 
     V.classList.toggle("tiroir", !!P); V.style.setProperty("--tir", Math.round(h) + "px"); V.classList.toggle("haut", h > Math.max(120, (V.clientHeight || innerHeight)*0.24));
     if(v === "dive" && !V.hidden){ const side = $("bAna").hidden ? $("bTour") : $("bAna"), base = $("diveDock").getBoundingClientRect().top - h, low = side.getBoundingClientRect().bottom; V.classList.toggle("serre", !!P && innerHeight > innerWidth && base - (V.classList.contains("haut") ? 0 : 170) < low); } }
 }
-const PANEL_BTN = { mapPitsP: "mapPits", mapCutP: "mapCut", mapPanel: "mapLay", mapZonesP: "mapZones", mapMoreP: "mapMore", divePitsP: "bPits", divePanel: "bLay", diveZonesP: "bZones", diveMoreP: "bMore" };
-const SHEETS = { map: ["mapPitsP", "mapCutP", "mapPanel", "mapZonesP", "mapMoreP"], dive: ["divePitsP", "divePanel", "diveZonesP", "diveMoreP"] };
+const PANEL_BTN = { mapPitsP: "mapPits", mapCutP: "mapCut", mapPanel: "mapLay", mapZonesP: "mapZones", mapMesP: "mapMes", divePitsP: "bPits", divePanel: "bLay", diveZonesP: "bZones", diveMoreP: "bMore" };
+const SHEETS = { map: ["mapPitsP", "mapCutP", "mapPanel", "mapZonesP", "mapMesP"], dive: ["divePitsP", "divePanel", "diveZonesP", "diveMoreP"] };
 function layOpen(pid, open){                      // one strip at a time in each view, standing on the buttons at the bottom
   const P = $(pid), B = $(PANEL_BTN[pid]); if(!P || P.hidden === !open) return;
   if(open){ for(const id of pid.startsWith("map") ? SHEETS.map : SHEETS.dive) if(id !== pid) layOpen(id, false); if(pid.startsWith("map")) probeOff(); else $("intro").hidden = true; }
   P.hidden = !open; if(B) B.setAttribute("aria-expanded", open ? "true" : "false"); P.scrollTop = 0; sheetFit();
   if(open){ if((pid.endsWith("ZonesP") || pid.endsWith("Panel")) && !LAY.ready && !LAY.failed) layLoad(); const f = P.querySelector('.file [aria-checked="true"]'); if(f && f.offsetLeft > P.clientWidth*0.7) f.parentElement.scrollLeft = f.offsetLeft - 60; }
-  if(pid === "mapCutP") cutShow(open); if(!open && MAP.all && view === "map" && MAP.ready && !SHEETS.map.some(id => !$(id).hidden)) mapFly(fitFrame()); if(open && P._fit) P._fit(); if(open && P.classList.contains("fosses")){ pitShow(true); pitPaint(); if(pid === "mapPitsP" && PIT.list && MAP.ready) mapFly(PIT.sel ? pitFrame(PIT.list[PIT.sel - 1]) : allFrame()); if(pid === "divePitsP" && PIT.list && PIT.list.length && S.ready && !PIT.sel && S.eyes > 36 && !TOUR.on){ hands(); goTo(pitsView(), 2.4); } }
+  if(pid === "mapCutP") cutShow(open); if(pid === "mapMesP") mesShow(open); if(!open && MAP.all && view === "map" && MAP.ready && !SHEETS.map.some(id => !$(id).hidden)) mapFly(fitFrame()); if(open && P._fit) P._fit(); if(open && P.classList.contains("fosses")){ pitShow(true); pitPaint(); if(pid === "mapPitsP" && PIT.list && MAP.ready) mapFly(PIT.sel ? pitFrame(PIT.list[PIT.sel - 1]) : allFrame()); if(pid === "divePitsP" && PIT.list && PIT.list.length && S.ready && !PIT.sel && S.eyes > 36 && !TOUR.on){ hands(); goTo(pitsView(), 2.4); } }
 }
 function simuOpen(P, open){ const b = P.querySelector(".simu"), o = P.querySelector(".opt"); if(!b || !o) return; o.hidden = !open; b.setAttribute("aria-expanded", open ? "true" : "false"); P.classList.toggle("simul", open); sheetFit(); }
+function infoOpen(){ $("intro").hidden = true; for(const id of SHEETS.map.concat(SHEETS.dive)) layOpen(id, false); $("info").hidden = false; $("info").scrollTop = 0; }
 function sheetsBind(){                           // the buttons at the bottom: a strip, or for the pits what they show on the map and in the river
   for(const [pid, bid] of Object.entries(PANEL_BTN)){ const B = $(bid), P = $(pid); if(!B || !P) continue;
     B.onclick = () => { if(P.classList.contains("fosses")){ if(PIT.on && P.hidden){ pitShow(false); return; } if(!P.hidden){ layOpen(pid, false); return; } } layOpen(pid, P.hidden); }; }
-  const info = () => { $("intro").hidden = true; for(const id of SHEETS.map.concat(SHEETS.dive)) layOpen(id, false); $("info").hidden = false; $("info").scrollTop = 0; }; $("bInfo").onclick = $("mapInfo").onclick = info;
   $("bCloseInfo").onclick = $("bShutInfo").onclick = () => { $("info").hidden = true; };
 }
 function rowOf(box, si, key){ const r = document.createElement("div"); r.className = "rg"; if(si) r.dataset.si = si; r.innerHTML = '<u data-rg="' + key + '"></u>'; box.appendChild(r); return r; }
@@ -4471,6 +4465,7 @@ function layBuildPanels(){                       // first level: words to touch.
     P.innerHTML = '<div class="file" role="group" data-ta="layers"></div><div class="laykey" data-de="' + (zoned ? "couches" : "tout") + '" role="status"></div><div class="opt" hidden></div>';
     const file = P.querySelector(".file"), opt = P.querySelector(".opt");
     for(const id of LAYER_IDS) if(!OUT.includes(id) && !(zoned && (id === "carnassiers" || (id === "cisaillement" && ZONES.some(z => z.cle === id))))) word(file, id);
+    if(pid === "mapPanel"){ const b = document.createElement("button"); b.id = "mapLines"; b.type = "button"; b.setAttribute("role", "switch"); b.onclick = () => mapLines(!MAP.lines); file.appendChild(b); }      // contour lines, on the flat map only
     if(simu || OUT.length){ file.insertAdjacentHTML("beforeend", SIMU);
       for(const part of PANEL_PARTS) part.build(opt);
       if(LAYERS.courant) group(opt, "courant", "dessin", "dessin", (LAYERS.lignes ? ["traits", "lignes"] : ["traits", "fleches"]).map(d => ["dessin", d]), dessinSet);      // streaks or streamlines
@@ -4527,7 +4522,7 @@ function layMapInit(cv){
   LAY.zoneCv = document.createElement("canvas"); LAY.zoneCv.width = W2; LAY.zoneCv.height = H2; LAY.zoneCtx = LAY.zoneCv.getContext("2d");
   LAY.dot = dotSprite("232,32,24", "105,0,0"); LAY.cisDot = dotSprite("255,205,0", "70,48,0");
   let down = null;                               // long press and taps: listened to beside the gestures of the map
-  cv.addEventListener("pointerdown", e => { if(down){ lpCancel(); down = null; return; } if(CUT.drag) return; down = {x: e.clientX, y: e.clientY, t: performance.now()}; lpArm(e, "map"); });
+  cv.addEventListener("pointerdown", e => { if(down){ lpCancel(); down = null; return; } if(CUT.drag || MES.ouvert) return; down = {x: e.clientX, y: e.clientY, t: performance.now()}; lpArm(e, "map"); });
   cv.addEventListener("pointermove", lpMove);
   const end = e => { lpCancel(); const d0 = down; down = null;
     if(!d0 || e.type !== "pointerup" || LP.fired || performance.now() - d0.t > 350 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) >= 8) return;
@@ -4650,7 +4645,7 @@ function layMapDraw(){
   else P2.m = 0;
   lig2d(x);                                      // streamlines: still paths, coloured by speed (section 15)
   pit2d(x); cut2d(x);                            // the pits and the section, over the rest (section 16)
-  here2d(x);
+  here2d(x); MES.tracer(x, MAP.vw, MAP.vh, MAP.pad.t);
   const cross = (sx, sy, ink) => { for(const [col, wide] of [["rgba(255,255,255,.92)", 3.6], [ink, 1.3]]){ x.strokeStyle = col; x.lineWidth = wide; x.beginPath(); x.moveTo(sx - 9, sy); x.lineTo(sx + 9, sy); x.moveTo(sx, sy - 9); x.lineTo(sx, sy + 9); x.stroke(); } };
   x.lineCap = "butt";
   if(GPS.p && !GPS.wp) cross((GPS.p.i - MAP.cx)*MAP.s + MAP.vw/2, (GPS.p.j - MAP.cy)*MAP.s + MAP.vh/2, "#b45309");      // the spot just pointed at, while its sheet is open
@@ -5574,6 +5569,16 @@ function pitAt(sx, sy){                          // the pit under the finger: it
   let best = 22, hit = null; for(const p of PIT.list){ if(LAY.ctx.isPointInPath){ LAY.ctx.save(); LAY.ctx.setTransform(1, 0, 0, 1, 0, 0); const on = LAY.ctx.isPointInPath(p.path, i, j, "evenodd"); LAY.ctx.restore(); if(on) return p; } const q = Math.hypot((p.i - i)*MAP.s, (p.j - j)*MAP.s); if(q < best){ best = q; hit = p; } }
   return hit;
 }
+/* Measure: a straight line and its length, to know whether a place is within casting distance from the bank. The same tool as on the map of Wallonia (mesurer.js). */
+const MES = Mesure({ ecran: p => [(p.i - MAP.cx)*MAP.s + MAP.vw/2, (p.j - MAP.cy)*MAP.s + MAP.vh/2], monde: (x, y) => ({ i: MAP.cx + (x - MAP.vw/2)/MAP.s, j: MAP.cy + (y - MAP.vh/2)/MAP.s }), metres: (a, b) => Math.hypot((b.i - a.i)*CX, (b.j - a.j)*CZ), langue: () => lang, change: () => { mesPaint(); if(MAP.ready) mapChanged(); } });
+function mesShow(on){ if(MES.ouvert === !!on) return; if(on) probeOff(); MES.ouvrir(!!on); $("mapMes").classList.toggle("on", MES.ouvert); }
+function mesPaint(){
+  const P = $("mapMesP"); if(P.hidden) return; const b = MES.b, i = b ? Math.round(b.i) : -1, j = b ? Math.round(b.j) : -1, wet = b && DATA && i >= 0 && j >= 0 && i < W && j < HH && DATA.M[cel(i, j)];      // the depth at the far end, where the bed was surveyed
+  const say = MES.texte ? "<b>" + esc(MES.texte) + "</b>." + (wet ? " " + esc(txt("mesFond")(m1(-DATA.H[cel(i, j)]))) : "") : esc(txt(MES.a ? "mesSuite" : "mesDit")), el = P.querySelector(".lecture"); if(el.innerHTML !== say) el.innerHTML = say;
+  const help = MES.b ? txt("mesFait") : ""; if(P.querySelector(".aide").textContent !== help) P.querySelector(".aide").textContent = help; P.querySelector(".aide").hidden = !help; $("mesEfface").parentElement.hidden = !MES.a; sheetFit();
+}
+$("mesEfface").onclick = () => MES.effacer();
+REPAINT.push(mesPaint);
 /* Section: tap the water, the line crosses there by the shortest way; pull an end to turn it. */
 function cutShow(on, at){
   if(on && !DATA) return; CUT.on = !!on; CUT.drag = null; CUT.k = -1;
@@ -5671,7 +5676,7 @@ async function diveOpen(){
   };
   requestAnimationFrame(loop);
 }
-if(window.__TEST__) window.__map__ = { MAP, draw: mapDraw, fit: mapFit, zoom: mapZoom, lines: mapLines, probe: mapProbe, PIT, PITR, CUT, pitShow, pitSelect, pitAt, cutShow, cutEnds, cutBest: (i, j) => cutBest(DATA, i, j), height: (i, j) => DATA.M[cel(i, j)] ? -DATA.H[cel(i, j)] : null };
+if(window.__TEST__) window.__map__ = { MAP, draw: mapDraw, fit: mapFit, zoom: mapZoom, lines: mapLines, probe: mapProbe, PIT, PITR, CUT, MES, pitShow, pitSelect, pitAt, cutShow, cutEnds, cutBest: (i, j) => cutBest(DATA, i, j), height: (i, j) => DATA.M[cel(i, j)] ? -DATA.H[cel(i, j)] : null };
 layStart();
 setLang(firstLang());
 show(viewOf(location.hash.slice(1)) || "home");

@@ -13,6 +13,7 @@ Code de sortie 0 = tous les contrôles sont bons ; 1 = lire la ligne « ÉCHEC �
 
 À la fin d'une série : `--etape page` sur CHAQUE bief (la page d'avant peut avoir d'anciens mots, ou l'ancien axe du SPW, à ne pas publier),
 puis copier les 20 images du mode d'emploi : `cp ../site/guide-*.jpg SITE/`.
+Depuis le 25/12/2026, la page a aussi besoin de `menu.css`, `menu.js`, `aide.js` et `mesurer.js` à côté d'elle (voir `outils/README.md`, changements du 25/12/2026).
 
 ## Entrées
 - Relevé `/home/claude/spw/tif/BATHY_50CM_ALTITUDE_DNG.tif`.

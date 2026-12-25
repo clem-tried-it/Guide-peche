@@ -17,6 +17,8 @@ Page d'entrée du réseau : toute la Wallonie vue du ciel, le fond relevé par l
 
 - Une version publiée tient 512 fichiers au plus, et un envoi 256 chemins (ajouts et retraits confondus) : d'où les planches de `atlas.py`.
 - Ajouter une 3D : une ligne dans `page/lieux3d.js`.
+- `menu.css`, `menu.js`, `aide.js` et `mesurer.js` (menu à trois points, aide, outil Mesurer) sont communs à toutes les pages : ils se fabriquent sur la branche `debits`
+  (`python3 sources/commun/artefacts.py DOSSIER`) et se publient avec la page, qui ne démarre pas sans eux.
 - `axes.py` : les tracés du service VOIESNAVIGABLES du SPW servent seulement à savoir où chercher ; ils ne sont ni publiés ni gardés ici. La ligne affichée passe au milieu de l'eau relevée (`donnees/lignes_releve.json`).
 - `relief.py plans` : sans lui, chaque voie a son fond médian et la couleur invente une marche à l'embouchure (vu à Blaton et à Namur). Avec lui, le bief de Namur retrouve 73,93 m, contre 73,92 m sur la page de la confluence.
 

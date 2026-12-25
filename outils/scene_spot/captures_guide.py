@@ -96,8 +96,8 @@ def vers_confluence(p, k=2.4):
 def carte(nav, locale, code):
     p = page(nav, locale, "map")
     p.pg.wait_for_timeout(500)
-    photo(p, "carte", code, presents(p, [("#mapHome", 1, "angle", False, 20), ("#mapHead .bascule", 2, "l", False), ("#mapScale", 3, "t", False), ("#mapLegend", 4, "t", False),
-                             *bandeau(("#mapPits", 5), ("#mapZones", 6), ("#mapLay", 7), ("#mapCut", 8), ("#mapMore", 9)), ("#mapHide", 10, "l", False)]))
+    photo(p, "carte", code, presents(p, [("#mapHome", 1, "angle", False, 20), ("#mapHead .bascule", 2, "tr", False, 18), ("#mapScale", 3, "t", False), ("#mapLegend", 4, "t", False),
+                             *bandeau(("#mapPits", 5), ("#mapZones", 6), ("#mapLay", 7), ("#mapCut", 8), ("#mapMes", 9)), ("#mapHead .sp-points", 10, "tr", False, 18), ("#mapHide", 11, "l", False), ("#mapHead .traque", 12, "b", False)]))
     erreurs = p.erreurs
     p.fermer()
     return erreurs
@@ -247,8 +247,8 @@ def trois_d(nav, locale, code):
     p.avance(6)
     referme(p, "#diveMoreP")
     p.avance(0.5)
-    photo(p, "3d", code, presents(p, [("#bHome", 1, "angle", False, 20), ("#diveHead .bascule", 2, "l", False), ("#hud", 3, "r", False), ("#mini", 4, "l", False), ("#bTour", 5, "l", False), ("#stick", 6, "tr", False), ("#lift", 7, "l", False), ("#bHide", 8, "l", False),
-                          ("#bClear", 9, "l", False), *bandeau(("#bPits", 10), ("#bZones", 11), ("#bLay", 12), ("#bMore", 13))]))
+    photo(p, "3d", code, presents(p, [("#bHome", 1, "angle", False, 20), ("#diveHead .bascule", 2, "tr", False, 18), ("#hud", 3, "r", False), ("#mini", 4, "l", False), ("#bTour", 5, "l", False), ("#stick", 6, "tr", False), ("#lift", 7, "l", False), ("#bHide", 8, "l", False),
+                          ("#bClear", 9, "l", False), *bandeau(("#bPits", 10), ("#bZones", 11), ("#bLay", 12), ("#bMore", 13)), ("#diveHead .sp-points", 14, "tr", False, 18), ("#diveHead .traque", 15, "b", False)]))
     erreurs = p.erreurs
     p.fermer()
     return erreurs
