@@ -18,7 +18,7 @@ a.bandeau::after{display:none}
 .partie .rub>summary,.trouve .rub>summary{min-height:52px;padding-top:11px;padding-bottom:11px}
 .ouvrir{display:inline-flex;align-items:center;min-height:48px;font-weight:600;font-size:16px;color:var(--eau);text-underline-offset:4px}
 /* le texte, et la capture à côté dès qu'il y a la place */
-.texte{display:flow-root}.texte>*+*{margin-top:12px}.texte>h4{margin-top:18px}.texte>h4+*{margin-top:6px}
+.texte{display:flow-root}.texte>*+*{margin-top:12px}.texte>h4{margin:20px 0 0}.texte>h4+*{margin-top:8px}
 .lien{color:var(--eau);text-decoration:underline;text-underline-offset:3px;text-align:left;padding:4px 0;margin:-4px 0}
 .vue{display:grid;justify-items:center;gap:9px;padding:4px 0 6px}
 .vue button{display:block;width:min(60%,236px);border-radius:15px;overflow:hidden;box-shadow:0 0 0 1px rgba(244,238,225,.22),0 12px 30px rgba(0,0,0,.42)}

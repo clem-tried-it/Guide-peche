@@ -1,4 +1,4 @@
-/* Habillage commun des pages de lecture (Manuel d'utilisation, Législation) : nuit, sable, bleu d'eau, comme le reste. La terre cuite reste réservée à une montée très rapide. */
+/* Habillage commun des pages de lecture (Manuel d'utilisation, Législation) : nuit, sable, bleu d'eau, comme le reste. Le rouge (#A0001B) reste réservé à une montée très rapide. */
 :root{color-scheme:dark;--fond:#15120e;--pan:#211c16;--pan2:#2c261e;--encre:#f4eee1;--doux:#d3cab9;--sourd:#a59b8a;--filet:rgba(244,238,225,.15);--eau:#a9d6e6;--sable:#e3c793;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px))}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--fond);-webkit-text-size-adjust:100%}
@@ -20,11 +20,8 @@ h1,h2,h3,p,ul,ol,dl,dd,dt,figure,table{margin:0;padding:0}ul,ol{list-style:none}
 h1{font-weight:800;font-size:34px;line-height:1.08;letter-spacing:-.03em;color:#fff}
 /* « Science & Pêche », en haut à gauche de chaque page : le retour à l'accueil */
 #maison{position:absolute;z-index:2;left:var(--g);top:var(--h);display:flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;line-height:1.2;color:#fff;text-decoration:none;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
-/* FR EN : même place et même dessin sur chaque page de Science & Pêche */
+/* le menu à trois points : même place sur chaque page (sources/commun/menu.js) */
 .langues{position:absolute;z-index:5;top:var(--h);right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:2px;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
-.langues button{position:relative;width:44px;height:44px;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;text-align:center}
-.langues [aria-pressed=true]{color:#fff}
-.langues [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:#a9d6e6}
 main{display:grid;gap:3px}
 .bloc{background:var(--pan);padding:18px var(--g) 20px}
 h2{font-weight:800;font-size:22px;line-height:1.15;letter-spacing:-.02em;color:#fff}

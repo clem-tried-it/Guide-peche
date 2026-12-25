@@ -1,6 +1,7 @@
 # Assemble filon.html : un seul fichier, sans dépendance à charger (sauf la police). Les calculs de dates et de débits viennent du moteur du Roadbook, pour n'exister qu'à un endroit.
 import base64,re,json,csv,io,os,subprocess,sys,time,datetime as dt
 D=os.path.dirname(os.path.abspath(__file__))+'/'; r=lambda f:open(f,encoding='utf-8').read(); b=lambda f:base64.b64encode(open(f,'rb').read()).decode()
+sys.path.insert(0,D+'../commun'); sys.dont_write_bytecode=True; import assemblage
 mo=r(D+'../roadbook/moteur.js')
 def prend(debut,fin='\n'):
     assert mo.count('\n'+debut)==1,(debut,mo.count('\n'+debut)); i=mo.index('\n'+debut)+1; return mo[i:mo.index(fin,i)+len(fin)].rstrip('\n')
@@ -24,7 +25,7 @@ if '--garder' not in sys.argv:
     json.dump(dict(t=int(time.time()//60),s=s,prev=prev,err=err,meteo=m),open(D+'instantane.json','w'),separators=(',',':'))
 nb=lambda s:re.sub(r' (?=[:;!?»%])|(?<=«) |(?<=\d) (?=(?:m|cm|g|km|h|°C|mm|%|hectares|jours|m³/s)\b)|(?<=\d) (?=\d{3}\b)','\u00a0',s)   # espaces insécables à la française
 def insec(js): return re.sub(r'"(?:[^"\\\n]|\\.)*"',lambda m:nb(m[0]) if re.search(r'[a-zà-ü] ',m[0]) or 'm³' in m[0] else m[0],js)
-P=dict(ICONE=b(D+'icone.jpg'),STYLE=r(D+'style.css'),CALCULS=calc,FLEUVE=r(D+'fleuve.js'),CONTENU=insec(r(D+'contenu.js')),INSTANTANE=r(D+'instantane.json'),FILON=r(D+'filon.js'))
+P=dict(ICONE=b(D+'icone.jpg'),STYLE=r(D+'style.css'),CALCULS=calc,FLEUVE=r(D+'fleuve.js'),CONTENU=insec(r(D+'contenu.js')),INSTANTANE=r(D+'instantane.json'),FILON=r(D+'filon.js'),MENUCSS=assemblage.MENU_CSS,MENUJS=assemblage.MENU_JS,AIDE=assemblage.aide('filon'))
 P['FILON']=re.sub(r'(?s)^(.*?const T=\{)(.*?)(\nconst cap=)',lambda m:m[1]+insec(m[2])+m[3],P['FILON'],count=1)
 P['IMAGES']=json.dumps({i:'data:image/webp;base64,'+b(D+'img/'+i+'.webp') for i in sorted(set(re.findall(r'img:"([\w-]+)"',P['CONTENU'])))})
 for i in('couverture','semaine','poste','heure','leurre','vraifaux','dossier'): P[i.upper()]=b(D+'img/'+i+'.webp')

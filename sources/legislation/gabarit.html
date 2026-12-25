@@ -12,13 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
 <style>
+@@MENUCSS@@
 @@COMMUN@@
 @@STYLE@@
 </style>
 </head>
 <body>
 <div class="page">
-<header class="tete"><img src="data:image/jpeg;base64,@@BANDE@@" width="1290" height="620" alt=""><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a><div class="langues" role="group" aria-label="Langue"><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button><button type="button" data-l="en" lang="en" aria-label="English">EN</button></div><div class="mots"><p id="sous"></p><h1 id="titre">Législation</h1></div></header>
+<header class="tete"><img src="data:image/jpeg;base64,@@BANDE@@" width="1290" height="620" alt=""><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a><div class="langues"></div><div class="mots"><p id="sous"></p><h1 id="titre">Législation</h1></div></header>
 <main>
 <p class="alerte" id="perime" hidden></p>
 <section class="bloc" id="jour">
@@ -34,6 +35,8 @@
 <footer id="pied"></footer>
 </div>
 <script>
+@@MENUJS@@
+SP.poser({page:"legislation",dans:document.querySelector(".langues"),aide:@@AIDE@@});
 @@MOTEUR@@
 @@CONTENU@@
 @@PAGE@@

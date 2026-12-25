@@ -74,7 +74,9 @@ function semaine_(){const t=T[l],b=$("jours");L=lecture();const cle=L.find(j=>j.
  /* « en ce moment » à côté du bon cas */
  const mt=L[0].r.map((r,k)=>r&&["debut","monte","vite"].includes(r.e)?RIV[k].k:null).filter(Boolean),dt=L[0].r.map((r,k)=>r&&r.e==="calme"?RIV[k].k:null).filter(Boolean);
  for(const x of document.querySelectorAll(".cas")){const a=x.dataset.cas==="monte"?mt:dt;x.querySelector("i").textContent=a.length?t.ici(a.map(k=>t.r[k]).join(t.et)):""}}
-function rivieres(){const cv=$("rivieres"),z=$("semaine"),w=cv.clientWidth,H0=z.querySelector(".vue").offsetHeight,js=[...document.querySelectorAll(".jour")];if(!w||!js.length)return;const hj=js[0].offsetHeight,H=H0+$("jours").offsetHeight,k=Math.min(devicePixelRatio||1,innerWidth>700?1.5:2.25),m=k*(w>260?1.25:1),W1=Math.round(w*k),H1=Math.round(H*k);cv.style.height=H+"px";
+/* tous les jours ont la même hauteur, celle du plus long : pluie, neige et rafales peuvent ajouter une ligne */
+function caler(){const b=$("jours"),js=[...b.children];b.style.removeProperty("--j");if(!js.length)return;const x=Math.max(...js.map(a=>[...a.children].reduce((s,e)=>s+e.offsetHeight+2,10)));if(x>js[0].offsetHeight)b.style.setProperty("--j",Math.ceil(x)+"px")}
+function rivieres(){caler();const cv=$("rivieres"),z=$("semaine"),w=cv.clientWidth,H0=z.querySelector(".vue").offsetHeight,js=[...document.querySelectorAll(".jour")];if(!w||!js.length)return;const hj=js[0].offsetHeight,H=H0+$("jours").offsetHeight,k=Math.min(devicePixelRatio||1,innerWidth>700?1.5:2.25),m=k*(w>260?1.25:1),W1=Math.round(w*k),H1=Math.round(H*k);cv.style.height=H+"px";
  if(!D){cv.width=W1;cv.height=H1;return}
  const now=Date.now(),d0=L[0].d,y=t=>(H0+hj/2+(t-instant(d0,720))/J*hj)*k,n=H1,canaux=[],max=w*.205*k,ech=Math.max(1,w/198)*k;let red=1;const P=RIV.map((c,ri)=>{const r=D[ri];if(!r)return null;const X=[],Q=[],Z=[];
    for(let t=r.at-Math.ceil((H0/hj+2)*4)*6*H_;t<r.at-1;t+=6*H_){const v=moyC(r.s,t,3);if(v){X.push(y(t));const g=v/normale(c,t)*c.base*ech;Q.push(g);Z.push(g)}}

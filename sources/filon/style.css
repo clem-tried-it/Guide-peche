@@ -1,5 +1,5 @@
-/* Même habillage que l'accueil : nuit, sable, bleu d'eau ; la terre cuite reste réservée à une montée très rapide. Même règle pour chaque bloc : une image, le petit texte, le titre en bas à gauche. */
-:root{color-scheme:dark;--fond:#15120e;--pan:#1f1a15;--pan2:#2f2820;--encre:#f4eee1;--doux:#d3cab9;--sourd:#a59b8a;--filet:rgba(244,238,225,.13);--eau:#a9d6e6;--sable:#e3c793;--chaud:#d97757;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px));--j:94px}
+/* Même habillage que l'accueil : nuit, sable, bleu d'eau ; le rouge reste réservé à une montée très rapide. Même règle pour chaque bloc : une image, le petit texte, le titre en bas à gauche. */
+:root{color-scheme:dark;--fond:#15120e;--pan:#1f1a15;--pan2:#2f2820;--encre:#f4eee1;--doux:#d3cab9;--sourd:#a59b8a;--filet:rgba(244,238,225,.13);--eau:#a9d6e6;--sable:#e3c793;--chaud:#A0001B;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px));--j:94px}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--fond)}
 body{margin:0;background:var(--fond);color:var(--encre);font:400 17px/1.47 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
@@ -22,15 +22,12 @@ h2{font-weight:800;font-size:31px;line-height:1.08;letter-spacing:-.03em;color:#
 .couv .mots p{text-shadow:0 0 14px rgba(21,18,14,.95),0 1px 5px rgba(21,18,14,.8)}.couv #numero{color:#f3ede2}
 .haut{position:absolute;z-index:3;left:var(--g);right:var(--g);top:var(--h);display:flex}
 .haut a{display:flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:none;color:#fff}
-/* FR EN : même place et même dessin sur chaque page de Science & Pêche */
+/* le menu à trois points : même place sur chaque page (sources/commun/menu.js) */
 .langues{position:absolute;z-index:5;top:var(--h);right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:2px;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
-.langues button{position:relative;width:44px;height:44px;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;text-align:center}
-.langues [aria-pressed=true]{color:#fff}
-.langues [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:#a9d6e6}
 .couv .mots{bottom:14px}
 .mots #accroche{font-weight:600;font-size:23px;line-height:1.2;letter-spacing:-.015em;color:#fff;max-width:19em;margin-top:5px}
 h1{font-weight:800;font-size:min(34vw,168px);line-height:.88;letter-spacing:-.032em;color:#fff;margin:4px 0 0 -.05em}
-.couv[data-ton=vite]{background:var(--chaud)}.couv[data-ton=vite]>img{opacity:.55;filter:saturate(.4)}.couv[data-ton=vite]::after{background:linear-gradient(rgba(217,119,87,0),rgba(217,119,87,.9) 60%,var(--chaud))}.couv[data-ton=vite] :is(h1,p,#numero,#accroche){color:#141413;text-shadow:none}
+.couv[data-ton=vite]{background:#670010}.couv[data-ton=vite]>img{opacity:.42;filter:saturate(.35)}.couv[data-ton=vite]::after{background:linear-gradient(rgba(138,0,23,0),rgba(150,0,25,.86) 60%,var(--chaud))}.couv[data-ton=vite] :is(p,#numero){color:#fff}
 
 main{display:grid;gap:3px}
 section{position:relative;background:var(--pan)}

@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
 <style>@@LEAFLETCSS@@</style>
 <style>
+@@MENUCSS@@
 @@STYLE@@
 </style>
 </head>
@@ -39,7 +40,7 @@
 <symbol id="i-tourne" viewBox="0 0 24 24"><path d="M12 4.500a7.500 7.500 0 1 0 7.500 7.500"/></symbol>
 </defs></svg>
 <div class="page">
-<header class="tete"><img src="data:image/jpeg;base64,@@BANDE@@" width="1290" height="620" alt=""><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a><div class="langues" role="group" aria-label="Langue"><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button><button type="button" data-l="en" lang="en" aria-label="English">EN</button></div><div class="mots"><p id="sous"></p><h1>Roadbook</h1></div></header>
+<header class="tete"><img src="data:image/jpeg;base64,@@BANDE@@" width="1290" height="620" alt=""><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a><div class="langues"></div><div class="mots"><p id="sous"></p><h1>Roadbook</h1></div></header>
 <nav class="onglets" id="onglets" role="tablist"><button type="button" id="o-prep" role="tab" aria-controls="prep">Préparer</button><button type="button" id="o-prog" role="tab" aria-controls="prog">Programme</button><button type="button" id="o-regl" role="tab" aria-controls="regl">Réglages</button></nav>
 <main>
 <div id="prep" role="tabpanel" aria-labelledby="o-prep">
@@ -60,6 +61,8 @@
 <script>@@LEAFLET@@</script>
 <script>const DONNEES=@@DONNEES@@;</script>
 <script>
+@@MENUJS@@
+SP.poser({page:"roadbook",dans:document.querySelector(".langues"),aide:@@AIDE@@});
 @@MOTEUR@@
 @@TEXTES@@
 @@INTERFACE@@

@@ -12,30 +12,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600&text=Science%20%26%20P%C3%AAche&display=swap">
 <style>
+@@MENUCSS@@
 /* Le grand format du widget « Rivières », à l'identique (mesures en points du widget × --u), sur l'image du relief.
-   Couleurs du widget : neutre ; tout le fond en terracotta, image comprise, seulement si une rivière monte très vite (24/12/2026). */
-:root{color-scheme:dark;--u:calc(100vw/342);--sol:#141413;--encre:#FAF9F5;--gris:#B4B1A7;--sourd:#A3A097;--ligne:#B4B1A7;--chaud:#D97757;--mot:#FAF9F5;--d:var(--gris);--p:var(--sol)}
-:root[data-ton=vite]{color-scheme:light;--sol:#D97757;--encre:#141413;--gris:#141413E6;--sourd:#141413DE;--ligne:#141413;--chaud:#141413;--mot:#141413}
+   Couleurs : neutre ; un voile rouge sur tout le relief seulement si une rivière monte très vite. Rouge choisi pour le widget : Sceptre Red, de #670010 à #A0001B (25/12/2026). */
+:root{color-scheme:dark;--u:calc(100vw/342);--sol:#141413;--encre:#FAF9F5;--gris:#B4B1A7;--sourd:#A3A097;--ligne:#B4B1A7;--mot:#FAF9F5;--d:var(--gris);--p:var(--sol)}
+:root[data-ton=vite]{--sol:#8A0017;--encre:#fff;--gris:#ffffffeb;--sourd:#ffffffe0;--ligne:#fff;--mot:#fff}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--sol)}
 body{margin:0;background:var(--sol);color:var(--encre);font:400 calc(15*var(--u))/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;transition:background .4s,color .4s}
 .page{position:relative;overflow:hidden;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 .fond{position:absolute;z-index:0;top:0;left:0;width:100%;height:auto;aspect-ratio:1290/1560;opacity:0;transition:opacity .5s;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent);pointer-events:none}
-:root:not([data-ton=vite]) #nuit.pret,:root[data-ton=vite] #terre.pret{opacity:1}
+#nuit.pret{opacity:1}
+.page::after{content:"";position:absolute;z-index:0;inset:0;background:linear-gradient(rgba(103,0,16,.74),rgba(138,0,23,.8) 45%,#A0001B);opacity:0;transition:opacity .5s;pointer-events:none}:root[data-ton=vite] .page::after{opacity:1}
 main{position:relative;z-index:1;margin:auto auto 0;width:calc(342*var(--u));padding:calc(96*var(--u) + env(safe-area-inset-top,0px)) calc(20*var(--u)) calc(12*var(--u) + env(safe-area-inset-bottom,0px))}
 main::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;transform:translateX(-50%);top:0;bottom:0;background:var(--sol);-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.52) calc(48*var(--u)),rgba(0,0,0,.79) calc(96*var(--u)),rgba(0,0,0,.87) calc(190*var(--u)),rgba(0,0,0,.94) calc(300*var(--u)));mask-image:linear-gradient(transparent,rgba(0,0,0,.52) calc(48*var(--u)),rgba(0,0,0,.79) calc(96*var(--u)),rgba(0,0,0,.87) calc(190*var(--u)),rgba(0,0,0,.94) calc(300*var(--u)));transition:background .4s}
-:root[data-ton=vite] main::before{-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.6) calc(48*var(--u)),rgba(0,0,0,.86) calc(96*var(--u)),rgba(0,0,0,.92) calc(170*var(--u)),rgba(0,0,0,.96) calc(280*var(--u)));mask-image:linear-gradient(transparent,rgba(0,0,0,.6) calc(48*var(--u)),rgba(0,0,0,.86) calc(96*var(--u)),rgba(0,0,0,.92) calc(170*var(--u)),rgba(0,0,0,.96) calc(280*var(--u)))}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 p,dl,dd,dt,ul{margin:0;padding:0}
 /* « Science & Pêche », en haut à gauche de chaque page : le retour à l'accueil */
 #maison{position:absolute;z-index:3;left:calc(20*var(--u));top:env(safe-area-inset-top,0px);display:flex;align-items:center;min-height:44px;padding-right:12px;font:600 15px/1.2 "Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,"Segoe UI",sans-serif;color:var(--encre);text-decoration:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
-/* FR EN : même place et même dessin sur chaque page de Science & Pêche */
+/* le menu à trois points : même place sur chaque page (sources/commun/menu.js) */
 .langues{position:absolute;z-index:5;top:env(safe-area-inset-top,0px);right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:2px;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
-.langues button{position:relative;width:44px;height:44px;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;text-align:center}
-.langues [aria-pressed=true]{color:#fff}
-.langues [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:#a9d6e6}
-:root[data-ton=vite] .langues{text-shadow:none}:root[data-ton=vite] .langues button{color:#141413cc}:root[data-ton=vite] .langues [aria-pressed=true]{color:#141413}:root[data-ton=vite] .langues [aria-pressed=true]::after{background:#141413}
 button:focus-visible,a:focus-visible{outline:2px solid var(--encre);outline-offset:2px;border-radius:4px}
 .ic{display:block;flex:none;width:calc(17*var(--u));height:calc(17*var(--u));fill:currentColor}
 .haut{display:flex;justify-content:space-between;align-items:flex-start}
@@ -49,7 +46,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--encre);outline-offs
 .axe{display:flex;justify-content:space-between;gap:calc(4*var(--u));margin-top:calc(5*var(--u));font-size:calc(13*var(--u));color:var(--sourd);white-space:nowrap}
 .axe i{display:inline-block;width:calc(14*var(--u));margin-right:calc(4*var(--u));border-top:calc(1.5*var(--u)) dashed var(--gris);vertical-align:.28em}.axe b{font-weight:600;color:var(--encre)}
 .fleuves{display:grid;grid-template-columns:repeat(3,1fr);gap:0 calc(12*var(--u));margin-top:calc(12*var(--u))}
-.fleuves dt{font-size:calc(13*var(--u));color:var(--gris)}.fleuves dd{margin-top:calc(2*var(--u));font-weight:600;white-space:nowrap}.fleuves .vif{color:var(--chaud)}
+.fleuves dt{font-size:calc(13*var(--u));color:var(--gris)}.fleuves dd{margin-top:calc(2*var(--u));font-weight:600;white-space:nowrap}.fleuves .vif{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .creneau{display:flex;justify-content:space-between;align-items:center;gap:calc(8*var(--u));min-height:calc(17*var(--u));margin-top:calc(12*var(--u));font-size:calc(13*var(--u));color:var(--sourd)}
 .creneau b{font-weight:600;color:var(--gris)}.creneau span{display:flex;align-items:center;gap:calc(4*var(--u))}
 .meteo{list-style:none;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 calc(10*var(--u));min-height:calc(39*var(--u));margin-top:calc(4*var(--u))}
@@ -68,8 +65,8 @@ main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}#maison{left:calc(5
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>@@SYMBOLES@@</defs></svg>
 <div class="page">
 <a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a>
-<div class="langues" role="group" aria-label="Langue"><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button><button type="button" data-l="en" lang="en" aria-label="English">EN</button></div>
-<img class="fond" id="nuit" width="1290" height="1560" alt=""><img class="fond" id="terre" width="1290" height="1560" alt="">
+<div class="langues"></div>
+<img class="fond" id="nuit" width="1290" height="1560" alt="">
 <main>
   <h1 data-t="titre">Débits</h1>
   <div class="haut"><dl><dt data-t="indice">Indice débit</dt><dd id="indice">—</dd></dl><button type="button" id="encore"></button></div>
@@ -83,6 +80,8 @@ main{margin:auto auto auto 5vw;padding-top:calc(20*var(--u))}#maison{left:calc(5
 </main>
 </div>
 <script>
+@@MENUJS@@
+SP.poser({page:"debits",dans:document.querySelector(".langues"),aide:@@AIDE@@});
 {
 /* Les débits en direct : le navigateur lit lui-même le SPW (KiWIS) et Open-Meteo. Mêmes calculs que le widget « Rivières ». */
 const KIWIS="https://hydrometrie.wallonie.be/services/KiWIS/KiWIS?service=kisters&type=queryServices&request=getTimeseriesValues&datasource=0&format=json&ts_id=301632010,363665010,299988010&period=P10D&returnfields=Timestamp,Value";
@@ -110,7 +109,7 @@ let R=null,M=null,finR=false,finM=false;
 @@VERDICT@@
 @@TRAIT@@
 function afficher(){const t=T[l],f=$("fleuves"),q=$("quand"),so=$("soleil"),me=$("meteo");f.textContent=so.textContent=me.textContent=$("phase").textContent=$("ecart").textContent="";
- if(R){const v=verdict();document.documentElement.dataset.ton=v.ton;document.querySelector("[name=theme-color]").content=v.ton==="vite"?"#ba5c42":"#16232b";$("indice").textContent=ind(R.ind);$("phase").append(t[v.p],ic(ICO[v.p]));$("ecart").textContent=v.d;$("deb").textContent=court(R.ser[0].t);$("fin").textContent=releve(R.at)}else $("phase").textContent=finR?t.panne:t.attente;
+ if(R){const v=verdict();document.documentElement.dataset.ton=v.ton;document.querySelector("[name=theme-color]").content=v.ton==="vite"?"#670010":"#16232b";$("indice").textContent=ind(R.ind);$("phase").append(t[v.p],ic(ICO[v.p]));$("ecart").textContent=v.d;$("deb").textContent=court(R.ser[0].t);$("fin").textContent=releve(R.at)}else $("phase").textContent=finR?t.panne:t.attente;
  RIV.forEach((c,i)=>{const r=R&&R.riv[i],d=el("div");d.append(el("dt",t.noms[i]),el("dd",(r?nb(r.q,r.q<10?1:0):"—")+" m³/s",r&&r.vite?"vif":""));f.append(d)});legende();
  const vise=jour(Date.now())+(heure(Date.now())>17?1:0),c=(M||[]).find(k=>jour(k.t*1000)===vise),z=n=>String(n).padStart(2,"0"),dt=new Date(vise*J);
  q.textContent=z(dt.getUTCDate())+"."+z(dt.getUTCMonth()+1)+"."+String(dt.getUTCFullYear()).slice(2)+" · 17:00";
@@ -136,7 +135,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
 new ResizeObserver(trait).observe($("trait"));
 }
 </script>
-<script>/* Les images, en dernier pour que les chiffres s'affichent d'abord. */
-for(const [i,s] of [["nuit","@@NUIT@@"],["terre","@@TERRE@@"]]){const e=document.getElementById(i);e.onload=()=>e.classList.add("pret");e.src="data:image/jpeg;base64,"+s}</script>
+<script>/* L'image, en dernier pour que les chiffres s'affichent d'abord. */
+{const e=document.getElementById("nuit");e.onload=()=>e.classList.add("pret");e.src="data:image/jpeg;base64,@@NUIT@@"}</script>
 </body>
 </html>

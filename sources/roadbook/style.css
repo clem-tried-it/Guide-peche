@@ -1,6 +1,6 @@
-/* Même habillage que l'accueil : nuit, sable, bleu d'eau ; la terre cuite reste réservée à une montée très rapide.
+/* Même habillage que l'accueil : nuit, sable, bleu d'eau ; le rouge reste réservé à une montée très rapide.
    Le programme se lit comme un vrai roadbook de rallye : une case par étape, l'heure et les kilomètres à gauche, le signe au milieu, la consigne à droite. */
-:root{color-scheme:dark;--fond:#15120e;--pan:#211c16;--pan2:#2c261e;--encre:#f4eee1;--doux:#d3cab9;--sourd:#a59b8a;--filet:rgba(244,238,225,.15);--eau:#a9d6e6;--sable:#e3c793;--chaud:#d97757;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px))}
+:root{color-scheme:dark;--fond:#15120e;--pan:#211c16;--pan2:#2c261e;--encre:#f4eee1;--doux:#d3cab9;--sourd:#a59b8a;--filet:rgba(244,238,225,.15);--eau:#a9d6e6;--sable:#e3c793;--chaud:#A0001B;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px))}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--fond);scroll-padding-top:60px}
 body{margin:0;background:var(--fond);color:var(--encre);font:400 16px/1.42 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip;padding-bottom:calc(84px + var(--b))}
@@ -21,11 +21,8 @@ h1,h2,h3,p,ul,ol,dl,dd,dt,figure{margin:0;padding:0}ul,ol{list-style:none}
 .mots p{font-size:14px;line-height:1.35;color:#ddd5c5;text-wrap:balance}
 h1{font-weight:800;font-size:34px;line-height:1.08;letter-spacing:-.03em;color:#fff}
 .tete #maison{position:absolute;z-index:2;left:var(--g);top:var(--h);display:flex;align-items:center;min-height:44px;padding-right:12px;font-weight:600;font-size:15px;color:#fff;text-decoration:none;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
-/* FR EN : même place et même dessin sur chaque page de Science & Pêche */
+/* le menu à trois points : même place sur chaque page (sources/commun/menu.js) */
 .langues{position:absolute;z-index:5;top:var(--h);right:calc(8px + env(safe-area-inset-right,0px));display:flex;gap:2px;text-shadow:0 0 12px rgba(21,18,14,.9),0 1px 4px rgba(21,18,14,.75)}
-.langues button{position:relative;width:44px;height:44px;color:#c3cdce;font:600 14px/1 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;text-align:center}
-.langues [aria-pressed=true]{color:#fff}
-.langues [aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:2px;background:#a9d6e6}
 
 .onglets{position:sticky;z-index:900;top:0;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(21,18,14,.96);border-bottom:1px solid var(--filet);padding-top:var(--h)}
 .onglets button{height:50px;font-weight:600;font-size:16px;color:var(--sourd)}
@@ -76,9 +73,9 @@ input.champ{position:relative}input::-webkit-calendar-picker-indicator{position:
 .eaux::-webkit-scrollbar{display:none}
 .eaux button{flex:none;scroll-snap-align:start;min-width:128px;text-align:left;padding:8px 13px 9px;border-radius:9px;background:var(--pan2);border:2px solid transparent}
 .eaux [aria-pressed=true]{border-color:var(--eau)}
-.eaux .vite{background:var(--chaud);color:#141413}
+.eaux .vite{background:linear-gradient(#670010,#A0001B);color:#fff}
 .eaux b{display:flex;align-items:baseline;gap:9px;font-weight:600;font-size:16px;line-height:1.3;color:#fff;white-space:nowrap}
-.eaux span{display:flex;align-items:center;gap:5px;font-size:14px;line-height:1.35;color:var(--doux);white-space:nowrap}.eaux .vite :is(b,span,em){color:#141413}
+.eaux span{display:flex;align-items:center;gap:5px;font-size:14px;line-height:1.35;color:var(--doux);white-space:nowrap}.eaux .vite :is(b,span,em){color:#fff}
 .eaux em{font-style:normal;font-weight:600;font-size:13.5px;color:var(--sable)}
 .vue{position:relative;height:max(300px,calc(100vh - 176px - 51px - 56px - 80px));height:max(300px,calc(100svh - 176px - 51px - 56px - 80px));background:#1b232a;overflow:hidden;isolation:isolate}
 .trajet{margin:3px 0 0;height:240px}
@@ -133,7 +130,7 @@ summary .ic{width:18px;height:18px;color:var(--eau);transition:transform .2s}det
 .fiche{display:grid;gap:7px;padding:2px 0 10px}.fiche div{display:grid;grid-template-columns:66px 1fr;gap:10px;font-size:15px;line-height:1.42}.fiche dt{color:var(--sourd)}.fiche dd{color:var(--encre)}
 .gestes{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 8px}.gestes button{min-height:44px;padding:0 13px;border-radius:8px;background:var(--pan2);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:7px}.gestes .ic{width:18px;height:18px;color:var(--eau)}
 .astuce{margin-top:8px;font-size:14.5px;line-height:1.4;color:var(--doux);display:flex;gap:8px;align-items:flex-start}.astuce .ic{width:19px;height:19px;color:var(--sable);margin-top:1px}.astuce button,.lienb{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px;text-align:left}.temps .ic{width:17px;height:17px;color:var(--sourd);stroke-width:1.75}
-.avis{display:flex;gap:11px;margin-top:3px;padding:13px var(--g);background:var(--pan2);font-size:15px;line-height:1.42}.avis .ic{color:var(--sable);margin-top:1px}.avis.vite{background:var(--chaud);color:#141413}.avis.vite .ic{color:#141413}.avis button{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.avis{display:flex;gap:11px;margin-top:3px;padding:13px var(--g);background:var(--pan2);font-size:15px;line-height:1.42}.avis .ic{color:var(--sable);margin-top:1px}.avis.vite{background:linear-gradient(90deg,#670010,#A0001B);color:#fff}.avis.vite .ic{color:#fff}.avis button{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .ici{background:#17303b;padding:16px var(--g) 18px;margin-top:3px}.ici h2{font-size:21px}.ici .gros{font-weight:800;font-size:44px;line-height:1.05;letter-spacing:-.03em;color:#fff;margin-top:3px}.ici p{color:#cfe2e9;font-size:15.5px;margin-top:3px}.ici .outils .b1,.ici .outils .b2{min-height:48px;padding:0 16px;font-size:16px}.ici .b2{background:rgba(255,255,255,.12)}
 .liste{columns:2;column-gap:18px;margin-top:10px}.liste li{break-inside:avoid}.liste label{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15.5px;line-height:1.3;cursor:pointer}
 .liste input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid var(--sourd);border-radius:6px;display:grid;place-items:center}.liste input:checked{background:var(--eau);border-color:var(--eau)}.liste input:checked::after{content:"";width:11px;height:6px;border:solid #10202a;border-width:0 0 2.5px 2.5px;transform:translateY(-1.5px) rotate(-45deg)}.liste input:checked+span{color:var(--sourd);text-decoration:line-through}

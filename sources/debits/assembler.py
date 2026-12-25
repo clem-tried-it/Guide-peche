@@ -1,6 +1,6 @@
 # Assemble debits.html : un seul fichier
-import base64,re,os
-D=os.path.dirname(os.path.abspath(__file__))+'/'
+import base64,re,os,sys
+D=os.path.dirname(os.path.abspath(__file__))+'/'; sys.path.insert(0,D+'../commun'); sys.dont_write_bytecode=True; import assemblage
 s=open(D+'accueil-calculs.html').read(); g=open(D+'gabarit.html').read()
 def entre(a,b): i=s.index(a); return s[i:s.index(b,i)]
 # icônes du widget : Phosphor Icons (licence MIT)
@@ -23,7 +23,7 @@ function calculer(d){const S=[[],[],[]];for(const s of Array.isArray(d)?d:[])if(
 calc=calc.replace('if(ok.length){const m=new Map()','if(!ok.length)return null;const m=new Map()').replace('R={riv,ser','return{riv,ser')
 assert calc.rstrip().endswith('}}}'); calc=calc.rstrip()[:-2]+'}'
 b64=lambda f:base64.b64encode(open(D+f,'rb').read()).decode()
-for k,v in {'@@SYMBOLES@@':sym,'@@OUTILS@@':outils,'@@REGLES@@':regles,'@@CALCUL@@':calc,'@@VERDICT@@':verd,'@@TRAIT@@':trait,'@@ICONE@@':open(D+'icone.b64').read(),'@@NUIT@@':b64('nuit.jpg'),'@@TERRE@@':b64('terre.jpg')}.items():
+for k,v in {'@@SYMBOLES@@':sym,'@@OUTILS@@':outils,'@@REGLES@@':regles,'@@CALCUL@@':calc,'@@VERDICT@@':verd,'@@TRAIT@@':trait,'@@ICONE@@':open(D+'icone.b64').read(),'@@NUIT@@':b64('nuit.jpg'),'@@MENUCSS@@':assemblage.MENU_CSS,'@@MENUJS@@':assemblage.MENU_JS,'@@AIDE@@':assemblage.aide('debits')}.items():
     assert k in g,k; g=g.replace(k,v)
 assert '@@' not in g
 open(D+'../../debits.html','w').write(g); print(len(g))

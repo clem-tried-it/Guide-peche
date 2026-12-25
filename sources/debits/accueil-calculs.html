@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
 <style>
 /* Même habillage que l'accueil de la confluence (« Rivière vidée ») : nuit, sable, bleu d'eau. */
-:root{color-scheme:dark;--fond:#15120e;--pan:#211c16;--encre:#f4eee1;--doux:#d3cab9;--sourd:#a59b8a;--eau:#a9d6e6;--chaud:#d97757;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px))}
+:root{color-scheme:dark;--fond:#15120e;--pan:#211c16;--encre:#f4eee1;--doux:#d3cab9;--sourd:#a59b8a;--eau:#a9d6e6;--chaud:#A0001B;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--g:max(16px,env(safe-area-inset-left,0px))}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--fond)}
 body{margin:0;background:var(--fond);color:var(--encre);font:400 15px/1.42 "Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
@@ -69,7 +69,7 @@ h1{margin:0;font-weight:800;font-size:84px;line-height:.94;letter-spacing:-.04em
 <style>
 main{display:grid;gap:3px}
 .pouls{--p:var(--fond);--e:#fff;--d:var(--doux);--s:var(--sourd);--ligne:var(--eau);--vif:var(--chaud);position:relative;background:var(--p);color:var(--e);isolation:isolate;overflow:hidden;padding:15px var(--g) 20px;transition:background .2s}
-.pouls[data-ton=vite]{--p:#d97757;--e:#141413;--d:#141413;--s:#141413;--ligne:#141413;--vif:#141413}
+.pouls[data-ton=vite]{--p:#A0001B;--e:#141413;--d:#141413;--s:#141413;--ligne:#141413;--vif:#141413}
 .pouls h2{color:var(--e)}.pouls h2 a{display:flex;align-items:center;gap:10px}.pouls h2 a::after{content:"";position:absolute;inset:0}
 .pouls[data-ton=vite] h2 .ic{color:var(--e)}
 .etat{display:grid;grid-template:"n l" auto "n m" auto/auto auto;justify-content:start;align-items:end;gap:0 14px}

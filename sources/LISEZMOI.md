@@ -16,6 +16,16 @@ Ne jamais corriger une page directement : corriger la source, puis assembler. Le
 `sources/roadbook/moteur.js` (heures, saisons, stations, état de la rivière), la Législation aussi (heures, dates) : les changer là, puis réassembler les trois.
 Le manuel et la Législation partagent `sources/commun/page.css`.
 
+## Le menu, l'aide et Mesurer : communs à toutes les pages
+
+- **Les trois points**, en haut à droite de chaque page, au même endroit : `commun/menu.js` et `commun/menu.css`. FR EN, Aide (cette page),
+  Manuel d'utilisation, Législation. Pas d'autre langue tant que toutes les pages ne sont pas traduites et relues par quelqu'un dont c'est la langue.
+- **L'Aide** d'une page est la partie du manuel qui la concerne : un seul texte, dans `sources/manuel/contenu-*.js`, que `commun/assemblage.py`
+  découpe. Ne jamais écrire une aide à part. Changer le manuel, c'est réassembler toutes les pages.
+- **Mesurer** (`commun/mesurer.js`) : un segment de droite et sa longueur en mètres, sur la Carte et sur la carte des vues 3D.
+- Les pages de ce dépôt prennent ces fichiers à l'assemblage. Les autres (accueil, Carte, vues 3D : pages publiées à part ; Demande : branche
+  `formulaire`) les reçoivent de `python3 sources/commun/artefacts.py <dossier> --formulaire <racine de la branche>`, à republier avec elles.
+
 ## Le manuel suit chaque changement
 
 Toute page modifiée (accueil, Carte, vues 3D, Débits, Roadbook, Filon, Demande) met à jour le manuel dans le même envoi :
@@ -23,10 +33,11 @@ Toute page modifiée (accueil, Carte, vues 3D, Débits, Roadbook, Filon, Demande
 1. `sources/manuel/contenu-fr.js` et `contenu-en.js`, les deux ensemble : même plan, mêmes renvois (l'assemblage le vérifie). Reprendre
    mot pour mot les noms des boutons, dans chaque langue. La date du bas de page (`pied`) change aussi.
 2. Si l'écran a changé, sa capture, en français et en anglais : 400 × 780 points à l'échelle 2, PNG de 800 × 1560, sans donnée
-   personnelle. Les scripts de `sources/essais/captures/` les refont à partir de copies locales des pages (dossier `SITES`), sans rien envoyer.
-   Puis `python3 sources/manuel/images.py <dossier>`. **Commiter `manuel/` avant d'assembler** : la page demande chaque
+   personnelle. Les scripts de `sources/essais/captures/` les refont à partir de copies locales des pages (dossier `SITES`), sans rien envoyer :
+   `sites.py` d'abord (il remet les copies à jour), puis `captures.py`, `roadbook_et_pages.py`, `vue3d.py carte` et `vue3d_eau.py`. Le dessin
+   « Ajouter à l'écran du téléphone » vient de `sources/manuel/dessins/ecran.py`. Puis `python3 sources/manuel/images.py <dossier>`. **Commiter `manuel/` avant d'assembler** : la page demande chaque
    capture à l'adresse du commit qui l'a apportée (jsDelivr, sinon GitHub).
-3. Assembler, essayer sur téléphone et sur ordinateur, dans les deux langues.
+3. Assembler le manuel, puis toutes les pages dont l'aide a changé. Essayer sur téléphone et sur ordinateur, dans les deux langues.
 
 ## La législation, à relire chaque année
 
@@ -92,7 +103,7 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 
 ## Images
 
-- **Le grand sandre** au fond de la rivière vidée est l'image du Filon : couverture, page d'accueil, icône (`dessins/fossile.py`).
+- **Le grand sandre** au fond de la rivière vidée est l'image du Filon : couverture, page d'accueil (plus petit : `dessins/accueil.py`), icône (`dessins/fossile.py`).
   Elle ne change pas d'un numéro à l'autre. L'ancienne croix se redessine avec `dessins.py couverture`.
 - **Réserve** : `img/banque/` contient des images prêtes. Copier celle qui convient sous le nom attendu, puis la retirer de la réserve.
 
@@ -122,12 +133,17 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 - Titres sans article, en un mot quand c'est possible : Carte, Débits, Roadbook, Filon, Législation ; Semaine, Poste, Heure, Leurre, Vrai ou faux, Dossier.
 - Aucune flèche, nulle part.
 - « Science & Pêche », en haut à gauche de chaque page, ramène à la page d'accueil.
-- FR EN, en haut à droite de chaque page : le bloc `.langues` est le même partout (accueil, Carte, Débits, Roadbook, Filon, vues 3D,
-  formulaire), à la même place au point près. Le changer sur une page, c'est le changer sur toutes. Le choix est gardé sous `langue`
+- Les trois points, en haut à droite, sont à la même place au point près sur toutes les pages. Le choix de la langue est gardé sous `langue`
   pour les pages de ce dépôt ; `#lang=en` dans un lien l'emporte.
+- **Le manuel est écrit en vraies phrases** : sujet, verbe, complément. Ni « Aucun compte. » ni liste de mots. Chaque page y est présentée comme
+  « un outil permettant de… » ; cette formule ne va nulle part ailleurs, surtout pas sur l'accueil.
+- On dit **« lire l'eau »**, jamais « lire une rivière ». C'est difficile, et c'est ce qui fait prendre le plus de poissons : y revenir souvent.
+- Une rivière qui monte est un bon moment : ne jamais conseiller de l'éviter ni de se replier sur un canal. Dire où pêcher, et de lancer
+  vers l'amont puis vers l'aval.
+- Les Zones sont pour un débutant, les Couches pour un pêcheur expérimenté ; les zones viennent de l'analyse des couches.
 - Dire ce qu'il faut faire, où et avec quoi. Pas de généralité qui vaudrait pour n'importe quelle semaine.
 - Dire « on ne sait pas » quand c'est le cas, et ce qui reste à vérifier dans nos rivières.
-- La terre cuite `#d97757` est réservée à la montée très rapide de l'eau.
+- Le rouge franc (`#670010`, `#8A0017`, `#A0001B`, texte blanc) est réservé à la montée très rapide de l'eau. Pas de terre cuite, pas de pastel.
 - Le français et l'anglais disent la même chose, chacun dans une langue naturelle.
 
 ## Règles de fond

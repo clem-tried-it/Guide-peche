@@ -12,12 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
 <style>
+@@MENUCSS@@
 @@STYLE@@
 </style>
 </head>
 <body>
 <header id="couv" class="vue couv"><img src="data:image/webp;base64,@@COUVERTURE@@" alt="" width="1500" height="1390">
- <div class="haut"><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a></div><div class="langues" role="group" aria-label="Langue"><button type="button" data-l="fr" lang="fr" aria-label="Français">FR</button><button type="button" data-l="en" lang="en" aria-label="English">EN</button></div>
+ <div class="haut"><a id="maison" href="https://claude.ai/artifact/Vw8BhLYt3vxieQBn7j9TKt">Science &amp; Pêche</a></div><div class="langues"></div>
  <div class="mots"><p id="numero"></p><p id="accroche"></p><h1>Filon</h1></div></header>
 <main>
 <section id="semaine"><div class="vue"><img src="data:image/webp;base64,@@SEMAINE@@" alt="" width="1290" height="840"><div class="mots"><p id="sur-semaine"></p><h2 id="t-semaine"></h2></div></div><div id="jours"></div><canvas id="rivieres" role="img"></canvas><span class="nom" id="nom-s"></span><span class="nom" id="nom-m"></span><div class="corps pied"><p id="toucher"></p><p class="note" id="legende"></p></div></section>
@@ -29,6 +30,8 @@
 </main>
 <footer><button type="button" id="part"></button><nav id="autres"></nav><details><summary id="src-t"></summary><div id="src"></div></details></footer>
 <script>
+@@MENUJS@@
+SP.poser({page:"filon",dans:document.querySelector(".langues"),aide:@@AIDE@@});
 @@CALCULS@@
 @@FLEUVE@@
 @@CONTENU@@
