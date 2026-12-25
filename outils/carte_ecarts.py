@@ -35,8 +35,8 @@ TEXTES = {
     "fr": {
         "sous_titre": "Écart au fond habituel du secteur (0 = fond habituel).",
         "sous_titre_cercles": "\nCercles : reliefs isolés de plus de 25 cm, à plus de 8 m des berges.",
-        "creux": "← plus creux",
-        "haut": "moins profond →",
+        "creux": "plus creux",
+        "haut": "moins profond",
         "source": "Source : Service public de Wallonie (SPW), bathymétrie des voies navigables, maille 50 cm, CC-BY 4.0.",
         "courant": "Courant",
         "virgule": True,
@@ -44,8 +44,8 @@ TEXTES = {
     "en": {
         "sous_titre": "Difference from the usual riverbed level in this area (0 = usual level).",
         "sous_titre_cercles": "\nCircles: isolated features more than 25 cm high or deep, more than 8 m from the banks.",
-        "creux": "← deeper",
-        "haut": "shallower →",
+        "creux": "deeper",
+        "haut": "shallower",
         "source": "Source: Service public de Wallonie (SPW), bathymetry of navigable waterways, 50 cm grid, CC BY 4.0.",
         "courant": "Flow",
         "virgule": False,

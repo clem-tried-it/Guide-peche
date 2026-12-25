@@ -129,8 +129,8 @@ r("""        <li><a href="#g3-voir-en">Seeing the bed well</a></li>""", """     
 r(""" Aux deux bouts du relevé, un mur d'eau rappelle que la rivière continue.</li>""", """ Le lit se vide aussi au-delà du cadre&nbsp;: la forme y est mesurée de la même façon, mais les profondeurs affichées, les fosses et les couches ne valent que dans le cadre de la petite carte.</li>""")
 r(""" At both ends of the survey, a wall of water recalls that the river goes on.</li>""", """ The bed empties past the frame too: its shape is measured there in the same way, but the depths shown, the pits and the layers only hold inside the frame of the mini-map.</li>""")
 r("""La couleur du fond, son grain, la lumière et la clarté de l'eau sont reconstitués pour le rendu&nbsp;; ils ne changent rien au relief.</p>
-    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>""", """La couleur naturelle du fond et la clarté de l'eau sont reconstituées pour le rendu. <b>Tout ce qui est plus petit que 50 cm est inventé</b>&nbsp;: cailloux, rides, grain. Ne cherchez pas un poste sur un caillou.</p>
-    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>
+    <a class="gtop" href="#gtoc3-fr">Sommaire</a>""", """La couleur naturelle du fond et la clarté de l'eau sont reconstituées pour le rendu. <b>Tout ce qui est plus petit que 50 cm est inventé</b>&nbsp;: cailloux, rides, grain. Ne cherchez pas un poste sur un caillou.</p>
+    <a class="gtop" href="#gtoc3-fr">Sommaire</a>
 
     <h2 id="g3-lumiere-fr">La lumière et le terrain</h2>
     <p>Touchez <b>Lumière</b>, puis faites glisser le point&nbsp;: du lever au coucher du soleil. L'heure est celle de votre montre, et le soleil est à sa vraie place à Namur, pour la saison choisie.</p>
@@ -146,10 +146,10 @@ r("""La couleur du fond, son grain, la lumière et la clarté de l'eau sont reco
       <li><b>Au repos, l'image s'affine</b> pendant quelques secondes. Dès que vous bougez, elle redevient plus simple pour rester fluide.</li>
     </ul>
     <p>Les ponts ne sont pas dessinés&nbsp;: ils cacheraient l'eau. Sur les façades, les fenêtres sont inventées.</p>
-    <a class="gtop" href="#gtoc3-fr">↑ Sommaire</a>""")
+    <a class="gtop" href="#gtoc3-fr">Sommaire</a>""")
 r("""The colour and grain of the bed, the light and the water clarity are reconstructed for the picture; they change nothing in the relief.</p>
-    <a class="gtop" href="#gtoc3-en">↑ Contents</a>""", """The natural colour of the bed and the water clarity are reconstructed for the picture. <b>Everything smaller than 50 cm is invented</b>: stones, ripples, grain. Do not pick a spot because of a stone.</p>
-    <a class="gtop" href="#gtoc3-en">↑ Contents</a>
+    <a class="gtop" href="#gtoc3-en">Contents</a>""", """The natural colour of the bed and the water clarity are reconstructed for the picture. <b>Everything smaller than 50 cm is invented</b>: stones, ripples, grain. Do not pick a spot because of a stone.</p>
+    <a class="gtop" href="#gtoc3-en">Contents</a>
 
     <h2 id="g3-lumiere-en">Light and ground</h2>
     <p>Tap <b>Light</b>, then slide the dot from sunrise to sunset. The hour is the one on your watch, and the sun stands in its true place over Namur for the season you pick.</p>
@@ -165,7 +165,7 @@ r("""The colour and grain of the bed, the light and the water clarity are recons
       <li><b>At rest, the picture gets finer</b> for a few seconds. As soon as you move, it becomes simpler again to stay smooth.</li>
     </ul>
     <p>Bridges are not drawn: they would hide the water. The windows on the walls are invented.</p>
-    <a class="gtop" href="#gtoc3-en">↑ Contents</a>""")
+    <a class="gtop" href="#gtoc3-en">Contents</a>""")
 r("""Chaque point du fond de la 3D est un point du relevé, à 5 mm près.""", """Chaque point du fond de la 3D est un point du relevé, à 1 cm près.""", n=1) if s.count("Chaque point du fond de la 3D est un point du relevé, à 5 mm près.") == 1 else sys.exit("fiabilité fr")
 r("""Each point of the bed in the 3D view is a survey point, to within 5 mm.""", """Each point of the bed in the 3D view is a survey point, to within 1 cm.""", n=1) if s.count("Each point of the bed in the 3D view is a survey point, to within 5 mm.") == 1 else sys.exit("fiabilité en")
 for x, y, n in (("orthophotos (2026), CC BY 4.0; water level from its airborne laser survey (2021–2022)", "airborne laser survey (2021–2022) and orthophotos (2023, 2026), CC BY 4.0, data modified", 2), ("orthophotos (2026), CC BY 4.0\u00a0; niveau de l'eau d'après son relevé laser aérien (2021-2022)", "relevé laser aérien (2021-2022) et orthophotos (2023, 2026), CC BY 4.0, données modifiées", 1)):

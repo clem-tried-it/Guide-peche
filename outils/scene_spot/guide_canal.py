@@ -36,7 +36,7 @@ class Article:
 
     def section(self, cle, titre, corps):
         a, b = self._bornes(cle)
-        haut = "↑ Sommaire" if self.lang == "fr" else "↑ Contents"
+        haut = "Sommaire" if self.lang == "fr" else "Contents"
         toc = "gtoc" if self.p == "g" else "gtoc3"
         self.html = (self.html[:a] + '    <h2 id="%s-%s-%s">%s</h2>\n%s\n    <a class="gtop" href="#%s-%s">%s</a>\n\n'
                      % (self.p, cle, self.lang, titre, corps.strip("\n"), toc, self.lang, haut) + self.html[b:])
@@ -140,7 +140,7 @@ PAS = {
       <li>Touchez <b>Coupe</b>, puis l'eau devant votre poste&nbsp;: profondeur, plus forte cassure et distance à la rive. Vous savez à combien de mètres lancer.</li>
       <li>Touchez un endroit, puis <b>Plonger ici</b>&nbsp;: la 3D s'ouvre au même endroit et descend juste au-dessus du fond. Touchez <b>Vide</b>&nbsp;: le canal se vide, le relief se lit à sec.</li>
       <li>Dans <b>Couches</b>, allumez <b>Réglementation</b>&nbsp;: en rouge, là où la pêche est interdite.</li>
-      <li>Faites un <b>appui long</b> sur le poste choisi&nbsp;: gardez-le comme repère, ou ouvrez Waze, Google Maps ou Plans pour y aller.</li>
+      <li>Faites un <b>appui long</b> sur le poste choisi&nbsp;: gardez-le comme repère, envoyez-le dans le Roadbook, ou ouvrez Waze, Google Maps ou Plans pour y aller.</li>
     </ol>""",
     ("en", False): """    <ol>
       <li><b>Look at the colours</b>. In blue, the channel, deeper than the rest. In white and red, what is shallower. Where the colour changes fast, the bed drops off.</li>
@@ -148,21 +148,21 @@ PAS = {
       <li>Tap <b>Section</b>, then the water in front of your spot: depth, steepest break and distance to the bank. You know how far to cast.</li>
       <li>Tap a place, then <b>Dive here</b>: the 3D view opens at the same place and goes down to just above the bed. Tap <b>Empty</b>: the canal drains and the relief reads dry.</li>
       <li>In <b>Layers</b>, turn on <b>Fishing rules</b>: in red, where fishing is banned.</li>
-      <li><b>Press and hold</b> the spot you chose: keep it as a waypoint, or open Waze, Google Maps or Apple Maps to go there.</li>
+      <li><b>Press and hold</b> the spot you chose: keep it as a waypoint, send it to the Roadbook, or open Waze, Google Maps or Apple Maps to go there.</li>
     </ol>""",
     ("fr", True): """    <ol>
       <li><b>Laissez passer la visite</b> une fois&nbsp;: elle montre les lieux qui se distinguent sur le fond, avec leurs chiffres.</li>
       <li>Dans les <b>trois points</b>, touchez <b>Vue d'ensemble</b> pour voir tout le secteur de haut.</li>
       <li><b>Touchez deux fois</b> le poste choisi&nbsp;: vous y êtes, à 2,5&nbsp;m du fond. Touchez <b>Vide</b>&nbsp;: le canal se vide. Tournez autour avec la manette pour lire la cassure&nbsp;: de quel côté le fond plonge, à quelle profondeur.</li>
       <li>Descendez avec la flèche du bas, jusqu'à 40 cm du fond, pour voir le poste à hauteur du leurre.</li>
-      <li>Faites un <b>appui long</b> sur le poste choisi&nbsp;: gardez-le comme repère, ou ouvrez Waze, Google Maps ou Plans pour y aller.</li>
+      <li>Faites un <b>appui long</b> sur le poste choisi&nbsp;: gardez-le comme repère, envoyez-le dans le Roadbook, ou ouvrez Waze, Google Maps ou Plans pour y aller.</li>
     </ol>""",
     ("en", True): """    <ol>
       <li><b>Let the tour run</b> once: it shows the places that stand out on the bed, with their figures.</li>
       <li>In the <b>three dots</b>, tap <b>Overview</b> to see the whole area from high up.</li>
       <li><b>Double-tap</b> the spot you chose: you are there, 2.5&nbsp;m above the bed. Tap <b>Empty</b>: the canal drains. Move around it with the stick to read the drop-off: which side the bed falls away, and how deep.</li>
       <li>Sink with the down arrow, to 40 cm above the bed, to see the spot at lure height.</li>
-      <li><b>Press and hold</b> the spot you chose: keep it as a waypoint, or open Waze, Google Maps or Apple Maps to go there.</li>
+      <li><b>Press and hold</b> the spot you chose: keep it as a waypoint, send it to the Roadbook, or open Waze, Google Maps or Apple Maps to go there.</li>
     </ol>"""}
 
 
@@ -221,7 +221,6 @@ def carte(a, m):
         a.change("Pour commencer, elle couvre la confluence de la Sambre et de la Meuse, à Namur, qui sert d'exemple dans tout ce mode d'emploi&nbsp;; d'autres coins de rivière suivront. Avant d'arriver au bord de l'eau, elle montre où ça tire, où c'est calme et où le poisson a le plus de chances de se tenir, selon le débit du jour.", m["mots"]["fr"]["guideLead"])
         a.change("Le fond vu du dessus, les couches, préparer une sortie", "Le fond vu du dessus, la coupe, préparer une sortie")
         a.change("Se déplacer sous l'eau, la visite, le courant en relief", "Se déplacer sous l'eau, la visite, le canal vidé")
-        a.change("Il faut y être invité par Clément.", "Il faut y être invité par l'auteur.")
         a.change("avec ses dix commandes numérotées", "avec ses neuf commandes numérotées")
         a.retire_ligne("<li><b>Zones</b>&nbsp;: les carnassiers et les endroits qui comptent")
         a.change("<b>Couches</b>&nbsp;: courant, réglementation, vos repères", "<b>Couches</b>&nbsp;: réglementation, vos repères")
@@ -240,7 +239,6 @@ def carte(a, m):
         a.change("To start with, it covers the confluence of the Sambre and the Meuse in Namur, used as the example throughout this guide; other stretches of river will follow. Before you reach the water, it shows where the current pulls, where it is calm and where fish are most likely to hold, for the flow of the day.", m["mots"]["en"]["guideLead"])
         a.change("The bed seen from above, the layers, planning a trip", "The bed seen from above, the section, planning a trip")
         a.change("Moving under water, the tour, the current in relief", "Moving under water, the tour, the canal drained")
-        a.change("Clément has to invite you there.", "The author has to invite you there.")
         a.change("<b>Map</b>: the riverbed seen", "<b>Map</b>: the bed seen"); a.change("<b>3D</b>: the riverbed in relief", "<b>3D</b>: the bed in relief")
         a.change("with its ten numbered controls", "with its nine numbered controls")
         a.retire_ligne("<li><b>Zones</b>: the predators and the places that matter")
