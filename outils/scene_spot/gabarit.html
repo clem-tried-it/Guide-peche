@@ -55,7 +55,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 .hm-view div{min-width:0;padding:10px 14px 13px 16px}
 .hm-view b{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:25px;line-height:1.1;letter-spacing:-.02em;color:#fff}
 .hm-view b i{font-style:normal}
-.hm-view .ic{color:#a9d6e6;margin-right:-3px}
 .hm-view span{display:block;margin-top:5px;font-size:13.5px;line-height:1.38;color:#d3cab9}
 .hm-links{display:grid;margin:0 16px}
 .hm-link{display:flex;align-items:center;gap:13px;min-height:50px;padding:6px 0;border-top:1px solid #3a3227}
@@ -75,7 +74,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 .hm-lead{margin:0 36px;font-size:18px}
 .hm-views{gap:4px}
 .hm-view div{padding:18px 28px 22px 36px}.hm-view+.hm-view div{padding-left:28px}
-.hm-view b{font-size:38px}.hm-view .ic{width:32px;height:32px}.hm-view span{font-size:16px;margin-top:8px}
+.hm-view b{font-size:38px}.hm-view span{font-size:16px;margin-top:8px}
 .hm-links{grid-template-columns:repeat(3,1fr);gap:28px;margin:0 36px}
 .hm-link,.hm-link:first-child{align-items:flex-start;border-top:1px solid #3a3227;padding:14px 0 4px}
 .hm-link b{font-size:17px}.hm-link small{font-size:14px;margin-top:3px}
@@ -90,7 +89,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
 .hm-views{grid-row:1;grid-column:2;gap:12px}
 .hm-view img{aspect-ratio:16/9}
 .hm-view div,.hm-view+.hm-view div{flex:1;padding:12px 16px 14px 18px}
-.hm-view b{font-size:30px}.hm-view .ic{width:26px;height:26px}.hm-view span{font-size:14.5px}
+.hm-view b{font-size:30px}.hm-view span{font-size:14.5px}
 .hm-links{grid-row:1;grid-column:3;grid-template-columns:1fr;gap:0;margin:0;align-content:space-between}
 .hm-link,.hm-link:first-child{align-items:center;padding:8px 0}.hm-link:first-child{border-top:0;padding-top:0}
 .hm-link b{font-size:16px}.hm-link small{font-size:13.5px;margin-top:0}
@@ -115,8 +114,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{o
       <a class="hm-link" id="goAsk" href="https://htmlpreview.github.io/?https://github.com/clem-tried-it/Guide-peche/blob/formulaire/demande-spot.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4.600-4.700 7-8.300 7-11.300A7 7 0 0 0 5 9.700C5 12.700 7.400 16.300 12 21z"/><path d="M12 6.800v5.800M9.100 9.700h5.800"/></svg><span><b data-t="homeAsk">Request a spot</b><small data-t="homeAskSub">A GPS point, the waiting list</small></span></a>
     </div>
     <nav id="choices" class="hm-views" aria-label="Views" data-ta="views">
-      <a class="hm-view" id="goMap" href="#map"><img src="accueil-carte.jpg" alt="Map of the riverbed seen from above, deeper areas in blue and shallower areas in red" data-tl="altMap"><div><b><i data-t="map">Map</i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6.5L18 12l-5.500 5.500"/></svg></b><span data-t="homeMap">Depth differences seen from above. Zoom right in, switch on the contour lines.</span></div></a>
-      <a class="hm-view" id="go3d" href="#3d"><img src="accueil-3d.jpg" alt="3D view of the riverbed with the water removed" data-tl="alt3d"><div><b><i>3D</i><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6.5L18 12l-5.500 5.500"/></svg></b><span data-t="home3d">Fly over, dive down to the bed, or sit back and take the tour.</span></div></a>
+      <a class="hm-view" id="goMap" href="#map"><img src="accueil-carte.jpg" alt="Map of the riverbed seen from above, deeper areas in blue and shallower areas in red" data-tl="altMap"><div><b><i data-t="map">Map</i></b><span data-t="homeMap">Depth differences seen from above. Zoom right in, switch on the contour lines.</span></div></a>
+      <a class="hm-view" id="go3d" href="#3d"><img src="accueil-3d.jpg" alt="3D view of the riverbed with the water removed" data-tl="alt3d"><div><b><i>3D</i></b><span data-t="home3d">Fly over, dive down to the bed, or sit back and take the tour.</span></div></a>
     </nav>
     <footer data-t="homeFoot">Data: Service public de Wallonie (SPW) – bathymetry of navigable waterways (2023) and orthophotos (2026), CC BY 4.0; water level from its airborne laser survey (2021–2022)</footer>
   </div>
