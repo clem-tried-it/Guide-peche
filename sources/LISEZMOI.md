@@ -103,7 +103,7 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 
 ## Images
 
-- **Le grand sandre** au fond de la rivière vidée est l'image du Filon : couverture, page d'accueil (plus petit : `dessins/accueil.py`), icône (`dessins/fossile.py`).
+- **Le grand sandre** au fond de la rivière vidée est l'image du Filon : couverture, page d'accueil (plus petit, dans le relief noir commun aux quatre blocs : `dessins/accueil.py`), icône (`dessins/fossile.py`).
   Elle ne change pas d'un numéro à l'autre. L'ancienne croix se redessine avec `dessins.py couverture`.
 - **Réserve** : `img/banque/` contient des images prêtes. Copier celle qui convient sous le nom attendu, puis la retirer de la réserve.
 
@@ -167,6 +167,8 @@ nouveau dossier ne changent que `poste`, `heure`, `leurre` et `vf`. Le dernier d
 
 ## Pièges déjà rencontrés
 
+- **Deux discussions travaillent parfois en même temps** sur ces pages (vu le 25/12/2026). Avant chaque envoi : lire la version en ligne (page publiée
+  ou branche), réunir les deux travaux, puis envoyer. Ne jamais forcer un envoi refusé. L'habillage de Débits (`debits/widget.css`, `nuit.jpg`) vient du widget « Rivières ».
 - `htmlpreview` réécrit les balises `<script` et `<head` : ne pas les écrire dans une chaîne de caractères.
 - Safari ne connaît pas `filter` sur un canevas : les lueurs passent par `shadowBlur`.
 - Open-Meteo refuse souvent l'adresse partagée d'une session. La page lit la météo en direct chez le lecteur : sans météo de
